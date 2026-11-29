@@ -44,7 +44,9 @@ import weekly_summary
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # 数值触发用的市场数据超过这么多天没更新，就判为过期，不拿旧数判定
+# 美元广义指数（DTWEXBGS）按周发布且滞后约 9 天，按工作日算单独放宽
 VALUE_STALE_DAYS = 7
+VALUE_STALE_OVERRIDE = {"DTWEXBGS": 15}
 ALERT_WEBHOOK_ENV = "GEOINTEL_ALERT_WEBHOOK"
 # LLM 复核总开关（1/true/yes 都算开）；--llm-verify 优先于它
 LLM_VERIFY_ENV = "GEOINTEL_WATCH_LLM_VERIFY"
@@ -396,7 +398,7 @@ def eval_value_trigger(t):
                - datetime.strptime(newest, "%Y-%m-%d").date()).days
     except ValueError:
         return "no-data", f"{series} 最新日期 {newest} 不是合法日期"
-    if age > VALUE_STALE_DAYS:
+    if age > VALUE_STALE_OVERRIDE.get(series, VALUE_STALE_DAYS):
         return "stale", f"{series} 最新数据是 {newest}（{age} 天前），已过期"
     check = OPS[op]
     vals = "、".join(f"{d} {v:g}" for d, v in hist)
