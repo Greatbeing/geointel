@@ -81,6 +81,17 @@ UP_WORDS = ("站上", "突破", "超过", "升至", "上调至", "高于", ">=",
 DOWN_WORDS = ("跌破", "低于", "降至", "<=", "≤")
 
 
+# 触发器/备忘录里常见的别名 -> 内部序列名（如 DXY -> DTWEXBGS）
+SERIES_ALIASES = {"DXY": "DTWEXBGS", "US10Y": "DGS10", "US2Y": "DGS2", "FED_FUNDS": "DFF"}
+
+
+def apply_series_alias(trig):
+    """把触发器里的序列别名换成内部序列名（DXY -> DTWEXBGS 等）。"""
+    if isinstance(trig.get("series"), str):
+        trig["series"] = SERIES_ALIASES.get(trig["series"].strip().upper(), trig["series"])
+    return trig
+
+
 def monthly_yoy(series, lookback=13):
     """月度指数的同比增速（%）：最新值 / 12 个月前的值 - 1。数据不足返回 None。"""
     try:
@@ -139,7 +150,7 @@ def infer_series(trig):
     down = any(w in desc for w in DOWN_WORDS)
     if up == down:
         return trig
-    name = found.pop()
+    name = SERIES_ALIASES.get(found[0], found[0])
     if SERIES_HINTS_MONTHLY.get(name):
         # 只有描述明确说“同比”才自动判定：环比/年化是另一种口径，
         # 用同比去比环比阈值会把 3% 和 0.35% 混为一谈
@@ -195,6 +206,7 @@ def load_triggers(decisions_dir):
                 if t.get(extra) is not None:
                     trig[extra] = t.get(extra)
             infer_series(trig)
+            apply_series_alias(trig)
             if trig["kind"] == "value":
                 # 没有 series 也必须进入人工读数清单，不能静默丢弃。
                 out.append(trig)
