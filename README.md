@@ -103,9 +103,17 @@ python3 -m unittest discover -s tests
 |---|---|
 | `GEOINTEL_WATCH_LLM_VERIFY=1` | 开启告警 LLM 语义复核（同 `--llm-verify`），默认关闭 |
 | `GEOINTEL_ALERT_WEBHOOK` | 飞书机器人；只推新激活的触发器，失败下轮重试 |
-| `GEOINTEL_LLM_BASE_URL` | 备用 OpenAI 兼容端点（如 `https://api.deepseek.com/v1`）；主网关失败时自动回退 |
+| `GEOINTEL_LLM_BASE_URL` | 备用 OpenAI 兼容端点（如 `https://api.deepseek.com`）；主网关失败时自动回退 |
 | `GEOINTEL_LLM_API_KEY` | 备用端点的 key；不设则不带 Authorization |
-| `GEOINTEL_LLM_MODEL` | 备用端点的模型名（如 `deepseek-chat`）；与上两项都设才启用回退，三者都不设行为与旧版一致 |
+| `GEOINTEL_LLM_MODEL` | 备用端点的模型名（如 `deepseek-flash`）；与上两项都设才启用回退，三者都不设行为与旧版一致 |
+
+推荐的备用端点示例（DeepSeek，厂商无关实现，换别家只需改这三个值）：
+
+```bash
+export GEOINTEL_LLM_BASE_URL="https://api.deepseek.com"
+export GEOINTEL_LLM_MODEL="deepseek-flash"
+export GEOINTEL_LLM_API_KEY="<your-deepseek-api-key>"   # 去 DeepSeek 平台申请，不要把真实 key 写进任何文件或提交记录
+```
 
 | timer | 周期 | |
 |---|---|---|
