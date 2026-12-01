@@ -1,0 +1,496 @@
+{
+ "date": "2026-12-01",
+ "generated_at": "2026-12-01T00:25:23Z",
+ "items": [
+  {
+   "title": "US warns American companies of ‘heightened’ business risks in China",
+   "source": "ft",
+   "link": "https://www.ft.com/content/152cfafc-4f9e-4641-936b-a39d26db8a64?syn-25a6b1a6=1",
+   "published": "2026-11-30T22:21:54Z",
+   "category": "finance"
+  },
+  {
+   "title": "Netflix hires ex-Warner Bros executives to lead new film production unit",
+   "source": "ft",
+   "link": "https://www.ft.com/content/9b7e22a0-abbe-4929-ac11-dd3e754b7021?syn-25a6b1a6=1",
+   "published": "2026-11-30T19:28:24Z",
+   "category": "finance"
+  },
+  {
+   "title": "'World leader' Southeast Asia targets even deeper cross-border QR payments",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/spotlight/asean-money/world-leader-southeast-asia-targets-even-deeper-cross-border-qr-payments",
+   "published": "2026-11-30T22:56:07Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan bets on 8 yearly H3 rocket launches, but SpaceX is still far ahead",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/aerospace-defense-industries/japan-bets-on-8-yearly-h3-rocket-launches-but-spacex-is-still-far-ahead",
+   "published": "2026-11-30T22:56:07Z",
+   "category": "world"
+  },
+  {
+   "title": "China's Gotion reaches deal with Michigan over failed EV battery plant",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/politics/international-relations/us-china-tensions/china-s-gotion-reaches-deal-with-michigan-over-failed-ev-battery-plant",
+   "published": "2026-11-30T22:56:07Z",
+   "category": "world"
+  },
+  {
+   "title": "Komatsu tech that lets 1 person operate multiple machines heads for US",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/construction/komatsu-tech-that-lets-1-person-operate-multiple-machines-heads-for-us",
+   "published": "2026-11-30T22:56:07Z",
+   "category": "world"
+  },
+  {
+   "title": "Djellaoui receives AIIB delegation - وكالة الأنباء الجزائرية",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNdDI3LWFUb2Z6dGxvS1N2OFIwckZhSGFLU1F2UzNkRWlnenF3QW0xT2VVQ3J3MkRlMngzcDVyVFlXSmE5YW9KMGVoX2x3TndjNVJiajhyZlBYcG8yMExtRmlDWHRiUGVtX0xyWFpzTUEwZE9nNVNSbTBRNUJiV1llVF95dF83SU1jQWtFRWE5YkE2LVB6dVpCbkhtUXM?oc=5",
+   "published": "2026-11-30T18:56:00Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Louis Vuitton picks new chief after struggle to boost sales",
+   "source": "ft",
+   "link": "https://www.ft.com/content/a5c0cc66-5367-4ec4-8026-a728a9271d7d?syn-25a6b1a6=1",
+   "published": "2026-11-30T18:51:35Z",
+   "category": "finance"
+  },
+  {
+   "title": "The IMF estimates that the scale of AI-related circular financing has exceeded $1 trillion, with approximately two-thirds supported by debt. - 富途牛牛",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPYXFiZENYSENVbktLSWdadDBNSXgzWnA4UG95dHowZ0RXeThIZUl2UmdhdWZCMkhKaC12a1NOSjNuaWpaVmZtTnNRNDZtSnlwR2NfVklnYjVYb05zYVhTa2hlal9nRU1jc0luaGViUWs2c3cwYnF6a0NoSERqODMxMHVlVzZDdldfWVBvNFJ1NGZ3R21vT21DQ1dBNFprNmc?oc=5",
+   "published": "2026-11-30T22:38:41Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Angola IMF assessment flags rising medium-term fiscal and oil risks - Traders Union",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNUnRzWHUwSVp4bWJuZF9Kak1vUE9ra2FWaU9LbklHWW4xcHRiRmI0eEFoMTVyVEk3UkFwZXQ4UFY5ZEVvNUh2aW9OMXNxT3Y3Q2JtNkJEbElkdnlWYjhqSG02VDVqbmpSRFFVV093QmNnWW9aRWlIc3RQLS1SXzJvMXc5N21Mb1RLWUVqOQ?oc=5",
+   "published": "2026-11-30T22:23:39Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Spain’s conservatives need to hold the line against Vox",
+   "source": "ft",
+   "link": "https://www.ft.com/content/46322e64-6180-43e6-8c87-72b1d4324887?syn-25a6b1a6=1",
+   "published": "2026-11-30T18:13:50Z",
+   "category": "finance"
+  },
+  {
+   "title": "MOWRAM reviews $240M climate-resilience irrigation drive - Khmer Times",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPc294VXFyeTAyM2JQWjNXM3BId0JnRDZHR3ZPYWJvSi1oczJWbXkwTE5ZaC1FT2dwRTR3d3QyNzlSa0dDVUd2OTZrYlFaUTVmeS1KUnlzVzZCWVVxTlg2QmljS004d0FfS20tSzVtLS1nWXVaVHJ1Z3dqWUZPZWRKS3NORzIxeklYbC01eVVjc3YwN0RqWFFHUUQ5NA?oc=5",
+   "published": "2026-11-30T18:00:23Z",
+   "category": "ifi"
+  },
+  {
+   "title": "IMF Concludes Angola's 2026 Post-Financing Assessment - Mirage News",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOQjBHN1RReF9xOUlJMklNanNLdThvS181U0o1bnQ0cFRCV3JjT19kak9KdlBBSXpxSUJTbVVyV1c5cDBOWUZBeVpVZTVycXNRNmxfSGVDc05GcXN6VWlONUNiY3pWeDRmMjM4bWlZeXhINklRWDQ1eDYzUjFXZ0h0MTRFQQ?oc=5",
+   "published": "2026-11-30T21:08:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Nvidia launches new measures to better comply with US export controls",
+   "source": "ft",
+   "link": "https://www.ft.com/content/694649bf-6a63-4159-8aa4-51f06c3c5054?syn-25a6b1a6=1",
+   "published": "2026-11-30T17:14:49Z",
+   "category": "finance"
+  },
+  {
+   "title": "China bottled water giant to sell New Hampshire site, shift to California",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/food-beverage/china-bottled-water-giant-to-sell-new-hampshire-site-shift-to-california",
+   "published": "2026-11-30T20:55:05Z",
+   "category": "world"
+  },
+  {
+   "title": "Scandal-hit Prudential Japan to discipline 25 execs over alleged fraud",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/insurance/scandal-hit-prudential-japan-to-discipline-25-execs-over-alleged-fraud",
+   "published": "2026-11-30T20:55:05Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan's Aderans looks to grow hair regeneration tech in North America",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/health-care/japan-s-aderans-looks-to-grow-hair-regeneration-tech-in-north-america",
+   "published": "2026-11-30T20:55:05Z",
+   "category": "world"
+  },
+  {
+   "title": "Suzuki to launch robotic cart business early next year",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/automobiles/suzuki-to-launch-robotic-cart-business-early-next-year",
+   "published": "2026-11-30T20:55:05Z",
+   "category": "world"
+  },
+  {
+   "title": "KKR Co-CEO: Restructuring can help Japan close profitability gap with US",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/editor-s-picks/interview/kkr-co-ceo-restructuring-can-help-japan-close-profitability-gap-with-us",
+   "published": "2026-11-30T20:55:05Z",
+   "category": "world"
+  },
+  {
+   "title": "ASEAN's Myanmar opening collides with ICJ genocide ruling",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/opinion/asean-s-myanmar-opening-collides-with-icj-genocide-ruling",
+   "published": "2026-11-30T20:55:05Z",
+   "category": "world"
+  },
+  {
+   "title": "ICC to carry out mandate 'whatever the challenges': US-sanctioned president",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/politics/international-relations/icc-to-carry-out-mandate-whatever-the-challenges-us-sanctioned-president",
+   "published": "2026-11-30T20:55:05Z",
+   "category": "world"
+  },
+  {
+   "title": "The US financial system needs updating for the AI revolution",
+   "source": "ft",
+   "link": "https://www.ft.com/content/eb2b3434-5e23-4483-bcd7-9896971ce8f2",
+   "published": "2026-11-30T17:04:52Z",
+   "category": "finance"
+  },
+  {
+   "title": "Venezuela looks to oil investment and IMF support for economic recovery - Oil & Gas 360",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPQmtpXzdLTllJS1duenltX3FiZ2NDZ0VJNUJ5LUJOdm5lMzRVNEk1RzFRM1VySTA4cXE0S2ZDMVhrY21oZGZVdkxoNmhNZUJDYWZ3MjcySm5IUzBWOE9nbm1pWkdOZGFnT1BFb3pUeVBCWGlfY3ZIR0ZTaFg5blpfMVdXaFJST0dkYlpNbnNCWHpBa0JLQUV3YTF3S1lla2VSYkJB?oc=5",
+   "published": "2026-11-30T20:45:24Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Accenture buys majority stake in Volkswagen-backed engineering group",
+   "source": "ft",
+   "link": "https://www.ft.com/content/fadfdf44-69c4-40e7-8bc5-5b2c92166490?syn-25a6b1a6=1",
+   "published": "2026-11-30T17:01:41Z",
+   "category": "finance"
+  },
+  {
+   "title": "Spain’s election winners have one big reason to play nice",
+   "source": "ft",
+   "link": "https://www.ft.com/content/1411d8a6-5efa-45d2-967a-590204fd783d?syn-25a6b1a6=1",
+   "published": "2026-11-30T16:35:38Z",
+   "category": "finance"
+  },
+  {
+   "title": "United States Warns of Heightened Risks for American Businesses Operating in China",
+   "source": "state-gov",
+   "link": "https://www.state.gov/releases/office-of-the-spokesman/2026/11/united-states-warns-of-heightened-risks-for-american-businesses-operating-in-china",
+   "published": "2026-11-30T20:00:00Z",
+   "category": "policy"
+  },
+  {
+   "title": "Sarkozy loses appeal in Libyan corruption case",
+   "source": "ft",
+   "link": "https://www.ft.com/content/63307125-7b79-4d9d-9d6f-ace96a7b0593?syn-25a6b1a6=1",
+   "published": "2026-11-30T15:59:44Z",
+   "category": "finance"
+  },
+  {
+   "title": "Cyber attack on UK pensions department was ‘AI-enabled’, says Burnham",
+   "source": "ft",
+   "link": "https://www.ft.com/content/0729dd21-af59-4f59-a1ad-aca66967012f?syn-25a6b1a6=1",
+   "published": "2026-11-30T15:21:01Z",
+   "category": "finance"
+  },
+  {
+   "title": "A little ignorance can make AI more creative",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/little-ignorance-can-make-ai-more-creative",
+   "published": "2026-11-30T22:56:07Z",
+   "category": "science"
+  },
+  {
+   "title": "Rydberg-atom startup Atomni raises tens of millions of yuan seed-stage - Dealroom",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPT01fQkpoeWlRa09RWklmVHlVNVY3Qk1Ra2hyeWpxOVlva2ktR2JxMUFma3pVc3o2UV9fMGxiQ2hWV3VIZTNhcEJhcFhKSXB3RXF5MUh3NTNvYmhTN1NiTnJEV1lrZ3VkNHRDZGdoOUJlUERoNGNpeW1HYnVnRXFOdVc2UzFFZUtoUmpyRjFKVThtOU5lUXpSZFB2Q04ybHkzbEZXQWFVZw?oc=5",
+   "published": "2026-11-30T18:41:40Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Anthropic delays next model launch to improve safety",
+   "source": "ft",
+   "link": "https://www.ft.com/content/834ac613-74c9-411c-b8a8-5c7ad8e27c73?syn-25a6b1a6=1",
+   "published": "2026-11-30T15:02:53Z",
+   "category": "finance"
+  },
+  {
+   "title": "Trump family’s WLFI token sinks to record low amid scrutiny of financing",
+   "source": "ft",
+   "link": "https://www.ft.com/content/e88ef6dd-2cfe-425e-9e27-e8927443e031?syn-25a6b1a6=1",
+   "published": "2026-11-30T14:53:05Z",
+   "category": "finance"
+  },
+  {
+   "title": "Thomas Noguchi, controversial coroner who performed autopsies on Marilyn Monroe and RFK, dies aged 99",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/us-news/2026/nov/30/thomas-noguchi-coroner-dies-marilyn-monroe-rfk",
+   "published": "2026-11-30T22:33:55Z",
+   "category": "world"
+  },
+  {
+   "title": "China's 2026 Top 500 Enterprises List Released: Revenue Tops 110 Trillion Yuan, Number of 100-Billion-Yuan Companies Rises to 275 - BigGo Finance",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1hYmRNZ1pqM0JuQ3FBNWhkbkNOOWpuZ2pvZ3E2cmc4ZlU0aENUUWt1aldKa1puUS1nOEFzSXp6ZTZoU3gxMW9sektFU1VkX0N2NnRQZVZlQVdyTGJxWU1jX3FPR3RvSk9FMkIwSTN5UXlmRTM5Wnc?oc=5",
+   "published": "2026-11-30T18:15:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Powell takes aim at Gove’s legacy with sweeping changes to education in England",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/education/2026/nov/30/powell-education-curriculum-analysis-gove-legacy",
+   "published": "2026-11-30T22:23:38Z",
+   "category": "world"
+  },
+  {
+   "title": "Did Palestine just lose its staunchest supporter in Europe?",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/11/30/did-palestine-just-lose-its-staunchest-supporter-in-europe?traffic_source=rss",
+   "published": "2026-11-30T22:22:05Z",
+   "category": "world"
+  },
+  {
+   "title": "Nio stock has crashed: Will this week’s earnings turn the tide of this Tesla rival? - TradingView",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQZXBydG9KYURROV9JcjVsc3VDbnJDMFAzUUllTk5BbzgwNnRoTTFkTnNHcUZkS08zQ2FHaERSc0x2bG1GNnF4a0ZFUl9jdDNYeElSSTBqcDAyU2lOdmVXSEtOZmN0dGFhdFNONWFKczA2RDVobllZRDhXM2lkUGI0SzlIRjU4QnlxaG9NYlZQS01Ja3luZHJTV0hSaW5pMW4ybk9UYXMzVm0zTnQ0UjZRV0g1MERlQThwOW5FWG50OVRXUlpSbEIwSXRJNnd2NlNUTlR6eA?oc=5",
+   "published": "2026-11-30T18:01:01Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Lvdong Zaowu raises tens of millions of yuan to push materials AI to factories - Dealroom",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOckxaN3ItcEdKMEw2UU11MXJYOTByZ2xvdXZ5azU1ZTNSekpIZ2JnREExcmVlTTNobnRCeDdMRG1ya3pSSi1MSjB2QnVmZ2pfaGZhdDFjVzRRaG91bHdma2NIcnV6V0dmbWRuaW9Vd29NVE1XZi1Ic1dWQU5pQVVKZEtLYUsyb2UtR0UzYUJ4aVdMSVlhaUVPTFVKNWNtQ2FaT1NsQ2pwdHFtUHJyWUUtZTV3?oc=5",
+   "published": "2026-11-30T17:59:29Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Christine Lagarde: Hearing of the Committee on Economic and Monetary Affairs of the European Parliament",
+   "source": "ecb",
+   "link": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261130~d2ee564cfe.en.html",
+   "published": "2026-11-30T14:30:00Z",
+   "category": "finance"
+  },
+  {
+   "title": "Venezuela opposition targets $200 billion energy rebuild, eyes IMF-backed reserves boost - Reuters",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPNUlRaEpmalQwR19BSUhlVlJXRzFSN1I2dERNNkRzQ1BKaGF4bGpkT09GMG9wRmJ5d2IyWlFKQVdTMld5UkFyOXdqVWxZRFNBaHFpTjFIRXF5WngtbnRVQ0doMElPZ3BIUThaWkVEdkt0VThORWdWQW9oYUpIRDJzS0xQa25fLU5kM1Exb29rRlNqaFl2eURITzZEWWhXU0J0RDlGRmptQ3BnRlF6M2ZHREZMcmszdw?oc=5",
+   "published": "2026-11-30T17:53:11Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Ukraine’s Finance Ministry publishes bill to combat business splitting, a key IMF benchmark - LIGA.net",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQZGQzdGU0YnhNQ1ZkSHM2eUs4RGhWeERnSHdRTG16eGFJNTYzc0I1c1dVTVpSUUxYN2FmRGQtaEhRbHdHMjd6dnJUQU5iX3VfN1JJZ0VHa2hkU0RQUUNrTXlIcjlUS2YyMFRRSXFxZUxUajkxNWJ6Qm93OGpzOU9jYzFWREFfRHBEcnYtQjFUV1B4R2RFXzQ3QTQtTHRhZEtGWHI5R19sUnQwN1g0Y1VPQUZhc1VVZXRCZC02VzVmaWVRY2hOMzMxbUZDNHU4ZzTSAdQBQVVfeXFMTVpPa05Gbkp6MTFvUmtWcVZkbVlQeWZocnVULUJGUVdhUzlhOU9wbGMyQ1N3Qm9RaVltTTBVV2ZLNzFPZkVNa3pGRWZpQ2w2QjJLbERQZzNHdnBnMWJtRXJBWC1KRmwxYmhhZDVTVG5RZmxVRFlGWGg4a25FUUdvMy03ZUJEMXpJc2M5cko0MlpDSXUwQlRYeG1KUE5FVUl3Rk1xanVIRDV4UzFWTU1vZlg3b20yd1kxVDBYOF8yeUtaYm5XQWpVRlp1RGtVWERaMDZUZnQ?oc=5",
+   "published": "2026-11-30T17:39:46Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Spain’s coalition talks to hinge on far-right immigration demands",
+   "source": "ft",
+   "link": "https://www.ft.com/content/516b5a4f-018b-42d7-b8b7-300a1541d3fb?syn-25a6b1a6=1",
+   "published": "2026-11-30T14:10:57Z",
+   "category": "finance"
+  },
+  {
+   "title": "Inside the global effort to make sense of AI’s massive Riemann proof",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/inside-global-effort-make-sense-ai-s-massive-riemann-proof",
+   "published": "2026-11-30T20:55:05Z",
+   "category": "science"
+  },
+  {
+   "title": "Govt forms committees to develop local currency bond market under IMF programme - Profit by Pakistan Today",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQMzVLeTR5ZWxQQWhjQktnWEVwSzU0ZjhIcjhIZ1NoNnpqRlN6SXpHVUxRM0trZjFVT1pXQ3BIMl9rZUtsaGVJaEdBdWNaWWZSSTdPbG1jenJuejdjZmFfUFFidjRUUVB3emFJMjV4d0NwZnVhOHV4QWJwVHlIS1dJcDQ5NmJ0c2ZTOXhuVXhKMG1BeG9QWUM3anJScU56WlV4RzhnWkRKVVA2OG15aU9yU3d2RE93MnVYblNodzEwVklteW5S?oc=5",
+   "published": "2026-11-30T16:35:34Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Shanghai's first land auction under new housing rules raises 4.97 billion yuan as China Resources Land wins Pudong residential plot for 3.315 billion yuan after 139 bids - BigGo Finance",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBwT3dJRUtfVUFlaGUzRmJwRHY3Zk9WNDlMQXZfamFpV0V4U1hiVlN0TWdFUTNWSGZIakZFTWJhUm04MnV5cDNjc1BGbXRCVU9mTWIxQVJ6SUZLZG9vSVNLbUxIS042djVrU0pLcl9zeVlFbnNKT1E?oc=5",
+   "published": "2026-11-30T16:35:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Govt forms committees to develop local currency bond market under IMF programme - Investify",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQLWpfZldGN0Z6MlN4ZG9DVVlNeHptU1dJNGJPZ3NmYlZ4TVRySl9Jc0dkZTZuVWQ3eHBuZVNoeXNWdWI0OUlieWZVX0J0dGVkQVRoMFlXZGNlWUl1bTdPNEJqWndIVG5qNFkxYkxWa1B4bXpPbkJxWDlvQ0JYRzBHY2g4Mkt1VGtpLVpwZmFCYXFuejMtdEpVb3ZJemNHYmd4djh0NGc3eWJhZHRHVEEzYWN2eXFRVVBHeENMbk1aRQ?oc=5",
+   "published": "2026-11-30T16:34:38Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "The Euribor rises again and already reaches the levels of the summer of 2024 - Diari ARA",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQZVJIT0tuUFRNYkNqM3FiQ1F6ZGQ5NmREMDRZaVE5eHdnc0U2cFV0QlpmdXowa3FJUnJUelk4MzdJTXpfdmQ3NjQ2aUllOXRlX0Y2WURXbHlQSmp4Zm1kbTFucC1mYzZ3WWQzbHFDOHVSRk5IWGtDQVJtNjlaR3ZiRUxuak1WSkluc0o1RWRkenVUY1JOVFZUV1ZueG1BclVVY1R5emw1TXdpOEVyTzRjdjU0SHR5b29IR0E?oc=5",
+   "published": "2026-11-30T16:28:12Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "There’s never a good time to leave, Lagarde tells MEPs",
+   "source": "politico-eu",
+   "link": "https://www.politico.eu/article/theres-never-a-good-time-to-leave-ecb-christine-lagarde-tells-meps",
+   "published": "2026-11-30T20:01:04Z",
+   "category": "policy"
+  },
+  {
+   "title": "Nuclear ambitions, unresolved waste",
+   "source": "lowy",
+   "link": "https://www.lowyinstitute.org/the-interpreter/nuclear-ambitions-unresolved-waste",
+   "published": "2026-11-30T16:00:00Z",
+   "category": "policy"
+  },
+  {
+   "title": "Poland would declare war on Russia if it attacks the Baltics, say officials",
+   "source": "politico-eu",
+   "link": "https://www.politico.eu/article/poland-troops-baltic-states-russia-attack-nato-article-5",
+   "published": "2026-11-30T18:33:15Z",
+   "category": "policy"
+  },
+  {
+   "title": "Poland’s Nawrocki vetoes two bills on abortion restrictions",
+   "source": "politico-eu",
+   "link": "https://www.politico.eu/article/poland-karol-nawrocki-vetoes-two-bills-easing-abortion-restrictions",
+   "published": "2026-11-30T18:27:05Z",
+   "category": "policy"
+  },
+  {
+   "title": "Barbados National Day",
+   "source": "state-gov",
+   "link": "https://www.state.gov/releases/office-of-the-spokesman/2026/11/barbados-national-day-2",
+   "published": "2026-11-30T14:33:26Z",
+   "category": "policy"
+  },
+  {
+   "title": "AI has helped crack the No. 1 problem in math. What now?",
+   "source": "mit-tr",
+   "link": "https://www.technologyreview.com/2026/11/30/1150179/ai-has-helped-crack-the-no-1-problem-in-math-what-now",
+   "published": "2026-11-30T18:19:07Z",
+   "category": "tech"
+  },
+  {
+   "title": "Latest tariffs reflect Trump’s legal scars - Liberty Justice Center",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQbHNGd0d5VmxfVWk4YkJQdUVLLUhucUdjeVlOQmRtaHdZTWFkZFU3eHhCNjVfMTdTalNId0lUOENEdDhpZWN5eWFIVG5JNFFQLVFrSDBBejFqUHVTXzQyQks5eEFRTktvZ3VzQnVvZXNJS0hGcGFXX01LaXNEREROMDVkWFpSQlhxMmhPQw?oc=5",
+   "published": "2026-11-30T22:54:22Z",
+   "category": "trade"
+  },
+  {
+   "title": "Gov't, industry to discuss US tariffs targeting excess capacity - The Korea Times",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNQzJNOTdaZ0Z2OUZWT0lqZWxZMi1xcnZqbEMybEJRNXIxMFdnQkM0dW5ESlhlTHhaTWlxcnlhSVpubWk5RUZxUEM1VXBsaUcwSktOOFBYaU9wVkxFNmpZVWhmWmE3VVNxVHdhUTJ2MXNoWjZSVF9rZnZVWG81ZGhxRHlya0ltTTBkUGZPNTh0N3o2LTRRMk9YbFl3bVZQRWNrSDdObFZFaEk2d1VORU5uN0FOWGzSAboBQVVfeXFMUFp4TG5JNk43dmRxdjRjYzBhQ1JEZy1pRjF5WHJnWHJxdHpvYjlPeWM1WXRnSi1MMFVCMzVHVkFBT3I2MlU3eVM1M2lyN2gxZDVxcE55NXdMREJWZGY2RE9tN0VhR3RkdnBSeUtsYmhOMG84bThWX0xVWmRSTzBBSjgxajlOVFh3S2RSNDQ0YjhCTS1ZQjhJX29tbUtsV3o5LTZObzR5djhDX3ROUllSbUgzR3ZZNkUwTlJR?oc=5",
+   "published": "2026-11-30T22:33:00Z",
+   "category": "trade"
+  },
+  {
+   "title": "War Department Leaders Aim to Improve Service Members' Quality of Life",
+   "source": "defense-gov",
+   "link": "https://www.war.gov/News/News-Stories/Article/Article/4661118/war-department-leaders-aim-to-improve-service-members-quality-of-life",
+   "published": "2026-11-30T17:50:00Z",
+   "category": "security"
+  },
+  {
+   "title": "Tariff-ied! – USTR Proposes Wide‑Ranging Section 301 Manufacturing Overcapacity Tariffs - Foley & Lardner LLP",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNYVJEZm01ZGdLTTJxbmZPM2ZlYmhvYU5SU0pPR0tYQUxYcGpMdVoxM0pXY09ldlZ0UEdMQkdibEpGMktWZ2RvbUFaeUplRW4tMXFoNUVOYlMwZG1mZy1makQ5d0NJUFBFdGM0QUdBeVd3OTNfVkFTU3N2bW1BWDFlMzVPZnBFc2E5MkY4TGNqcDlMTS1lOHhBek1pZE1tQUZmdDN4R0w0UjR2UU45QmxMTjhmTXpLYk5SaDBVLU96ZGRkcUhmOXRrRVBwZGdqOGcwZEQ0?oc=5",
+   "published": "2026-11-30T22:21:35Z",
+   "category": "trade"
+  },
+  {
+   "title": "February's Steam Next Fest is canceled as Valve is swamped by AI slop",
+   "source": "ars",
+   "link": "https://arstechnica.com/gaming/2026/11/valve-cancels-its-next-steam-next-fest-amid-a-glut-of-ai-aided-demos",
+   "published": "2026-11-30T22:19:21Z",
+   "category": "tech"
+  },
+  {
+   "title": "Editorial: From NVIDIA to new tariffs, Trump’s executive overreach defies free-market principles - Orange County Register",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNcHZUbk9HeFVjdDc2T2FldTRTVF9aX1l0QlRzeWVIQ0JGNHlSdHUyMy04MTI4TkpCaGNTUWFjY0x3ajdLM3l5QUxiSFk3VWVfQWl2MGgzWDROeHdKRmVIVkFkMi1LQk01czM4dXNHY0VObVFYODc3YVU1bDFWQUtRVGZhN2NVYUQ2VWx5QjZWeUlZaGI0aFhuMGxOYVB3bVE3MUxRM1pZeTBmNzRXZV9UakJvZlJHUFN6TzBxcWl3eWpSWndrX003QjAxVmc?oc=5",
+   "published": "2026-11-30T22:17:38Z",
+   "category": "trade"
+  },
+  {
+   "title": "China’s new export rules may block US access to robotics hardware",
+   "source": "ars",
+   "link": "https://arstechnica.com/gadgets/2026/11/chinas-new-export-rules-may-block-us-access-to-robotics-hardware",
+   "published": "2026-11-30T22:07:30Z",
+   "category": "tech"
+  },
+  {
+   "title": "US blasts China's business regulations while preparing new tariffs - Howl.Link",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE9PX2t0ZlMtUlRhQ1hYc3pnNFp3a0p5R3FfczNNcFVnSVp3VEszelBxWXIzcUNrdGhmWEdv?oc=5",
+   "published": "2026-11-30T21:42:34Z",
+   "category": "trade"
+  },
+  {
+   "title": "POLITICO Health Care Summit: Live updates",
+   "source": "politico-eu",
+   "link": "https://www.politico.eu/article/health-summit-live-updates",
+   "published": "2026-11-30T17:08:55Z",
+   "category": "policy"
+  },
+  {
+   "title": "US to impose new tariffs of up to 20% on China and others, raising ag concerns - Farmers' Advance",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPWnlMNnhwdEtZdHpmZUw2bkFHWTc3X3hfd3ZQYURTWWZfZjJ2dzFvbnduSDd2dXZQbkUwWHpxc3N5WU5lRG4zRUlaRVRrR2RMdzRrNnJRck9SNXFIRVhNR2dDbXdTQUlaWGk4MHFmVEdsaTk0bjVmUXN4cndOOGM5S0FpYXdsMmRic2dWS3lrLTVfdEdZeDNVWnYySWRDdms5SUdkN0FveFlUeFp0bGo1Wmk1YUhrZjdhbEdobVhrS2xuUkNhNnVGUmY1cFprUU1ta215U3JUdDVOQQ?oc=5",
+   "published": "2026-11-30T21:32:00Z",
+   "category": "trade"
+  },
+  {
+   "title": "Apple launches its first (RED) products in three years",
+   "source": "ars",
+   "link": "https://arstechnica.com/gadgets/2026/11/apple-launches-its-first-red-products-in-three-years",
+   "published": "2026-11-30T21:27:12Z",
+   "category": "tech"
+  },
+  {
+   "title": "Secretary Rubio’s Travel to Belgium",
+   "source": "state-gov",
+   "link": "https://www.state.gov/releases/office-of-the-spokesman/2026/11/secretary-rubios-travel-to-belgium",
+   "published": "2026-11-30T13:12:44Z",
+   "category": "policy"
+  },
+  {
+   "title": "Lisnard prend l’ascendant sur Philippe",
+   "source": "politico-eu",
+   "link": "https://www.politico.eu/podcast/playbook-paris-podcast/lisnard-prend-lascendant-sur-philippe",
+   "published": "2026-11-30T16:46:27Z",
+   "category": "policy"
+  },
+  {
+   "title": "Here’s what you need to know about AI’s potential threat to encryption",
+   "source": "mit-tr",
+   "link": "https://www.technologyreview.com/2026/11/30/1150115/explain-ai-potential-threat-encryption",
+   "published": "2026-11-30T16:40:30Z",
+   "category": "tech"
+  },
+  {
+   "title": "No consumer cost estimate as Trump proposes tariffs up to 35% - The Center Square",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNcGM5cWNFQkY3MnRIVVFtOGJUQkN3WFFjMFphRHZSajlkR19BNVVUUWNjMzUzWV9mWHFzT3lyamtRZFpIbUVxdVl0Ui01TGZLdDRXUWFfenh0aUhIOHJyU2RDdGlubDJCLUFDLVZmQU9DdHRSbDMwVGF5VW5RUWxqWk04S0pIQXVYNTBZcWNZMHZjbW1C0gGaAUFVX3lxTE1QY21DODdqeGxZLXhIa1k2SzFLWXRFbVc3MHEzRXJCdEJyNE9hTTRWaEVEM0tOMGdRVm1KSHVOZkw1MmFuZ29jZHJBTFlRNURUV1JqM3ltR0VZWmd6QTYzWWR4VzJ3bWJFQ1huM1h6VUpHSTU3alBFMFF4amtRb0lMNmNZREhDX3FReFJtTEFPZnQ5U3U4SHZXYVE?oc=5",
+   "published": "2026-11-30T21:08:00Z",
+   "category": "trade"
+  },
+  {
+   "title": "EU countries rally behind Dutch in opposing US chip export bill",
+   "source": "politico-eu",
+   "link": "https://www.politico.eu/article/eu-countries-rally-behind-dutch-in-opposing-us-chip-export-bill",
+   "published": "2026-11-30T16:37:18Z",
+   "category": "policy"
+  },
+  {
+   "title": "Gov't, industry to discuss U.S. tariffs targeting excess capacity - Yonhap News Agency",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9lYmc1WVhpODFQUklRcEtQYXZFWUNWM0J0UUhoRVNFZ2NuYXAwQ3ZRQXY4bVVIVFQ2bEVUMEdvOXltNVVSaWpISDgydnRCazQ4WEdORG9Mell6QQ?oc=5",
+   "published": "2026-11-30T21:00:01Z",
+   "category": "trade"
+  }
+ ]
+}
