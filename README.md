@@ -70,7 +70,7 @@ python3 -m unittest discover -s tests
 | `watch.py` | 触发条件：关键词组、排除词、LLM 复核、推送去重 |
 | `score.py` · `review.py` | 结构分与 Brier 校准 |
 | `render.py` | 离线可读的静态站，单文件 CSS，无外链 |
-| `llm.py` | 网关客户端：预算翻倍重试，失败换模型 |
+| `llm.py` | 网关客户端：预算翻倍重试，失败换模型；本机网关挂了可回退备用 OpenAI 兼容端点 |
 
 </details>
 
@@ -103,6 +103,9 @@ python3 -m unittest discover -s tests
 |---|---|
 | `GEOINTEL_WATCH_LLM_VERIFY=1` | 开启告警 LLM 语义复核（同 `--llm-verify`），默认关闭 |
 | `GEOINTEL_ALERT_WEBHOOK` | 飞书机器人；只推新激活的触发器，失败下轮重试 |
+| `GEOINTEL_LLM_BASE_URL` | 备用 OpenAI 兼容端点（如 `https://api.deepseek.com/v1`）；主网关失败时自动回退 |
+| `GEOINTEL_LLM_API_KEY` | 备用端点的 key；不设则不带 Authorization |
+| `GEOINTEL_LLM_MODEL` | 备用端点的模型名（如 `deepseek-chat`）；与上两项都设才启用回退，三者都不设行为与旧版一致 |
 
 | timer | 周期 | |
 |---|---|---|
