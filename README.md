@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://greatbeing.github.io/geointel/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png"><img src=".github/assets/banner-light.png" alt="geointel — 全球情报 · 决策备忘录 · 预测复盘" width="100%"></picture></a>
+  <a href="https://greatbeing.github.io/geointel/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png"><img src=".github/assets/banner-light.png" alt="geointel — 主权外贷 · 判断账本 · 90 天复盘" width="100%"></picture></a>
 </p>
 
 <p align="center">
@@ -136,6 +136,6 @@ export GEOINTEL_LLM_API_KEY="<your-deepseek-api-key>"   # 去 DeepSeek 平台申
 
 <br>
 
-<p align="center"><b>先读世界，再下判断，到期认账。</b></p>
+<p align="center"><b>判断留痕，到期对账。</b><br><sub>先读世界，再下判断。</sub></p>
 
 <p align="center"><sub>横幅中的概率与分数为示意。真实记录见 <a href="https://greatbeing.github.io/geointel/track-record.html">预测战绩</a>。</sub></p>
