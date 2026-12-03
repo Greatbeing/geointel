@@ -42,7 +42,8 @@ WORDMARK = (
     '<rect x="379.00" y="-142.00" width="18.0" height="18.0"/></g></svg>'
 )
 
-SLOGAN = "先读世界，再下判断，到期认账。"
+SLOGAN = "判断留痕，到期对账。"
+SLOGAN_SUB = "先读世界，再下判断。"
 
 CSS = """
 :root{
@@ -99,7 +100,7 @@ h1.dateline.q{font-size:clamp(24px,3.6vw,31px); line-height:1.5}
 .tagline{
   font-family:var(--serif); font-size:14.5px; letter-spacing:.22em;
   color:var(--ink-2); margin:16px 0 0; text-indent:0;
-}
+}.tagline-sub{font-size:.86em;letter-spacing:.16em;opacity:.72;margin-top:.35em}
 .masthead{border-bottom:1.5px solid var(--ink); padding-bottom:26px; margin-bottom:4px}
 
 .body{padding-top:30px}
@@ -564,7 +565,11 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False):
     if under:
         under_html = '<p class="under">%s</p>' % "".join(
             "<span>%s</span>" % html.escape(str(u)) for u in under)
-    tagline_html = '<p class="tagline">%s</p>' % html.escape(SLOGAN) if tagline else ""
+    tagline_html = ""
+    if tagline:
+        tagline_html = '<p class="tagline">%s</p>' % html.escape(SLOGAN)
+        if SLOGAN_SUB:
+            tagline_html += '<p class="tagline tagline-sub">%s</p>' % html.escape(SLOGAN_SUB)
 
     return (
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
