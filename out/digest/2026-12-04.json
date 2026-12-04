@@ -1,0 +1,496 @@
+{
+ "date": "2026-12-04",
+ "generated_at": "2026-12-04T00:23:10Z",
+ "items": [
+  {
+   "title": "And the Oscar goes to: YouTube. For a lot less than Disney used to pay",
+   "source": "ft",
+   "link": "https://www.ft.com/content/df8c250a-769e-49da-8363-a0224258cfb8?syn-25a6b1a6=1",
+   "published": "2026-12-03T21:38:21Z",
+   "category": "finance"
+  },
+  {
+   "title": "Trump nominee to oversee Radio Free Europe omitted from Senate list",
+   "source": "ft",
+   "link": "https://www.ft.com/content/c43f9b9c-c27f-459c-87db-a5f30fafec4a?syn-25a6b1a6=1",
+   "published": "2026-12-03T20:28:19Z",
+   "category": "finance"
+  },
+  {
+   "title": "Ecuador: Sixth Review Under the Extended Arrangement Under the Extended Fund Facility, Request for Modification of Performance Criteria, Financing Assurances Review, and Request for an Arrangement Under the Resilience and Sustainability Facility-Pre - International Monetary Fund | IMF",
+   "source": "gn-wb-imf",
+   "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxPTEdjQzZncjNwbHNyZk42M2JQUl9vWklKVTYwYV9iUTh1elFpeEhYRTMtd2RSbUFURDhMenVDNDhmNVBmb0RYZEJXNGp4VUVFdDZZUF9oNGJvWFpIYW9NaVpBOTU4SlRXdFZhZk1JYlVXTnJ1RGlxT0o3Y1pmaXVfZTZ4bjZQTlZiX3ptTTJaaFR1ZnhDT0JRTU15OGJ3RXZURldFdUJpYUpJSDRibmxZTVdMRk55RDRwZ25ka080WXJQQWw1ZzZraThobDdTUGNUbGlTcDRRa2x5QlFPM3RmUmpR?oc=5",
+   "published": "2026-12-03T17:04:12Z",
+   "category": "ifi"
+  },
+  {
+   "title": "OpenAI and Anthropic disclosures triggered US encryption warning",
+   "source": "ft",
+   "link": "https://www.ft.com/content/319cf763-44ce-4597-bfd6-518d73038f39?syn-25a6b1a6=1",
+   "published": "2026-12-03T20:07:32Z",
+   "category": "finance"
+  },
+  {
+   "title": "Jefferies' Japan venture targets $620mn in revenue: SMBC Nikko head",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/markets/equities/jefferies-japan-venture-targets-620mn-in-revenue-smbc-nikko-head",
+   "published": "2026-12-03T23:54:52Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan eyes higher bar for shareholder proposals as corporate burden grows",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/spotlight/esg/japan-eyes-higher-bar-for-shareholder-proposals-as-corporate-burden-grows",
+   "published": "2026-12-03T23:54:52Z",
+   "category": "world"
+  },
+  {
+   "title": "China's warm welcome of Kim Jong Un masks power plays over Russia",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/spotlight/comment/china-s-warm-welcome-of-kim-jong-un-masks-power-plays-over-russia",
+   "published": "2026-12-03T23:54:52Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan hotel rates reach new high as visitors explore country",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/travel-leisure/japan-hotel-rates-reach-new-high-as-visitors-explore-country",
+   "published": "2026-12-03T23:54:52Z",
+   "category": "world"
+  },
+  {
+   "title": "Huang hammered by Senators over AI chip smuggling and national security",
+   "source": "ft",
+   "link": "https://www.ft.com/content/e0407c02-32b8-4974-9b20-6172fe6587a3?syn-25a6b1a6=1",
+   "published": "2026-12-03T19:51:59Z",
+   "category": "finance"
+  },
+  {
+   "title": "ICBC Completes Issuance of 50 Billion Yuan Tier 2 Capital Bonds - marketscreener.com",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPRGFoUUNsX1JKXzlxNkVpb2VFMGRiR2NoY2kwUjFUZ3BaZHhpWng1NnZ0b3BNNjRfZG94N0FNc0I3V2pxVUxRT1k2TUpHdEc4ekNEZ0hpVUVxV3otRGtCZi1wU0Y4V3UzOE5UbENoZlh6bjlWUEdwV2hTNmFZVWpyVDMwd0JyVXFLamRuSU52ak5BUXRYbHhDRlA4SzF5ZlU0dGlQSElQVVVGN2w4UWNrWUloZEVLcUU?oc=5",
+   "published": "2026-12-03T23:48:13Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Bloomberg: Ukraine close to reaching $1.7 billion loan agreement with IMF - Apa.az",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNd0pHRE56ak1TR0Z4eTFZdWJISXhYRzZUV3NRdWZ1cWZwb2w1UjgyQUQ3ejFQbU5PZVc3Z0ZWc3NLd3ZsTUxIaS1TaHlVWl9QOW5QdmY3ZTV2OTg2SGVkaklaOWpYSUlMTmx5VVpXd2RkdFZyZU5vakZ6NmtvOHM1Ynl1bWJLU1REZzFnaWZBVXEzanBoQnhORFdkeUtqTlVJNjdJSg?oc=5",
+   "published": "2026-12-03T23:14:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "RAW: U-S NOT INVITING IMF, WORLD BANK TO FL G20 - Local 3 News",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNYnRFNXRyZVk4LVZyTzVndzl5dzRxWk5mNGpMZnA4ckpxN1B0eTVPMjJ1VUNpRFJfS3EwLUpjNWFyU3VKMWxBZlE5cm44bWpNa2FBQlNGeEJUT1JhRU1GN2RSN21TeUtUeUI4Z1BlX2hEQUJrZlNCZktER0NMVzFnX2Z4amlKTUNKb2lkbHhORkIyUVJ5cVNHOV9fZG9fWjY5dG1QWElGMVFDTS1WeXZveXhCcmJLVHB0OEdYc29mSHdTbC15T2pVSnN6RVJuR0M2UjFmZA?oc=5",
+   "published": "2026-12-03T23:03:36Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Venezuela will be participating in IMF Article IV obligations by mid-2027-official - www.marketscreener.com",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNUGlFZjRJNzBvTExhcXhfUzhxcWNSaE04aTVnY0ZOeExuX21HUkJnLUt4blF4ek93TzBSSE1tbFVUcXhQMy15S01aZ2R1aFRQRElkTEZWdldsQU0zN2xIUDVMbGR1eFFqX3ZwSlpidV82aGl2eEd5ZW5DcHVIYmZKbmR3LWxPOF9CeUZlSExNS2pZdEpMelNPR3Z4TWhTWkprUEdQUEFMNFg3eFJfczRjeW5jcmdXRkExMDMwSm5tVTlMaXM3VEcyZjVpOGNGdGs0?oc=5",
+   "published": "2026-12-03T23:03:27Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Indonesia’s fiscal credibility can’t afford to hinge on one minister",
+   "source": "lowy",
+   "link": "https://www.lowyinstitute.org/the-interpreter/indonesia-s-fiscal-credibility-can-t-afford-to-hinge-on-one-minister",
+   "published": "2026-12-03T23:00:00Z",
+   "category": "policy"
+  },
+  {
+   "title": "VENEZUELA CENTRAL BANK HEAD SAYS COUNTRY WILL BE PARTICIPATING IN IMF ARTICLE IV OBLIGATIONS BY MID-2027 - CGTN",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9yellLSXQ4QjgtdDdoWFQ1YVMzaDFidF8zXzlBd3VYeGVyekEtSGdLaXY1TWVLTk9qUXB0R1hmX2tJMTZCdF9PaWlRNlp1WGI3NWpuNkswS3ZGX2daZVlSanMxNTRIWmlDSDNXUUd3?oc=5",
+   "published": "2026-12-03T22:57:08Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Haiti faces eighth straight year of economic decline despite IMF reform progress - Jamaica Observer",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQZ2k2UGpzVXp0UWdqdEVFbFZwSktBYkxINDNlOEFLOExRaU5NRjNsUE92VG42SlhZTGRHT1pmNjZBMjlrTW9hU3NlczE4dHFHUlJ3YVJIbnQxNnlXbnRnNlRScXJKQXhiRnFZWWZEaWdHY2I4c3VCOVJ4Z2dhZTdRb2NmVGktSW5yYi0wZGJoTTdsc2VHWFNIaFRNRGVLVUlXamlraFFqSkxkNnA4cG5oX09NbGMzcElUT3F6VXN3?oc=5",
+   "published": "2026-12-03T22:52:30Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Syrian navy chief and military officers killed in Saudi Arabia",
+   "source": "ft",
+   "link": "https://www.ft.com/content/548b7671-c538-45f9-b4c2-95eddf118b21?syn-25a6b1a6=1",
+   "published": "2026-12-03T18:57:27Z",
+   "category": "finance"
+  },
+  {
+   "title": "‘Gold is a financial asset, not a monetary talisman’ for central bank reserves – IMF - Kitco",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQS0QxYmczU0ppLVJSWEUtVU9ab0hmMmxxRHRSRTlBNjBtSGNqNWxnR2dKSVZFRDdJMHJ5TDdrbEdmODNhQ0dyWXZldlZjZmhHMVA0NzZwcm1FeklMdVcyYkZVVjRqWG5iZkhNR2ptRG1RQTU1OUhSVmZHV0MzN2UxRTBUZzgxYjlTRFJISEFNQUJVa0dGQzdFeWpLSEprQ2JKenFHYTJMSGYxajRGSlpFS3NVdHo?oc=5",
+   "published": "2026-12-03T22:08:21Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Banks brace for multibillion-dollar bill to accelerate cyber security overhaul",
+   "source": "ft",
+   "link": "https://www.ft.com/content/be0d5e23-34eb-475b-aa24-fe9092d4145b?syn-25a6b1a6=1",
+   "published": "2026-12-03T18:08:36Z",
+   "category": "finance"
+  },
+  {
+   "title": "Jared Kushner sues book publisher over alleged billions in Gulf payments",
+   "source": "ft",
+   "link": "https://www.ft.com/content/29f19c4f-146f-4709-ab6e-8002a5ff04a9?syn-25a6b1a6=1",
+   "published": "2026-12-03T17:46:50Z",
+   "category": "finance"
+  },
+  {
+   "title": "8th Meeting of U.S.-EU Dialogue on China",
+   "source": "state-gov",
+   "link": "https://www.state.gov/releases/office-of-the-spokesman/2026/12/8th-meeting-of-u-s-eu-dialogue-on-china",
+   "published": "2026-12-03T21:29:50Z",
+   "category": "policy"
+  },
+  {
+   "title": "Cool Japan Fund should be shuttered after heavy losses, panel says",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/politics/cool-japan-fund-should-be-shuttered-after-heavy-losses-panel-says",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan, US finance chiefs affirm currency vigilance as yen weakens",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/markets/currencies/japan-us-finance-chiefs-affirm-currency-vigilance-as-yen-weakens",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan to support Fiji naval port design, expanding security aid's scope",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/politics/international-relations/japan-to-support-fiji-naval-port-design-expanding-security-aid-s-scope",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan seeks to double corporate bonds to $1.9tn in move beyond bank lending",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/markets/bonds/japan-seeks-to-double-corporate-bonds-to-1.9tn-in-move-beyond-bank-lending",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan pushes AI in state-backed construction to ease labor crunch",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/technology/artificial-intelligence/japan-pushes-ai-in-state-backed-construction-to-ease-labor-crunch",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "world"
+  },
+  {
+   "title": "China to invite gig workers to Communist Party congress as delegates",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/politics/china-to-invite-gig-workers-to-communist-party-congress-as-delegates",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "world"
+  },
+  {
+   "title": "Trump may have to go through Xi or Putin to reach Kim",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/opinion/trump-may-have-to-go-through-xi-or-putin-to-reach-kim",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "world"
+  },
+  {
+   "title": "Nvidia chips 'are being smuggled,' Jensen Huang tells Senate hearing",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/tech/semiconductors/nvidia-chips-are-being-smuggled-jensen-huang-tells-senate-hearing",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "world"
+  },
+  {
+   "title": "Renesas set to buy shuttered Sharp LCD plant to make chips for AI servers",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/business-deals/renesas-set-to-buy-shuttered-sharp-lcd-plant-to-make-chips-for-ai-servers",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan goes small on solar as rest of Asia goes big",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/spotlight/policy-asia/japan-goes-small-on-solar-as-rest-of-asia-goes-big",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "world"
+  },
+  {
+   "title": "Malawi’s fuel crisis: IMF approves $178m loan to finance emergency fuel imports - Modern Ghana",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5qelUzWHlqTldIU05NMm9DUFZ0RFIzYkxMcTVSS3FjQllidEMtNTNBNU1kU0w3RTgzRVRuZkx4ZHg5MDBWQ0VCU2t2S3ZJSzBNcHdsUUVWVkJxdkRXdFVyNFFna0tFb03SAVxBVV95cUxQSFlON0hBR3dDT0xaanBIWG82SmhwMGlsTmdXbnZYcTBndzc3b0JVSVp2SmFUSVlqRkdhSE5IVWpYeTBqbkVabU9UcnpGMzlaUUY5S09VeldsNlI2LQ?oc=5",
+   "published": "2026-12-03T21:00:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Ukraine nears $1.7 billion IMF funding tranche - The New Voice of Ukraine",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNTnc1a3dYZGhKZXVwR21vQm1oOGVha3pfck9sUmZSOFJIZjQ2bVk3N1IwNTc0UW4yYXJvS0VON2hJdHBxSDhLVkVoaXEzUnFMMnJHYVkwVGJoUkFHY1BFYXNCSlNoUHNYYTh5enN2UzdKMFVfRFJlamVYWlQwNXY1SXU4QW42Y0lLY29LYndJaDBrUdIBjgFBVV95cUxNX3NhVjhGTHY4WkNEYVowZXp3VUJUSUpwZXZ5cExCaGhiMjNDdHM2QnByQ0dJbG1OeWNZWmJNRGMya0F1Z2lBYWVDLVFxY1JNR3JZbC1wU2tMMEVxLXFUUktHYXdYUnhibkNGa3BONzJ4bzJpSnR2cy1tTVAwUDZ6dWkzZU5kRnBDWEtrRGdR?oc=5",
+   "published": "2026-12-03T20:10:26Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Researchers baffled by U.S. rollout of ultraprocessed food definition",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/researchers-baffled-u-s-rollout-ultraprocessed-food-definition",
+   "published": "2026-12-03T23:54:52Z",
+   "category": "science"
+  },
+  {
+   "title": "IMF forecasts Haiti’s economy will shrink for 8th straight year - nationwideradiojm.com",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNaklhdElEV1p6cWU1NWlfY0pKeHk3NE13SlhIbkNlRElBdXlnQ3ZvaTdVUkFHZFZtX3hIYlFkUnhrbGgyQXRFcWdtRmpxdzZyX0ZwU2NENDA5ZHhpbTVaWG1feWVUcDFnVFkxc1NoSkU1UnhwcG85ZFUtSkVsU1J6ekVfMmZHQ2lmYVpoam5Femk5bTFyM0JYYQ?oc=5",
+   "published": "2026-12-03T19:32:37Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Ukraine may receive 1.7 billion dollars from the IMF in December - Прямий",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOMWhFZkNFeFFFOGl6SWxSWW1ENmxVbzFXU0NuLVhfM0thWTlMcC1IeW50blgtYjB4RWVwMXhGUVRpbUxfd2JYRXpMNUNMQlg0dkZjWDctcWdweWZjc29QNUVtZkFkQjlYX0xsY2IwU1ZDX0sxVDJEZklmSTJUTUtxYk5PYk1TYzZvT2p4RUdYNA?oc=5",
+   "published": "2026-12-03T18:59:35Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Chinese Yuan: Resilience defies yield gap - Societe Generale - FXStreet",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQMjBuV0tPQl9RZWxaYWRabTktaXVhYVF5WmpiVGN0MzFzTU9Cay1iTWRQTzhUSmpwQkRJb1R4UldKS1J5TEloUlVQWEpySFBSMnBoMHBUbkpvNHBhR2MxUVJBTU45Yy1FQjM5YXFRdUozcnpDa1lERXJrN29seG1WTmhuM1pyR203VVRzYmRpcTVzRjRuWl9WWnpxbzNia1RuT2c?oc=5",
+   "published": "2026-12-03T18:52:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "IMF also cuts PH growth estimates as economy loses steam - Inquirer.net",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQcXVtUURRdUlfdDBtRElnVWhRd3NJVUxxTExlRHR6YXZZeF9FeTBjV3hHLXFUclVTN2pDVkxkV3hYVFNYM1Y1dC1sbFN6TkgwaDRGZkwySW9lRUhTaUl6WmVvcGo4R2dRWXJwdFhMazFfOE5UQnJTdzAtdEIyaTd5YTdLVmFkNlhyVGxNcUdNcE9ua25CaGp2dNIBngFBVV95cUxQY2FIZ3hkXzBVVFdXdVNiWU8wSmdBWmdDMnlNSU0zRzhlOXhUUWNUSmVMWTBDRGNDX3d2M19ET1BuWE9FcFpJTWhDdEhCLTNpeUU3TmVTQk1NdEFMR3dsODZFTWZiMXFKdlpRY2FZNm5mTHI3bG1zMUxZZ3lqS09CY2ZoSmxSQ2M4Y1JQYVcwbmNyQWdZaV9JLVpxYkxlUQ?oc=5",
+   "published": "2026-12-03T18:28:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "IMF, World Bank, UN and others not invited to G20 summit - The National",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQeVhENEJ3OWo2bV8tVW9VRmFqTnVIbXZkeXM2aE1CUExXVzV5MjJNandVR3RZUHV6Rk80aG9IRjJnbFRnc29MRjR4VEt5WjJfUTJLNEx1MlFEYzhZazFQYmpMN2lza1NqQ2ZSWGlZZHNDczg1MDZpakJVM3BiRzF1TkhxbHkwTlFFbklqQjNvdXFnSWU2SDZoMERVNjg3ZVQ2TFpBRUhORGVwZw?oc=5",
+   "published": "2026-12-03T18:05:49Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "IIFCL secures $200 million AIIB financing for climate projects - climate.economictimes.indiatimes.com",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxOLWk0alVIWHpDLTc0VnZERW9pdWM5dzJIOGl2UTJYdDBsbkxEX3g4Y2xxOXBoWEJlUnAyWjlBY1VudTNSSWoxUDgxcERtQXQyLVVOY1Y2VVRFNGhhYzJBOUNyM3JaTTQ2QjBPWk9EbFNJRi1ZbDJfTG9yWk1mbEw0eE5Bd3BWdVZpSjNqakRSZVZjTWVIUjl5Tl9iT18tbW13SnRmc1loNE94cWlfVXczajloVXZvbVpEVW8xdXFlNDRiY280WFBRb0hjOUZLQlhzclpWZ3libFk?oc=5",
+   "published": "2026-12-03T13:54:53Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Cephalopods grow big brains in a totally unexpected way",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/cephalopods-grow-big-brains-totally-unexpected-way",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "science"
+  },
+  {
+   "title": "Quantum computers made of superconducting qubits reach milestone",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/quantum-computers-made-superconducting-qubits-reach-milestone",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "science"
+  },
+  {
+   "title": "NIH wants to require grantees to post their papers as preprints",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/nih-wants-require-grantees-post-their-papers-preprints",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "science"
+  },
+  {
+   "title": "‘Paralyzing’: How Trump brought chaos and uncertainty to a top research school",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/paralyzing-how-trump-brought-chaos-and-uncertainty-top-research-school",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "science"
+  },
+  {
+   "title": "More than 20,000 academic journals boast dubious ‘impact factors’",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/more-20-000-academic-journals-boast-fake-impact-factors",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "science"
+  },
+  {
+   "title": "Ancient islanders ferried wallabies across the open sea",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/ancient-islanders-ferried-wallabies-across-open-sea",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "science"
+  },
+  {
+   "title": "Natural gas generation set summer record as renewables gained market share",
+   "source": "eia",
+   "link": "https://www.eia.gov/todayinenergy/detail.php?id=68564",
+   "published": "2026-12-03T21:08:04Z",
+   "category": "finance"
+  },
+  {
+   "title": "French government bonds rally on Lisnard polling surge",
+   "source": "ft",
+   "link": "https://www.ft.com/content/049e215d-8e78-48dd-80e4-b99c46525a50?syn-25a6b1a6=1",
+   "published": "2026-12-03T13:39:51Z",
+   "category": "finance"
+  },
+  {
+   "title": "Fake call between Macron and Burnham feeds Putin’s propaganda pantomime",
+   "source": "politico-eu",
+   "link": "https://www.politico.eu/article/fake-call-between-emmanuel-macron-andy-burnham-feeds-putin-propaganda-machine",
+   "published": "2026-12-03T21:03:59Z",
+   "category": "policy"
+  },
+  {
+   "title": "CBDT Declares Notification Introducing Rule 288A and Form No. 180A for New Development Bank as Null and Void - A2Z Taxcorp LLP",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOOUNNaHFWa1lnSzVRcnlrcV9NVDhEVjZ2c1V1T09UR0VlamlRZ041X2xGMkxYX04yZVphNnk4WGstdmlneGNEVHZDbzd3MENpV0JRWlRMOEpoeVdyQ1VYZUJtZXRFZ1ZOeEh2b0ZfcW9UdDZQdk5fVDVoMG9LU2l6T0dmRi1mTGxqLVBOZjFoYk4wVnBGQ3lWQ2JKTXd0c2VfalF4MndfN2hiby1NYTBjT1JLUGl4RXRZY3htZ09wX1pRbXEwVW0ySHhJUQ?oc=5",
+   "published": "2026-12-03T13:36:08Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Bitcoin tumbles as NSA warning sparks crypto security fears",
+   "source": "ft",
+   "link": "https://www.ft.com/content/7a7b7097-f413-4f35-9a29-b0aaf9d6e015?syn-25a6b1a6=1",
+   "published": "2026-12-03T13:05:53Z",
+   "category": "finance"
+  },
+  {
+   "title": "Fiji’s El Niño drought exposes the limits of its climate resilience plans",
+   "source": "lowy",
+   "link": "https://www.lowyinstitute.org/the-interpreter/fiji-s-el-nino-drought-exposes-the-limits-of-its-climate-resilience-plans",
+   "published": "2026-12-03T16:00:00Z",
+   "category": "policy"
+  },
+  {
+   "title": "Watchdog will pass judgment on UK grid in January after energy boss quits",
+   "source": "politico-eu",
+   "link": "https://www.politico.eu/article/watchdog-will-pass-judgment-on-uk-grid-in-january-after-energy-boss-quits",
+   "published": "2026-12-03T19:56:19Z",
+   "category": "policy"
+  },
+  {
+   "title": "Nvidia’s Jensen Huang to be grilled by US lawmakers",
+   "source": "ft",
+   "link": "https://www.ft.com/content/39746b8b-96cf-46d9-8df5-23f3581522ce?syn-25a6b1a6=1",
+   "published": "2026-12-03T12:37:19Z",
+   "category": "finance"
+  },
+  {
+   "title": "EU conservatives to formalize break with center left on migration",
+   "source": "politico-eu",
+   "link": "https://www.politico.eu/article/eu-conservatives-break-socialists-epp-sd",
+   "published": "2026-12-03T19:26:34Z",
+   "category": "policy"
+  },
+  {
+   "title": "Russia hits Kyiv shopping centre",
+   "source": "ft",
+   "link": "https://www.ft.com/content/61b954f1-fa46-4799-b941-664284e127de",
+   "published": "2026-12-03T12:13:03Z",
+   "category": "finance"
+  },
+  {
+   "title": "The AI dilemma: should I speed or should I slow?",
+   "source": "ft",
+   "link": "https://www.ft.com/content/5446ea55-b028-4ce4-b1c6-67fc35aa2b1c?syn-25a6b1a6=1",
+   "published": "2026-12-03T12:10:27Z",
+   "category": "finance"
+  },
+  {
+   "title": "ICE detains Russian state journalist",
+   "source": "ft",
+   "link": "https://www.ft.com/content/ee1c1f98-5787-4521-be87-24f9bee82222?syn-25a6b1a6=1",
+   "published": "2026-12-03T12:06:19Z",
+   "category": "finance"
+  },
+  {
+   "title": "Lawsuit seeks refunds over expired global tariffs - The San Joaquin Valley Sun",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1KVHdET3M2ME05bGhxZUthdXU5UVBnSWo2WGNWRWxkc3FuUEhEeEUwWk1lSzYwMVN6VG0yWUV1UEJZZXpjQ1ZvZmFwRXdsOGRucEgwWks2UWZlMkh5M3BLcWtHdUZZS29sMmNQNFhUN0dUc2JJM3VRZS1ZQ0xVZw?oc=5",
+   "published": "2026-12-03T23:52:05Z",
+   "category": "trade"
+  },
+  {
+   "title": "Scott Wiener says elected officials, not corporations, should decide AI rules - Crypto Briefing",
+   "source": "gn-ai-reg",
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5UcjI4OWx2LU9UMG5pN184Yzg0WFBvVS1iZmJEU3NBN3QzWkswOXBOX1M1ajl3RjdIRFA4cmVQV3V1T0xvbDdSZ0VIZm96MWk2SXplOVVFandNTmlzZHd6bkpEd2t2LUN2V0xYSkFMRmFnTTBEVXBTZ3BrQjg?oc=5",
+   "published": "2026-12-03T23:40:52Z",
+   "category": "policy"
+  },
+  {
+   "title": "Inaugural UAS Specialist Class Graduates",
+   "source": "defense-gov",
+   "link": "https://www.war.gov/News/News-Stories/Article/Article/4668139/inaugural-uas-specialist-class-graduates",
+   "published": "2026-12-03T18:48:03Z",
+   "category": "security"
+  },
+  {
+   "title": "UN chief warns Middle East shipping disruptions could lead to new conflicts - www.thenationalnews.com",
+   "source": "gn-mideast",
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9KZVRqY3hkTU5XMHM3Y2ZGX3hXanVObFVQcjYwc2s4eHhHcVpvSWV0cEJ4d2treEFGOWE5TzZLMGlhQ0ZFOEptWmZNd2JTWFZyYVlBWkozU3hTbkprTDNfRzNPSWh2dkt5aXJQQVg1SzhJRmVCdkwtNnM5Mmo?oc=5",
+   "published": "2026-12-03T23:15:54Z",
+   "category": "security"
+  },
+  {
+   "title": "Vers une trumpisation de la campagne ?",
+   "source": "politico-eu",
+   "link": "https://www.politico.eu/podcast/playbook-paris-podcast/vers-une-trumpisation-de-la-campagne",
+   "published": "2026-12-03T18:20:11Z",
+   "category": "policy"
+  },
+  {
+   "title": "Upgrading encryption is Y2K without a deadline – but even more painful - The Register",
+   "source": "gn-ai-reg",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxNWFZuNzU4eGFfMExQekt2ZzRJbkZtOUxkMFU4WVUxX3d6VDFrN3BRUC1MTmsta29tRXUwbnlPMnpJU1ZFNnpZbmdtdlFEdk9rQUkyTjlaVWRad0lkNU5JbXZKd2hHX2FxSWpWa2N6MlFZYkg0OElzQjZjQlM2OTdXeFRtbzNyU29PckhWMXNMbWp0TmlJN01hYkFzSWd4Y24zdnNwbmdkZUtiTnRidUtnSk9pMDVSRF81YVBDcEpMREZ0N00?oc=5",
+   "published": "2026-12-03T22:51:23Z",
+   "category": "policy"
+  },
+  {
+   "title": "The NSA's six steps to prepare for post-quantum cryptography",
+   "source": "ars",
+   "link": "https://arstechnica.com/gadgets/2026/12/the-nsas-six-steps-to-prepare-for-post-quantum-cryptography",
+   "published": "2026-12-03T22:46:16Z",
+   "category": "tech"
+  },
+  {
+   "title": "Proposed Section 301 Tariffs On 14 Economies: Assessing Potential Import Costs - Legal 500",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPbUpLbFhHd2lYb09LR0NVWDY4aFA2OFpkb0EyWDE3cEhQSGIxYmllQ2o3dUg5Q2xsX2syREpqWlVwdnptNUxEQ21iTi0zbEhJdjdiMWpxV0lZQXhzRjlpVTlNTXd3Q3NhRFBkM3JtckxLSk9QcHRadjBxMzNkdkFScS1QNWlVSTkyd3o0SzlFUTlJSEt2b0p1cmlKb2EyTDJvRU16X2g4YVIwRC04dEZlcjVUdXUzVFI2MWY4dENfNTFpSEhoOWdZT0IxdGlUZGZHRmM5bm5pallYM2ZlaEV4Mg?oc=5",
+   "published": "2026-12-03T22:40:00Z",
+   "category": "trade"
+  },
+  {
+   "title": "Fabrication Flight Keeps 62nd Airlift Wing Mission Ready",
+   "source": "defense-gov",
+   "link": "https://www.war.gov/News/News-Stories/Article/Article/4668075/fabrication-flight-keeps-62nd-airlift-wing-mission-ready",
+   "published": "2026-12-03T17:59:33Z",
+   "category": "security"
+  },
+  {
+   "title": "Carney says auto industry's biggest issue is Trump's tariffs, not the industrial carbon price - CBC",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFAycTJKQ0h4eVNrY0FTT01SSnZaZExjNk45UmJpTE9qVW9SUmtmZnRhaHdLVVprU0tMcFpmb1ZUZkh1THE5NWR2d0JIZjBGN3R0Y0pzZlFmdE1TZw?oc=5",
+   "published": "2026-12-03T22:28:27Z",
+   "category": "trade"
+  },
+  {
+   "title": "Man dies after eating cheesesteak, deepening mystery of tick-linked allergy",
+   "source": "ars",
+   "link": "https://arstechnica.com/health/2026/12/killed-by-a-cheesesteak-man-dies-from-mysterious-tick-linked-allergy",
+   "published": "2026-12-03T22:27:30Z",
+   "category": "tech"
+  },
+  {
+   "title": "US tariffs, AI prompt Toyota to start 2027 labor talks early - Qazinform",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxONHUwdXM5ZnpjQ1BXQnRvVnotMzVobF95d1Q5WVJ2OVRlN3NIUWhEWENCMVJJczdlYXBURHFmMWZEanNQc2R2a1FVemZTZktoOVROMUw3TGliaUhaQlB5YmJGeUp4YlhFWXdJVS0wSlFIWTEwcGRSN2FKd0JhczJ1Q0ZCZW1RWUltSTdPWHhCMGo5Uk1qZEIyWNIBmAFBVV95cUxOS18wc05tTEp5bVJqRWhJUUVkWVdWdjlqRk5URUV6SmZSeGJOdUV5Z2VXcXpkMEdCMUdCRFFTMl85RUUyWWgwdVVyY2xjYVFEcTl0QWVzQlZoYWVfRnh1djV5VV81RVhtZDhZVmFwU1RYa0d3eUQwUDNxTmF0ZVVicm5YMFQ1ckN3blg1RzBYOFlubHNNR3gtMg?oc=5",
+   "published": "2026-12-03T22:27:07Z",
+   "category": "trade"
+  }
+ ]
+}
