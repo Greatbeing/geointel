@@ -123,6 +123,21 @@ class DraftTest(Base):
                      decisions_dir=self.dec, search=lambda q, limit, days: [], chat=None)
         self.assertIn(self.stem, [r["memo"] for r in res])
 
+    def test_rehearsal_marked_in_draft_and_result(self):
+        ok = lambda *a, **k: '{"occurred":"升级","confidence":"high","reason":"r","evidence":[1]}'
+        res = rd.run(today=date(2026, 11, 10), ahead=15, out_dir=self.out, scores_path=self.scores,
+                     decisions_dir=self.dec, search=lambda q, limit, days: ITEMS, chat=ok)
+        row = next(r for r in res if r["memo"] == self.stem)
+        self.assertFalse(row["due"])
+        with open(row["path"], encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("提前演练", text)
+        due_res = rd.run(today=date(2026, 11, 24), out_dir=self.out, scores_path=self.scores,
+                         decisions_dir=self.dec, search=lambda q, limit, days: ITEMS, chat=ok,
+                         force=True)
+        row2 = next(r for r in due_res if r["memo"] == self.stem)
+        self.assertTrue(row2["due"])
+
 
 if __name__ == "__main__":
     unittest.main()

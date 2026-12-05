@@ -107,27 +107,29 @@ def calibration_stats(rows):
     struct = [r["structural"]["score"] for r in scored
               if isinstance(r.get("structural"), dict)
               and isinstance(r["structural"].get("score"), (int, float))]
+    formal = [r for r in reviewed if not (r.get("outcome") or {}).get("early")]
     stats = {
         "n_total": len(rows),
         "n_scored": len(scored),
-        "n_reviewed": len(reviewed),
+        "n_reviewed": len(formal),
+        "n_early": len(reviewed) - len(formal),
         "mean_structural": round(sum(struct) / len(struct), 1) if struct else None,
         "mean_brier": None,
         "mean_calibration": None,
         "top_hit_rate": None,
         "coverage_failures": 0,
     }
-    if reviewed:
-        briers = [r["outcome"]["brier"] for r in reviewed
+    if formal:
+        briers = [r["outcome"]["brier"] for r in formal
                   if r["outcome"].get("brier") is not None]
-        calibs = [r["outcome"]["calibration"] for r in reviewed
+        calibs = [r["outcome"]["calibration"] for r in formal
                   if r["outcome"].get("calibration") is not None]
-        hits = [r for r in reviewed if r["outcome"].get("top_hit")]
+        hits = [r for r in formal if r["outcome"].get("top_hit")]
         stats["mean_brier"] = round(sum(briers) / len(briers), 4) if briers else None
         stats["mean_calibration"] = round(sum(calibs) / len(calibs), 1) if calibs else None
-        stats["top_hit_rate"] = round(100.0 * len(hits) / len(reviewed), 1)
+        stats["top_hit_rate"] = round(100.0 * len(hits) / len(formal), 1)
         stats["coverage_failures"] = sum(
-            1 for r in reviewed if r["outcome"].get("coverage_failure"))
+            1 for r in formal if r["outcome"].get("coverage_failure"))
     return stats
 
 
@@ -165,14 +167,25 @@ def calibration_buckets(rows, decisions_dir=DECISIONS, edges=(0, 20, 40, 60, 80,
 
 def review_memo(memo_path, occurred, scores_path=SCORES_PATH, today=None):
     """登记一 memo 的实际走向。occurred 为情景名，或 "none"。
-    未到复核日也允许登记，但会打印提醒（提前登记的结果分要慎用）。"""
+    未到复核日也允许登记，但 outcome 标记 early=True，校准页按演练对待，
+    不计入正式对账统计（提前登记的结果分要慎用）。"""
     m = load_memo(memo_path)
     if today is None:
         today = date.today()
     rd = scoring._parse_date(m["data"].get("review_date"))
-    if rd and rd > today:
+    early = bool(rd and rd > today)
+    if early:
         print(f"提醒：未到复核日（review_date {rd}），提前登记，结果分仅供参考。")
     outcome = scoring.record_outcome(m, occurred, scores_path)
+    if early:
+        outcome["early"] = True
+        rows = scoring._read_scores(scores_path)
+        for i, row in enumerate(rows):
+            if row.get("memo") == m["stem"]:
+                row["outcome"] = dict(row.get("outcome") or {}, early=True)
+                rows[i] = row
+                break
+        scoring._write_scores(rows, scores_path)
     return m, outcome
 
 
@@ -224,10 +237,11 @@ def build_page(scores_path=SCORES_PATH, out_path=CALIBRATION_PAGE, today=None):
         rows_html = []
         for r in reviewed:
             o = r["outcome"]
+            early = ' <span class="kb-review">演练</span>' if o.get("early") else ""
             rows_html.append(
-                "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td>"
+                "<tr><td>%s</td><td>%s%s</td><td>%s</td><td>%s</td>"
                 "<td>%s</td><td>%s</td><td>%s</td></tr>" % (
-                    _esc(r.get("memo_date")), _esc(r.get("question")),
+                    _esc(r.get("memo_date")), _esc(r.get("question")), early,
                     _esc(o.get("occurred")),
                     o.get("brier"), o.get("calibration"),
                     "是" if o.get("top_hit") else "否",
