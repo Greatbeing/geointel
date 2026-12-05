@@ -157,11 +157,12 @@ def draft(m, items, chat=None):
     return None, last_err
 
 
-def render_draft(m, row, items, verdict, error):
+def render_draft(m, row, items, verdict, error, ahead=0):
     stem = m["stem"]
+    kind = "到期复盘" if ahead <= 0 else f"提前演练（复核日前 {ahead} 天）"
     lines = [f"# 复盘草稿：{m['data'].get('question') or stem}", "",
              f"- 备忘录：`out/decisions/{stem}.md`",
-             f"- 复核日：{row.get('review_date')}", ""]
+             f"- 复核日：{row.get('review_date')}（{kind}）", ""]
     lines.append("## 情景（当时判断）")
     for s in m["data"].get("scenarios") or []:
         lines.append(f"- {s.get('name')}：{s.get('prob')}%")
@@ -206,9 +207,11 @@ def run(today=None, ahead=0, out_dir=None, scores_path=None, decisions_dir=None,
         verdict, error = draft(m, items, chat=chat)
         os.makedirs(out_dir, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
-            f.write(render_draft(m, row, items, verdict, error))
+            f.write(render_draft(m, row, items, verdict, error, ahead=ahead))
+        rd = scoring._parse_date(row.get("review_date"))
         results.append({"memo": stem, "path": path, "verdict": verdict,
-                        "error": error, "review_date": row.get("review_date")})
+                        "error": error, "review_date": row.get("review_date"),
+                        "due": bool(rd and rd <= today)})
     return results
 
 
