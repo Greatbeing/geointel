@@ -590,10 +590,11 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False):
         '<footer class="colophon"><span class="slogan">{slogan}</span>'
         "<span>只基于抓取材料</span>"
         '<span><a href="{method}">方法论</a></span>'
+        '<span><a href="{en}">EN</a></span>'
         "<span>{updated} 更新</span></footer></div></body></html>"
     ).format(
         title=html.escape(title), css=CSS, home=href("/index.html"), mark=WORDMARK,
-        method=href("/methodology.html"),
+        method=href("/methodology.html"), en=href("/en/"),
         nav="".join(navs), kicker=html.escape(kicker),
         q="" if big else " q", under=under_html, tagline=tagline_html, body=body,
         slogan=html.escape(SLOGAN),
