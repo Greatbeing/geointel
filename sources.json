@@ -1,65 +1,542 @@
 {
-  "version": 1,
+  "version": 3,
   "updated": "2026-12-09",
   "sources": [
-    {"id": "bbc-world", "name": "BBC World", "url": "https://feeds.bbci.co.uk/news/world/rss.xml", "region": "global", "category": "world", "weight": 1.0},
-    {"id": "guardian-world", "name": "The Guardian World", "url": "https://www.theguardian.com/world/rss", "region": "global", "category": "world", "weight": 1.0},
-    {"id": "aljazeera", "name": "Al Jazeera", "url": "https://www.aljazeera.com/xml/rss/all.xml", "region": "mideast", "category": "world", "weight": 1.0},
-    {"id": "npr-world", "name": "NPR World", "url": "https://feeds.npr.org/1004/rss.xml", "region": "americas", "category": "world", "weight": 0.9},
-    {"id": "dw-world", "name": "DW English", "url": "https://rss.dw.com/rdf/rss-en-world", "region": "europe", "category": "world", "weight": 0.9},
-    {"id": "scmp", "name": "South China Morning Post", "url": "https://www.scmp.com/rss/91/feed", "region": "asia", "category": "world", "weight": 1.0},
-    {"id": "nikkei-asia", "name": "Nikkei Asia", "url": "https://asia.nikkei.com/rss/feed/nar", "region": "asia", "category": "world", "weight": 1.1},
-    {"id": "straits-times", "name": "The Straits Times World", "url": "https://www.straitstimes.com/news/world/rss.xml", "region": "asia", "category": "world", "weight": 0.9},
-    {"id": "allafrica", "name": "AllAfrica", "url": "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf", "region": "africa", "category": "world", "weight": 0.8},
-    {"id": "politico-eu", "name": "Politico Europe", "url": "https://www.politico.eu/feed/", "region": "europe", "category": "policy", "weight": 1.0},
-
-    {"id": "csis", "name": "CSIS", "url": "https://www.csis.org/rss.xml", "region": "global", "category": "security", "weight": 1.3},
-    {"id": "state-gov", "name": "US State Department", "url": "https://www.state.gov/rss-feed/press-releases/feed/", "region": "americas", "category": "policy", "weight": 1.1},
-    {"id": "eia", "name": "EIA Today in Energy", "url": "https://www.eia.gov/rss/todayinenergy.xml", "region": "americas", "category": "finance", "weight": 1.0},
-    {"id": "lowy", "name": "Lowy Institute", "url": "https://www.lowyinstitute.org/the-interpreter/rss.xml", "region": "asia", "category": "policy", "weight": 1.1},
-    {"id": "defense-gov", "name": "US DoD", "url": "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=10", "region": "americas", "category": "security", "weight": 1.0},
-
-    {"id": "fed", "name": "Federal Reserve", "url": "https://www.federalreserve.gov/feeds/press_all.xml", "region": "americas", "category": "finance", "weight": 1.2},
-    {"id": "ecb", "name": "European Central Bank", "url": "https://www.ecb.europa.eu/rss/press.html", "region": "europe", "category": "finance", "weight": 1.2},
-    {"id": "bis", "name": "Bank for International Settlements", "url": "https://www.bis.org/doclist/all_pressrels.rss", "region": "global", "category": "finance", "weight": 1.1},
-    {"id": "ft", "name": "Financial Times", "url": "https://www.ft.com/rss/home", "region": "global", "category": "finance", "weight": 1.2},
-    {"id": "marketwatch", "name": "MarketWatch", "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories", "region": "americas", "category": "finance", "weight": 0.8},
-    {"id": "cnbc", "name": "CNBC", "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html", "region": "americas", "category": "finance", "weight": 0.8},
-
-    {"id": "hn", "name": "Hacker News", "url": "https://hnrss.org/frontpage", "region": "global", "category": "tech", "weight": 0.7},
-    {"id": "techcrunch", "name": "TechCrunch", "url": "https://techcrunch.com/feed/", "region": "global", "category": "tech", "weight": 0.8},
-    {"id": "ars", "name": "Ars Technica", "url": "https://feeds.arstechnica.com/arstechnica/index", "region": "global", "category": "tech", "weight": 0.9},
-    {"id": "mit-tr", "name": "MIT Technology Review", "url": "https://www.technologyreview.com/feed/", "region": "global", "category": "tech", "weight": 1.0},
-    {"id": "arxiv-ai", "name": "arXiv cs.AI", "url": "https://export.arxiv.org/rss/cs.AI", "region": "global", "category": "science", "weight": 0.6},
-    {"id": "nature", "name": "Nature", "url": "https://www.nature.com/nature.rss", "region": "global", "category": "science", "weight": 1.1},
-    {"id": "science-news", "name": "Science News", "url": "https://www.science.org/rss/news_current.xml", "region": "global", "category": "science", "weight": 1.0},
-
-    {"id": "gn-geopolitics", "name": "Google News · Geopolitics", "url": "https://news.google.com/rss/search?q=geopolitics&hl=en-US&gl=US&ceid=US:en", "region": "global", "category": "world", "weight": 0.8},
-    {"id": "gn-chips", "name": "Google News · Semiconductors", "url": "https://news.google.com/rss/search?q=%22semiconductor+export+controls%22&hl=en-US&gl=US&ceid=US:en", "region": "global", "category": "tech", "weight": 0.9},
-    {"id": "gn-china-econ", "name": "Google News · China Economy", "url": "https://news.google.com/rss/search?q=%22china+economy%22&hl=en-US&gl=US&ceid=US:en", "region": "asia", "category": "finance", "weight": 0.9},
-    {"id": "gn-mideast", "name": "Google News · Middle East", "url": "https://news.google.com/rss/search?q=%22middle+east%22+conflict&hl=en-US&gl=US&ceid=US:en", "region": "mideast", "category": "security", "weight": 0.9},
-    {"id": "gn-energy", "name": "Google News · Energy Markets", "url": "https://news.google.com/rss/search?q=%22energy+markets%22&hl=en-US&gl=US&ceid=US:en", "region": "global", "category": "finance", "weight": 0.8},
-    {"id": "gn-ai-reg", "name": "Google News · AI Regulation", "url": "https://news.google.com/rss/search?q=%22AI+regulation%22&hl=en-US&gl=US&ceid=US:en", "region": "global", "category": "policy", "weight": 0.9},
-    {"id": "gn-trade", "name": "Google News · Trade", "url": "https://news.google.com/rss/search?q=%22trade+war%22+OR+tariffs&hl=en-US&gl=US&ceid=US:en", "region": "global", "category": "trade", "weight": 0.9},
-    {"id": "gn-latam", "name": "Google News · Latin America", "url": "https://news.google.com/rss/search?q=%22latin+america%22+economy&hl=en-US&gl=US&ceid=US:en", "region": "americas", "category": "world", "weight": 0.7},
-    {"id": "gn-climate", "name": "Google News · Climate", "url": "https://news.google.com/rss/search?q=%22climate+change%22&hl=en-US&gl=US&ceid=US:en", "region": "global", "category": "science", "weight": 0.7},
-
-    {"id": "adb-news", "name": "Asian Development Bank News", "url": "https://feeds.feedburner.com/adb_news", "region": "asia", "category": "ifi", "weight": 1.3},
-    {"id": "adb-pubs", "name": "Asian Development Bank Publications", "url": "https://feeds.feedburner.com/adb_publications", "region": "asia", "category": "ifi", "weight": 1.1},
-    {"id": "fsb", "name": "Financial Stability Board", "url": "https://www.fsb.org/feed/", "region": "global", "category": "ifi", "weight": 1.2},
-    {"id": "wto", "name": "World Trade Organization", "url": "https://www.wto.org/library/rss/latest_news_e.xml", "region": "global", "category": "ifi", "weight": 1.1},
-    {"id": "bis-speeches", "name": "BIS Central Bankers' Speeches", "url": "https://www.bis.org/doclist/cbspeeches.rss", "region": "global", "category": "macro_policy", "weight": 1.2},
-    {"id": "boj", "name": "Bank of Japan", "url": "https://www.boj.or.jp/en/rss/whatsnew.xml", "region": "asia", "category": "macro_policy", "weight": 1.2},
-    {"id": "boe", "name": "Bank of England", "url": "https://www.bankofengland.co.uk/rss/news", "region": "europe", "category": "macro_policy", "weight": 1.1},
-    {"id": "gn-wb-imf", "name": "World Bank & IMF · Official Releases", "url": "https://news.google.com/rss/search?q=site:worldbank.org+OR+site:imf.org&hl=en-US&gl=US&ceid=US:en", "region": "global", "category": "ifi", "weight": 1.3},
-    {"id": "gn-aiib-ndb", "name": "Google News · AIIB & NDB", "url": "https://news.google.com/rss/search?q=(%22AIIB%22+OR+%22New+Development+Bank%22+OR+%22Asian+Infrastructure+Investment+Bank%22)&hl=en-US&gl=US&ceid=US:en", "region": "asia", "category": "ifi", "weight": 1.2},
-    {"id": "gn-mdb-policy", "name": "Google News · MDB Policy & Climate Finance", "url": "https://news.google.com/rss/search?q=(%22World+Bank%22+OR+%22ADB%22+OR+%22AIIB%22)+(%22climate+finance%22+OR+%22procurement%22+OR+%22safeguards%22+OR+%22green+bond%22)&hl=en-US&gl=US&ceid=US:en", "region": "global", "category": "ifi", "weight": 1.2},
-    {"id": "gn-imf-debt", "name": "Google News · IMF & Sovereign Debt", "url": "https://news.google.com/rss/search?q=(%22IMF%22+OR+%22sovereign+debt%22+OR+%22debt+sustainability%22)&hl=en-US&gl=US&ceid=US:en", "region": "global", "category": "macro_policy", "weight": 1.1},
-    {"id": "gn-fx-rates", "name": "Google News · Global Rates & FX", "url": "https://news.google.com/rss/search?q=(%22SOFR%22+OR+%22EURIBOR%22+OR+%22PBOC%22+OR+%22yuan%22+OR+%22central+bank+rates%22)&hl=en-US&gl=US&ceid=US:en", "region": "global", "category": "macro_policy", "weight": 1.1},
-
-    {"id": "amro-main", "name": "AMRO · Latest", "url": "https://amro-asia.org/feed/", "region": "asean3", "category": "amro", "weight": 1.5},
-    {"id": "amro-press", "name": "AMRO · Press Releases", "url": "https://amro-asia.org/category/press-releases/feed/", "region": "asean3", "category": "amro", "weight": 1.3},
-    {"id": "amro-speeches", "name": "AMRO · Speeches", "url": "https://amro-asia.org/category/speeches/feed/", "region": "asean3", "category": "amro", "weight": 1.1},
-    {"id": "amro-asean3", "name": "AMRO · ASEAN+3", "url": "https://amro-asia.org/tag/asean3/feed/", "region": "asean3", "category": "amro", "weight": 1.2}
+    {
+      "id": "bbc-world",
+      "name": "BBC World",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "region": "global",
+      "category": "world",
+      "weight": 1.0
+    },
+    {
+      "id": "guardian-world",
+      "name": "The Guardian World",
+      "url": "https://www.theguardian.com/world/rss",
+      "region": "global",
+      "category": "world",
+      "weight": 1.0
+    },
+    {
+      "id": "aljazeera",
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "region": "mideast",
+      "category": "world",
+      "weight": 1.0
+    },
+    {
+      "id": "npr-world",
+      "name": "NPR World",
+      "url": "https://feeds.npr.org/1004/rss.xml",
+      "region": "americas",
+      "category": "world",
+      "weight": 0.9
+    },
+    {
+      "id": "dw-world",
+      "name": "DW English",
+      "url": "https://rss.dw.com/rdf/rss-en-world",
+      "region": "europe",
+      "category": "world",
+      "weight": 0.9
+    },
+    {
+      "id": "scmp",
+      "name": "South China Morning Post",
+      "url": "https://www.scmp.com/rss/91/feed",
+      "region": "asia",
+      "category": "world",
+      "weight": 1.0
+    },
+    {
+      "id": "nikkei-asia",
+      "name": "Nikkei Asia",
+      "url": "https://asia.nikkei.com/rss/feed/nar",
+      "region": "asia",
+      "category": "world",
+      "weight": 1.1
+    },
+    {
+      "id": "straits-times",
+      "name": "The Straits Times World",
+      "url": "https://www.straitstimes.com/news/world/rss.xml",
+      "region": "asia",
+      "category": "world",
+      "weight": 0.9
+    },
+    {
+      "id": "allafrica",
+      "name": "AllAfrica",
+      "url": "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf",
+      "region": "africa",
+      "category": "world",
+      "weight": 0.8
+    },
+    {
+      "id": "politico-eu",
+      "name": "Politico Europe",
+      "url": "https://www.politico.eu/feed/",
+      "region": "europe",
+      "category": "policy",
+      "weight": 1.0
+    },
+    {
+      "id": "csis",
+      "name": "CSIS",
+      "url": "https://www.csis.org/rss.xml",
+      "region": "global",
+      "category": "security",
+      "weight": 1.3
+    },
+    {
+      "id": "state-gov",
+      "name": "US State Department",
+      "url": "https://www.state.gov/rss-feed/press-releases/feed/",
+      "region": "americas",
+      "category": "policy",
+      "weight": 1.1
+    },
+    {
+      "id": "eia",
+      "name": "EIA Today in Energy",
+      "url": "https://www.eia.gov/rss/todayinenergy.xml",
+      "region": "americas",
+      "category": "finance",
+      "weight": 1.0
+    },
+    {
+      "id": "lowy",
+      "name": "Lowy Institute",
+      "url": "https://www.lowyinstitute.org/the-interpreter/rss.xml",
+      "region": "asia",
+      "category": "policy",
+      "weight": 1.1
+    },
+    {
+      "id": "defense-gov",
+      "name": "US DoD",
+      "url": "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=10",
+      "region": "americas",
+      "category": "security",
+      "weight": 1.0
+    },
+    {
+      "id": "fed",
+      "name": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+      "region": "americas",
+      "category": "finance",
+      "weight": 1.2
+    },
+    {
+      "id": "ecb",
+      "name": "European Central Bank",
+      "url": "https://www.ecb.europa.eu/rss/press.html",
+      "region": "europe",
+      "category": "finance",
+      "weight": 1.2
+    },
+    {
+      "id": "bis",
+      "name": "Bank for International Settlements",
+      "url": "https://www.bis.org/doclist/all_pressrels.rss",
+      "region": "global",
+      "category": "finance",
+      "weight": 1.1
+    },
+    {
+      "id": "ft",
+      "name": "Financial Times",
+      "url": "https://www.ft.com/rss/home",
+      "region": "global",
+      "category": "finance",
+      "weight": 1.2
+    },
+    {
+      "id": "marketwatch",
+      "name": "MarketWatch",
+      "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+      "region": "americas",
+      "category": "finance",
+      "weight": 0.8
+    },
+    {
+      "id": "cnbc",
+      "name": "CNBC",
+      "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+      "region": "americas",
+      "category": "finance",
+      "weight": 0.8
+    },
+    {
+      "id": "hn",
+      "name": "Hacker News",
+      "url": "https://hnrss.org/frontpage",
+      "region": "global",
+      "category": "tech",
+      "weight": 0.7
+    },
+    {
+      "id": "techcrunch",
+      "name": "TechCrunch",
+      "url": "https://techcrunch.com/feed/",
+      "region": "global",
+      "category": "tech",
+      "weight": 0.8
+    },
+    {
+      "id": "ars",
+      "name": "Ars Technica",
+      "url": "https://feeds.arstechnica.com/arstechnica/index",
+      "region": "global",
+      "category": "tech",
+      "weight": 0.9
+    },
+    {
+      "id": "mit-tr",
+      "name": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/feed/",
+      "region": "global",
+      "category": "tech",
+      "weight": 1.0
+    },
+    {
+      "id": "arxiv-ai",
+      "name": "arXiv cs.AI",
+      "url": "https://export.arxiv.org/rss/cs.AI",
+      "region": "global",
+      "category": "science",
+      "weight": 0.6
+    },
+    {
+      "id": "nature",
+      "name": "Nature",
+      "url": "https://www.nature.com/nature.rss",
+      "region": "global",
+      "category": "science",
+      "weight": 1.1
+    },
+    {
+      "id": "science-news",
+      "name": "Science News",
+      "url": "https://www.science.org/rss/news_current.xml",
+      "region": "global",
+      "category": "science",
+      "weight": 1.0
+    },
+    {
+      "id": "gn-geopolitics",
+      "name": "Google News · Geopolitics",
+      "url": "https://news.google.com/rss/search?q=geopolitics&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "world",
+      "weight": 0.8
+    },
+    {
+      "id": "gn-chips",
+      "name": "Google News · Semiconductors",
+      "url": "https://news.google.com/rss/search?q=%22semiconductor+export+controls%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "tech",
+      "weight": 0.9
+    },
+    {
+      "id": "gn-china-econ",
+      "name": "Google News · China Economy",
+      "url": "https://news.google.com/rss/search?q=%22china+economy%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "asia",
+      "category": "finance",
+      "weight": 0.9
+    },
+    {
+      "id": "gn-mideast",
+      "name": "Google News · Middle East",
+      "url": "https://news.google.com/rss/search?q=%22middle+east%22+conflict&hl=en-US&gl=US&ceid=US:en",
+      "region": "mideast",
+      "category": "security",
+      "weight": 0.9
+    },
+    {
+      "id": "gn-energy",
+      "name": "Google News · Energy Markets",
+      "url": "https://news.google.com/rss/search?q=%22energy+markets%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 0.8
+    },
+    {
+      "id": "gn-ai-reg",
+      "name": "Google News · AI Regulation",
+      "url": "https://news.google.com/rss/search?q=%22AI+regulation%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "policy",
+      "weight": 0.9
+    },
+    {
+      "id": "gn-trade",
+      "name": "Google News · Trade",
+      "url": "https://news.google.com/rss/search?q=%22trade+war%22+OR+tariffs&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "trade",
+      "weight": 0.9
+    },
+    {
+      "id": "gn-latam",
+      "name": "Google News · Latin America",
+      "url": "https://news.google.com/rss/search?q=%22latin+america%22+economy&hl=en-US&gl=US&ceid=US:en",
+      "region": "americas",
+      "category": "world",
+      "weight": 0.7
+    },
+    {
+      "id": "gn-climate",
+      "name": "Google News · Climate",
+      "url": "https://news.google.com/rss/search?q=%22climate+change%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "science",
+      "weight": 0.7
+    },
+    {
+      "id": "adb-news",
+      "name": "Asian Development Bank News",
+      "url": "https://feeds.feedburner.com/adb_news",
+      "region": "asia",
+      "category": "ifi",
+      "weight": 1.3
+    },
+    {
+      "id": "adb-pubs",
+      "name": "Asian Development Bank Publications",
+      "url": "https://feeds.feedburner.com/adb_publications",
+      "region": "asia",
+      "category": "ifi",
+      "weight": 1.1
+    },
+    {
+      "id": "fsb",
+      "name": "Financial Stability Board",
+      "url": "https://www.fsb.org/feed/",
+      "region": "global",
+      "category": "ifi",
+      "weight": 1.2
+    },
+    {
+      "id": "wto",
+      "name": "World Trade Organization",
+      "url": "https://www.wto.org/library/rss/latest_news_e.xml",
+      "region": "global",
+      "category": "ifi",
+      "weight": 1.1
+    },
+    {
+      "id": "bis-speeches",
+      "name": "BIS Central Bankers' Speeches",
+      "url": "https://www.bis.org/doclist/cbspeeches.rss",
+      "region": "global",
+      "category": "macro_policy",
+      "weight": 1.2
+    },
+    {
+      "id": "boj",
+      "name": "Bank of Japan",
+      "url": "https://www.boj.or.jp/en/rss/whatsnew.xml",
+      "region": "asia",
+      "category": "macro_policy",
+      "weight": 1.2
+    },
+    {
+      "id": "boe",
+      "name": "Bank of England",
+      "url": "https://www.bankofengland.co.uk/rss/news",
+      "region": "europe",
+      "category": "macro_policy",
+      "weight": 1.1
+    },
+    {
+      "id": "gn-wb-imf",
+      "name": "World Bank & IMF · Official Releases",
+      "url": "https://news.google.com/rss/search?q=site:worldbank.org+OR+site:imf.org&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "ifi",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-aiib-ndb",
+      "name": "Google News · AIIB & NDB",
+      "url": "https://news.google.com/rss/search?q=(%22AIIB%22+OR+%22New+Development+Bank%22+OR+%22Asian+Infrastructure+Investment+Bank%22)&hl=en-US&gl=US&ceid=US:en",
+      "region": "asia",
+      "category": "ifi",
+      "weight": 1.2
+    },
+    {
+      "id": "gn-mdb-policy",
+      "name": "Google News · MDB Policy & Climate Finance",
+      "url": "https://news.google.com/rss/search?q=(%22World+Bank%22+OR+%22ADB%22+OR+%22AIIB%22)+(%22climate+finance%22+OR+%22procurement%22+OR+%22safeguards%22+OR+%22green+bond%22)&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "ifi",
+      "weight": 1.2
+    },
+    {
+      "id": "gn-imf-debt",
+      "name": "Google News · IMF & Sovereign Debt",
+      "url": "https://news.google.com/rss/search?q=(%22IMF%22+OR+%22sovereign+debt%22+OR+%22debt+sustainability%22)&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "macro_policy",
+      "weight": 1.1
+    },
+    {
+      "id": "gn-fx-rates",
+      "name": "Google News · Global Rates & FX",
+      "url": "https://news.google.com/rss/search?q=(%22SOFR%22+OR+%22EURIBOR%22+OR+%22PBOC%22+OR+%22yuan%22+OR+%22central+bank+rates%22)&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "macro_policy",
+      "weight": 1.1
+    },
+    {
+      "id": "amro-main",
+      "name": "AMRO · Latest",
+      "url": "https://amro-asia.org/feed/",
+      "region": "asean3",
+      "category": "amro",
+      "weight": 1.5
+    },
+    {
+      "id": "amro-press",
+      "name": "AMRO · Press Releases",
+      "url": "https://amro-asia.org/category/press-releases/feed/",
+      "region": "asean3",
+      "category": "amro",
+      "weight": 1.3
+    },
+    {
+      "id": "amro-speeches",
+      "name": "AMRO · Speeches",
+      "url": "https://amro-asia.org/category/speeches/feed/",
+      "region": "asean3",
+      "category": "amro",
+      "weight": 1.1
+    },
+    {
+      "id": "amro-asean3",
+      "name": "AMRO · ASEAN+3",
+      "url": "https://amro-asia.org/tag/asean3/feed/",
+      "region": "asean3",
+      "category": "amro",
+      "weight": 1.2
+    },
+    {
+      "id": "asean-secretariat",
+      "name": "ASEAN Secretariat",
+      "url": "https://asean.org/feed/",
+      "region": "asean3",
+      "category": "asean3",
+      "weight": 1.2
+    },
+    {
+      "id": "gn-id-official",
+      "name": "Indonesia · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:kemenkeu.go.id+OR+site:bi.go.id+OR+site:bps.go.id)&hl=en-US&gl=US&ceid=US:en",
+      "region": "id",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-th-official",
+      "name": "Thailand · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:bot.or.th+OR+site:nesdc.go.th+OR+site:mof.go.th)&hl=en-US&gl=US&ceid=US:en",
+      "region": "th",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-my-official",
+      "name": "Malaysia · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:bnm.gov.my+OR+site:dosm.gov.my+OR+site:mof.gov.my)&hl=en-US&gl=US&ceid=US:en",
+      "region": "my",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-sg-official",
+      "name": "Singapore · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:mas.gov.sg+OR+site:singstat.gov.sg+OR+site:mof.gov.sg)&hl=en-US&gl=US&ceid=US:en",
+      "region": "sg",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-ph-official",
+      "name": "Philippines · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:bsp.gov.ph+OR+site:psa.gov.ph+OR+site:dof.gov.ph)&hl=en-US&gl=US&ceid=US:en",
+      "region": "ph",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-vn-official",
+      "name": "Vietnam · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:sbv.gov.vn+OR+site:gso.gov.vn+OR+site:mof.gov.vn)&hl=en-US&gl=US&ceid=US:en",
+      "region": "vn",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-bn-official",
+      "name": "Brunei · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:ambd.gov.bn+OR+site:deps.gov.bn)&hl=en-US&gl=US&ceid=US:en",
+      "region": "bn",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-kh-official",
+      "name": "Cambodia · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:nbc.gov.kh+OR+site:mef.gov.kh)&hl=en-US&gl=US&ceid=US:en",
+      "region": "kh",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-la-official",
+      "name": "Laos · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:bol.gov.la+OR+site:mof.gov.la)&hl=en-US&gl=US&ceid=US:en",
+      "region": "la",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-mm-official",
+      "name": "Myanmar · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:cbm.gov.mm+OR+site:mopf.gov.mm)&hl=en-US&gl=US&ceid=US:en",
+      "region": "mm",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-cn-official",
+      "name": "China · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:pbc.gov.cn+OR+site:stats.gov.cn+OR+site:mof.gov.cn)&hl=en-US&gl=US&ceid=US:en",
+      "region": "cn",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-jp-official",
+      "name": "Japan · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:boj.or.jp+OR+site:cao.go.jp+OR+site:mof.go.jp)&hl=en-US&gl=US&ceid=US:en",
+      "region": "jp",
+      "category": "official",
+      "weight": 1.3
+    },
+    {
+      "id": "gn-kr-official",
+      "name": "Korea · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:bok.or.kr+OR+site:kostat.go.kr+OR+site:mofe.go.kr)&hl=en-US&gl=US&ceid=US:en",
+      "region": "kr",
+      "category": "official",
+      "weight": 1.3
+    }
   ]
 }

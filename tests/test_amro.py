@@ -14,9 +14,9 @@ import render  # noqa: E402
 
 
 def item(category, title, summary="", published="2026-12-08T00:00:00Z",
-         source="src", link="https://example.org/x"):
+         source="src", link="https://example.org/x", region=""):
     return {"category": category, "title": title, "summary": summary,
-            "published": published, "source": source, "link": link}
+            "published": published, "source": source, "link": link, "region": region}
 
 
 class AmroMaterialTest(unittest.TestCase):
@@ -73,11 +73,44 @@ class AmroMaterialTest(unittest.TestCase):
         self.assertIn("世界银行", questions[0])
 
     def test_limits_respected(self):
-        many = [item("amro", "t%d" % i, published="2026-12-%02dT00:00:00Z" % (i % 28 + 1))
+        many = [item("amro", "AMRO research note number %d" % i,
+                     published="2026-12-%02dT00:00:00Z" % (i % 28 + 1))
                 for i in range(30)]
         m = render.amro_material(many, [], published_limit=5)
         self.assertEqual(len(m["published"]), 5)
         self.assertEqual(m["counts"][0], 5)
+
+    def test_region_code_grouping_beats_title_text(self):
+        # 「Bank of Thailand」标题里没有 Thailand 的英文全称匹配问题，但 BSP/MAS 这类
+        # 缩写不含国名，只能靠 region 代码分组。
+        items = [item("official", "BSP keeps policy rate unchanged", region="ph"),
+                 item("official", "MAS leaves policy band unchanged as inflation eases",
+                      region="sg")]
+        for it in items:
+            it["summary"] = ""
+        m = render.amro_material(items, [])
+        groups = [render._region_group(i) for i in m["regional"]]
+        self.assertEqual(groups, ["ph", "sg"])
+
+    def test_official_source_macro_release_included(self):
+        items = [item("official", "Statistics Indonesia: CPI rises 2.1% y/y",
+                      summary="inflation", region="id")]
+        m = render.amro_material(items, [])
+        self.assertEqual(len(m["regional"]), 1)
+
+    def test_institution_categories_both_count(self):
+        items = [item("amro", "AMRO ACR on the Philippines"),
+                 item("asean3", "ASEAN Summit chair statement on growth")]
+        m = render.amro_material(items, [])
+        self.assertEqual(len(m["published"]), 2)
+
+    def test_macro_terms_beyond_fiscal(self):
+        items = [item("finance", "Indonesia central bank holds policy rate",
+                      summary="inflation steady"),
+                 item("finance", "Vietnam exports rebound as output rises",
+                      summary="trade surplus")]
+        m = render.amro_material(items, [])
+        self.assertEqual(len(m["regional"]), 2)
 
     def test_empty_inputs_do_not_raise(self):
         m = render.amro_material([], [])
@@ -112,6 +145,15 @@ class AmroSourceConfigTest(unittest.TestCase):
         for s in amro:
             self.assertTrue(s["url"].startswith("https://amro-asia.org/"), s["url"])
             self.assertEqual(s["region"], "asean3")
+
+    def test_thirteen_economies_covered(self):
+        import json
+        with open(os.path.join(ROOT, "sources.json"), encoding="utf-8") as f:
+            sources = json.load(f)["sources"]
+        codes = {s["region"] for s in sources if s.get("category") == "official"}
+        want = {"id", "th", "my", "sg", "ph", "vn", "bn", "kh", "la", "mm",
+                "cn", "jp", "kr"}
+        self.assertTrue(want.issubset(codes), "缺少经济体：%r" % (want - codes))
 
     def test_source_ids_unique(self):
         import json

@@ -14,9 +14,11 @@ import hashlib
 import html
 import json
 import os
+import random
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -30,6 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
 TRACKING = ("utm_", "fbclid", "gclid", "ref=", "cmpid", "ocid")
+RETRY_CODES = (429, 500, 502, 503, 504)
 
 
 def clean(text, limit=700):
@@ -137,23 +140,35 @@ def parse_feed(data, source):
     return items
 
 
-def fetch(source, timeout):
+def fetch(source, timeout, attempts=3):
+    """抓一个源。429/5xx 退避重试——13 个 Google News 查询并发打过去会被限流，
+    不重试的话每轮都有几个源静默消失，板块就缺国别数据。"""
     req = urllib.request.Request(source["url"], headers={"User-Agent": UA,
                                                          "Accept": "application/rss+xml, application/xml, text/xml, */*"})
     started = time.time()
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            data = r.read(4_000_000)
-        if data[:2] == b"\x1f\x8b":
-            import gzip
-            data = gzip.decompress(data)
-        head = data[:200].lower()
-        if head.lstrip().startswith(b"<!doctype html") or head.lstrip().startswith(b"<html"):
-            return source["id"], False, 0, round(time.time() - started, 1), [], "not a feed (HTML page)"
-        items = parse_feed(data, source)
-        return source["id"], True, len(items), round(time.time() - started, 1), items, ""
-    except Exception as e:
-        return source["id"], False, 0, round(time.time() - started, 1), [], f"{type(e).__name__}: {e}"
+    last = ""
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                data = r.read(4_000_000)
+            if data[:2] == b"\x1f\x8b":
+                import gzip
+                data = gzip.decompress(data)
+            head = data[:200].lower()
+            if head.lstrip().startswith(b"<!doctype html") or head.lstrip().startswith(b"<html"):
+                return source["id"], False, 0, round(time.time() - started, 1), [], "not a feed (HTML page)"
+            items = parse_feed(data, source)
+            return source["id"], True, len(items), round(time.time() - started, 1), items, ""
+        except urllib.error.HTTPError as e:
+            last = "%s: %s" % (type(e).__name__, e)
+            if e.code in RETRY_CODES and attempt < attempts - 1:
+                time.sleep(1.5 * (2 ** attempt) + random.uniform(0, 1.0))
+                continue
+            break
+        except Exception as e:
+            last = "%s: %s" % (type(e).__name__, e)
+            break
+    return source["id"], False, 0, round(time.time() - started, 1), [], last
 
 
 def main(argv=None):
