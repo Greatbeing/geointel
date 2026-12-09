@@ -1,0 +1,270 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2730%27 cy=%2734%27 r=%2722%27 fill=%27none%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Cpath d=%27M8 34H52%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Crect x=%2740%27 y=%276%27 width=%2714%27 height=%2714%27 fill=%27%239b2c1f%27/%3E%3C/svg%3E"><title>10+3 宏观研究</title><style>main h2{margin:1.6em 0 .55em;padding-bottom:.35em;border-bottom:1px solid var(--line,#e5e5e5)}main h3{margin:1.1em 0 .35em}main p{line-height:1.55;margin:.4em 0}main li{line-height:1.5;margin:.2em 0}ul.items{list-style:none;padding:0;margin:.4em 0}ul.items>li{padding:.15em .75em;border-left:2px solid var(--line,#e2e2e2);margin:.3em 0}.src{display:inline-block;font-size:.85em;opacity:.65;margin-left:.2em}.signal{border:1px solid var(--line,#ddd);border-left:3px solid var(--accent,#b5651d);border-radius:6px;padding:.5em .9em;margin:.7em 0}.sig-row{margin:.3em 0}.sig-label{font-size:.82em;font-weight:600;opacity:.7;margin-bottom:.05em}.sig-val p{margin:0}.sig-val ul{margin:.2em 0 0 1.2em;padding:0}.sig-val li{margin:.15em 0}
+:root{
+  --paper:#f6f3ec; --paper-2:#efebe1; --ink:#1d1d1b; --ink-2:#4f4b44;
+  --ink-3:#86806f; --rule:#e2dccf; --rule-2:#c9c2b4; --accent:#9b2c1f;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",STSong,SimSun,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#151513; --paper-2:#1d1d1a; --ink:#e8e4dc; --ink-2:#b3ada2;
+    --ink-3:#7e786e; --rule:#2e2b26; --rule-2:#433f38; --accent:#d0705a;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:400 17px/1.9 var(--sans); letter-spacing:.012em;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+::selection{background:var(--accent); color:var(--paper)}
+
+.top{
+  position:sticky; top:0; z-index:5;
+  max-width:720px; margin:0 auto; padding:20px 24px 14px;
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  background:var(--paper); border-bottom:1px solid var(--rule);
+}
+.top .brand{
+  display:flex; line-height:0; color:var(--ink); text-decoration:none;
+}
+.top .brand svg{display:block; height:30px; width:auto}
+.top nav{display:flex; gap:22px; flex-wrap:wrap}
+.top nav a{
+  font-size:13.5px; color:var(--ink-3); text-decoration:none;
+  transition:color .16s ease;
+}
+.top nav a:hover{color:var(--ink)}
+.top nav a[aria-current]{color:var(--ink)}
+
+.wrap{max-width:720px; margin:0 auto; padding:0 24px 100px}
+
+.kicker{font-size:12.5px; color:var(--ink-3); letter-spacing:.1em; margin:46px 0 12px}
+h1.dateline{
+  font-family:var(--serif); font-weight:400; font-feature-settings:"palt" 1;
+  font-size:clamp(27px,4.4vw,36px); line-height:1.34; letter-spacing:.02em;
+  margin:0 0 10px; color:var(--ink);
+}
+h1.dateline.q{font-size:clamp(24px,3.6vw,31px); line-height:1.5}
+.under{font-size:13px; color:var(--ink-3); margin:0 0 8px}
+.under span+span::before{content:" · "; color:var(--rule-2)}
+.tagline{
+  font-family:var(--serif); font-size:14.5px; letter-spacing:.22em;
+  color:var(--ink-2); margin:16px 0 0; text-indent:0;
+}.tagline-sub{font-size:.86em;letter-spacing:.16em;opacity:.72;margin-top:.35em}
+.masthead{border-bottom:1.5px solid var(--ink); padding-bottom:26px; margin-bottom:4px}
+
+.body{padding-top:30px}
+.body h2{
+  font-size:18.5px; line-height:1.55; font-weight:600; letter-spacing:.02em;
+  margin:46px 0 12px; padding-top:20px; color:var(--ink);
+  border-top:1px solid var(--rule);
+}
+.body h2:first-child{margin-top:0; padding-top:0; border-top:0}
+.body h3{
+  font-size:15.5px; font-weight:600; letter-spacing:.03em; color:var(--ink-2);
+  margin:26px 0 6px;
+}
+.body p{margin:0 0 .6em; text-indent:2em; text-align:justify; text-justify:inter-ideograph}
+.body p.lede{text-indent:0; font-size:16.5px; color:var(--ink-2); margin-bottom:1.1em}
+.body ul,.body ol{margin:0 0 1.1em; padding-left:1.5em}
+.body li{margin:0 0 .4em; text-align:left}
+.body .src{font-size:.84em; color:var(--ink-3); letter-spacing:0}
+.body li::marker{color:var(--ink-3); font-family:var(--mono); font-size:12.5px}
+.body ul li::marker{content:"— "}
+.body strong{font-weight:600; color:var(--ink)}
+.body em{font-style:normal; border-bottom:1px dashed var(--rule-2)}
+.body hr{border:0; height:1px; background:var(--rule); margin:40px 0}
+.body a{
+  color:inherit; text-decoration:none; border-bottom:1px solid var(--rule-2);
+  transition:color .16s ease,border-color .16s ease; word-break:break-word;
+}
+.body a:hover{color:var(--accent); border-color:var(--accent)}
+.body blockquote{
+  margin:24px 0; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+  color:var(--ink-2);
+}
+.body blockquote p{text-indent:0}
+.body blockquote p:last-child{margin-bottom:0}
+.body pre{
+  margin:22px 0; padding:16px 18px; overflow:auto;
+  background:var(--paper-2); border:1px solid var(--rule);
+  font-family:var(--mono); font-size:13px; line-height:1.7;
+}
+.body code{font-family:var(--mono); font-size:.88em; background:var(--paper-2); padding:1px 4px}
+.body pre code{background:none; padding:0}
+
+/* 表格 */
+.body table{
+  width:100%; border-collapse:collapse; margin:24px 0;
+  font-size:14px; line-height:1.72; font-variant-numeric:tabular-nums;
+}
+.body th{
+  text-align:left; font-weight:600; font-size:12px; color:var(--ink-3);
+  padding:0 14px 8px 0; border-bottom:1px solid var(--ink); white-space:nowrap;
+}
+.body td{padding:11px 14px 11px 0; border-bottom:1px solid var(--rule); vertical-align:top}
+.body td:last-child,.body th:last-child{padding-right:0}
+
+/* 概率列：数字 + 一条发丝量度线 */
+.body td.pct-cell{font-family:var(--mono); font-size:14.5px; white-space:nowrap; min-width:66px}
+.body td.pct-cell .pct-bar{display:block; height:2px; margin-top:8px; background:var(--rule); position:relative}
+.body td.pct-cell .pct-bar::after{
+  content:""; position:absolute; left:0; top:0; bottom:0;
+  width:calc(var(--p) * 1%); background:var(--accent); opacity:.65;
+}
+
+/* 首段当导语：不缩进、略大、颜色更实 */
+.body h2:first-child + p{
+  text-indent:0; font-size:18px; line-height:1.85; color:var(--ink);
+  margin-bottom:1.15em;
+}
+
+/* 索引列表 */
+.index-list{list-style:none; margin:0; padding:0}
+.index-list li{
+  display:grid; grid-template-columns:96px minmax(0,1fr); gap:0 22px;
+  padding:16px 0; border-bottom:1px solid var(--rule); margin:0;
+}
+.index-list .when{
+  font-family:var(--mono); font-size:11.5px; color:var(--ink-3);
+  padding-top:5px; font-variant-numeric:tabular-nums; letter-spacing:.04em;
+}
+.index-list .what{font-size:16.5px; line-height:1.6; margin:0; text-indent:0}
+.index-list .what a{border-bottom-color:transparent}
+.index-list .what a:hover{border-bottom-color:var(--accent)}
+.index-list .note{
+  margin:5px 0 0; font-size:13px; line-height:1.6; color:var(--ink-3); text-indent:0;
+}
+.index-list .note b{font-weight:400; color:var(--ink-2)}
+
+.plain-list{list-style:none; margin:0; padding:0}
+.plain-list li{padding:13px 0; border-bottom:1px solid var(--rule); margin:0; font-size:16px}
+.plain-list a{color:var(--ink-2)}
+.plain-list a:hover{color:var(--accent); border-color:var(--accent)}
+
+.section-head{
+  font-size:13px; color:var(--ink-3); letter-spacing:.08em;
+  margin:56px 0 4px; padding-bottom:10px; border-bottom:1px solid var(--rule-2);
+}
+
+/* 告警 */
+.alert-item{font-size:13px; color:var(--ink-3); margin:0 0 6px; text-indent:0}
+.alert-item a{color:var(--ink-2)}
+
+/* 首页战绩卡：显著但不喧宾夺主——边框 + 底色 + 可点整块 */
+.track-card{
+  margin:26px 0 34px; border:1px solid var(--rule-2); background:var(--paper-2);
+}
+.track-card a{
+  display:block; padding:20px 22px; text-decoration:none; color:var(--ink);
+}
+.track-card a p{margin:0; text-indent:0; font-variant-numeric:tabular-nums}
+.track-card:hover{border-color:var(--accent)}
+.track-card:hover a p.kicker{color:var(--accent)}
+
+/* 备忘录材料出处清单：比索引更紧凑，编号用等宽小字 */
+.mat-list li{display:block; padding:7px 0; border-bottom:1px solid var(--rule);
+ margin:0; font-size:13.5px; line-height:1.6; text-indent:0}
+.mat-list .mat-n{font-family:var(--mono); font-size:12px; color:var(--ink-3);
+ margin-right:6px; font-variant-numeric:tabular-nums}
+.mat-list a{color:var(--ink-2); border-bottom-color:transparent}
+.mat-list a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+
+.colophon{
+  margin-top:80px; padding-top:18px; border-top:1px solid var(--rule);
+  font-size:12.5px; color:var(--ink-3); display:flex; flex-wrap:wrap; gap:4px 16px;
+}
+.colophon span+span::before{content:"· "; color:var(--rule-2)}
+.colophon .slogan{
+  font-family:var(--serif); font-size:13.5px; letter-spacing:.16em; color:var(--ink-2);
+}
+
+@media (max-width:600px){
+  body{font-size:16.5px; line-height:1.88}
+  .top{padding:20px 20px 14px; flex-direction:column; align-items:flex-start; gap:10px}
+  .top nav{gap:18px}
+  .wrap{padding:0 20px 72px}
+  .kicker{margin-top:34px}
+  .body p{text-align:left}
+  .body table{font-size:13px}
+  .body th{white-space:normal}
+  .body td,.body th{padding-right:10px}
+  .index-list li{grid-template-columns:minmax(0,1fr); gap:3px}
+  .index-list .when{padding-top:0}
+}
+
+@media (max-width:420px){
+  .body table{font-size:12.5px}
+  .body td,.body th{padding-right:8px}
+  .body td.pct-cell{min-width:52px; font-size:13px}
+}
+
+@media print{
+  :root{--paper:#fff; --ink:#000; --ink-2:#333; --ink-3:#666; --rule:#ccc; --rule-2:#999; --accent:#000}
+  .top nav{display:none}
+  .top{border-bottom:none; padding:0}
+  .wrap{max-width:none; padding:0}
+  .body h2{break-after:avoid}
+  .body li,.body p{orphans:2; widows:2}
+  a{text-decoration:none}
+}
+/* ---- 编辑式打磨 ---- */
+.top{max-width:760px; padding:22px 24px 16px; border-bottom:0;
+  border-bottom:1px solid var(--rule); background:var(--paper);
+  backdrop-filter:saturate(1.2) blur(8px)}
+.top nav a{font-size:13px; letter-spacing:.06em; position:relative; padding:2px 0}
+.top nav a[aria-current]::after{content:""; position:absolute; left:0; right:0; bottom:-17px;
+  height:2px; background:var(--accent)}
+.wrap{max-width:760px}
+.kicker{font-family:var(--mono); font-size:11.5px; letter-spacing:.24em; text-transform:uppercase; margin-top:56px}
+h1.dateline{font-size:clamp(32px,5.4vw,48px); font-weight:600; letter-spacing:.01em; margin-bottom:14px}
+.masthead{border-bottom:0; padding-bottom:30px; position:relative}
+.masthead::after{content:""; position:absolute; left:0; right:0; bottom:0; height:5px;
+  border-top:1.5px solid var(--ink); border-bottom:.5px solid var(--ink)}
+.tagline{color:var(--ink-2); letter-spacing:.06em; font-weight:400; font-size:17px}
+.body h2{font-family:var(--serif); font-size:23px; font-weight:600; letter-spacing:.04em;
+  margin:64px 0 18px; padding-top:0; border-top:0; display:flex; align-items:center; gap:14px}
+.body h2::after{content:""; flex:1; height:1px; background:var(--rule-2)}
+.body h3{font-family:var(--mono); font-size:11.5px; font-weight:400; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--accent); margin:30px 0 8px}
+.body ol{counter-reset:item; list-style:none; padding-left:0}
+.body ol>li{counter-increment:item; position:relative; padding:12px 0 12px 44px;
+  margin:0; border-bottom:1px solid var(--rule); line-height:1.8}
+.body ol>li:last-child{border-bottom:0}
+.body ol>li::before{content:counter(item,decimal-leading-zero); position:absolute; left:0; top:15px;
+  font-family:var(--mono); font-size:12px; color:var(--accent); letter-spacing:.05em}
+.body .src{font-size:12px; color:var(--ink-3); margin-left:4px}
+.track-card{border:0; background:transparent;
+  border-bottom:1px solid var(--rule-2); margin:8px 0 10px}
+.track-card a{padding:22px 0}
+.track-card a p:not(.kicker){font-family:var(--serif); font-size:20px}
+.track-card a p.kicker{margin:0 0 8px}
+.track-card a p:last-child{font-size:14px; color:var(--ink-3); font-family:var(--sans); margin-top:6px}
+.section-head{font-family:var(--mono); text-transform:uppercase; font-size:11.5px;
+  letter-spacing:.24em; color:var(--ink-3); margin-top:80px; border-bottom:1.5px solid var(--ink)}
+.plain-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:0 24px}
+.plain-list li{font-size:14.5px; padding:11px 0; font-variant-numeric:tabular-nums}
+.index-list .what{font-family:var(--serif); font-size:18px; line-height:1.55}
+/* 英文标题走拉丁衬线：CJK 衬线字体（Source Han/Noto Serif SC）会把撇号 ’ 和词间
+   空格渲染成全角，英文标题看上去字距被拉散。 */
+.index-list .what[lang="en"]{font-family:Georgia,"Times New Roman","Songti SC",serif; letter-spacing:.005em; text-align:left}
+.index-list .note[lang="en"]{font-family:var(--sans); letter-spacing:0}
+.index-list li{padding:20px 0}
+.colophon{border-top:1.5px solid var(--ink); margin-top:96px}
+@media (max-width:600px){
+  .top nav a[aria-current]::after{bottom:-4px}
+  .body ol>li{padding-left:34px}
+  .body h2{font-size:20px; margin-top:48px}
+}
+.top nav a,.top nav a:visited{color:var(--ink-3)}
+.top nav a[aria-current],.top nav a:hover{color:var(--ink)}
+.tagline{font-family:var(--sans)!important; font-weight:400!important}
+.body ol.index-list>li{padding:20px 0; counter-increment:none}
+.body ol.index-list>li::before{content:none}
+@media (max-width:600px){.top nav{flex-wrap:nowrap; overflow-x:auto; gap:16px; width:100%; scrollbar-width:none}.top nav a{white-space:nowrap}}.body .index-list{padding-left:0!important; margin-left:0!important}
+.body .index-list>li{padding-left:0!important}
+@media print{.masthead::after,.body h2::after{display:none}}
+</style></head><body><div class="top"><a class="brand" href="/geointel/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-250.00 -162.00 998.00 236.00" role="img" aria-label="geointel"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="-150" cy="-50" r="70"/><path d="M -220 -50 H -80"/></g><rect x="-112" y="-122" width="26" height="26" style="fill:var(--accent,#9b2c1f)"/><g fill="none" stroke="currentColor" stroke-width="16.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 100.00 -50.00 A 50.00 50.00 0 0 1 0.00 -50.00 A 50.00 50.00 0 0 1 100.00 -50.00 M 100.00 -50.00 V 30 A 32.00 32.00 0 0 1 68.00 62.00"/><path d="M 126.00 -50.00 H 226.00 A 50.00 50.00 0 1 0 211.36 -14.64"/><path d="M 352.00 -50.00 A 50.00 50.00 0 0 1 252.00 -50.00 A 50.00 50.00 0 0 1 352.00 -50.00"/><path d="M 388.00 0.00 V -100"/><path d="M 418.00 0.00 V -50.00 A 50.00 50.00 0 0 1 518.00 -50.00 V 0"/><path d="M 556.00 0.00 V -145 M 542.00 -100.00 H 574.00"/><path d="M 614.00 -50.00 H 714.00 A 50.00 50.00 0 1 0 699.36 -14.64"/><path d="M 740.00 0.00 V -152.00"/></g><g fill="currentColor" stroke="none"><rect x="379.00" y="-142.00" width="18.0" height="18.0"/></g></svg></a><nav><a href="/geointel/index.html">简报</a><a href="/geointel/macro.html" aria-current="page">宏观研究</a><a href="/geointel/decisions.html">决策备忘录</a><a href="/geointel/alerts.html">触发告警</a><a href="/geointel/track-record.html">预测战绩</a><a href="/geointel/calibration.html">概率校准</a><a href="/geointel/kb.html">知识库</a><a href="/geointel/search.html">检索</a></nav></div><div class="wrap"><header class="masthead"><p class="kicker">机构发布 · 区域信号 · 相关判断</p><h1 class="dateline">10+3 宏观研究</h1></header><div class="body"><p class="lede">AMRO 的国别磋商报告与东盟秘书处的会议文件，是 10+3 区域宏观叙事的一手材料；区域内的增长、物价、利率与外部账户变化，是另一端。这个板块把两端放在同一页上，再接上已经写下的判断——只保留标题、来源与时间，不做二次解读。</p><div class="section-head">机构发布（12）</div><ul class="index-list"><li><div class="when">2026-12-09</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/the-philippines-navigating-todays-shocks-building-tomorrows-resilience">The Philippines: Navigating Today’s Shocks, Building Tomorrow’s Resilience</a></p><p class="note" lang="en">AMRO · Latest</p></div></li><li><div class="when">2026-12-09</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/amros-2026-annual-consultation-report-on-the-philippines">AMRO’s 2026 Annual Consultation Report on the Philippines</a></p><p class="note" lang="en">AMRO · Latest</p></div></li><li><div class="when">2026-12-08</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/the-next-chapter-for-the-asean3-finance-think-tank-network-aftn">The Next Chapter for the ASEAN+3 Finance Think-tank Network (AFTN)</a></p><p class="note" lang="en">AMRO · Latest</p></div></li><li><div class="when">2026-12-04</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/amro-carf-joint-conference">AMRO-CARF Joint Conference</a></p><p class="note" lang="en">AMRO · Latest</p></div></li><li><div class="when">2026-12-04</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/falling-holdings-growing-offshore-exposure-foreign-demand-for-koreas-ai-chip-stocks">Falling Holdings, Growing Offshore Exposure: Foreign Demand for Korea’s AI Chip Stocks</a></p><p class="note" lang="en">AMRO · Latest</p></div></li><li><div class="when">2026-12-03</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/japan-balancing-monetary-normalization-fiscal-discipline-and-growth">Japan: Balancing Monetary Normalization, Fiscal Discipline, and Growth</a></p><p class="note" lang="en">AMRO · Latest</p></div></li><li><div class="when">2026-12-02</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/asean3-quarterly-fiscal-bulletin-december-2026">ASEAN+3 Quarterly Fiscal Bulletin – December 2026</a></p><p class="note" lang="en">AMRO · Latest</p></div></li><li><div class="when">2026-12-02</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/stronger-revenues-support-asean3-fiscal-response-as-financing-conditions-diverge">Stronger Revenues Support ASEAN+3 Fiscal Response as Financing Conditions Diverge</a></p><p class="note" lang="en">AMRO · Latest</p></div></li><li><div class="when">2026-12-02</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/estimating-potential-growth-in-hong-kong-china-the-role-of-financial-hub">Estimating Potential Growth in Hong Kong, China: The Role of Financial Hub</a></p><p class="note" lang="en">AMRO · Latest</p></div></li><li><div class="when">2026-12-01</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/singapores-next-phase-of-growth-strengthening-its-role-in-regional-financial-integration">Singapore’s Next Phase of Growth: Strengthening Its Role in Regional Financial Integration</a></p><p class="note" lang="en">AMRO · Latest</p></div></li><li><div class="when">2026-11-26</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/asean3-finance-think-tank-network-aftn-stock-take-report">ASEAN+3 Finance Think-tank Network (AFTN) Stock-take Report</a></p><p class="note" lang="en">AMRO · ASEAN+3</p></div></li><li><div class="when">2026-11-24</div><div><p class="what" lang="en"><a href="https://www.amro-asia.org/opening-remarks-by-amro-director/ceo-yasuto-watanabe-at-the-5th-amro-forum">Opening Remarks by AMRO Director/CEO Yasuto Watanabe at the 5th AMRO Forum</a></p><p class="note" lang="en">AMRO · Speeches</p></div></li></ul><div class="section-head">区域宏观信号（26）</div><ul class="index-list"><li><div class="when">2026-12-09</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMiwgFBVV95cUxPWGMyaHdZcjJ6NGphQl8xX1JZWVRJNHZSVEIxTjZxdllKTHZvempvYVRVRzZTaHBhdXNMTUhjRnc2TVZnbTBuV3lPUFBCT2hYTFJGRHRlRzFQMGQ1cDVOLUxkRFo4UERDa1Q1RnZNQjUyLXVSa290cy0yM1kwTXU0UjkxdzY5WnpMOWd5VDZGTW5JQXpOWi1SeXE0bm9pNkZ3N2xHdEFzM0szRmdyRnoyYXVGdlVqTjhxVm13N1ZneU4xUQ?oc=5">China&#x27;s new bank lending likely returned to growth in November, demands remain weak - Reuters</a></p><p class="note" lang="en">Google News · Global Rates &amp; FX</p></div></li><li><div class="when">2026-12-09</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMixAFBVV95cUxORDlrZ0dtSnR4WGtzcnRMamxiT0huUExHdFZSWlRkUWVMVWFxejVRX29UY2xlcnREY19pbTNNRXE1cjVsUFNsSUhNR01mMXFYQzJLLTVFaWZNQ1Bhb2RpcE1iSzhlTjlFWDdRdk5obkgzcWNLZWR4UENWQzBEd1VwajVmUVUwUkJ6UkZ0bk16anFLTnY2TEZrcUk3enVmdGJGa0ZMNU5GRzIxR0JSZTlibk1IV3FKdk1wNU1hSDE2bTh2NzFq?oc=5">Auction: BS26124E 6-Month T-bill (New) - Monetary Authority of Singapore</a></p><p class="note" lang="en">Singapore · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-12-09</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMiwwFBVV95cUxQbmhRanRnd2lZdDVkWDh0UndXTTRac2xKb0dNbjdJWVplQ1FEWGVCdTE2TDRMTnJhMjRvV2hKUDR5em9jaDN6OXBoNnFUekJkcVkyQmhIZXlNdkxiazZidE93Z0dEeGFzaXR1YXZwX3AzUXZ3TjNwOHRRZFRGaGxBSWtIUHBDZ3RwWEx3U2U3QlJQZ2pEN3lVR0FncEVQakY0aDRBUmk2QmpZQzY4WmladmlWZ0FyZGFnek81cS1nXy1HNXc?oc=5">People’s Daily: China’s proactive property curbs averted repeat of US and Japan’s recessions - 联合早报</a></p><p class="note" lang="en">Google News · China Economy</p></div></li><li><div class="when">2026-12-09</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMiugFBVV95cUxNNS1VclEwUGNfTm5uZHQ2ZXNHaTN3QzNpbXE1YVdPbE9ZNTk4RFpWUDZ1Vl9hYXkxNklPUTJuT01yT1d1N2tSWlduSG9wWl9SdTlCQnFlNGFGVVlTMFVybV9fTmY5ZXFZbnJGRkJiMFNWNGpGQVhVQVpzWFRubXNjblZsbFFzc3RJakVRcFZqSTNVbzAwT3VxcllvTnBSTGtqb29aVWkzQ3JTTXY1cDNlOUlld1lWUmNBMmfSAboBQVVfeXFMTTZKUGY0b2hLLXV2WUxkQXlIbkliMVltQnpITTdONU16aHlCaWtXR0k2d043eU9wVDFiaHhhdlVxQVhlcGZ3dE80UzFaU2wyWThSRlJWbElXaXBGWFlGYm9vN1BpcFBpTUNDdWNRRmZtNDVvZE9TTk0zSmhtczBockhfMGdFdWs3TEtmZ2JTdUdGVXJWSU1OSzRETm5pX3JDZFJIQ1RhaWk3TnR1UDU0dmF3cms5Q0J4a1NR?oc=5">Can Indonesia, Philippines stomach political price of CPTPP entry? - South China Morning Post</a></p><p class="note" lang="en">Google News · Trade</p></div></li><li><div class="when">2026-12-09</div><div><p class="what" lang="en"><a href="https://www.adb.org/news/adb-approves-30-million-financing-build-more-resilient-safer-and-reliable-road-links-cambodia">ADB Approves $30 Million Financing to Build More Resilient, Safer, and Reliable Road Links in Cambodia’s Siem Reap Province</a></p><p class="note" lang="en">Asian Development Bank News</p></div></li><li><div class="when">2026-12-08</div><div><p class="what" lang="en"><a href="https://www.bis.org/speeches/20261208-towards-reconstitution-islamic-economics-meeting-challenges-global-economics-and-finance">Towards a reconstitution of Islamic economics in meeting the challenges of global economics and finance</a></p><p class="note" lang="en">BIS Central Bankers&#x27; Speeches</p></div></li><li><div class="when">2026-12-07</div><div><p class="what" lang="en"><a href="https://www.lowyinstitute.org/the-interpreter/asean-caught-between-china-s-export-surge-and-new-us-tariffs">ASEAN: Caught between China’s export surge and new US tariffs</a></p><p class="note" lang="en">Lowy Institute</p></div></li><li><div class="when">2026-12-07</div><div><p class="what" lang="en"><a href="https://www.adb.org/news/adb-approves-650-million-loan-advance-resilience-philippines">ADB Approves $650 Million Loan to Advance Resilience in the Philippines</a></p><p class="note" lang="en">Asian Development Bank News</p></div></li><li><div class="when">2026-12-04</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxNTjlRWFFSZmpDaF9aSWRLd2dpbTVPcEhHNnQ4MDFMOU5VamZLLUpxV3Mxa0dqOEtiV0RoRmFHa3NJRHJWLW4tNENQMlBTNlFKM0ZfZjJLVWtXYmpoa01UUlE2aVJUTml1YmpIVXBVNHJ5S1ZpQnBzcWJhNkI5NDJuUi1ZSjE3QXg1NnVhM3JZanZnNHQ4MFp4aFI5UjBWVUxWdkxwTHJGRU5QbTdOQkxQem5HZjRjSHYtd2MwN0ln?oc=5">AI Diffusion and Productivity Effects: Widespread, More Efficient, Yet Still Shallow [BOK Issue Note 2026-29] - bok.or.kr</a></p><p class="note" lang="en">Korea · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-12-04</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMic0FVX3lxTFBPYjRiUExsellybzg0Vmx1RUlPR0d0b0lFWThjMnpRQnU3YzlzV3VQcC1QVDVYWlJzQjlQb1ZYYzY3b3RWampUR2NqQlJmTi04WEVsYWV1NXdBelJiV3BSbHowbGhBQ0lpdGt1VHpqVlBWQ3M?oc=5">Property Details - Bangko Sentral ng Pilipinas</a></p><p class="note" lang="en">Philippines · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-12-04</div><div><p class="what"><a href="https://news.google.com/rss/articles/CBMiXEFVX3lxTFBTM0drcVQzN2d5SkVaVWZ3VHVzbXJrNXJ3RVlmNXdncGdlQU5KRTRnUkV1S1VMMVdOSGx6bGVCMno1ZncwY29SdmRmaVJsVWFBWlhONlY1bm5Vb21I?oc=5">Annual Report - Bank of the Lao P.D.R - ທະນາຄານແຫ່ງ ສປປ ລາວ</a></p><p class="note">Laos · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-12-03</div><div><p class="what" lang="en"><a href="https://www.adb.org/news/adb-viet-nam-sign-500-million-loan-boost-private-sector-growth-and-competitiveness">ADB, Viet Nam Sign $500 Million Loan to Boost Private Sector Growth and Competitiveness</a></p><p class="note" lang="en">Asian Development Bank News</p></div></li><li><div class="when">2026-12-01</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMi3AFBVV95cUxQa3Bka081Uzd6aDc4ZmxMZzRQSnUwdkxuSXVFMmtTaC1HenYySXhrTXRnVWpSWnlHQkdIdVRDQVY3bDJFRnhwTVNpTjg3d1FwaFAzWk5USURKTzQ1cW9uNlkxUmRMeUYwUEJDWHlFZ0ZUUDhkSHRnWXQ5Qk1VWlVIYlhuV2RlRnY3NXZNLXpJbXpxRzhINU54TmRKcmxtV25nUk5yS1RiRFFraHJjb2NEc2R0U0IwV1h4YmFDdkF1blU2UUFjQUFVeThiMVZSTzNydTRmckpBS1VhUG5r?oc=5">Policy Document on Capital Adequacy Framework (Internal Ratings-Based Approach for Credit Risk) - Bank Negara Malaysia</a></p><p class="note" lang="en">Malaysia · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-12-01</div><div><p class="what"><a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxNYS10Z0xFLWtvZWhqTW05VzdZMlhmUkQzX3VGUW1FTWxadDJBWWs4QTEyOGJGVHBndVJuS01reUlYT3RfTHA2ZVlQUHVQYmRZWUJiM3h2eWI5X29jYkVDRUtKdU91X3ZFcnMtRVZGWi13NlZoemR5WEEtWnh0Y1pLdQ?oc=5">Purchasing Managers’ Index for November 2026 - 国家统计局</a></p><p class="note">China · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-11-30</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMimghBVV95cUxPSmJwbGhWZ2dJWlNMVHI0MkkySkI5OVE1MEFlM245T1BRSG0za1JrTkNsamxXbk5FQUdGMVRoZlFtUlhtRUpsUWdhYnZuTnFMTTBKWjZYM1RoMjBrNVV6UWlTNU5XdjZWNFNta0FoSDg4UzVGWTgyd3U1Q21vQjZxZ255RGltb01JeE1YS3hYV1FJUng1RkxQNVFYaTdWYmZ3eG02bmc2OWxRMTljdVVCRnVuUDhfb0c2Mjk3Y3M5YTlnT1Nrd1d0eXBjaGNNWWNLNC1zRHJ4NC1PakF2X25xV0x6c0QyamZtblQ4bTFiZ1VUYklnV3VtVGJXRGRFQ0R2N0dRWlQ4blVwYUlUNUF3MkhEaTlIS2tzTC10NG5lVVBUV3VRbTZQTUJlamVuZTJhWDljc3hHM0twQTBQVk1rY180a0J5U3B5VFdYNUp2ZF92R25ka0tUb2dWWHhUbXJDQ3ltV0JjblM5UXNQLUVaZENHWUF0RmEwTXlzZ1dONHBUX2FIV1B6S0VHMmlWcVB2QU5SbDItakpNYWxZbGNFSjZOS2dzWkw2a3cwOV9BU1dMZXlFUWVtZ3NuSVE1U3V3SmJ3MXlhRC16TUM1VGVoaWNJZ1NpcWdGVnJNMnlEMlJTMDBjZFFLQXdha0dVOWk4LUQwQ3ZBbW5tMVhFMWdJNlpEV2Y5MzE0bGRqNFdBSEFRY2praU15RGZwS3hhdW40LUo0STYxSVNDeHNrSE9MWE5DYVFycXhoRjd5eTZQMlYzM1pVaUN5WlI5Wno1VURiRFJzbXRKWEdtTGxUWDdia1JGdTNQMnYyeGNja3l0NFFfd3ZjY3ZzU1pLS01PdGhaWkVvVC1PeF9GZlVPRVRvWWFCaDRGWTNPak95Ull5X0o2NkFMYk82RF9YZ0F6TzhpRHpwdm9vT1Jkb3loc2ozd1dnLUIzX01lSnc5LVR3bURaV29xUmhPdHROaHdhWU5LU1BES2pXUjhVTmRFSEVGWWdDTF9ZQVlYb0RvSWpiMkVtbTI4RElrT3pPd1VsYkFXaTBNcExwOW94Z3IxRVNGTjBmOVphVy1vck5uMTlUU2YxUHRFeFFSaFlCelJETXZVdmVDMTNlWGNfeXU3dElxMnFRSmRRY0NYTDRmVXNMb244SkZRdlQ4eHd4OXFQamk3azludFhIOGp3QTFlN2JaRkVJdHF3UWtkQW9vcUFxenhnYy05VXIxcXdOVllGenlEaEhLUTE4Tjk3Y3hkY1A3QzVtRWt0Y0kxSzA1MFpQaXN1ck1iTVExSjFpRHNKUU1keTh1c0Mxb0s1bmFwS2hWNnhxejI4RjFpT3hQMkZkblZIRng4M2kxeldhbF84M3M5dU9COVpwV1BFczhNX19YeDFpTFU5Y2ZOYXc?oc=5">The 2022 state budget-finance picture: many bright points recognized - Cổng thông tin điện tử Bộ Tài Chính</a></p><p class="note" lang="en">Vietnam · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-11-30</div><div><p class="what"><a href="https://news.google.com/rss/articles/CBMibEFVX3lxTFB0TTEtY2xjSnNUcXRLYnY5Z1ctd01kLXFxX0pYQXFfWFFVUzJ2WjlURG5pYkk1WVlYeXRQWmpDUk4xTXNrNkozYk1KTGpvUnY4OHQ0VmR2UTc0V0dPU0NWbWdxY2VnNHlXOTA3Ug?oc=5">Speech by Governor UEDA in Nagoya (Japan&#x27;s Economy and Monetary Policy) - 日本銀行ホームページ</a></p><p class="note">Japan · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-11-26</div><div><p class="what" lang="en"><a href="https://www.bis.org/speeches/20261126-advancing-future-finance-foundation-scale">Advancing the future of finance - from foundation to scale</a></p><p class="note" lang="en">BIS Central Bankers&#x27; Speeches</p></div></li><li><div class="when">2026-11-15</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE1TRS1ZZDdvekFNQWJaLWZnT09QUkNaQWlBUUZJR19kc2k3MXRWMWlzeDF1bzJfd0w4NUI5QzFBZVNjWm01Z0RiRm9udW9lbGla?oc=5">H.E. Dr. Chea Serey, Governor of the National Bank of Cambodia (NBC), received a delegation from Australia, led by H.E. Derek Yip, Ambassador of Australia to Cambodia, accompanied by Professor Ricardo Hausmann, Director of the Harvard Growth Lab an - ធនាគារជាតិនៃកម្ពុជា (NBC)</a></p><p class="note" lang="en">Cambodia · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-11-13</div><div><p class="what" lang="en"><a href="https://www.bankofengland.co.uk/news/2026/november/the-boe-monetary-authority-of-singapore-and-bank-of-thailand-media-release">The Bank of England, the Monetary Authority of Singapore, and the Bank of Thailand: Project Meridian FX APAC</a></p><p class="note" lang="en">Bank of England</p></div></li><li><div class="when">2026-11-10</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxQQ1ZKWkY2c3NsaktWZzV3NlFkdFZmR1FGSVhrOEF5bmpLdVFIVXVFQ2JjSW1fVlZqUjdDcHNlUTg5UVg1MkdWNkVCTXVZMUpoUmNDZlNPWERoTklaNmd5S2FmcHR1RU94cjVZckt2Wk5IOC01NnBCLXJTaUxDMjNiWUJZN1dXekRMUGJQU1lrZ1F0bzRka2c?oc=5">The Government Issues Second Panda Bonds, Amounting to CNY10 Billion - DJPPR</a></p><p class="note" lang="en">Indonesia · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-11-10</div><div><p class="what" lang="en"><a href="https://www.bis.org/media-releases/20261110-appointments-bis-global-payments-standard-setting-body-and-consultative-council-americas">Appointments to BIS global payments standard-setting body and Consultative Council for the Americas</a></p><p class="note" lang="en">Bank for International Settlements</p></div></li><li><div class="when">2026-11-09</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMi6wFBVV95cUxPX3hqRU1MZWcyV2g2VTVnNTJvbGxlREg3aF9hRTFBRWlPNWMwd0cwOGx4QXZWZVRuUU5zZnVoT3ppdldrSjM2djFuQmJlTnBaRUQzdks2ekh1SEMyemVqZ0ZzUzJ2TmVuR2x5MGdta0RnLVRWalIyUnZQTEhVaFFuQTBNeTZKOGRGS1dfYkd2Z3Z5NFRDVzhxSnBGbHhFWGZVRnBMMjdnSjJJNHlTdnBybmd1VmFraTJKLWFHeXFvQ0hTNXE0WDM5NU9GaUZKTDE5X1VmeEZSeG4teUdsU0ljdFJWdW1KMGtxaVZV?oc=5">Quarterly - Department of Economic Planning and Statistics - deps.gov.bn</a></p><p class="note" lang="en">Brunei · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-10-28</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxQMG83MUwwMmJESDJ3dERjekdJY000QVRXdVJpX3J6b09qR3h0Z0UtRl9lQXQ1ZXVPSnpvMnc4Unp2U0xxOUpoS1QxaXBkX1JEY3c3MVp4eXNlVUg5QVRmZjdiTUpSRnZ2T0ZRM2pCd0Jkek4yRVFnbWw1MlR5ZUNoc3p3?oc=5">Monetary Policy Committee’s Decision 5/2026 - Bank of Thailand</a></p><p class="note" lang="en">Thailand · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-12-09</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxPbF8tTHJOaUtTU1J2SVF3cDlrWlVBcWpNYUFwUjBBTTZGRkZLT1ZPRjNzNWk5LVRUeWxHUFlBcnVXWmFrWW9HY2xsX05HcTd3YnlCVHJzSHR4UnFkdmQyck1ONVo3dlNOZmhaS1RnYVItZ2NyUTMzQzFPWXJCQkw0XzNkcnJVNVdXZGpKVmlZeXk4ZXBqRmc?oc=5">China’s Trade Surplus Hits $1.16 Trillion As November Exports Rise 30.2% - Arise News</a></p><p class="note" lang="en">Google News · China Economy</p></div></li><li><div class="when">2026-12-07</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMixgFBVV95cUxOMHdrNDA0SXktenI1U2pMcjZsbjJaYk9wdFctaS1FVmFPM3lnV1BVNDh3WUxlZ0xWRFV1bUZacXlOOHlDQkstZ3dmY0lXa2MxYWE1YUd3YVJIY2tpNGc4aVlUZDdLV3BaSTNJQXp5U2llcjV4b1RRbEZ4R3U0VnRaZnBPcXh6VWR4ZGJRUDlCb0h5N3pIWURQZVV6dm9QbTZTN19yYzQzcFN4SzdyNFdtd2NEcVRTQ1dBWkJnN2thcXdNejc5THc?oc=5">MAS and NFRA Strengthen Longstanding Partnership at 14th Supervisory Roundtable - Monetary Authority of Singapore</a></p><p class="note" lang="en">Singapore · Official (central bank / statistics / finance)</p></div></li><li><div class="when">2026-12-09</div><div><p class="what" lang="en"><a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxQbUxrdHB6MEROVjBTNngxamRtMGFuMmtGMW94OHN4ejZHWUxGMHFhUTUyTjREMkxIZWs2UW1HRC1JcDEzYUdFVzNYanJ4UENrb2tTYVhobXJtQXpkaEZ0WlhMazNkT3N4T0IxRUhZcTlwd3o2SEI1SVZsWDdjM0ROUg?oc=5">China’s producer prices ease for first time in four months - The Japan Times</a></p><p class="note" lang="en">Google News · China Economy</p></div></li></ul><div class="section-head">相关判断（4）</div><ul class="index-list"><li><div class="when">2026-12-09</div><div><p class="what"><a href="/geointel/decisions/2026-12-09-mdb-lending-policy-90d.html">未来 90 天世界银行、亚行、亚投行贷款重点投向（气候融资与绿色基建）及采购/环社框架（ESF）规则演变趋势</a></p><p class="note">置信度 中 · 结构分 100/100 · 复盘 2027-03-10</p></div></li><li><div class="when">2026-12-08</div><div><p class="what"><a href="/geointel/decisions/2026-12-08-ifi-rates-fx-90d.html">未来 90 天美联储、欧央行、日央行利率路径与美元/欧元/日元对人民币汇率变动对国际金融组织外币贷款成本及利率货币转换窗口的影响</a></p><p class="note">置信度 中 · 结构分 90/100 · 复盘 2027-03-07</p></div></li><li><div class="when">2026-12-07</div><div><p class="what"><a href="/geointel/decisions/2026-12-07-macro-tightening-cycle-90d.html">未来 90 天全球金融条件收紧或分化情景下的外币债务与汇率风险（对照历史紧缩周期代价）与应对</a></p><p class="note">置信度 中 · 结构分 100/100 · 复盘 2027-03-04</p></div></li><li><div class="when">2026-12-06</div><div><p class="what"><a href="/geointel/decisions/2026-12-06-sovereign-fiscal-external-90d.html">未来 90 天全球利率中枢、主权信用评级与跨境资本流动变化对主权及地方财政外部融资约束的影响</a></p><p class="note">置信度 中 · 结构分 90/100 · 复盘 2027-03-04</p></div></li></ul><div class="section-head">口径</div><p class="note">信号覆盖 13 个经济体：文莱、柬埔寨、印尼、老挝、马来西亚、缅甸、菲律宾、新加坡、泰国、越南，加上中国、日本、韩国。只收同时命中「成员/区域机制」与「宏观变量词」的条目——增长、物价、货币、外部账户、劳动力、统计发布，成员国名单独出现不进板块；按经济体轮转取数，单一国家最多两条。每节只列最近 12 条（区域 26 条、判断 8 条），括号内为该节条数。来源为 13 国央行/统计局/财政部、AMRO、东盟秘书处与全站其余 49 个信源，随采集每两小时更新一次。</p></div><footer class="colophon"><span class="slogan">判断留痕，到期对账。</span><span>只基于抓取材料</span><span>12 月 9 日 12:08 UTC 更新</span></footer></div></body></html>
