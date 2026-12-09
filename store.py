@@ -95,6 +95,43 @@ def recent(hours=24, limit=400):
                       "summary", "published", "weight"), r)) for r in rows]
 
 
+def by_category(category, limit=80, days=180):
+    """某分类下的条目，按发布时间从新到旧。
+
+    板块页不能用全站时间窗：高频源（聚合类）一天几百条，会把 limit 挤满，
+    低频但重要的源（机构发布）就被截断在窗口之外。按分类直查才不会漏。
+    """
+    since = iso(now_utc() - timedelta(days=days))
+    con = connect()
+    rows = con.execute(
+        "SELECT id,source,region,category,title,link,summary,published,weight"
+        " FROM items WHERE category=? AND published >= ?"
+        " ORDER BY published DESC LIMIT ?",
+        (category, since, limit),
+    ).fetchall()
+    con.close()
+    return [dict(zip(("id", "source", "region", "category", "title", "link",
+                      "summary", "published", "weight"), r)) for r in rows]
+
+
+def window(days=30, limit=800, categories=None):
+    """时间窗内的条目，可按分类收窄。categories 为空则等价于 recent()。"""
+    since = iso(now_utc() - timedelta(days=days))
+    sql = ("SELECT id,source,region,category,title,link,summary,published,weight"
+           " FROM items WHERE published >= ?")
+    params = [since]
+    if categories:
+        sql += " AND category IN (%s)" % ",".join("?" * len(categories))
+        params.extend(categories)
+    sql += " ORDER BY published DESC LIMIT ?"
+    params.append(limit)
+    con = connect()
+    rows = con.execute(sql, tuple(params)).fetchall()
+    con.close()
+    return [dict(zip(("id", "source", "region", "category", "title", "link",
+                      "summary", "published", "weight"), r)) for r in rows]
+
+
 def search(query, limit=40, days=30):
     since = iso(now_utc() - timedelta(days=days))
     con = connect()

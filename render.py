@@ -295,6 +295,10 @@ h1.dateline{font-size:clamp(32px,5.4vw,48px); font-weight:600; letter-spacing:.0
 .plain-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:0 24px}
 .plain-list li{font-size:14.5px; padding:11px 0; font-variant-numeric:tabular-nums}
 .index-list .what{font-family:var(--serif); font-size:18px; line-height:1.55}
+/* 英文标题走拉丁衬线：CJK 衬线字体（Source Han/Noto Serif SC）会把撇号 ’ 和词间
+   空格渲染成全角，英文标题看上去字距被拉散。 */
+.index-list .what[lang="en"]{font-family:Georgia,"Times New Roman","Songti SC",serif; letter-spacing:.005em; text-align:left}
+.index-list .note[lang="en"]{font-family:var(--sans); letter-spacing:0}
 .index-list li{padding:20px 0}
 .colophon{border-top:1.5px solid var(--ink); margin-top:96px}
 @media (max-width:600px){
@@ -553,6 +557,7 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False):
     now = datetime.now(timezone.utc)
     navs = []
     for label, path, key in (("简报", "/index.html", "digest"),
+                             ("AMRO 研究", "/amro.html", "amro"),
                              ("决策备忘录", "/decisions.html", "decisions"),
                              ("触发告警", "/alerts.html", "alerts"),
                              ("预测战绩", "/track-record.html", "track-record"),
@@ -816,6 +821,208 @@ def materials_section(extra):
             '<ul class="index-list mat-list">' + "".join(items) + "</ul>")
 
 
+# ---- AMRO 宏观研究板块 ----
+# 口径说明：AMRO 是东盟+3 唯一的区域宏观监测机构，它的公开产出（国别磋商报告、
+# 财政政策报告、讲话）与区域内每天的财政新闻是同一件事的两端。这个板块把两端
+# 放在一页上，再接上自己已经写下的判断，避免「读了 AMRO 却不知道本地发生了什么」。
+AMRO_CATEGORY = "amro"
+# 区域信号只从财政/宏观/国际金融类信源里取，聚合类世界新闻不进板块。
+AMRO_REGIONAL_CATEGORIES = ("finance", "ifi", "macro_policy", "policy", "trade")
+
+# 区域侧：东盟+3 成员与区域机制。只认这些词，避免把无关国家新闻捞进来。
+REGION_TERMS = (
+    "asean", "asean+3", "asean3", "cmim", "chiang mai", "aftn",
+    "indonesia", "vietnam", "viet nam", "thailand", "philippines",
+    "malaysia", "singapore", "cambodia", "laos", "lao pdr",
+    "myanmar", "brunei", "japan", "korea", "china",
+)
+# 财政/宏观侧：成员国名单独出现不足以说明是财政新闻（体育、社会新闻也会出现），
+# 必须再命中一个财政或宏观词，才进板块。
+FISCAL_TERMS = (
+    "fiscal", "budget", "debt", "deficit", "tax", "spending", "subsidy",
+    "growth", "gdp", "inflation", "monetary", "interest rate", "policy rate",
+    "loan", "lending", "financing", "credit", "bond", "yield", "rating",
+    "public finance", "treasury", "infrastructure",
+)
+# 判断侧：问题用中文写，所以匹配中文主题词，而不是成员国名。
+DECISION_TERMS = (
+    "东盟", "asean", "amro", "cmim", "财政", "主权", "债务", "外债",
+    "汇率", "利率", "世界银行", "亚行", "亚投行", "国际金融组织", "多边开发银行",
+)
+
+
+def _hit(text, terms):
+    t = (text or "").lower()
+    return any(w in t for w in terms)
+
+
+def _region_group(text):
+    """条目归属哪个成员/机制；按 REGION_TERMS 顺序取第一个命中。"""
+    t = (text or "").lower()
+    for w in REGION_TERMS:
+        if w in t:
+            return w
+    return "other"
+
+
+def _diversify(rows, per_group=2):
+    """按成员轮转取数：单一经济体的新闻再多也只占 per_group 条。
+
+    不这么做，中国/日本的宏观新闻会把区域一节刷满，板块标题里的
+    「东盟+3」就名不副实了。
+    """
+    buckets, order = {}, []
+    for it in rows:
+        g = _region_group((it.get("title") or "") + " " + (it.get("summary") or ""))
+        if g not in buckets:
+            buckets[g], _ = [], order.append(g)
+        if len(buckets[g]) < per_group:
+            buckets[g].append(it)
+    out = []
+    while any(buckets[g] for g in order):
+        for g in order:
+            if buckets[g]:
+                out.append(buckets[g].pop(0))
+    return out
+
+
+def amro_material(items, decisions, published_limit=12, regional_limit=10,
+                  decision_limit=8):
+    """从条目与决策里挑出板块的三组材料。纯函数，便于单测。"""
+    published, regional = [], []
+    for it in items:
+        blob = (it.get("title") or "") + " " + (it.get("summary") or "")
+        if it.get("category") == AMRO_CATEGORY:
+            published.append(it)
+        elif _hit(blob, REGION_TERMS) and _hit(blob, FISCAL_TERMS):
+            regional.append(it)
+    key = lambda i: i.get("published") or ""
+    published.sort(key=key, reverse=True)
+    regional.sort(key=key, reverse=True)
+    related = [d for d in decisions if _hit(d.get("question") or "", DECISION_TERMS)]
+    regional = _diversify(regional, per_group=2)
+    shown = {
+        "published": published[:published_limit],
+        "regional": regional[:regional_limit],
+        "decisions": related[:decision_limit],
+    }
+    # 计数用「本节实际列出多少条」，与括号里的数字对得上；材料池大小不上面。
+    shown["counts"] = (len(shown["published"]), len(shown["regional"]),
+                       len(shown["decisions"]))
+    return shown
+
+
+def _load_items(days=45, limit=1500):
+    """读板块材料：AMRO 分类直查 + 财政类信源的时间窗。
+
+    不能只取全站最近 N 条：聚合源一天几百条，会把窗口挤满，AMRO 这类
+    低频但重要的源就被截断在外（实测 38 条里只剩 6 条）。
+    """
+    try:
+        import store
+        if not os.path.exists(store.DB):
+            return []
+        return (store.by_category(AMRO_CATEGORY, limit=120, days=120)
+                + store.window(days=days, limit=limit,
+                               categories=AMRO_REGIONAL_CATEGORIES))
+    except Exception:
+        return []
+
+
+_SOURCE_NAMES = None
+
+
+def _source_name(sid):
+    """信源 id → 展示名。页面上不该出现 amro-main 这种内部标识。"""
+    global _SOURCE_NAMES
+    if _SOURCE_NAMES is None:
+        try:
+            with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as _f:
+                _SOURCE_NAMES = {s["id"]: s.get("name") or s["id"]
+                                 for s in json.load(_f)["sources"]}
+        except Exception:
+            _SOURCE_NAMES = {}
+    return _SOURCE_NAMES.get(sid or "", sid or "")
+
+
+def _is_english(text):
+    letters = [c for c in (text or "") if c.isalpha()]
+    if not letters:
+        return False
+    return sum(1 for c in letters if c.isascii()) / len(letters) > 0.9
+
+
+def _item_rows(rows):
+    out = []
+    for it in rows:
+        day = (it.get("published") or "")[:10]
+        title = it.get("title") or ""
+        lang = ' lang="en"' if _is_english(title) else ""
+        out.append(
+            '<li><div class="when">%s</div><div><p class="what"%s>'
+            '<a href="%s">%s</a></p><p class="note"%s>%s</p></div></li>'
+            % (html.escape(day or "—"), lang, html.escape(it.get("link") or "#"),
+               html.escape(title), lang,
+               html.escape(_source_name(it.get("source")))))
+    return "".join(out) or "<li>暂无</li>"
+
+
+def _decision_rows(entries):
+    out = []
+    for e in entries:
+        bits = []
+        if e.get("conf"):
+            bits.append("置信度 %s" % html.escape(e["conf"]))
+        if e.get("score") is not None:
+            bits.append("结构分 %s/100" % e["score"])
+        if (e.get("extra") or {}).get("review_date"):
+            bits.append("复盘 %s" % e["extra"]["review_date"])
+        out.append(
+            '<li><div class="when">%s</div><div><p class="what">'
+            '<a href="%s">%s</a></p><p class="note">%s</p></div></li>'
+            % (html.escape(e.get("day") or "—"), e["url"],
+               html.escape(e.get("question") or ""), " · ".join(bits) or "—"))
+    return "".join(out) or "<li>暂无</li>"
+
+
+def _source_count():
+    """信源数从 sources.json 现算，避免文案里的数字和配置脱节。"""
+    try:
+        with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as _f:
+            return len(json.load(_f)["sources"])
+    except Exception:
+        return 0
+
+
+def build_amro(decision_entries):
+    mat = amro_material(_load_items(), decision_entries)
+    pub_n, reg_n, dec_n = mat["counts"]
+    n_src = _source_count()
+    body = (
+        '<p class="lede">AMRO 的国别磋商报告与《东盟+3 财政政策报告》，是区域内唯一'
+        "把十四个经济体放在同一套财政框架下比较的公开材料。这个板块把它的公开产出、"
+        "区域内每天的财政新闻、以及我已经写下的判断放在同一页上——所有条目只保留标题、"
+        "来源与时间，不做二次解读。</p>"
+        '<div class="section-head">AMRO 最新发布（%d）</div>'
+        '<ul class="index-list">%s</ul>'
+        '<div class="section-head">东盟+3 财政与宏观信号（%d）</div>'
+        '<ul class="index-list">%s</ul>'
+        '<div class="section-head">相关判断（%d）</div>'
+        '<ul class="index-list">%s</ul>'
+        '<div class="section-head">口径</div>'
+        '<p class="note">区域信号只收同时命中「东盟+3 成员/区域机制」与'
+        "「财政或宏观词」的条目，成员国名单独出现不进板块；按成员经济体轮转取数，"
+        "单一国家最多两条。每节只列最近 12 条（判断 8 条），括号内为该节条数。"
+        "来源为 AMRO 站点 RSS 与全站其余 %d 个信源，随采集每两小时更新一次。</p>"
+        % (pub_n, _item_rows(mat["published"]),
+           reg_n, _item_rows(mat["regional"]),
+           dec_n, _decision_rows(mat["decisions"]),
+           max(n_src - 4, 0))
+    )
+    write("amro.html", page("AMRO 宏观研究", "机构产出 · 区域信号 · 相关判断", body, "amro"))
+    return mat
+
+
 def build():
     os.makedirs(SITE, exist_ok=True)
     import kb as _kb
@@ -934,6 +1141,9 @@ def build():
           page("预测战绩", "复盘 · Brier · 预测 vs 结果", track_body,
                "track-record", big=False))
 
+    # AMRO 宏观研究板块：机构产出 + 区域财政信号 + 相关判断
+    amro = build_amro(decision_entries)
+
     # 全站检索索引（纯静态：search.json + 浏览器端过滤）
     search_entries = []
     for path in digests:
@@ -953,12 +1163,19 @@ def build():
         with open(path, encoding="utf-8") as _f:
             search_entries.append({"title": cn_date(day) + " 告警", "kicker": "触发告警",
                                    "url": href("/alerts.html"), "date": day, "text": _f.read()})
+    # AMRO 板块的条目也进全站检索，否则站内搜「东盟」搜不到机构材料
+    for it in amro["published"] + amro["regional"]:
+        search_entries.append({"title": it.get("title") or "", "kicker": "AMRO 研究",
+                               "url": it.get("link") or href("/amro.html"),
+                               "date": (it.get("published") or "")[:10],
+                               "text": it.get("summary") or ""})
     import kb
     kb_search, kb_names, kb_links = kb.build_site(write, page, href)
     search_entries += kb_search
     import search_index
     _nav = "".join('<a href="%s">%s</a>' % (href(pp), ll) for ll, pp in
-                   (("简报", "/index.html"), ("决策备忘录", "/decisions.html"),
+                   (("简报", "/index.html"), ("AMRO 研究", "/amro.html"),
+                    ("决策备忘录", "/decisions.html"),
                     ("触发告警", "/alerts.html"), ("预测战绩", "/track-record.html"),
                     ("概率校准", "/calibration.html"), ("知识库", "/kb.html"),
                     ("检索", "/search.html")))
