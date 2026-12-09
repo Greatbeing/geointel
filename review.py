@@ -193,10 +193,12 @@ def _esc(s):
     return html.escape(str(s or ""))
 
 
-def build_page(scores_path=SCORES_PATH, out_path=CALIBRATION_PAGE, today=None):
-    """从 scores.jsonl 生成 docs/calibration.html。"""
-    import render
+def build_page_content(scores_path=SCORES_PATH, today=None):
+    """从 scores.jsonl 生成校准页正文（HTML 片段）。
 
+    build_page() 用它拼 docs/calibration.html；render.py 也可直接复用，
+    避免站点构建时复制一份页面逻辑。
+    """
     if today is None:
         today = date.today()
     rows = load_rows(scores_path)
@@ -312,8 +314,16 @@ def build_page(scores_path=SCORES_PATH, out_path=CALIBRATION_PAGE, today=None):
         for r in all_rows)
     parts.append("<ul>" + (items or "<li>暂无</li>") + "</ul>")
 
+    return "".join(parts)
+
+
+def build_page(scores_path=SCORES_PATH, out_path=CALIBRATION_PAGE, today=None):
+    """从 scores.jsonl 生成 docs/calibration.html。"""
+    import render
+
+    body = build_page_content(scores_path, today)
     content = render.page("概率校准", "复盘 · Brier 分 · 命中率",
-                          "".join(parts), current="calibration", big=False)
+                          body, current="calibration", big=False)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(content)

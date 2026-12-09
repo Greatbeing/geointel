@@ -207,5 +207,128 @@ class StoreWindowTest(unittest.TestCase):
         self.assertTrue(all(i["category"] == "world" for i in got))
 
 
+class AmroPrecisionTest(unittest.TestCase):
+    """词项匹配的精度：词边界、出版方剥离、轮转后的日期顺序。"""
+
+    def test_hit_uses_word_boundaries(self):
+        self.assertFalse(render._hit("Guinea-Bissau", ["BIS"]))
+        self.assertTrue(render._hit("BIS warns on FX", ["BIS"]))
+        self.assertTrue(render._hit("export controls", ["export control"]))
+
+    def test_publisher_name_does_not_trigger_macro_terms(self):
+        # Google News 标题尾部的社名含 monetary，不能把礼节新闻带进区域信号。
+        it = item(
+            "official",
+            "MAS and NFRA Strengthen Longstanding Partnership at 14th Supervisory "
+            "Roundtable - Monetary Authority of Singapore",
+            region="sg")
+        m = render.amro_material([it], [])
+        self.assertEqual(m["regional"], [])
+
+    def test_diversified_regional_sorted_by_date_desc(self):
+        items = [
+            item("official", "Indonesia inflation eases in November", region="id",
+                 published="2026-11-02T00:00:00Z"),
+            item("official", "Indonesia budget deficit widens", region="id",
+                 published="2026-12-09T00:00:00Z"),
+            item("official", "Thailand policy rate held steady", region="th",
+                 published="2026-11-20T00:00:00Z"),
+            item("official", "Thailand exports rebound in October", region="th",
+                 published="2026-12-01T00:00:00Z"),
+        ]
+        m = render.amro_material(items, [])
+        dates = [i["published"] for i in m["regional"]]
+        self.assertEqual(len(dates), 4)
+        self.assertEqual(dates, sorted(dates, reverse=True))
+
+
+class KbCleanupGuardTest(unittest.TestCase):
+    """回归：数据库没有知识库条目时，build() 不得清空 docs/kb。"""
+
+    def test_kb_cleanup_skips_when_empty(self):
+        import tempfile
+        import store
+        with tempfile.TemporaryDirectory() as d:
+            site = os.path.join(d, "docs")
+            out = os.path.join(d, "out")
+            os.makedirs(os.path.join(site, "kb"))
+            os.makedirs(os.path.join(site, "digest"))
+            os.makedirs(out)
+            dummy = os.path.join(site, "kb", "dummy.html")
+            with open(dummy, "w", encoding="utf-8") as f:
+                f.write("<html>committed kb page</html>")
+            # 对照组：清理循环确实会删除无源文件的旧 digest 页，
+            # 证明 build() 走到了 keep-清理，而不是整个循环被跳过。
+            stale = os.path.join(site, "digest", "stale.html")
+            with open(stale, "w", encoding="utf-8") as f:
+                f.write("<html>stale digest</html>")
+            old_site, old_out, old_db = render.SITE, render.OUT, store.DB
+            render.SITE, render.OUT = site, out
+            store.DB = os.path.join(d, "intel.db")  # 空库：kb_names 必为空
+            try:
+                render.build()
+            finally:
+                render.SITE, render.OUT, store.DB = old_site, old_out, old_db
+            self.assertFalse(os.path.exists(stale), "digest 清理应照常执行")
+            self.assertTrue(os.path.exists(dummy),
+                            "kb 为空时 build() 不得删除已有词条页")
+
+
+class AlertsScopeTest(unittest.TestCase):
+    """告警页只展示在役问题的触发（退役演示题的旧告警留在 out/alerts 当历史）。"""
+
+    ACTIVE = {"ifi-rates-fx-90d", "mdb-lending-policy-90d"}
+
+    def test_keeps_chunk_of_active_slug(self):
+        text = ("统计窗口：过去 24 小时\n\n"
+                "## [t1] 在役问题的触发\n"
+                "- 关联决策：某在役问题（2026-12-08-ifi-rates-fx-90d）\n"
+                "- 命中 3 条（阈值 3）\n")
+        out = render._only_active_chunks(text, self.ACTIVE)
+        self.assertIn("在役问题的触发", out)
+
+    def test_drops_chunk_of_retired_slug(self):
+        text = ("\n## [t2] 退役问题的旧触发\n"
+                "- 关联决策：半导体出口管制（2026-11-21-chips-export-control）\n")
+        out = render._only_active_chunks(text, self.ACTIVE)
+        self.assertNotIn("退役问题的旧触发", out)
+
+    def test_mixed_file_keeps_only_active_chunks(self):
+        text = ("\n## [t1] 旧题\n- 关联决策：旧（2026-11-21-chips-export-control）\n"
+                "\n## [t2] 在役题\n- 关联决策：新（2026-12-08-mdb-lending-policy-90d）\n")
+        out = render._only_active_chunks(text, self.ACTIVE)
+        self.assertIn("在役题", out)
+        self.assertNotIn("旧题", out)
+
+    def test_unattributable_chunk_is_kept(self):
+        text = "\n## [t9] 没有关联决策行\n- 阈值：10\n"
+        self.assertIn("没有关联决策行", render._only_active_chunks(text, self.ACTIVE))
+
+    def test_none_means_no_filter(self):
+        text = "\n## [t1] 任何\n- 关联决策：旧（2026-11-21-chips-export-control）\n"
+        self.assertEqual(render._only_active_chunks(text, None), text)
+
+    def test_empty_when_all_retired(self):
+        text = "\n## [t1] A\n- 关联决策：a（2026-11-11-fed-hike-90d）\n"
+        self.assertEqual(render._only_active_chunks(text, self.ACTIVE).strip(), "")
+
+
+class OfficialTitleGateTest(unittest.TestCase):
+    """官方源只看标题判定宏观性：摘要多是机构模板话术，会把非宏观条目放进来。"""
+
+    def test_official_summary_macro_word_does_not_open_gate(self):
+        it = item("official", "MAS and NFRA Strengthen Longstanding Partnership at 14th Roundtable",
+                  summary="Monetary Authority of Singapore and NFRA discussed monetary policy and inflation.",
+                  region="sg")
+        m = render.amro_material([it], [])
+        self.assertEqual(m["regional"], [],
+                         "官方源的宏观词若只出现在摘要里，不应入选")
+
+    def test_official_title_with_macro_word_still_enters(self):
+        it = item("official", "Monetary Policy Committee's Decision 5/2026", region="th")
+        m = render.amro_material([it], [])
+        self.assertEqual(len(m["regional"]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

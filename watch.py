@@ -18,6 +18,7 @@
 
 用法：
   watch.py [--hours 24] [--out-dir out/alerts] [--llm-verify]
+  watch.py [--questions questions.json] [--no-active-filter]
   GEOINTEL_ALERT_WEBHOOK=https://... watch.py --send
 
 站点报告保留当前所有活跃告警；--send 只通知“上次未活跃、这次活跃”的
@@ -50,6 +51,9 @@ VALUE_STALE_OVERRIDE = {"DTWEXBGS": 15}
 ALERT_WEBHOOK_ENV = "GEOINTEL_ALERT_WEBHOOK"
 # LLM 复核总开关（1/true/yes 都算开）；--llm-verify 优先于它
 LLM_VERIFY_ENV = "GEOINTEL_WATCH_LLM_VERIFY"
+# 只有平铺 keywords 的 count 触发器：词数少于这个值就太宽——单个 "China"
+# 会命中所有新闻，一个词就能凑出几十条无关告警，默认直接丢弃。
+LEGACY_FLAT_KEYWORD_MIN = 2
 
 
 def _terms(value):
@@ -167,8 +171,32 @@ def infer_series(trig):
     return trig
 
 
-def load_triggers(decisions_dir):
-    """读取备忘录里的 triggers；同一 slug 只取最新一份。"""
+def active_slugs(questions_path):
+    """读取 questions.json，返回活跃 slug 集合；文件缺失/读不出返回 None。
+
+    None 表示「没有可用的活跃清单」，调用方退回旧行为（不按 slug 过滤）：
+    不能因为一份坏文件让所有告警静默消失。
+    """
+    try:
+        with open(questions_path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError, TypeError):
+        return None
+    questions = data.get("questions") if isinstance(data, dict) else None
+    if not isinstance(questions, list):
+        return None
+    slugs = set()
+    for q in questions:
+        if not isinstance(q, dict):
+            continue
+        slug = q.get("slug")
+        if isinstance(slug, str) and slug.strip():
+            slugs.add(slug.strip())
+    return slugs
+
+
+def _latest_decisions(decisions_dir):
+    """按 slug 取最新一份备忘录：{slug: (day, name, path)}。"""
     latest = {}
     for path in glob.glob(os.path.join(decisions_dir, "*.json")):
         name = os.path.basename(path)[:-5]
@@ -177,14 +205,54 @@ def load_triggers(decisions_dir):
         prev = latest.get(slug)
         if prev is None or day >= prev[0]:
             latest[slug] = (day, name, path)
+    return latest
+
+
+def _decision_slug(name):
+    """从备忘录文件名（2026-11-23-chips）里取出 slug（chips）。"""
+    m = re.match(r"^\d{4}-\d\d-\d\d-(.+)$", name)
+    return m.group(1) if m else name
+
+
+def _filter_active(latest, questions_path):
+    """返回 (活跃 slug 集合或 None, 被跳过的 slug 列表)。
+
+    questions_path 为空/读不出 -> (None, [])，即不过滤（旧行为）。
+    清单非空但和 decisions 目录一个 slug 都对不上时也退回不过滤：这种
+    情况多半是目录配错（例如测试用临时目录），静默丢掉全部触发器会让
+    监控无声停摆，比多扫几个旧 slug 更危险。
+    """
+    active = active_slugs(questions_path) if questions_path else None
+    if active is None:
+        return None, []
+    if active and not (set(latest) & active):
+        return None, []
+    return active, sorted(set(latest) - active)
+
+
+def load_triggers(decisions_dir, questions_path=None, require_groups=True):
+    """读取备忘录里的 triggers；同一 slug 只取最新一份。
+
+    questions_path 可读时只加载活跃 slug 的触发器。require_groups 为 True
+    时，只有平铺 keywords 且词数少于 LEGACY_FLAT_KEYWORD_MIN 的 count
+    触发器会被丢弃（单词 OR 太宽，如 "China" 会命中所有新闻）；带
+    keyword_groups 的触发器不受影响。value 型绑定 market_series，
+    不因关键词为空被丢弃。输出按 (decision, id) 排序，保证告警页稳定。
+    """
+    latest = _latest_decisions(decisions_dir)
+    active, _skipped = _filter_active(latest, questions_path)
 
     out = []
     for slug in sorted(latest):
         _day, name, path = latest[slug]
+        if active is not None and slug not in active:
+            continue
         try:
             with open(path, encoding="utf-8") as f:
                 data = json.load(f)
         except Exception:
+            continue
+        if not isinstance(data, dict):
             continue
         for t in data.get("triggers") or []:
             if not isinstance(t, dict):
@@ -212,8 +280,15 @@ def load_triggers(decisions_dir):
             if trig["kind"] == "value":
                 # 没有 series 也必须进入人工读数清单，不能静默丢弃。
                 out.append(trig)
-            elif kws or groups:
-                out.append(trig)
+                continue
+            if not (kws or groups):
+                # 空关键词的 count 触发器没有可判定的条件（旧行为）。
+                continue
+            if require_groups and not groups and len(kws) < LEGACY_FLAT_KEYWORD_MIN:
+                # 只有平铺 keywords 且词太少：OR 语义过宽，直接丢弃。
+                continue
+            out.append(trig)
+    out.sort(key=lambda t: (t["decision"], str(t.get("id", "?"))))
     return out
 
 
@@ -461,6 +536,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--hours", type=int, default=24)
     ap.add_argument("--decisions-dir", default=os.path.join(HERE, "out", "decisions"))
+    ap.add_argument("--questions", default=os.path.join(HERE, "questions.json"),
+                    help="问题清单；只加载清单里的活跃 slug（默认 questions.json）")
+    ap.add_argument("--no-active-filter", action="store_true",
+                    help="不按 questions.json 的活跃 slug 过滤触发器（保留旧行为）")
     ap.add_argument("--out-dir", default=os.path.join(HERE, "out", "alerts"))
     ap.add_argument("--send", action="store_true", help="把新触发的告警推送到飞书")
     ap.add_argument("--webhook", default="", help=f"飞书 Webhook；也可用 {ALERT_WEBHOOK_ENV}")
@@ -473,7 +552,14 @@ def main(argv=None):
 
     llm_verify = args.llm_verify if args.llm_verify is not None else _env_flag(LLM_VERIFY_ENV)
 
-    triggers = load_triggers(args.decisions_dir)
+    questions_path = None if args.no_active_filter else args.questions
+    active, skipped = _filter_active(_latest_decisions(args.decisions_dir), questions_path)
+    if skipped:
+        print("skipped inactive slugs: " + ", ".join(skipped))
+    triggers = load_triggers(args.decisions_dir, questions_path=questions_path)
+    loaded_slugs = {_decision_slug(t["decision"]) for t in triggers}
+    scope = "active slugs" if active is not None else "slugs (no active filter)"
+    print(f"loaded {len(triggers)} triggers from {len(loaded_slugs)} {scope}")
     if not triggers:
         print("no triggers defined")
         return 0

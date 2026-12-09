@@ -25,6 +25,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DECISIONS_DIR = os.path.join(ROOT, "out", "decisions")
 SCORES_PATH = os.path.join(ROOT, "scores.jsonl")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+# “最晚决策点”在 memo 里还有日 / 期限 / 时点等写法，统一用一个正则匹配
+DEADLINE_RE = re.compile(r"最晚决策(?:点|日|期限|时点)")
 
 
 def _is_number(x):
@@ -49,6 +51,24 @@ def _parse_date(s):
         return date.fromisoformat(str(s)[:10])
     except (ValueError, TypeError):
         return None
+
+
+def _normalize_scenarios(scenarios):
+    """把 memo 的情景规范成 [{"name": str, "prob": 数字}]。
+
+    跳过不是 dict、名字不是非空字符串、概率无法转成数字的条目；
+    概率写成数字字符串（如 "45"）时转成数字。
+    """
+    out = []
+    for sc in scenarios or []:
+        if not isinstance(sc, dict):
+            continue
+        name = sc.get("name")
+        prob = _as_number(sc.get("prob"))
+        if not isinstance(name, str) or not name.strip() or not _is_number(prob):
+            continue
+        out.append({"name": name, "prob": prob})
+    return out
 
 
 def structural_score(m):
@@ -157,8 +177,10 @@ def structural_score(m):
             deductions.append((5, "无法核对复核日期与期限是否一致（缺生成日期或期限）"))
 
     # 5. 最晚决策点（10 分）
-    if "最晚决策点" in body:
-        if DATE_RE.search(body.split("最晚决策点", 1)[1][:80]):
+    # “最晚决策点 / 最晚决策日 / 最晚决策期限 / 最晚决策时点”都是合法写法
+    deadline = DEADLINE_RE.search(body)
+    if deadline:
+        if DATE_RE.search(body[deadline.end():deadline.end() + 80]):
             total += 10
         else:
             total += 5
@@ -216,16 +238,25 @@ def record_structural(m, score, deductions, path=SCORES_PATH):
     """结构分记入 scores.jsonl（按 memo 去重更新，保留已有的结果分）。"""
     rows = _read_scores(path)
     now = datetime.now().isoformat(timespec="seconds")
+    d = m["data"]
+    fm = m["frontmatter"]
     # slug：去掉文件名日期前缀，供 Week 4 的 review.py 直接用
     # （例：2026-11-21-chips-export-control -> chips-export-control）
     slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", m["stem"])
+    horizon_raw = d.get("horizon_days")
+    if horizon_raw is None:
+        horizon_raw = fm.get("horizon_days")
     entry = {
         "memo": m["stem"],
         "slug": slug,
         "memo_date": m["memo_date"],
-        "question": m["data"].get("question") or m["frontmatter"].get("question"),
-        "generated_at": m["data"].get("generated_at") or m["frontmatter"].get("generated_at"),
-        "review_date": m["data"].get("review_date"),
+        "question": d.get("question") or fm.get("question"),
+        "generated_at": d.get("generated_at") or fm.get("generated_at"),
+        "review_date": d.get("review_date"),
+        # 情景快照：docs/track-record.html 靠它渲染“预测主情景：X 45%”
+        "scenarios": _normalize_scenarios(d.get("scenarios") or []),
+        "confidence": d.get("confidence"),
+        "horizon_days": _as_number(horizon_raw),
         "structural": {
             "score": score,
             "deductions": [{"points": p, "reason": r} for p, r in deductions],
@@ -242,6 +273,35 @@ def record_structural(m, score, deductions, path=SCORES_PATH):
         rows.append(entry)
     _write_scores(rows, path)
     return entry
+
+
+def backfill_scenarios(scores_path=SCORES_PATH, decisions_dir=DECISIONS_DIR):
+    """给 scores.jsonl 里缺 scenarios 的行回填同名 memo json 的情景。
+
+    只处理 scenarios 缺失或为空的行；memo json 不存在、读不了或没有
+    合法情景的行原样保留。返回更新的行数。重复调用是幂等的。
+    """
+    rows = _read_scores(scores_path)
+    updated = 0
+    for row in rows:
+        if row.get("scenarios"):
+            continue
+        memo = row.get("memo") or ""
+        path = os.path.join(decisions_dir, memo + ".json")
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        scenarios = _normalize_scenarios(
+            data.get("scenarios") if isinstance(data, dict) else [])
+        if not scenarios:
+            continue
+        row["scenarios"] = scenarios
+        updated += 1
+    if updated:
+        _write_scores(rows, scores_path)
+    return updated
 
 
 def record_outcome(m, occurred, path=SCORES_PATH):

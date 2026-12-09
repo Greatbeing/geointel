@@ -471,5 +471,89 @@ class TestScoreGroupsSatisfyKeywordRule(unittest.TestCase):
             self.assertFalse(any("没有关键词" in r for _, r in deductions))
 
 
+class TestLoadTriggersActiveSlugs(unittest.TestCase):
+    """退役 slug 过滤：只加载 questions.json 里仍活跃的问题。
+
+    背景：out/decisions 里残留的 demo 问题（chips-export-control 等）已从
+    questions.json 移除，但旧触发器只有平铺 keywords（OR 语义），会把无关
+    新闻算成告警。加载时按活跃 slug 过滤，并丢弃只有单个关键词的触发器。
+    """
+
+    @staticmethod
+    def _write_questions(directory, slugs):
+        path = os.path.join(directory, "questions.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"questions": [{"question": s, "slug": s} for s in slugs]},
+                      f, ensure_ascii=False)
+        return path
+
+    @staticmethod
+    def _count(tid, keywords, **extra):
+        trig = {"id": tid, "description": tid, "keywords": keywords,
+                "threshold": 1, "type": "count"}
+        trig.update(extra)
+        return trig
+
+    def test_load_triggers_filters_inactive_slugs(self):
+        with tempfile.TemporaryDirectory() as d:
+            dec = os.path.join(d, "dec")
+            os.makedirs(dec)
+            _write_decision(dec, "2026-11-23-active-q", {
+                "question": "活跃问题",
+                "triggers": [self._count("t1", ["rare earth", "export restriction"])],
+            })
+            _write_decision(dec, "2026-11-23-retired-q", {
+                "question": "退役问题",
+                "triggers": [self._count("t9", ["rare earth", "export restriction"])],
+            })
+            qpath = self._write_questions(d, ["active-q"])
+            triggers = watch.load_triggers(dec, questions_path=qpath)
+        self.assertEqual([t["decision"] for t in triggers], ["2026-11-23-active-q"])
+        self.assertEqual([t["id"] for t in triggers], ["t1"])
+
+    def test_load_triggers_drops_single_flat_keyword_count_trigger(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write_decision(d, "2026-11-23-broad-q", {
+                "question": "q",
+                "triggers": [
+                    self._count("too-broad", ["China"]),
+                    self._count("ok", ["rare earth", "export restriction"]),
+                ],
+            })
+            triggers = watch.load_triggers(d)
+        self.assertEqual([t["id"] for t in triggers], ["ok"])
+
+    def test_load_triggers_keeps_value_trigger_without_groups(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write_decision(d, "2026-11-23-value-q", {
+                "question": "q",
+                "triggers": [{
+                    "id": "v1", "description": "联邦基金利率高于 4%",
+                    "keywords": [], "threshold": 4.0, "type": "value",
+                    "series": "DFF", "op": ">=",
+                }],
+            })
+            triggers = watch.load_triggers(d)
+        self.assertEqual(len(triggers), 1)
+        self.assertEqual(triggers[0]["kind"], "value")
+        self.assertEqual(triggers[0]["series"], "DFF")
+
+    def test_missing_questions_file_means_no_filter(self):
+        with tempfile.TemporaryDirectory() as d:
+            _write_decision(d, "2026-11-23-active-q", {
+                "question": "q",
+                "triggers": [self._count("t1", ["rare earth", "export restriction"])],
+            })
+            _write_decision(d, "2026-11-23-retired-q", {
+                "question": "q",
+                "triggers": [self._count("t9", ["rare earth", "export restriction"])],
+            })
+            triggers = watch.load_triggers(
+                d, questions_path=os.path.join(d, "missing-questions.json"))
+        self.assertEqual(
+            sorted(t["decision"] for t in triggers),
+            ["2026-11-23-active-q", "2026-11-23-retired-q"])
+
+
 if __name__ == "__main__":
     unittest.main()

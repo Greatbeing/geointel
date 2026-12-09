@@ -715,6 +715,13 @@ def build_track_record(rows, question_map):
             q = question_map.get(name) or r.get("question") or name
             day = r.get("memo_date") or (name[:10] if re.match(r"^\d{4}-\d\d-\d\d", name) else "")
             scen = r.get("scenarios") or []
+            if not scen:
+                # 旧战绩行/部分数据库没有 scenarios：退回备忘录自己的 json 取情景，
+                # 否则备注里只剩一个悬空的「· 」。
+                memo_extra = load_json(os.path.join(OUT, "decisions", name + ".json"))
+                scen = memo_extra.get("scenarios") or []
+                if not isinstance(scen, list):
+                    scen = []
             top = max(scen, key=lambda s: s.get("prob") or 0) if scen else None
             link = href("/decisions/" + name + ".html")
             if o is None:
@@ -727,11 +734,13 @@ def build_track_record(rows, question_map):
                 lines.append("实际走向：%s" % (o.get("occurred") or "—"))
                 lines.append("Brier %s" % _fmt_brier(o.get("brier")))
                 detail = " · ".join(lines) + " · %s" % hit
+            note = state if not detail else "%s · %s" % (state, detail)
+            note = note.rstrip(" ·")  # 兜底：绝不以「· 」或「·」结尾
             items.append(
                 '<li><div class="when">%s</div><div><p class="what"><a href="%s">%s</a></p>'
-                '<p class="note">%s · %s</p></div></li>'
+                '<p class="note">%s</p></div></li>'
                 % (html.escape(day or "—"), link, html.escape(str(q)),
-                   html.escape(state), html.escape(str(detail))))
+                   html.escape(note)))
         parts.append('<ul class="index-list">' + "".join(items) + "</ul>")
 
     parts.append(
@@ -840,6 +849,13 @@ INSTITUTION_TERMS = (
 JUNK_TERMS = ("template", " - data.", "cookie", "subscribe", "newsletter",
               "privacy policy", "terms of use", "home -", "- data", "data - ",
               "index of", "site map", "404",
+              # 网站栏目/索引页被 Google News 当成文章抓回：标题是页面名，不是新闻。
+              # 每条都带固定短语或分隔符，尽量不误伤正常标题里的单词。
+              "property details",   # 房产站栏目页，无新闻内容
+              "annual report - ",   # 年报下载/索引页（"Annual Report - <机构>"）
+              "quarterly - ",       # 季报索引页
+              " - department of",   # 政府部门站内页（"... - Department of Statistics"）
+              # 注意：monetary policy committee 的利率决定是正当政策新闻，不能当垃圾词。
               # 礼节性外事报道：命中宏观词纯属巧合（如代表团里有 Growth Lab）
               "received a delegation", "welcomed a delegation", "courtesy call",
               "courtesy visit", "paid a visit", "meets with", "meeting with",
@@ -891,8 +907,39 @@ DECISION_TERMS = (
 
 
 def _hit(text, terms):
+    """词项命中：ASCII 词要求词边界（同 watch.hit），CJK 词仍用子串。
+
+    裸子串会把 "BIS" 命中到 "Guinea-Bissau"、"data" 命中到 "database"；
+    英文词尾允许可选复数 s（export control → export controls）。
+    """
     t = (text or "").lower()
-    return any(w in t for w in terms)
+    for w in terms:
+        wl = w.lower()
+        if not wl:
+            continue
+        if all(ord(c) < 128 for c in wl):
+            tail = r"s?" if not wl.endswith("s") else ""
+            if re.search(r"(?<![a-z0-9])" + re.escape(wl) + tail + r"(?![a-z0-9])", t):
+                return True
+        elif wl in t:
+            return True
+    return False
+
+
+def _strip_publisher(title):
+    """去掉 Google News 标题尾部的「 - 出版方」，只用于词项匹配。
+
+    出版方名常含宏观词（"Monetary Authority of Singapore"），不剥离的话
+    一篇纯礼节新闻也会命中 monetary。只剥最后一段且该段不超过 6 个词；
+    更长的段更可能是标题自身的一部分，保持原样。
+    """
+    title = title or ""
+    head, sep, tail = title.rpartition(" - ")
+    if not sep or not head.strip() or not tail.strip():
+        return title
+    if len(tail.split()) > 6:
+        return title
+    return head
 
 
 def _region_group(it):
@@ -945,7 +992,9 @@ def amro_material(items, decisions, published_limit=12, regional_limit=26,
     for it in items:
         if not _acceptable(it):
             continue
-        blob = (it.get("title") or "") + " " + (it.get("summary") or "")
+        # 匹配用去掉出版方的标题：Google News 标题尾部的社名常含宏观词
+        # （"Monetary Authority of Singapore"），会制造假命中；展示仍用原标题。
+        blob = _strip_publisher(it.get("title") or "") + " " + (it.get("summary") or "")
         cat = it.get("category")
         if cat == "amro":
             amro_items.append(it)
@@ -955,8 +1004,11 @@ def amro_material(items, decisions, published_limit=12, regional_limit=26,
         else:
             official = it.get("region") in COUNTRY_CODES
             in_region = official or _hit(blob, REGION_TERMS)
-            macro = _hit(blob, CORE_MACRO_TERMS) or (
-                official and _hit(blob, WEAK_MACRO_TERMS))
+            # 官方源的摘要常是机构模板话术（含 monetary/statistics 等词），
+            # 只看去掉出版方后缀的标题；非官方新闻仍用标题+摘要，保住召回率。
+            macro_blob = _strip_publisher(it.get("title") or "") if official else blob
+            macro = _hit(macro_blob, CORE_MACRO_TERMS) or (
+                official and _hit(macro_blob, WEAK_MACRO_TERMS))
             if in_region and macro:
                 regional.append(it)
     key = lambda i: i.get("published") or ""
@@ -964,9 +1016,13 @@ def amro_material(items, decisions, published_limit=12, regional_limit=26,
     asean_items.sort(key=key, reverse=True)
     # AMRO 是研究机构，排前面；秘书处研究类条目补位，不让礼节新闻占满一屏。
     published = amro_items + asean_items
+    # 先按日期排，保证轮转时每个经济体拿到的是最新两条。
     regional.sort(key=key, reverse=True)
     related = [d for d in decisions if _hit(d.get("question") or "", DECISION_TERMS)]
     regional = _diversify(regional, per_group=2)
+    # 轮转决定「收哪些」（覆盖各经济体），日期决定「怎么读」：
+    # 最终列表再按日期倒序，避免渲染后日期在 10-28 与 12-09 之间来回跳。
+    regional.sort(key=key, reverse=True)
     shown = {
         "published": published[:published_limit],
         "regional": regional[:regional_limit],
@@ -1051,6 +1107,45 @@ def _decision_rows(entries):
             % (html.escape(e.get("day") or "—"), e["url"],
                html.escape(e.get("question") or ""), " · ".join(bits) or "—"))
     return "".join(out) or "<li>暂无</li>"
+
+
+def _only_active_chunks(text, active):
+    """按「## 标题」切块，只保留关联到在役问题的块。
+
+    active 为 None 时原样返回（没有 questions.json 就不做过滤）。
+    一个告警块若没有任何可识别的备忘录引用，视为无法归属，保留（宁可多留，
+    不静默丢告警）。同时认得两种写法：clean_alert 生成的 {{LINK:...}}，
+    以及原始 markdown 的「（YYYY-MM-DD-slug）」。
+    """
+    if active is None:
+        return text
+    link_re = re.compile(r"\{\{LINK:([a-z0-9-]+)\}\}|（(\d{4}-\d\d-\d\d-[a-z0-9-]+)）")
+    head, *chunks = re.split(r"(?m)^## ", text)
+    kept = []
+    for ch in chunks:
+        names = [a or b for a, b in link_re.findall(ch)]
+        slugs = {re.sub(r"^\d{4}-\d\d-\d\d-", "", n) for n in names}
+        if not slugs or (slugs & active):
+            kept.append("## " + ch)
+    return head + "".join(kept)
+
+
+def _active_question_slugs():
+    """questions.json 里的在役 slug 集合；读不到返回 None（表示不做过滤）。
+
+    告警页用：退役演示题的旧告警文件仍留在 out/alerts 里当历史，
+    但页面上只展示当前在役问题的告警，避免旧规则噪音占满版面。
+    """
+    try:
+        with open(os.path.join(HERE, "questions.json"), encoding="utf-8") as _f:
+            qs = json.load(_f)
+    except Exception:
+        return None
+    if isinstance(qs, dict):
+        qs = qs.get("questions") or []
+    slugs = {str(q.get("slug") or "").strip() for q in qs if isinstance(q, dict)}
+    slugs.discard("")
+    return slugs or None
 
 
 def _source_count():
@@ -1190,11 +1285,18 @@ def build():
     qmap = all_questions
     seen = set()
     alert_chunks = []
+    active = _active_question_slugs()
     for path in alerts[:12]:
         day = os.path.splitext(os.path.basename(path))[0]
         with open(path, encoding="utf-8") as _f:
             text = clean_alert(_f.read(), seen)
         if "## " not in text:
+            continue
+        # 只展示在役问题（questions.json 里的 slug）的告警：退役演示题的旧告警留在
+        # out/alerts 里作为历史，但不再占用告警页——它们用的是早已废弃的扁平关键词规则。
+        # 按「## 标题」逐块判定：同一天的文件里往往混着在役题和退役题的触发。
+        text = _only_active_chunks(text, active)
+        if not text.strip():
             continue
         body = md2html(text, demote=True)
         body = re.sub(
@@ -1214,6 +1316,18 @@ def build():
     write("track-record.html",
           page("预测战绩", "复盘 · Brier · 预测 vs 结果", track_body,
                "track-record", big=False))
+
+    # 概率校准页：正文由 review.py 现算，保证永远和 scores.jsonl 同步，
+    # 并共用本页当前的 8 项导航；review 不可用或出错时不阻断建站。
+    try:
+        import review
+        cal_body = review.build_page_content()
+    except Exception:
+        cal_body = None
+    if cal_body:
+        write("calibration.html",
+              page("概率校准", "复盘 · Brier 分 · 命中率", cal_body,
+                   "calibration", big=False))
 
     # 东盟+3 财政监测板块：机构产出 + 区域财政信号 + 相关判断
     amro = build_amro(decision_entries)
@@ -1309,6 +1423,11 @@ def build():
         "kb": kb_names,
     }
     for sub, names in keep.items():
+        # 空的 kb 集合几乎总是「这个数据库没有知识库」，而不是「所有页面都该删」：
+        # 对全新/部分数据库跑 render 时，kb_names 为空曾把 245 个已提交的词条页清空。
+        # 其余子目录的 keep 集合来自磁盘上的源文件，空集即确实没有可保留项。
+        if sub == "kb" and not names:
+            continue
         d = os.path.join(SITE, sub)
         if not os.path.isdir(d):
             continue

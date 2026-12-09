@@ -465,8 +465,13 @@ def build_site(write, page, href):
                        "date": e["updated"][:10],
                        "text": " ".join(e["aliases"] + e["points"] + list(e["fields"].values())
                                         + [f["text"] for f in e["facts"]])})
-    write("kb.html", page("知识库", "术语 · 主题框架 · 机构 · 指标",
-                          index_html(entries, href, refs), "kb", big=False))
+    # 空库保护：词条与参考层都没有时，kb.html 会被写成「知识库还没有词条」，
+    # 把已有的索引页冲掉（线上 245 个词条页曾因此集体失联）。这里宁可不动旧页面。
+    if entries or refs:
+        write("kb.html", page("知识库", "术语 · 主题框架 · 机构 · 指标",
+                              index_html(entries, href, refs), "kb", big=False))
+    else:
+        print("kb: 库里没有词条与参考层，保留现有 kb.html 不动", flush=True)
     con.close()
     table = link_table(entries, href)
     if refs:

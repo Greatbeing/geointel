@@ -11,7 +11,7 @@ python3 health.py record collect $rc --note "$(tail -c 400 /tmp/geointel-collect
 # 触发条件是纯 SQLite 统计，没有 LLM 成本，跟着每次抓取一起跑
 WATCH_SEND=()
 [ -n "$GEOINTEL_ALERT_WEBHOOK" ] && WATCH_SEND=(--send)
-python3 watch.py --hours 24 "${WATCH_SEND[@]}"
+python3 watch.py --hours 24 --questions questions.json --llm-verify "${WATCH_SEND[@]}"
 if [ $? -eq 0 ]; then
   ./publish.sh "collect+watch: $(date -u +%F)"
 fi
