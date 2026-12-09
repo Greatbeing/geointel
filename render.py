@@ -838,7 +838,8 @@ INSTITUTION_TERMS = (
 )
 # Google News 会返回空标题或页面标题（"Reserves Template - data.bnm.gov.my"）。
 JUNK_TERMS = ("template", " - data.", "cookie", "subscribe", "newsletter",
-              "privacy policy", "terms of use")
+              "privacy policy", "terms of use", "home -", "- data", "data - ",
+              "index of", "site map", "404")
 # 国别官方源（央行 / 统计局 / 财政部）用 region 存国家代码，分组不靠标题里的国名，
 # 否则「Bank of Thailand」这类标题会把条目落到 other。
 COUNTRY_CODES = {
