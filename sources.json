@@ -75,12 +75,12 @@
       "weight": 0.8
     },
     {
-      "id": "politico-eu",
-      "name": "Politico Europe",
-      "url": "https://www.politico.eu/feed/",
+      "id": "bruegel",
+      "name": "Bruegel",
+      "url": "https://www.bruegel.org/rss.xml",
       "region": "europe",
-      "category": "policy",
-      "weight": 1.0
+      "category": "macro_policy",
+      "weight": 1.1
     },
     {
       "id": "csis",
