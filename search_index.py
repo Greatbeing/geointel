@@ -36,10 +36,12 @@ def build_index(entries):
     """entries: iterable of dict(title, kicker, url, date, text)."""
     out = []
     for e in entries:
-        body = strip_md(e.get("text", ""))[:6000]
+        # 索引体积控制：正文只留前 1200 字供片段展示，词条上限 250。
+        # （此前 6000 字 × 全站条目让 search.json 超过 1 MB，检索页首屏要全量下载）
+        body = strip_md(e.get("text", ""))[:1200]
         out.append({"t": e["title"], "k": e.get("kicker", ""), "u": e["url"],
                     "d": e.get("date", ""), "x": body,
-                    "tok": sorted(tokens(e["title"] + " " + body))[:400]})
+                    "tok": sorted(tokens(e["title"] + " " + body))[:250]})
     return out
 
 

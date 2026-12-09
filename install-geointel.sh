@@ -5,7 +5,7 @@ ROOT=/data/workspace/geointel
 SRC=/tmp/geointel
 
 echo "=== 1. 目录与文件 ==="
-mkdir -p "$ROOT"/{data,out/digest,out/decisions,out/alerts,site,logs}
+mkdir -p "$ROOT"/{data,out/digest,out/decisions,out/alerts,logs}
 cp "$SRC"/*.py "$SRC"/*.sh "$SRC"/*.json "$ROOT"/ 2>/dev/null
 cp "$SRC"/geointel-*.service "$SRC"/geointel-*.timer /tmp/ 2>/dev/null
 chmod +x "$ROOT"/*.sh
@@ -13,7 +13,7 @@ ls -la "$ROOT" | head -25
 
 echo ""
 echo "=== 2. 语法检查 ==="
-python3 -m py_compile "$ROOT"/{store,collect,llm,digest,decide,watch,site}.py && echo "python OK"
+python3 -m py_compile "$ROOT"/{store,collect,llm,digest,decide,watch,render,market_collect,score,review,bench}.py && echo "python OK"
 for f in "$ROOT"/*.sh; do bash -n "$f" || echo "SYNTAX FAIL $f"; done
 echo "bash OK"
 

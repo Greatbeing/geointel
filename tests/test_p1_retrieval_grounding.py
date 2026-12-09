@@ -240,5 +240,29 @@ class DeltaTest(unittest.TestCase):
             self.assertIn(200.0, side["grounding"]["unsupported_numbers"])
 
 
+class PresentationTest(unittest.TestCase):
+    def test_digest_material_uses_display_names(self):
+        import digest
+        items = [{"source": "gn-fx-rates", "published": "2026-12-09T01:00:00Z",
+                  "title": "Fed holds rates", "summary": "s", "link": "https://example.org/x"}]
+        text = digest.material(items)
+        self.assertNotIn("gn-fx-rates", text)
+        self.assertIn("Global Rates", text)
+
+    def test_structural_hist_svg(self):
+        import review
+        rows = [{"structural": {"score": s}} for s in (100, 100, 90, 85, 60)]
+        svg = review._structural_hist_svg(rows)
+        self.assertIn("<svg", svg)
+        self.assertIn(">2</text>", svg)  # 100 分两份
+        self.assertEqual(review._structural_hist_svg([]), "")
+
+    def test_methodology_covers_key_rules(self):
+        import render
+        html_body = render.build_methodology()
+        for kw in ("Brier", "证伪", "材料不足", "10+3", "局限"):
+            self.assertIn(kw, html_body)
+
+
 if __name__ == "__main__":
     unittest.main()

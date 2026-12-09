@@ -93,11 +93,27 @@ def pick(items, max_items):
     return chosen[:max_items]
 
 
+_SRC_NAMES = None
+
+
+def _source_display(sid):
+    """信源 id -> 展示名（读 sources.json）。简报里不该出现 gn-fx-rates 这类内部标识。"""
+    global _SRC_NAMES
+    if _SRC_NAMES is None:
+        try:
+            with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as f:
+                _SRC_NAMES = {s["id"]: s.get("name") or s["id"]
+                              for s in json.load(f)["sources"]}
+        except Exception:  # noqa: BLE001
+            _SRC_NAMES = {}
+    return _SRC_NAMES.get(sid or "", sid or "")
+
+
 def material(items):
     lines = []
     for i, it in enumerate(items, 1):
         summary = (it.get("summary") or "")[:220].replace("\n", " ")
-        lines.append(f"[{i}] ({it['source']} · {it['published'][:16].replace('T', ' ')}Z) "
+        lines.append(f"[{i}] ({_source_display(it['source'])} · {it['published'][:16].replace('T', ' ')}Z) "
                      f"{it['title']} — {summary} | {it['link']}")
     return "\n".join(lines)
 

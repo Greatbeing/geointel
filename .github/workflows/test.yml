@@ -22,3 +22,15 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run unit tests
         run: python -W error::ResourceWarning -m unittest discover -s tests -v
+      - name: Site consistency gate (bench.py)
+        run: |
+          python bench.py --no-tests --json > /tmp/bench.json
+          python - <<'PY'
+          import json
+          b = json.load(open("/tmp/bench.json", encoding="utf-8"))
+          site = b["site"]
+          assert site["broken_count"] == 0, f"broken links: {site['broken']}"
+          assert len(site["nav_items"]) == 1, f"nav variants: {site['nav_variants']}"
+          assert site["kb_pages"] > 0, "kb pages missing (render must not wipe docs/kb)"
+          print("site gate OK:", site["pages"], "pages,", site["kb_pages"], "kb pages")
+          PY

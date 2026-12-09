@@ -301,6 +301,11 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
             "<table><thead><tr><th>概率档</th><th>情景数</th><th>平均预测概率</th>"
             "<th>实际发生比例</th></tr></thead><tbody>" + body + "</tbody></table>")
 
+    # 结构分分布图（SVG 直方图）：已复盘样本尚少时，这张图先呈现质量分布本身
+    hist = _structural_hist_svg(rows)
+    if hist:
+        parts.append("<h2>结构分分布</h2>" + hist)
+
     # 全部结构分一览
     parts.append("<h2>结构分一览</h2>")
     all_rows = sorted(rows, key=lambda r: (r.get("memo_date") or "",
@@ -315,6 +320,38 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
     parts.append("<ul>" + (items or "<li>暂无</li>") + "</ul>")
 
     return "".join(parts)
+
+
+def _structural_hist_svg(rows):
+    """结构分分布直方图（内联 SVG）。五档：<70 / 70–79 / 80–89 / 90–99 / 100。"""
+    scores = []
+    for r in rows or []:
+        s = (r.get("structural") or {}).get("score")
+        if isinstance(s, (int, float)):
+            scores.append(s)
+    if not scores:
+        return ""
+    buckets = [("<70", 0, 70), ("70–79", 70, 80), ("80–89", 80, 90),
+               ("90–99", 90, 100), ("100", 100, 101)]
+    counts = [sum(1 for s in scores if lo <= s < hi) for _l, lo, hi in buckets]
+    mx = max(counts) or 1
+    w, h, gap, base = 560, 150, 14, 118
+    bw = (w - gap * (len(buckets) - 1)) // len(buckets)
+    bars = []
+    for i, ((label, _lo, _hi), n) in enumerate(zip(buckets, counts)):
+        bh = int(round(base * n / mx)) if n else 0
+        x = i * (bw + gap)
+        bars.append(
+            f'<rect x="{x}" y="{base - bh + 22}" width="{bw}" height="{bh}" '
+            f'fill="var(--accent,#9b2c1f)"/>'
+            f'<text x="{x + bw // 2 - 8}" y="{base - bh + 16}" font-size="12" '
+            f'fill="var(--ink-2,#4f4b44)">{n}</text>'
+            f'<text x="{x + bw // 2 - 14}" y="{base + 38}" font-size="12" '
+            f'fill="var(--ink-3,#86806f)">{html.escape(label)}</text>')
+    return (f'<svg viewBox="0 0 {w} {h}" width="100%" style="max-width:560px;overflow:visible" '
+            f'role="img" aria-label="结构分分布">{"".join(bars)}'
+            f'<line x1="0" y1="{base + 22}" x2="{w}" y2="{base + 22}" '
+            f'stroke="var(--rule-2,#c9c2b4)"/></svg>')
 
 
 def build_page(scores_path=SCORES_PATH, out_path=CALIBRATION_PAGE, today=None):

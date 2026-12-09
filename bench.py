@@ -101,10 +101,12 @@ def site_state(docs=DOCS):
             with open(path, encoding="utf-8") as f:
                 h = f.read()
             m = NAV_RE.search(h)
-            if m:
+            # en/ 是独立语言门面，导航标签本就不同，不参与全站一致性判定（死链仍查）
+            rel = os.path.relpath(path, docs)
+            if m and not rel.startswith("en" + os.sep):
                 items = tuple(re.findall(r">([^<]+)</a>", m.group(1)))
                 navs[items] = navs.get(items, 0) + 1
-                nav_files.setdefault(items, []).append(os.path.relpath(path, docs))
+                nav_files.setdefault(items, []).append(rel)
             h = re.sub(r"<script\b.*?</script>", "", h, flags=re.S)
             for u in re.findall(r'(?:href|src)="([^"#?]+)', h):
                 if re.match(r"^[a-z]+:", u) or "+" in u or "{" in u:
