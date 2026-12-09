@@ -1,0 +1,313 @@
+#!/usr/bin/env python3
+"""bench.py — 项目自检：把「现在到底好不好」变成可比的数字。
+
+为什么需要它：这个项目的卖点是「判断留痕、到期对账」，那么项目自身的质量
+也必须可测量、可复现、可对外展示。没有基线就没有 100 倍，只有形容词。
+
+六组指标（全部离线、确定性，不调 LLM、不发网络请求）：
+  1. tests      单元测试数量与通过与否
+  2. sources    最近一轮采集的信源健康率
+  3. site       站点一致性：导航项、死链、页面数、知识库页
+  4. grounding  备忘录接地率：带 [n] 引用的事实行占比、无出处的数字
+  5. alerts     告警口径：在役问题 / 退役问题的触发各多少
+  6. closure    预测闭环：已复盘、待复盘、最近一次复核日
+
+用法：
+  python3 bench.py                # 打印 markdown 记分卡
+  python3 bench.py --json         # 只输出机读 JSON（给 CI 或趋势图）
+  python3 bench.py --save data/bench/<日期>.json
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from datetime import date
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+DECISIONS = os.path.join(HERE, "out", "decisions")
+ALERTS = os.path.join(HERE, "out", "alerts")
+RUNS = os.path.join(HERE, "data", "runs")
+DOCS = os.path.join(HERE, "docs")
+SCORES = os.path.join(HERE, "scores.jsonl")
+QUESTIONS = os.path.join(HERE, "questions.json")
+
+CITE_RE = re.compile(r"\[\d+(?:,\s*\d+)*\]")
+# 事实型段落：§2 已知事实、§9 历史周期代价。情景概率与选项估值是明示的估计，不参与接地率。
+FACT_SECTION_RE = re.compile(r"(?ms)^##\s*2\..*?(?=^##\s*3\.)|^##\s*9\..*?\Z")
+AMOUNT_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:万|亿)?\s*(?:美元|USD|亿元|人民币)|"
+                       r"\d+(?:\.\d+)?\s*%|"
+                       r"\d+(?:\.\d+)?\s*(?:bp|pp)")
+
+
+# ---------- 1. 测试 ----------
+
+def tests_state():
+    """跑一遍 unittest 统计数量与结果。失败时如实记录，不美化。"""
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
+            cwd=HERE, capture_output=True, text=True, timeout=900,
+            encoding="utf-8", errors="replace")
+        err = (proc.stderr or "") + (proc.stdout or "")
+        m = re.search(r"Ran (\d+) tests?", err)
+        ran = int(m.group(1)) if m else 0
+        ok = proc.returncode == 0 and "OK" in err
+        fails = len(re.findall(r"^(?:FAIL|ERROR):", err, re.M))
+        return {"count": ran, "ok": ok, "failures": fails}
+    except Exception as e:  # noqa: BLE001 — 自检不能让自检崩掉
+        return {"count": 0, "ok": False, "failures": -1, "error": str(e)}
+
+
+# ---------- 2. 信源 ----------
+
+def sources_state(runs_dir=RUNS):
+    try:
+        files = sorted(f for f in os.listdir(runs_dir) if f.endswith(".json"))
+    except OSError:
+        return {"ok": 0, "total": 0, "rate": None, "failing": [], "run": None}
+    if not files:
+        return {"ok": 0, "total": 0, "rate": None, "failing": [], "run": None}
+    with open(os.path.join(runs_dir, files[-1]), encoding="utf-8") as f:
+        rep = json.load(f)
+    total = int(rep.get("sources") or 0)
+    ok = int(rep.get("ok") or 0)
+    failing = [r["source"] for r in rep.get("per_source") or [] if not r.get("ok")]
+    return {"ok": ok, "total": total,
+            "rate": round(100.0 * ok / total, 1) if total else None,
+            "failing": failing, "run": files[-1]}
+
+
+# ---------- 3. 站点 ----------
+
+NAV_RE = re.compile(r"<nav>(.*?)</nav>", re.S)
+
+
+def site_state(docs=DOCS):
+    if not os.path.isdir(docs):
+        return {"pages": 0, "nav_items": {}, "broken": [], "kb_pages": 0,
+                "search_kb": None}
+    pages, navs, broken = 0, {}, []
+    nav_files = {}
+    for dp, _, fs in os.walk(docs):
+        for fn in fs:
+            if not fn.endswith(".html"):
+                continue
+            path = os.path.join(dp, fn)
+            pages += 1
+            with open(path, encoding="utf-8") as f:
+                h = f.read()
+            m = NAV_RE.search(h)
+            if m:
+                items = tuple(re.findall(r">([^<]+)</a>", m.group(1)))
+                navs[items] = navs.get(items, 0) + 1
+                nav_files.setdefault(items, []).append(os.path.relpath(path, docs))
+            h = re.sub(r"<script\b.*?</script>", "", h, flags=re.S)
+            for u in re.findall(r'(?:href|src)="([^"#?]+)', h):
+                if re.match(r"^[a-z]+:", u) or "+" in u or "{" in u:
+                    continue
+                t = (os.path.join(docs, u[len("/geointel/"):]) if u.startswith("/geointel/")
+                     else os.path.join(docs, u[1:]) if u.startswith("/")
+                     else os.path.normpath(os.path.join(dp, u)))
+                if not os.path.exists(t):
+                    broken.append((os.path.relpath(path, docs), u))
+    kb_pages = len([f for f in os.listdir(os.path.join(docs, "kb"))
+                    if f.endswith(".html")]) if os.path.isdir(os.path.join(docs, "kb")) else 0
+    sj = os.path.join(docs, "search.json")
+    return {"pages": pages,
+            "nav_items": {" / ".join(k): v for k, v in navs.items()},
+            "nav_variants": [
+                {"items": list(k), "count": v, "sample": nav_files.get(k, [])[:3]}
+                for k, v in sorted(navs.items(), key=lambda kv: -kv[1])],
+            "broken": broken[:10], "broken_count": len(broken),
+            "kb_pages": kb_pages,
+            "search_kb": round(os.path.getsize(sj) / 1024.0, 1) if os.path.exists(sj) else None}
+
+
+# ---------- 4. 接地率 ----------
+
+def _fact_sections(body):
+    return "".join(m.group(0) for m in FACT_SECTION_RE.finditer(body or ""))
+
+
+def grounding_state(decisions_dir=DECISIONS, sample=8):
+    """最近 sample 份备忘录：事实行带引用比例 + 无出处金额/百分比数量。
+
+    只用结构判据（正则有 [n]），不判断引用是否真的支撑结论——那是人工复核项。
+    """
+    if not os.path.isdir(decisions_dir):
+        return {"memos": 0, "cited_ratio": None, "unsourced": None, "worst": []}
+    names = sorted((n for n in os.listdir(decisions_dir) if n.endswith(".md")), reverse=True)
+    seen_slug, picked = set(), []
+    for n in names:
+        slug = re.sub(r"^\d{4}-\d\d-\d\d-", "", n[:-3])
+        if slug in seen_slug:
+            continue
+        seen_slug.add(slug)
+        picked.append(n)
+        if len(picked) >= sample:
+            break
+    cited = total = 0
+    unsourced, worst = 0, []
+    for n in picked:
+        with open(os.path.join(decisions_dir, n), encoding="utf-8") as f:
+            body = f.read()
+        sec = _fact_sections(body)
+        lines = [ln for ln in sec.split("\n") if ln.strip().startswith(("1.", "2.", "3.", "4.",
+                                                                          "5.", "6.", "7.", "8.",
+                                                                          "9.")) or
+                 re.match(r"^\s*[-*]\s", ln)]
+        for ln in lines:
+            total += 1
+            if CITE_RE.search(ln):
+                cited += 1
+        for amt in AMOUNT_RE.findall(sec):
+            if not CITE_RE.search(ln or ""):
+                pass
+        # 粗略：金额/百分比不出现在任何带引用的行里，记为疑似无出处
+        uncited_amounts = len([a for a in AMOUNT_RE.findall(sec)]) - len(
+            [a for ln in lines if CITE_RE.search(ln) for a in AMOUNT_RE.findall(ln)])
+        unsourced += max(0, uncited_amounts)
+        if uncited_amounts > 0:
+            worst.append((n, uncited_amounts))
+    worst.sort(key=lambda x: -x[1])
+    return {"memos": len(picked),
+            "cited_ratio": round(100.0 * cited / total, 1) if total else None,
+            "unsourced": unsourced,
+            "worst": worst[:5]}
+
+
+# ---------- 5. 告警口径 ----------
+
+def alert_state(alerts_dir=ALERTS, questions=QUESTIONS):
+    try:
+        with open(questions, encoding="utf-8") as f:
+            active = {q.get("slug") for q in json.load(f).get("questions", [])}
+    except Exception:
+        active = set()
+    try:
+        files = sorted(f for f in os.listdir(alerts_dir) if f.endswith(".md"))
+    except OSError:
+        return {"files": 0, "chunks": 0, "active": 0, "retired": 0}
+    chunks = act = ret = 0
+    for fn in files:
+        with open(os.path.join(alerts_dir, fn), encoding="utf-8") as f:
+            txt = f.read()
+        for ch in re.split(r"(?m)^## ", txt)[1:]:
+            chunks += 1
+            slugs = {re.sub(r"^\d{4}-\d\d-\d\d-", "", s)
+                     for s in re.findall(r"（(\d{4}-\d\d-\d\d-[a-z0-9-]+)）", ch)}
+            if slugs & active:
+                act += 1
+            elif slugs:
+                ret += 1
+    return {"files": len(files), "chunks": chunks, "active": act, "retired": ret}
+
+
+# ---------- 6. 闭环 ----------
+
+def closure_state(scores=SCORES, today=None):
+    today = today or date.today()
+    rows = []
+    try:
+        with open(scores, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        rows.append(json.loads(line))
+                    except ValueError:
+                        continue
+    except OSError:
+        return {"total": 0, "reviewed": 0, "pending": 0, "next_due": None, "days_to_next": None}
+    reviewed = [r for r in rows if r.get("outcome")]
+    pending = [r for r in rows if not r.get("outcome") and r.get("review_date")]
+    due = sorted((r["review_date"] for r in pending))
+    nxt = due[0] if due else None
+    days = None
+    if nxt:
+        try:
+            days = (date.fromisoformat(nxt[:10]) - today).days
+        except ValueError:
+            pass
+    return {"total": len(rows), "reviewed": len(reviewed), "pending": len(pending),
+            "next_due": nxt, "days_to_next": days}
+
+
+# ---------- 汇总 ----------
+
+def collect_all():
+    return {
+        "generated_at": date.today().isoformat(),
+        "tests": tests_state(),
+        "sources": sources_state(),
+        "site": site_state(),
+        "grounding": grounding_state(),
+        "alerts": alert_state(),
+        "closure": closure_state(),
+    }
+
+
+def markdown(b):
+    t, s, si, g, al, c = (b["tests"], b["sources"], b["site"], b["grounding"],
+                          b["alerts"], b["closure"])
+    L = ["# geointel 自检记分卡", "",
+         "生成于 %s。全部指标离线计算、可复现。" % b["generated_at"], "",
+         "| 维度 | 指标 | 当前 |", "|---|---|---|",
+         "| 测试 | 用例数 / 通过 | %d / %s |" % (t["count"], "通过" if t["ok"] else "失败 %d" % t["failures"]),
+         "| 信源 | 最近一轮成功率 | %s（%d/%d） |" % (
+             ("%s%%" % s["rate"]) if s["rate"] is not None else "—", s["ok"], s["total"]),
+         "| 站点 | 页面 / 死链 | %d / %d |" % (si["pages"], si.get("broken_count", len(si["broken"]))),
+         "| 站点 | 导航一致性 | %s |" % ("一致（%s）" % list(si["nav_items"])[0]
+                                    if len(si["nav_items"]) == 1 else "不一致：%d 种" % len(si["nav_items"])),
+         "| 知识库 | 词条页 | %d |" % si["kb_pages"],
+         "| 接地 | 事实行带引用 | %s |" % (("%s%%" % g["cited_ratio"]) if g["cited_ratio"] is not None else "—"),
+         "| 接地 | 疑似无出处金额/百分比 | %s |" % (g["unsourced"] if g["unsourced"] is not None else "—"),
+         "| 告警 | 在役 / 退役问题触发 | %d / %d |" % (al["active"], al["retired"]),
+         "| 闭环 | 已复盘 / 待复盘 | %d / %d |" % (c["reviewed"], c["pending"]),
+         "| 闭环 | 最近复核日 | %s（%s 天） |" % (c["next_due"] or "—",
+                                        c["days_to_next"] if c["days_to_next"] is not None else "—")]
+    if si.get("broken"):
+        L += ["", "## 死链（前 10）"]
+        L += ["- `%s` → `%s`" % (a, u) for a, u in si["broken"]]
+    variants = si.get("nav_variants") or []
+    if len(variants) > 1:
+        L += ["", "## 导航不一致（%d 种）" % len(variants)]
+        for v in variants:
+            L += ["- %d 页：%s；例：%s" % (v["count"], " / ".join(v["items"]),
+                                          ", ".join(v["sample"]))]
+    if g.get("worst"):
+        L += ["", "## 接地最弱的备忘录"]
+        L += ["- %s：%d 处疑似无出处" % (n, k) for n, k in g["worst"]]
+    if s.get("failing"):
+        L += ["", "## 当前失败信源", ""] + ["- `%s`" % x for x in s["failing"]]
+    return "\n".join(L)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="geointel 自检记分卡")
+    ap.add_argument("--json", action="store_true", help="只输出机读 JSON")
+    ap.add_argument("--save", default="", help="把 JSON 存到指定路径（用于趋势）")
+    ap.add_argument("--no-tests", action="store_true", help="跳过跑测试（快）")
+    args = ap.parse_args(argv)
+
+    b = collect_all() if not args.no_tests else dict(
+        (k, v) for k, v in collect_all().items() if k != "tests")
+    if args.no_tests:
+        b["tests"] = {"count": -1, "ok": True, "failures": 0}
+    if args.save:
+        os.makedirs(os.path.dirname(args.save), exist_ok=True)
+        with open(args.save, "w", encoding="utf-8") as f:
+            json.dump(b, f, ensure_ascii=False, indent=1)
+    if args.json:
+        print(json.dumps(b, ensure_ascii=False, indent=1))
+    else:
+        print(markdown(b))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

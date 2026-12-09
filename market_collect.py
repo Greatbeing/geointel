@@ -51,6 +51,17 @@ FRED_MAP = {
     "CPILFESL": "CPILFESL", "PCEPILFE": "PCEPILFE",
 }
 
+# 10+3 区域汇率（美元兑东盟货币等）：FRED 没有这些序列，走 Frankfurter/ECB 口径的免 key 接口。
+# USDCNY / USDJPY 已在 SERIES 里，不重复登记。
+REGIONAL_FX = {
+    "USDIDR": {"ccy": "IDR", "label": "美元/印尼盾", "unit": "", "fmt": "{:.0f}"},
+    "USDTHB": {"ccy": "THB", "label": "美元/泰铢", "unit": "", "fmt": "{:.2f}"},
+    "USDMYR": {"ccy": "MYR", "label": "美元/林吉特", "unit": "", "fmt": "{:.4f}"},
+    "USDPHP": {"ccy": "PHP", "label": "美元/比索", "unit": "", "fmt": "{:.2f}"},
+    "USDSGD": {"ccy": "SGD", "label": "美元/新加坡元", "unit": "", "fmt": "{:.4f}"},
+    "USDKRW": {"ccy": "KRW", "label": "美元/韩元", "unit": "", "fmt": "{:.0f}"},
+}
+
 # 仪表条上展示的序列（按行分组）
 DASHBOARD_ROWS = [
     ["DFF", "DGS2", "DGS10", "US210"],
@@ -105,6 +116,43 @@ def parse_frankfurter(text):
     """解析 Frankfurter JSON。返回 (date, {currency: rate})，base=USD。"""
     d = json.loads(text)
     return d.get("date"), {k: float(v) for k, v in (d.get("rates") or {}).items()}
+
+
+def parse_frankfurter_range(text):
+    """解析 Frankfurter 区间 JSON。返回 {date: {currency: rate}}，base=USD。
+    容错：坏行/坏值/未知结构一律跳过，绝不抛给调用方。"""
+    try:
+        d = json.loads(text)
+    except Exception:  # noqa: BLE001
+        return {}
+    if not isinstance(d, dict):
+        return {}
+    raw = d.get("rates")
+    if not isinstance(raw, dict):
+        return {}
+    out = {}
+    for day, rates in raw.items():
+        if not isinstance(day, str) or not isinstance(rates, dict):
+            continue
+        try:
+            date.fromisoformat(day)
+        except ValueError:
+            continue
+        clean = {}
+        for ccy, v in rates.items():
+            try:
+                clean[str(ccy)] = float(v)
+            except (TypeError, ValueError):
+                continue
+        if clean:
+            out[day] = clean
+    return out
+
+
+def fetch_frankfurter_range(start, end, symbols):
+    url = (f"https://api.frankfurter.dev/v1/{start}..{end}"
+           f"?base=USD&symbols={','.join(symbols)}")
+    return _get(url).decode("utf-8", "replace")
 
 
 def fetch_fred(series_id, start, end):
@@ -212,7 +260,95 @@ def collect(days=35, backfill_months=False):
         if missing:
             failed.append(f"FX 备用源也未补上：{', '.join(missing)}")
 
+    # 4. 10+3 区域汇率：FRED 没有，走 Frankfurter 区间（免 key）。失败只记 failed，不挡主流程。
+    reg_rows, reg_failed = collect_regional(days=max(days, 120))
+    rows.extend(reg_rows)
+    failed.extend(reg_failed)
     return rows, failed
+
+
+def collect_regional(days=120, fetch=None):
+    """抓区域汇率区间并转成 market_series 行。返回 (rows, failed)，永不抛异常。
+
+    fetch 是注入点：callable(start, end, symbols) -> JSON 文本，单测传假数据即可离线验证。
+    """
+    today = date.today()
+    start = (today - timedelta(days=days)).isoformat()
+    end = today.isoformat()
+    symbols = [v["ccy"] for v in REGIONAL_FX.values()]
+    try:
+        text = (fetch or fetch_frankfurter_range)(start, end, symbols)
+    except Exception as e:  # noqa: BLE001
+        return [], [f"Frankfurter-range: {e}"]
+    by_date = parse_frankfurter_range(text)
+    if not by_date:
+        return [], ["Frankfurter-range: 空数据"]
+    series_by_ccy = {v["ccy"]: k for k, v in REGIONAL_FX.items()}
+    rows = []
+    for day in sorted(by_date):
+        for ccy, v in sorted(by_date[day].items()):
+            name = series_by_ccy.get(ccy)
+            if name:
+                rows.append({"series": name, "date": day, "value": v,
+                             "source": "Frankfurter"})
+    return rows, []
+
+
+def fx_changes(series, windows=(7, 30, 90)):
+    """各窗口涨跌幅 %：最新值相对「至少 N 个日历日以前」那条观测的变动。
+    历史不够（找不到足够旧的点）时该窗口为 None。库空返回全 None，不抛异常。"""
+    out = {"%dd" % n: None for n in windows}
+    try:
+        hist = store.market_history(series, limit=220)
+    except Exception:  # noqa: BLE001
+        return out
+    if len(hist) < 2:
+        return out
+    try:
+        newest_date = date.fromisoformat(hist[0][0])
+        newest_v = float(hist[0][1])
+    except (ValueError, TypeError):
+        return out
+    parsed = []
+    for d, v in hist:
+        try:
+            parsed.append((date.fromisoformat(d), float(v)))
+        except (ValueError, TypeError):
+            continue
+    parsed.sort()
+    for n in windows:
+        cutoff = newest_date - timedelta(days=n)
+        older = [v for d, v in parsed if d <= cutoff]
+        if older:
+            out["%dd" % n] = round((newest_v / older[-1] - 1.0) * 100.0, 2)
+    return out
+
+
+def regional_panel(max_age_days=5):
+    """10+3 区域汇率面板（markdown 表）。过期数据标（旧），全空只返回一句暂无更新。"""
+    latest = store.latest_market()
+    today = date.today()
+    rows = []
+    for name, info in REGIONAL_FX.items():
+        row = latest.get(name)
+        if not row:
+            continue
+        stale = ""
+        try:
+            if _age(row["date"], today) > max_age_days:
+                stale = "（旧）"
+        except Exception:  # noqa: BLE001 — 日期坏了也别让面板崩
+            stale = "（旧）"
+        ch = fx_changes(name)
+        fmt = lambda x: "—" if x is None else "%+.2f%%" % x  # noqa: E731
+        rows.append("| %s%s | %s | %s | %s | %s | %s |" % (
+            info["label"], stale, info["fmt"].format(row["value"]), row["date"],
+            fmt(ch.get("7d")), fmt(ch.get("30d")), fmt(ch.get("90d"))))
+    if not rows:
+        return "区域汇率暂无更新。"
+    return "\n".join(
+        ["| 货币 | 最新 | 日期 | 1周 | 1月 | 3月 |",
+         "|---|---|---|---|---|---|"] + rows)
 
 
 def business_days_between(older, newer):
@@ -288,6 +424,13 @@ def dashboard_strip(max_age_days=5):
         if parts:
             lines.append("- " + " · ".join(parts))
     lines.append("")
+    # 10+3 区域汇率面板：只有真抓到区域数据才贴整节；没有数据就不加，
+    # 免得在「暂无更新」的仪表条下面再挂一遍同样的空话。
+    panel = regional_panel(max_age_days=max_age_days)
+    if panel != "区域汇率暂无更新。":
+        lines.append("## 10+3 区域汇率")
+        lines.append(panel)
+        lines.append("")
     return "\n".join(lines)
 
 
@@ -323,7 +466,9 @@ def main(argv=None):
         _start = (date.today() - timedelta(days=7)).isoformat()
         for label, fn in (("FRED", lambda: fetch_fred("DFF", _start, _end)),
                           ("ECB", fetch_ecb),
-                          ("Frankfurter", fetch_frankfurter)):
+                          ("Frankfurter", fetch_frankfurter),
+                          ("Frankfurter-range", lambda: fetch_frankfurter_range(
+                              _start, _end, [v["ccy"] for v in REGIONAL_FX.values()]))):
             try:
                 fn()
                 ok.append(f"{label} OK")

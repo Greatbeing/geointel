@@ -132,43 +132,120 @@ def window(days=30, limit=800, categories=None):
                       "summary", "published", "weight"), r)) for r in rows]
 
 
-def search(query, limit=40, days=30):
+# 几乎在哪都出现的泛词：只靠它们命中没有信息量，权重压低，避免把无关条目顶上来。
+GENERIC_TERMS = frozenset({
+    "loan", "loans", "lending", "financing", "credit", "funding",
+    "rate", "rates", "growth", "data", "trade", "market", "bank", "policy", "index",
+})
+# 兜底补齐只允许从这些分类里取：世界/科技/科学/安全类条目再高权重也与决策问题无关，
+# 曾经就是它们把与问题无关的新闻（Rust 编译器、Video QA 论文）塞进备忘录材料。
+FALLBACK_CATEGORIES = ("ifi", "macro_policy", "finance", "official", "amro",
+                       "asean3", "policy", "trade")
+
+
+def weighted_terms(query):
+    """[(term, weight, source)]：问题里原样出现的英文词 weight=3（literal），
+    词典扩展词 weight=1（lexicon），泛词统一压到 0.4。去重时 literal 优先。"""
+    out, seen = [], {}
+    for t in "".join(c if (c.isascii() and c.isalnum()) else " " for c in query).split():
+        if len(t) >= 2 and not t.isdigit():
+            k = t.lower()
+            if k not in seen:
+                seen[k] = len(out)
+                out.append([t, 3.0, "literal"])
+    for zh, ens in LEXICON.items():
+        if zh in query:
+            for t in ens:
+                k = t.lower()
+                if k not in seen:
+                    seen[k] = len(out)
+                    out.append([t, 1.0, "lexicon"])
+    for item in out:
+        if item[0].lower() in GENERIC_TERMS:
+            item[1] = 0.4
+    return [(t, w, s) for t, w, s in out]
+
+
+def rerank(rows, terms):
+    """按加权命中重排：标题命中按全权、摘要命中半权；同分保持 FTS 原序（稳定排序）。"""
+    def score(it):
+        title = (it.get("title") or "").lower()
+        summary = (it.get("summary") or "").lower()
+        s = 0.0
+        for term, w, _src in terms:
+            tl = term.lower()
+            if tl in title:
+                s += w
+            elif tl in summary:
+                s += w * 0.5
+        return s
+    return sorted(rows, key=lambda it: -score(it))
+
+
+def search(query, limit=40, days=30, categories=None):
     since = iso(now_utc() - timedelta(days=days))
     con = connect()
-    terms = expand(query)
-    rows = []
+    wterms = weighted_terms(query)
+    terms = [t for t, _w, _s in wterms]
+    rows, seen_ids = [], set()
     if terms:
-        match = " OR ".join(f'"{t}"' for t in terms[:24])
-        try:
-            rows = con.execute(
-                "SELECT i.id,i.source,i.region,i.category,i.title,i.link,i.summary,i.published,i.weight"
-                " FROM items_fts f JOIN items i ON i.id=f.id"
-                " WHERE items_fts MATCH ? AND i.published >= ?"
-                " ORDER BY rank LIMIT ?",
-                (match, since, limit),
-            ).fetchall()
-        except sqlite3.OperationalError:
-            rows = []
-    if len(rows) < limit:
-        # 语料是英文，中文问题常常检索不到；补一批「每来源最多 3 条」的近期高权重条目，
-        # 保证材料在来源与题材上有覆盖，而不是被单一来源刷满。
-        have = {r[0] for r in rows}
-        per_source, extra = {}, []
-        for r in con.execute(
+        # 不再截断到 24 个词：真实问题常扩出 28–38 个词，硬截断会把排在后面的
+        # 核心词（FX、USD、climate finance）静默丢掉。分块查询再合并，绕开 FTS 限制。
+        for i in range(0, len(terms), 40):
+            chunk = terms[i:i + 40]
+            match = " OR ".join(f'"{t}"' for t in chunk)
+            try:
+                got = con.execute(
+                    "SELECT i.id,i.source,i.region,i.category,i.title,i.link,i.summary,i.published,i.weight"
+                    " FROM items_fts f JOIN items i ON i.id=f.id"
+                    " WHERE items_fts MATCH ? AND i.published >= ?"
+                    " ORDER BY rank LIMIT ?",
+                    (match, since, limit),
+                ).fetchall()
+            except sqlite3.OperationalError:
+                got = []
+            for r in got:
+                if r[0] not in seen_ids:
+                    seen_ids.add(r[0])
+                    rows.append(dict(zip(("id", "source", "region", "category", "title",
+                                            "link", "summary", "published", "weight"), r)))
+    rows = rerank(rows, wterms)[:limit]
+    for r in rows:
+        r["fallback"] = False
+    # 相关性兜底：只有 FTS 命中太少时才补，且只从白名单分类、且必须共享至少一个
+    # 非泛词的检索词。宁可少给材料，也不拿无关高权重条目凑数——那会污染备忘录输入，
+    # 模型还会一本正经地引用它们。补进来的条目打 fallback=True 便于事后审计。
+    if len(rows) < min(limit, 12):
+        cats = tuple(categories) if categories else FALLBACK_CATEGORIES
+        strong = [t.lower() for t, w, _s in wterms if w >= 1.0]
+        have = {r["id"] for r in rows}
+        per_source = {}
+        for r in rows:
+            per_source[r["source"]] = per_source.get(r["source"], 0) + 1
+        extra = []
+        q = ",".join("?" * len(cats))
+        for tup in con.execute(
             "SELECT id,source,region,category,title,link,summary,published,weight"
-            " FROM items WHERE published >= ? ORDER BY weight DESC, published DESC LIMIT ?",
-            (since, limit * 8),
+            " FROM items WHERE published >= ? AND category IN (%s)"
+            " ORDER BY weight DESC, published DESC LIMIT ?" % q,
+            (since, *cats, limit * 8),
         ):
-            if r[0] in have or per_source.get(r[1], 0) >= 3:
+            row = dict(zip(("id", "source", "region", "category", "title",
+                            "link", "summary", "published", "weight"), tup))
+            if row["id"] in have or per_source.get(row["source"], 0) >= 3:
                 continue
-            per_source[r[1]] = per_source.get(r[1], 0) + 1
-            extra.append(r)
+            blob = ((row.get("title") or "") + " " + (row.get("summary") or "")).lower()
+            if not any(t in blob for t in strong):
+                continue
+            row["fallback"] = True
+            per_source[row["source"]] = per_source.get(row["source"], 0) + 1
+            extra.append(row)
+            have.add(row["id"])
             if len(rows) + len(extra) >= limit:
                 break
-        rows = list(rows) + extra
+        rows = rows + extra
     con.close()
-    return [dict(zip(("id", "source", "region", "category", "title", "link",
-                      "summary", "published", "weight"), r)) for r in rows]
+    return rows
 
 
 # 中文决策问题 → 英文检索词。语料全是英文 RSS，没有这层映射，中文问题在 FTS 里
@@ -296,22 +373,11 @@ LEXICON = {
 
 
 def expand(query):
-    """把中文问题扩成英文检索词；保留英文原词与缩写，过滤纯中文串避免挤占 FTS 配额。"""
-    out = []
-    for t in "".join(c if (c.isascii() and c.isalnum()) else " " for c in query).split():
-        if len(t) >= 2 and not t.isdigit():
-            out.append(t)
-    for zh, ens in LEXICON.items():
-        if zh in query:
-            out.extend(ens)
-    seen, uniq = set(), []
-    for t in out:
-        k = t.lower()
-        if k in seen:
-            continue
-        seen.add(k)
-        uniq.append(t)
-    return uniq
+    """把中文问题扩成英文检索词；保留英文原词与缩写，过滤纯中文串避免挤占 FTS 配额。
+
+    实现走 weighted_terms，保证顺序与去重逻辑只有一份；需要权重时用 weighted_terms。
+    """
+    return [t for t, _w, _s in weighted_terms(query)]
 
 
 def stats():

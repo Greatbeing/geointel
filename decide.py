@@ -170,11 +170,64 @@ def market_table():
     return "\n".join(lines)
 
 
-def build_prompt(question, horizon, days, items):
-    """拼一条备忘录的完整提示词：问题 + 情报材料 + 最新硬数据表。"""
-    return TEMPLATE.format(question=question, horizon=horizon, days=days,
-                           n=len(items), material=material(items),
-                           market_table=market_table())
+def previous_memo(out_dir, slug, today_str):
+    """同一 slug 最近的一份更早备忘录：返回 (文件名, data dict)；没有返回 (None, None)。
+
+    只认日期严格早于 today_str 的文件，避免把今天已生成的那份当成「上期」。
+    """
+    best = None
+    try:
+        names = sorted(os.listdir(out_dir))
+    except OSError:
+        return None, None
+    for name in names:
+        if not name.endswith(".json"):
+            continue
+        m = re.match(r"^(\d{4}-\d\d-\d\d)-(.+)\.json$", name)
+        if not m or m.group(2) != slug or m.group(1) >= str(today_str)[:10]:
+            continue
+        if best is None or m.group(1) > best[0]:
+            best = (m.group(1), name)
+    if not best:
+        return None, None
+    try:
+        with open(os.path.join(out_dir, best[1]), encoding="utf-8") as f:
+            return best[1], json.load(f)
+    except Exception:  # noqa: BLE001
+        return best[1], None
+
+
+def delta_block(prev):
+    """上期对照段：注入提示词，让模型对概率变化给出理由，而不是每次从零编一套。
+
+    prev 为 (文件名, data) 或 None。首版只说明「无上期可比」，不要求写变化段。
+    """
+    if not prev or not prev[1]:
+        return "上期对照：这是该问题的首版备忘录，没有上一版可比，不需要写变化段。\n\n"
+    fname, data = prev
+    scen = data.get("scenarios") or []
+    lines = " / ".join(
+        "%s %s%%" % (s.get("name", "?"), s.get("prob", "?"))
+        for s in scen if isinstance(s, dict)) or "（上期无情景数据）"
+    return (
+        "上期对照（%s）：%s。\n"
+        "请在正文第 1 节末尾写一小段「较上期变化」：逐个情景说明概率是上调、下调还是不变，"
+        "以及变化的证据理由（必须引用本次材料的 [n] 编号）；若本次情景名称与上期不同，"
+        "说明新旧情景的对应关系。禁止无理由地改概率。\n\n"
+        % (fname, lines))
+
+
+def build_prompt(question, horizon, days, items, prev=None):
+    """拼一条备忘录的完整提示词：问题 + 情报材料 + 最新硬数据表 + 上期对照。"""
+    prompt = TEMPLATE.format(question=question, horizon=horizon, days=days,
+                             n=len(items), material=material(items),
+                             market_table=market_table())
+    marker = "**输出顺序硬要求**"
+    if marker in prompt:
+        prompt = prompt.replace(marker, delta_block(prev) + marker, 1)
+    else:
+        prompt = delta_block(prev) + prompt
+    return prompt
 
 
 def _parse_memo_date(value):
@@ -218,7 +271,8 @@ def run_question(q, out_dir, now):
     if not items:
         return slug, False, "no intel available; run collect first"
 
-    prompt = build_prompt(question, horizon, days, items)
+    prev = previous_memo(out_dir, slug, now.strftime("%Y-%m-%d"))
+    prompt = build_prompt(question, horizon, days, items, prev=prev)
     # JSON 块已被挪到模板最前：即使正文被截断，结构数据也一定先落盘。
     # 仍留两档重试兜底：先 32k，拿不到 JSON 再 64k（给 reasoning 更多预算）。
     meta = {}
@@ -245,6 +299,8 @@ def run_question(q, out_dir, now):
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "horizon_days": horizon,
         "items_used": len(items),
+        "previous_memo": prev[0] if prev else None,
+        "previous_scenarios": (prev[1] or {}).get("scenarios") if prev and prev[1] else None,
         "sources": sorted({it["source"] for it in items}),
         # 可追溯性：编号 → 标题/来源/发布时间/原文链接，正文里的 [n] 可逐条核对
         "materials": [
@@ -255,6 +311,16 @@ def run_question(q, out_dir, now):
             for i, it in enumerate(items, 1)
         ],
     })
+    # 接地校验（只提示，不阻断）：§2/§9 里既不在材料里、也不在硬数据表里的数字记下来，
+    # 让「编数字」在战绩页上可见，而不是等到复盘时才发现。
+    grounding = None
+    try:
+        grounding = scoring.check_grounding(
+            meta, body, materials_text=material(items),
+            market_values={k: v.get("value") for k, v in store.latest_market().items()})
+        meta["grounding"] = grounding
+    except Exception:  # noqa: BLE001
+        grounding = None
     with open(os.path.join(out_dir, name + ".json"), "w", encoding="utf-8") as _f:
         json.dump(meta, _f,
                   ensure_ascii=False, indent=1)
@@ -272,6 +338,10 @@ def run_question(q, out_dir, now):
              f"triggers={len(meta.get('triggers') or [])}"
     if review_fixed:
         detail += f"  review_date {review_fixed[0]!r} -> {review_fixed[1]}"
+    if grounding and grounding.get("unsupported_numbers"):
+        bad = grounding["unsupported_numbers"]
+        detail += ("  grounding: %d 个数字在材料里找不到出处（前 3 个：%s）"
+                   % (len(bad), ", ".join(str(x) for x in bad[:3])))
     # Week 5：落盘即评结构分；失败不阻断备忘录，只留提示。
     try:
         s, deductions = auto_score_memo(memo_path)

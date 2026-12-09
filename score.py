@@ -201,6 +201,85 @@ def structural_score(m):
     return min(100, total), deductions
 
 
+# ---------- 接地校验（确定性，不调 LLM） ----------
+
+_NUM_RE = re.compile(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?")
+_FACT_HEADING_RE = re.compile(r"(?m)^##\s*([29])\.")
+_ANY_HEADING_RE = re.compile(r"(?m)^##\s*\d+\.")
+
+
+def _fact_sections(body):
+    """只取 §2 已知事实与 §9 历史对照两节——其余节里的数字是情景概率/选项估值，
+    模板已要求标注「估计」，不在接地校验范围内。"""
+    if not isinstance(body, str):
+        return ""
+    starts = [m for m in _FACT_HEADING_RE.finditer(body)]
+    if not starts:
+        return ""
+    out = []
+    for m in starts:
+        nxt = _ANY_HEADING_RE.search(body, m.end())
+        out.append(body[m.end():(nxt.start() if nxt else len(body))])
+    return "\n".join(out)
+
+
+def _numbers_in(text):
+    vals = []
+    for tok in _NUM_RE.findall(text or ""):
+        try:
+            vals.append(float(tok.replace(",", "")))
+        except ValueError:
+            continue
+    return vals
+
+
+def check_grounding(data, body, materials_text="", market_values=None):
+    """查 §2/§9 里没有出处支撑的数字。
+
+    允许集 = 材料文本里出现的数字 + 触发器阈值 + 硬数据表数值 + 本份备忘录的情景概率。
+    日期、[n] 引用编号、个位数、年份一律跳过。永不抛异常；结果只是提示，不改结构分。
+    """
+    empty = {"unsupported_numbers": [], "checked": 0}
+    try:
+        data = data if isinstance(data, dict) else {}
+        allowed = set()
+        allowed.update(_numbers_in(materials_text if isinstance(materials_text, str) else ""))
+        for t in data.get("triggers") or []:
+            if isinstance(t, dict) and _is_number(t.get("threshold")):
+                allowed.add(float(t["threshold"]))
+        for s in data.get("scenarios") or []:
+            p = _as_number(s.get("prob")) if isinstance(s, dict) else None
+            if p is not None:
+                allowed.add(float(p))
+        if isinstance(market_values, dict):
+            for v in market_values.values():
+                n = _as_number(v)
+                if n is not None:
+                    allowed.add(float(n))
+        sec = _fact_sections(body if isinstance(body, str) else "")
+        sec = DATE_RE.sub(" ", sec)                                   # 日期不是论据数字
+        sec = re.sub(r"\[\d+(?:\s*,\s*\d+)*\]", " ", sec)             # 材料引用编号
+        flagged, checked = [], 0
+        for m in _NUM_RE.finditer(sec):
+            try:
+                v = float(m.group(0).replace(",", ""))
+            except ValueError:
+                continue
+            tail = sec[m.end():m.end() + 6]
+            if 1900 <= v <= 2099 and float(v).is_integer():
+                continue  # 年份是日期的一部分
+            if v < 10 and not re.match(r"\s*(%|bp|pp|万|亿)", tail):
+                continue  # 小整数多半是计数；但 3.5% 这种量级必须查
+            checked += 1
+            if not any(abs(v - a) <= 0.051 for a in allowed):
+                flagged.append(v)
+        flagged = sorted(set(flagged))[:20]
+        return {"unsupported_numbers": flagged, "checked": checked,
+                "allowed_count": len(allowed)}
+    except Exception:  # noqa: BLE001 — 接地校验只是提示，绝不能拖垮生成管线
+        return empty
+
+
 def brier_score(probs, occurred_idx):
     """Brier 分数。probs 为 0-1 的概率列表；occurred_idx 为实际发生的情景下标，
     None 表示实际走向不在列出的情景里。返回 (brier, calibration 0-100 分)。
