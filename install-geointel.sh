@@ -13,7 +13,7 @@ ls -la "$ROOT" | head -25
 
 echo ""
 echo "=== 2. 语法检查 ==="
-python3 -m py_compile "$ROOT"/{store,collect,llm,digest,decide,watch,render,market_collect,score,review,bench}.py && echo "python OK"
+python3 -m py_compile "$ROOT"/{store,collect,llm,digest,decide,watch,render,market_collect,macro_collect,macro_weekly_report,score,review,bench}.py && echo "python OK"
 for f in "$ROOT"/*.sh; do bash -n "$f" || echo "SYNTAX FAIL $f"; done
 echo "bash OK"
 
@@ -44,14 +44,18 @@ mkdir -p /data/home/.config/systemd/user
 cp /tmp/geointel-collect.service /tmp/geointel-collect.timer \
    /tmp/geointel-digest.service  /tmp/geointel-digest.timer \
    /tmp/geointel-watch.service   /tmp/geointel-watch.timer \
+   /tmp/geointel-macro-daily.service /tmp/geointel-macro-daily.timer \
+   /tmp/geointel-macro-weekly.service /tmp/geointel-macro-weekly.timer \
    /data/home/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable --now geointel-collect.timer geointel-digest.timer geointel-watch.timer 2>&1 | tail -3
+systemctl --user enable --now geointel-collect.timer geointel-digest.timer geointel-watch.timer \
+  geointel-macro-daily.timer geointel-macro-weekly.timer 2>&1 | tail -3
 systemctl --user list-timers geointel-* --all --no-legend 2>/dev/null
 
 echo ""
 echo "=== 5. 首轮抓取 ==="
 timeout 420 "$ROOT/run-collect.sh" 2>&1 | tail -40
+timeout 900 "$ROOT/run-macro-daily.sh" 2>&1 | tail -30
 echo "--- 库存 ---"
 python3 - <<'PY'
 import sys; sys.path.insert(0, "/data/workspace/geointel")

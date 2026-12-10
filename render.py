@@ -9,6 +9,7 @@
 """
 import html
 import json
+import math
 import os
 import re
 from datetime import datetime, timezone
@@ -347,6 +348,17 @@ h1.dateline{font-size:clamp(32px,5.4vw,48px); font-weight:600; letter-spacing:.0
 .sc-bar i{display:block;height:100%;background:var(--accent);opacity:.8}
 .sc-p{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-3)}
 .ev-sum{font-size:13px;color:var(--ink-3);line-height:1.55;margin:4px 0 0;text-indent:0}
+.macro-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.macro-table-wrap table{min-width:900px;margin:0;font-size:13px}
+.macro-table-wrap th{white-space:normal;min-width:90px}
+.macro-table-wrap td{font-variant-numeric:tabular-nums;white-space:nowrap}
+.macro-table-wrap td small{display:block;color:var(--ink-3);font-size:10.5px}
+.macro-coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 18px;list-style:none;padding:0;margin:12px 0}
+.macro-coverage li{padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.macro-coverage small{display:block;color:var(--ink-3);font-size:12px}
+.macro-report-brief{border-left:2px solid var(--accent);padding:2px 0 2px 16px;margin:14px 0}
+.macro-report-brief h2{margin:0 0 8px!important;font-size:17px!important}
+.macro-report-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
 """
 
 
@@ -1073,7 +1085,7 @@ def materials_section(extra):
 
 
 # ---- 10+3 宏观研究板块 ----
-# 覆盖 13 个经济体：东盟十国 + 中国、日本、韩国。
+# 覆盖 14 个经济体：东盟十国 + 中国内地、中国香港、日本、韩国。
 # 口径说明：AMRO 与东盟秘书处的会议文件、报告、讲话，是 10+3 宏观叙事的一手材料；
 # 区域内的增长、物价、利率、外部账户变化是另一端。板块把两端放在一页上，再接上
 # 自己已经写下的判断——读机构材料的人容易脱离当地事实，读新闻的人容易脱离框架。
@@ -1107,18 +1119,34 @@ JUNK_TERMS = ("template", " - data.", "cookie", "subscribe", "newsletter",
 COUNTRY_CODES = {
     "id": "Indonesia", "th": "Thailand", "my": "Malaysia", "sg": "Singapore",
     "ph": "Philippines", "vn": "Vietnam", "bn": "Brunei", "kh": "Cambodia",
-    "la": "Laos", "mm": "Myanmar", "cn": "China", "jp": "Japan", "kr": "Korea",
+    "la": "Laos", "mm": "Myanmar", "cn": "China", "hk": "Hong Kong",
+    "jp": "Japan", "kr": "Korea",
+}
+COUNTRY_NAMES_ZH = {
+    "bn": "文莱", "kh": "柬埔寨", "id": "印度尼西亚", "la": "老挝",
+    "my": "马来西亚", "mm": "缅甸", "ph": "菲律宾", "sg": "新加坡",
+    "th": "泰国", "vn": "越南", "cn": "中国内地", "hk": "中国香港",
+    "jp": "日本", "kr": "韩国",
+}
+REGION_GROUP_TO_CODE = {
+    "indonesia": "id", "thailand": "th", "malaysia": "my", "singapore": "sg",
+    "philippines": "ph", "vietnam": "vn", "viet nam": "vn", "brunei": "bn",
+    "cambodia": "kh", "laos": "la", "lao pdr": "la", "myanmar": "mm",
+    "china": "cn", "mainland china": "cn", "china mainland": "cn",
+    "hong kong": "hk", "hong kong sar": "hk", "hong kong, china": "hk",
+    "hong kong sar, china": "hk", "japan": "jp", "korea": "kr",
 }
 # 区域信号只从财政/宏观/国际金融类信源里取，聚合类世界新闻不进板块。
 AMRO_REGIONAL_CATEGORIES = ("official", "finance", "ifi", "macro_policy",
                              "policy", "trade")
 
-# 区域侧：10+3（东盟十国 + 中日韩）成员与区域机制。
+# 区域侧：10+3（东盟十国 + 中国内地、中国香港、日本、韩国）成员与区域机制。
 REGION_TERMS = (
     "asean", "asean+3", "asean3", "cmim", "chiang mai", "aftn",
     "indonesia", "vietnam", "viet nam", "thailand", "philippines",
     "malaysia", "singapore", "cambodia", "laos", "lao pdr",
-    "myanmar", "brunei", "japan", "korea", "china",
+    "myanmar", "brunei", "hong kong sar, china", "hong kong, china",
+    "hong kong", "hong kong sar", "japan", "korea", "mainland china", "china",
 )
 # 宏观侧：成员国名单独出现不足以说明是宏观新闻（体育、社会新闻也会出现），
 # 必须再命中一个宏观变量词才进板块。变量覆盖增长、物价、货币、外部账户、劳动力。
@@ -1197,6 +1225,12 @@ def _region_group(it):
     return "other"
 
 
+def _country_code_for_item(it):
+    """Map a selected signal to the requested 14-economy scope, if identifiable."""
+    group = _region_group(it)
+    return group if group in COUNTRY_NAMES_ZH else REGION_GROUP_TO_CODE.get(group, "")
+
+
 def _diversify(rows, per_group=2):
     """按成员轮转取数：单一经济体的新闻再多也只占 per_group 条。
 
@@ -1231,6 +1265,7 @@ def amro_material(items, decisions, published_limit=12, regional_limit=26,
                   decision_limit=8):
     """从条目与决策里挑出板块的三组材料。纯函数，便于单测。"""
     amro_items, asean_items, regional = [], [], []
+    country_coverage = {code: {"count": 0, "latest": ""} for code in COUNTRY_NAMES_ZH}
     for it in items:
         if not _acceptable(it):
             continue
@@ -1253,6 +1288,12 @@ def amro_material(items, decisions, published_limit=12, regional_limit=26,
                 official and _hit(macro_blob, WEAK_MACRO_TERMS))
             if in_region and macro:
                 regional.append(it)
+                code = _country_code_for_item(it)
+                if code:
+                    country_coverage[code]["count"] += 1
+                    published = it.get("published") or ""
+                    if published > country_coverage[code]["latest"]:
+                        country_coverage[code]["latest"] = published
     key = lambda i: i.get("published") or ""
     amro_items.sort(key=key, reverse=True)
     asean_items.sort(key=key, reverse=True)
@@ -1277,6 +1318,7 @@ def amro_material(items, decisions, published_limit=12, regional_limit=26,
     shown["published_limit"] = published_limit
     shown["regional_limit"] = regional_limit
     shown["decision_limit"] = decision_limit
+    shown["country_coverage"] = country_coverage
     return shown
 
 
@@ -1400,12 +1442,22 @@ def build_methodology():
         "关键词粗筛之后可经 LLM 逐条语义复核；复核不可用时降级回规则口径并标注「未复核」，"
         "不会静默吞掉告警。这条规则只对当前在役的问题生效，退役题目的旧告警不再上页面。</p>"
 
-        "<h2>6. 材料口径（10+3 宏观研究）</h2>"
-        "<p>「宏观研究」板块覆盖 13 个经济体：东盟十国加中国、日本、韩国。机构发布收 AMRO 与东盟秘书处的"
-        "研究类材料；区域信号只收同时命中成员/区域机制词与宏观变量词的条目，按经济体轮转取数、"
-        "单一国家最多两条，官方源只按标题判定以免机构模板话术污染。区域汇率（印尼盾、泰铢、林吉特、"
-        "比索、新加坡元、韩元对美元，含 1 周/1 月/3 月变动）在每日简报的「10+3 区域汇率」面板呈现，"
-        "数据走免 key 的公开接口，过期的标注「旧」，不拿旧数冒充新数。</p>"
+        "<h2>6. ASEAN+3 宏观监测</h2>"
+        "<p>板块覆盖 14 个经济体：东盟十国、中国内地、中国香港、日本、韩国。中国香港单独列示，不与中国内地合并。监测设计借鉴 "
+        '<a href="https://www.amro-asia.org/about-us/surveillance/">AMRO 公开的监测框架</a>：'
+        "国别脆弱性、区域溢出、金融与财政风险，以及专题研究；这是独立的自动化研究辅助工具，"
+        "不代表 AMRO，也不声称覆盖其完整职能。机构材料收 AMRO 与东盟秘书处研究产出；区域信号需同时命中成员/机制词和宏观变量词。</p>"
+
+        "<p>年度比较表使用 World Bank Indicators API，指标名称链接至对应序列：实际 GDP 增速、CPI 通胀、"
+        "经常账户余额占 GDP、外储覆盖进口月数、ILO 模型失业率、中央政府债务占 GDP。"
+        "数据是年度频率而非实时值，各国最新观测年可能不同；政府债务序列覆盖有限，缺失值不补零、也不推断为低风险。"
+        '接口说明见 <a href="https://datahelpdesk.worldbank.org/knowledgebase/articles/889392-about-the-indicators-api-documentation">World Bank API 文档</a>。</p>'
+
+        "<p>周报从过去 7 日公开情报与结构化数据构建带编号的证据包，使用开放经济宏观、外部脆弱性、"
+        "财政空间、货币政策权衡与区域溢出框架解释传导；引用编号校验失败或正文段落缺少引用时拒绝发布。"
+        "年度数据不能用于推断周内变化，情报覆盖受公开源与关键词筛选约束。"
+        "区域汇率（印尼盾、泰铢、林吉特、比索、新加坡元、韩元对美元，含 1 周/1 月/3 月变动）"
+        "在每日简报的「10+3 区域汇率」面板呈现。</p>"
 
         "<h2>7. 知识库</h2>"
         "<p>术语与主题框架来自外部参考，自动维护的机构/指标词条只收能用原文逐字核验的事实："
@@ -1588,6 +1640,157 @@ def _macro_market_panel():
     return md2html(md, demote=True)
 
 
+def _macro_indicator_panel(path=None):
+    """14 个经济体最新可得年度宏观指标；标注观测年与沿用旧值状态。"""
+    path = path or os.path.join(OUT, "macro", "indicators.json")
+    snapshot = load_json(path)
+    countries = snapshot.get("countries") or {}
+    definitions = snapshot.get("indicators") or {}
+    if not countries:
+        return '<p class="note">年度指标尚未采集。此数据源非实时；采集配置完成后会显示各国最新可得年份。</p>'
+
+    keys = ("gdp_growth", "inflation", "current_account", "reserves_months",
+            "unemployment", "government_debt")
+    labels = {
+        "gdp_growth": "实际 GDP 增速", "inflation": "CPI 通胀",
+        "current_account": "经常账户余额", "reserves_months": "储备覆盖进口",
+        "unemployment": "失业率", "government_debt": "中央政府债务",
+    }
+    order = ("BN", "KH", "ID", "LA", "MY", "MM", "PH", "SG", "TH", "VN", "CN", "HK", "JP", "KR")
+    headers = ['<th scope="col">经济体</th>']
+    for key in keys:
+        spec = definitions.get(key) or {}
+        code = spec.get("code") or ""
+        label = spec.get("label") or labels[key]
+        unit = spec.get("unit") or ""
+        text = html.escape(label)
+        if unit:
+            text += '<small>%s</small>' % html.escape(unit)
+        if code:
+            href_source = "https://api.worldbank.org/v2/indicator/%s?format=json" % html.escape(code, quote=True)
+            text = '<a href="%s">%s</a>' % (href_source, text)
+        headers.append('<th scope="col">%s</th>' % text)
+
+    body_rows = []
+    for code in order:
+        country = countries.get(code) or {}
+        name = country.get("name") or COUNTRY_NAMES_ZH.get(code.lower(), code)
+        cells = ['<th scope="row">%s</th>' % html.escape(name)]
+        metrics = country.get("indicators") or {}
+        for key in keys:
+            row = metrics.get(key) or {}
+            valid = []
+            for obs in row.get("observations") or []:
+                if not isinstance(obs, dict):
+                    continue
+                try:
+                    year, value = int(obs.get("year")), float(obs.get("value"))
+                except (TypeError, ValueError):
+                    continue
+                if 1900 <= year <= 2200 and math.isfinite(value):
+                    valid.append((year, value))
+            if not valid:
+                missing_labels = {"no-data": "无观测", "unavailable": "采集失败",
+                                  "stale": "旧值不可用"}
+                missing_label = missing_labels.get(row.get("status"), "暂无数据")
+                cells.append('<td><span>—</span><small>%s</small></td>'
+                             % html.escape(missing_label))
+                continue
+            year, value = max(valid, key=lambda pair: pair[0])
+            digits = row.get("digits", 1)
+            try:
+                value_text = ("%%.%df" % max(0, min(4, int(digits)))) % value
+            except (TypeError, ValueError):
+                value_text = "%.1f" % value
+            stale = row.get("status") == "stale"
+            mark = "†" if stale else ""
+            tip = ' title="最近一次成功抓取：%s"' % html.escape(row.get("retrieved_at") or "未知") if stale else ""
+            cells.append('<td%s><span>%s</span><small>%d%s</small></td>'
+                         % (tip, html.escape(value_text), year, mark))
+        body_rows.append("<tr>%s</tr>" % "".join(cells))
+
+    refresh = snapshot.get("refresh") or {}
+    source = snapshot.get("source") or {}
+    status_map = {"ok": "完整", "partial": "部分更新", "failed": "更新失败"}
+    status = status_map.get(refresh.get("status"), "状态未知")
+    checked = refresh.get("attempted_at") or source.get("retrieved_at") or "时间未知"
+    return (
+        '<div class="macro-table-wrap" role="region" aria-label="东盟加三年度宏观指标表" tabindex="0">'
+        '<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
+        '<p class="note">数值下方为观测年份；年度序列不是实时数据，且各经济体最新年份可能不同，不能视为同年横截面。'
+        '† 表示本轮抓取失败、沿用上次成功值；— 表示当前无可用观测。中央政府债务指标覆盖有限，空白不代表零。'
+        '最近检查：%s（%s）。指标名称链接至 World Bank API。</p>'
+        % ("".join(headers), "".join(body_rows), html.escape(checked), html.escape(status)))
+
+
+def _macro_country_coverage_panel(material):
+    coverage = (material or {}).get("country_coverage") or {}
+    order = ("BN", "KH", "ID", "LA", "MY", "MM", "PH", "SG", "TH", "VN", "CN", "HK", "JP", "KR")
+    rows = []
+    for code in order:
+        key = code.lower()
+        entry = coverage.get(key) or {}
+        count = int(entry.get("count") or 0)
+        latest = entry.get("latest") or "—"
+        rows.append('<li>%s<strong>%d</strong><small>近 45 日宏观信号 · 最近 %s</small></li>'
+                    % (html.escape(COUNTRY_NAMES_ZH.get(key, code)), count, html.escape(latest)))
+    return ('<ul class="macro-coverage">%s</ul>' % "".join(rows) +
+            '<p class="note">按公开情报标题/摘要的宏观词规则统计，不代表该国风险评级或监测完整度；'
+            '未命中表示当前筛选窗口内没有可识别条目。</p>')
+
+
+def _macro_weekly_panel():
+    """Render latest weekly report excerpt, archive index and dated static report pages."""
+    source_dir = os.path.join(OUT, "macro-weekly")
+    try:
+        files = [os.path.join(source_dir, name) for name in os.listdir(source_dir)
+                 if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.md", name)]
+    except OSError:
+        files = []
+    files.sort(reverse=True)
+    archive_rows = []
+    latest_raw = ""
+    latest_path = None
+    for path in files:
+        day = os.path.basename(path)[:-3]
+        try:
+            with open(path, encoding="utf-8") as f:
+                raw = f.read()
+        except OSError:
+            continue
+        if latest_path is None:
+            latest_raw = raw
+            latest_path = path
+        report_html = md2html(raw)
+        report_path = "/macro-weekly/%s.html" % day
+        report_body = ('<p class="note"><a href="%s">返回宏观研究</a> · '
+                       '<a href="%s">报告归档</a></p>%s'
+                       % (href("/macro.html"), href("/macro-weekly/index.html"), report_html))
+        write("macro-weekly/%s.html" % day,
+              page("ASEAN+3 周度宏观监测", "周报 · %s" % day, report_body,
+                   "macro", big=False, urlpath=report_path))
+        archive_rows.append('<li><a href="%s">%s</a></li>' % (href(report_path), html.escape(day)))
+
+    archive_body = ('<p class="lede">覆盖东盟十国、中国内地、中国香港、日本、韩国共 14 个经济体。按周归档的 ASEAN+3 宏观监测报告，每期均含证据编号、'
+                    '传导机制、风险情景与下周监测清单；自动化研究材料不代表 AMRO 官方观点。</p>'
+                    '<ul class="plain-list">%s</ul>' % ("".join(archive_rows) or "<li>暂无周报。</li>"))
+    write("macro-weekly/index.html",
+          page("ASEAN+3 宏观周报归档", "周度研究 · 报告索引", archive_body,
+               "macro", big=False, urlpath="/macro-weekly/index.html"))
+    if not latest_raw:
+        return ('<p class="note">周报尚未生成。云端周度任务启用后，报告将在此更新；'
+                '归档入口：<a href="%s">周报列表</a>。</p>' % href("/macro-weekly/index.html"))
+
+    excerpt = re.search(r"(?ms)^## 本周核心判断\s*\n(.*?)(?=^## |\Z)", latest_raw)
+    summary_html = md2html("## 本周核心判断\n" + excerpt.group(1)) if excerpt else md2html(latest_raw)
+    latest_day = os.path.basename(latest_path)[:-3]
+    links = ('<p class="macro-report-links"><a href="%s">打开 %s 完整周报</a>'
+             '<a href="%s">查看全部周报</a></p>'
+             % (href("/macro-weekly/%s.html" % latest_day), html.escape(latest_day),
+                href("/macro-weekly/index.html")))
+    return '<div class="macro-report-brief">%s</div>%s' % (summary_html, links)
+
+
 def _evidence_rows(rows, tr, limit=14):
     """支撑情报：标题（中文）+ 来源 + 日期 + 中文摘要；英文摘要不显示，保持页面语言一致。"""
     out = []
@@ -1642,19 +1845,28 @@ def build_amro(decision_entries):
         '<div class="section-head">硬数据</div>'
         + _macro_market_panel() +
 
+        '<div class="section-head">年度结构化宏观指标</div>'
+        + _macro_indicator_panel() +
+
+        '<div class="section-head">国别情报覆盖（近 45 日）</div>'
+        + _macro_country_coverage_panel(mat) +
+
         '<div class="section-head">支撑情报（%d）</div>' % len(evidence)
         + '<ul class="index-list">%s</ul>' % _evidence_rows(evidence, tr) +
+
+        '<div class="section-head">每周区域研究</div>'
+        + _macro_weekly_panel() +
 
         '<div class="section-head">口径</div>'
         '<p class="note">判断只回答在役问题（questions.json），每题固定九节、情景互斥、概率合计 100；'
         '概率变化必须说明证据。结局只在复核日由人登记，未到期显示待对账。'
         '硬数据来自公开接口，过期标注日期，不拿旧数冒充新数。'
-        '情报材料来自 13 国官方源、AMRO、东盟秘书处等共 %d 个公开信源，'
+        '情报材料来自 14 个经济体的官方源、AMRO、东盟秘书处等共 %d 个公开信源，'
         '只取命中区域与宏观变量词的条目，按经济体轮转、单一经济体最多两条；'
         '机器翻译只改标题语言，原题悬停可核对，不增删事实。</p>'
         % n_src
     )
-    write("macro.html", page("10+3 宏观研究", "判断 · 结局 · 硬数据 · 情报", body, "macro",
+    write("macro.html", page("ASEAN+3 · 14 经济体宏观研究", "判断 · 结局 · 硬数据 · 情报", body, "macro",
                              urlpath="/macro.html"))
     stale = os.path.join(SITE, "amro.html")
     if os.path.exists(stale):
