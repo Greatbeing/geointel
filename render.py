@@ -78,7 +78,7 @@ body{
   display:flex; line-height:0; color:var(--ink); text-decoration:none;
 }
 .top .brand svg{display:block; height:30px; width:auto}
-.top nav{display:flex; gap:22px; flex-wrap:wrap}
+.top nav{display:flex; gap:13px; flex-wrap:wrap}
 .top nav a{
   font-size:13.5px; color:var(--ink-3); text-decoration:none;
   transition:color .16s ease;
@@ -324,6 +324,13 @@ h1.dateline{font-size:clamp(32px,5.4vw,48px); font-weight:600; letter-spacing:.0
 .body ol.index-list>li::before{content:none}
 @media (max-width:600px){.top nav{flex-wrap:nowrap; overflow-x:auto; gap:16px; width:100%; scrollbar-width:none}.top nav a{white-space:nowrap}}.body .index-list{padding-left:0!important; margin-left:0!important}
 .body .index-list>li{padding-left:0!important}
+/* 顶栏 9 项（含 EN）在 760px 容器里单行放不下会折成两行：桌面收紧间距，
+   中等窗口（≤768px）改为不换行、横向滚动，与移动端同一兜底。 */
+@media (max-width:768px){
+  .top nav{flex-wrap:nowrap; overflow-x:auto; gap:12px; scrollbar-width:none}
+  .top nav a{white-space:nowrap}
+  .top .brand svg{height:26px}
+}
 @media print{.masthead::after,.body h2::after{display:none}}
 """
 
@@ -1261,17 +1268,26 @@ def _is_english(text):
     return sum(1 for c in letters if c.isascii()) / len(letters) > 0.9
 
 
-def _item_rows(rows):
+def _item_rows(rows, tr=None):
+    """板块条目行。tr: {原题: 中文译文}（translate.py 的缓存映射）。
+
+    有译文时显示中文、原题放进链接 title 属性（悬停可核对，翻译不吞原文）；
+    没有译文（LLM 不可用或新标题未翻）保持英文原题，绝不断站。
+    """
+    tr = tr or {}
     out = []
     for it in rows:
         day = (it.get("published") or "")[:10]
         title = it.get("title") or ""
-        lang = ' lang="en"' if _is_english(title) else ""
+        zh = tr.get(title) or ""
+        show = zh or title
+        lang = ' lang="en"' if (_is_english(title) and not zh) else ""
+        hover = (' title="%s"' % html.escape(title)) if zh else ""
         out.append(
             '<li><div class="when">%s</div><div><p class="what"%s>'
-            '<a href="%s">%s</a></p><p class="note"%s>%s</p></div></li>'
+            '<a href="%s"%s>%s</a></p><p class="note"%s>%s</p></div></li>'
             % (html.escape(day or "—"), lang, html.escape(it.get("link") or "#"),
-               html.escape(title), lang,
+               hover, html.escape(show), lang,
                html.escape(_source_name(it.get("source")))))
     return "".join(out) or "<li>暂无</li>"
 
@@ -1413,6 +1429,14 @@ def build_amro(decision_entries):
     mat = amro_material(_load_items(), decision_entries)
     pub_n, reg_n, dec_n = mat["counts"]
     n_src = _source_count()
+    # 显示层翻译：把板块的英文标题批量译成中文（缓存进 out/translations.json）。
+    # LLM 不可用时 tr 为空 dict，标题保持英文原题——翻译是展示增强，不是建站依赖。
+    try:
+        import translate
+        tr = translate.translate_titles(
+            [it.get("title") for it in mat["published"] + mat["regional"]])
+    except Exception:  # noqa: BLE001 — 翻译层绝不阻断建站
+        tr = {}
     body = (
         '<p class="lede">AMRO 的国别磋商报告与东盟秘书处的会议文件，是 10+3 区域'
         "宏观叙事的一手材料；区域内的增长、物价、利率与外部账户变化，是另一端。"
@@ -1431,9 +1455,11 @@ def build_amro(decision_entries):
         "统计发布，成员国名单独出现不进板块；按经济体轮转取数，单一国家最多两条。"
         "机构发布、区域信号、相关判断分别列最近 %d/%d/%d 条（上限 %d/%d/%d 条），括号内为实列条数；"
         "来源为 13 国央行/统计局/财政部、AMRO、东盟秘书处与全站其余信源（全站共 %d 个），"
-        "随采集每两小时更新一次。区域汇率面板见每日简报的「10+3 区域汇率」节。</p>"
-        % (pub_n, _item_rows(mat["published"]),
-           reg_n, _item_rows(mat["regional"]),
+        "随采集每两小时更新一次。区域汇率面板见每日简报的「10+3 区域汇率」节。"
+        "英文标题经机器翻译为中文显示（只改语言不改事实，译文缓存于仓库），"
+        "原题悬停条目可核对。</p>"
+        % (pub_n, _item_rows(mat["published"], tr),
+           reg_n, _item_rows(mat["regional"], tr),
            dec_n, _decision_rows(mat["decisions"]),
            pub_n, reg_n, dec_n,
            mat.get("published_limit", 12), mat.get("regional_limit", 26),
