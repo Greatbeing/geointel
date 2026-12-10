@@ -1844,9 +1844,10 @@ def build_amro(decision_entries):
     score_rows = load_score_rows()
     evidence = mat["published"][:6] + mat["regional"][:8]
     body = (
-        '<p class="lede">这里不是新闻墙。每一条宏观判断都带着概率、证据和复核日，'
-        '到期登记实际走向后算 Brier——判断留痕，到期对账。先看判断，再看结局，'
-        '底下是支撑判断的硬数据与情报材料。</p>'
+        '<p class="lede">这里直接发布 10+3 宏观研究报告：面向东盟十国加中国、日本、韩国，'
+        '另单列中国香港经济体，承担区域宏观与金融稳定监测职能。报告基于公开情报与'
+        '结构化指标构建带编号的证据包，逐段标注证据、区分事实与推断、给出传导机制与'
+        '可证伪条件；下方接当前判断、到期对账、硬数据与支撑情报。</p>'
 
         '<div class="section-head">10+3 宏观研究报告</div>'
         + _macro_weekly_panel() +
@@ -1878,7 +1879,7 @@ def build_amro(decision_entries):
         '机器翻译只改标题语言，原题悬停可核对，不增删事实。</p>'
         % n_src
     )
-    write("macro.html", page("10+3 宏观研究", "判断 · 结局 · 硬数据 · 情报", body, "macro",
+    write("macro.html", page("10+3 宏观研究", "研究报告 · 判断 · 数据 · 情报", body, "macro",
                              urlpath="/macro.html"))
     stale = os.path.join(SITE, "amro.html")
     if os.path.exists(stale):

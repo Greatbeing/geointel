@@ -211,7 +211,7 @@ def build_snapshot(fetched, indicator_status, previous=None, retrieved_at=None):
     refresh_status = "failed" if not succeeded else ("partial" if failed or partial else "ok")
     return {
         "schema_version": SCHEMA_VERSION,
-        "scope": "10+3: ASEAN 10 + China, Japan, Korea (13 members) plus Hong Kong SAR as a separate economy",
+        "scope": "10+3：东盟十国加中国、日本、韩国（13 个成员），另单列中国香港经济体",
         "source": {"name": "World Bank Indicators API", "url": API_BASE,
                    "retrieved_at": retrieved_at},
         "refresh": {"attempted_at": retrieved_at, "status": refresh_status,

@@ -230,7 +230,9 @@ def _evidence_index(packet):
 def render_report(packet, analysis, start_day, end_day, generated_at=None, scope=None):
     generated_at = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     validate_citations(analysis, packet)
-    scope = scope or "10+3：东盟十国 + 中国、日本、韩国（13 个成员），另单列中国香港经济体"
+    # 范围说明一律中文上页面；外部注入的英文 scope 也归一到同一口径。
+    if not scope or "ASEAN 10" in scope or "10+3" in scope:
+        scope = "10+3：东盟十国加中国、日本、韩国（13 个成员），另单列中国香港经济体"
     header = (
         f"# 10+3 周度宏观研究报告｜截至 {end_day.isoformat()}\n\n"
         f"> 监测区间：{start_day.isoformat()} 至 {end_day.isoformat()} · "
