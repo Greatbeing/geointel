@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 from datetime import datetime, timezone
 
 import llm
@@ -55,13 +56,66 @@ TEMPLATE = """下面是过去 {hours} 小时抓取到的 {n} 条材料（编号�
 """
 
 
+_TRACKING_PARAMS = ("utm_", "fbclid", "gclid", "ref=", "cmpid", "ocid")
+_WORD_RE = re.compile(r"[a-z0-9]+")
+
+
+def _canon_url(url):
+    """规范化 URL 用于判重：去跟踪参数、去尾斜杠、小写域名。解析失败返回原串小写。"""
+    if not url:
+        return ""
+    try:
+        parts = urllib.parse.urlsplit(url.strip())
+    except Exception:  # noqa: BLE001
+        return url.strip().lower()
+    query = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query)
+             if not any(k.lower().startswith(t) or k.lower() == t for t in _TRACKING_PARAMS)]
+    return urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc.lower(),
+                                     parts.path.rstrip("/") or "/",
+                                     urllib.parse.urlencode(query), ""))
+
+
+def _title_key(title):
+    return re.sub(r"[^a-z0-9]+", "", (title or "").lower())[:70]
+
+
+def _title_words(title):
+    return {w for w in _WORD_RE.findall((title or "").lower()) if len(w) >= 2}
+
+
 def dedupe(items):
-    seen, out = set(), []
+    """去重：精确标题、规范化 URL、近似标题（Jaccard >= 0.82）三层判重。
+
+    保留输入顺序、首条胜出。近似判重只对词数 >= 4 的标题启用，且只与已保留
+    条目逐条比对（条目数至多几百条，双重循环足够便宜）；分词与归一化在进循环
+    前预计算，避免内层反复编译正则。
+    """
+    seen_titles, seen_urls, out = set(), set(), []
+    kept_words = []  # 与 out 一一对应的词集（长度 < 4 时为 None，表示不参与近似判重）
     for it in items:
-        key = re.sub(r"[^a-z0-9]+", "", (it["title"] or "").lower())[:70]
-        if key in seen:
+        tkey = _title_key(it.get("title"))
+        if tkey and tkey in seen_titles:
             continue
-        seen.add(key)
+        curl = _canon_url(it.get("link"))
+        if curl and curl in seen_urls:
+            continue
+        words = _title_words(it.get("title"))
+        dup = False
+        if len(words) >= 4:
+            for kw in kept_words:
+                if kw is None:
+                    continue
+                inter = len(words & kw)
+                if inter and inter / (len(words) + len(kw) - inter) >= 0.82:
+                    dup = True
+                    break
+        if dup:
+            continue
+        if tkey:
+            seen_titles.add(tkey)
+        if curl:
+            seen_urls.add(curl)
+        kept_words.append(words if len(words) >= 4 else None)
         out.append(it)
     return out
 

@@ -549,11 +549,37 @@ def cn_date(day):
         return day
 
 
+# canonical 用的站点源：只写域名；路径前缀 BASE 统一由 href() 拼，这里别再带 /geointel
+SITE_ORIGIN = "https://greatbeing.github.io"
+
+
 def href(path):
     return BASE + path
 
 
-def page(title, kicker, body, current="", under=None, big=True, tagline=False):
+def _meta_text(s, limit=160):
+    """meta 用纯文本：去 HTML 标签、反转义实体、压空白；超长截断到 limit 字（含末尾省略号）。"""
+    s = html.unescape(re.sub(r"<[^>]*>", " ", str(s or "")))
+    s = re.sub(r"\s+", " ", s).strip()
+    return s if len(s) <= limit else s[:limit - 1].rstrip() + "…"
+
+
+def page(title, kicker, body, current="", under=None, big=True, tagline=False,
+         description=None, urlpath=None):
+    # SEO 基本面（评审 P1-5）：description / urlpath 都可选，老调用点不传照常出页。
+    # <title> 加站名后缀（已含 geointel 不重复，大小写不敏感）；description 优先用参数，
+    # 缺省时由 title 与 kicker 拼一句纯文本，保证不为空；canonical 只在给了 urlpath
+    # （站内路径，同 href() 入参）时输出：宁缺毋滥，不猜页面路径。
+    doc_title = title if "geointel" in title.lower() else "%s · geointel" % title
+    auto_desc = "——".join(t for t in (_meta_text(title), _meta_text(kicker)) if t)
+    desc = html.escape(_meta_text(description) or _meta_text(auto_desc) or "geointel")
+    seo = ('<meta name="description" content="%s">'
+           '<meta property="og:title" content="%s">'
+           '<meta property="og:description" content="%s">'
+           '<meta property="og:type" content="website">') % (desc, html.escape(doc_title), desc)
+    if urlpath:
+        # href() 已拼好 BASE，这里只补站点源，避免双前缀
+        seo += '<link rel="canonical" href="%s">' % html.escape(SITE_ORIGIN + href(urlpath))
     now = datetime.now(timezone.utc)
     navs = []
     for label, path, key in (("简报", "/index.html", "digest"),
@@ -580,7 +606,7 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False):
         '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2730%27 cy=%2734%27 r=%2722%27 fill=%27none%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Cpath d=%27M8 34H52%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Crect x=%2740%27 y=%276%27 width=%2714%27 height=%2714%27 fill=%27%239b2c1f%27/%3E%3C/svg%3E">'
-        "<title>{title}</title><style>main h2{{margin:1.6em 0 .55em;padding-bottom:.35em;border-bottom:1px solid var(--line,#e5e5e5)}}main h3{{margin:1.1em 0 .35em}}main p{{line-height:1.55;margin:.4em 0}}main li{{line-height:1.5;margin:.2em 0}}ul.items{{list-style:none;padding:0;margin:.4em 0}}ul.items>li{{padding:.15em .75em;border-left:2px solid var(--line,#e2e2e2);margin:.3em 0}}.src{{display:inline-block;font-size:.85em;opacity:.65;margin-left:.2em}}.signal{{border:1px solid var(--line,#ddd);border-left:3px solid var(--accent,#b5651d);border-radius:6px;padding:.5em .9em;margin:.7em 0}}.sig-row{{margin:.3em 0}}.sig-label{{font-size:.82em;font-weight:600;opacity:.7;margin-bottom:.05em}}.sig-val p{{margin:0}}.sig-val ul{{margin:.2em 0 0 1.2em;padding:0}}.sig-val li{{margin:.15em 0}}{css}</style></head><body>"
+        "<title>{doc_title}</title>{seo}<style>main h2{{margin:1.6em 0 .55em;padding-bottom:.35em;border-bottom:1px solid var(--line,#e5e5e5)}}main h3{{margin:1.1em 0 .35em}}main p{{line-height:1.55;margin:.4em 0}}main li{{line-height:1.5;margin:.2em 0}}ul.items{{list-style:none;padding:0;margin:.4em 0}}ul.items>li{{padding:.15em .75em;border-left:2px solid var(--line,#e2e2e2);margin:.3em 0}}.src{{display:inline-block;font-size:.85em;opacity:.65;margin-left:.2em}}.signal{{border:1px solid var(--line,#ddd);border-left:3px solid var(--accent,#b5651d);border-radius:6px;padding:.5em .9em;margin:.7em 0}}.sig-row{{margin:.3em 0}}.sig-label{{font-size:.82em;font-weight:600;opacity:.7;margin-bottom:.05em}}.sig-val p{{margin:0}}.sig-val ul{{margin:.2em 0 0 1.2em;padding:0}}.sig-val li{{margin:.15em 0}}{css}</style></head><body>"
         '<div class="top"><a class="brand" href="{home}">{mark}</a>'
         "<nav>{nav}</nav></div>"
         '<div class="wrap"><header class="masthead">'
@@ -594,6 +620,7 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False):
         "<span>{updated} 更新</span></footer></div></body></html>"
     ).format(
         title=html.escape(title), css=CSS, home=href("/index.html"), mark=WORDMARK,
+        doc_title=html.escape(doc_title), seo=seo,
         method=href("/methodology.html"), en=href("/en/"),
         nav="".join(navs), kicker=html.escape(kicker),
         q="" if big else " q", under=under_html, tagline=tagline_html, body=body,
@@ -1369,7 +1396,8 @@ def build_amro(decision_entries):
            mat.get("published_limit", 12), mat.get("regional_limit", 26),
            mat.get("decision_limit", 8), n_src)
     )
-    write("macro.html", page("10+3 宏观研究", "机构发布 · 区域信号 · 相关判断", body, "macro"))
+    write("macro.html", page("10+3 宏观研究", "机构发布 · 区域信号 · 相关判断", body, "macro",
+                             urlpath="/macro.html"))
     stale = os.path.join(SITE, "amro.html")
     if os.path.exists(stale):
         os.remove(stale)
@@ -1504,7 +1532,7 @@ def build():
     track_body = build_track_record(score_rows, all_questions, unscored=unscored_n)
     write("track-record.html",
           page("预测战绩", "复盘 · Brier · 预测 vs 结果", track_body,
-               "track-record", big=False))
+               "track-record", big=False, urlpath="/track-record.html"))
 
     # 概率校准页：正文由 review.py 现算，保证永远和 scores.jsonl 同步，
     # 并共用本页当前的 8 项导航；review 不可用或出错时不阻断建站。
@@ -1520,7 +1548,8 @@ def build():
 
     # 方法论页：静态正文，每次建站重写（内容见 build_methodology）
     write("methodology.html",
-          page("方法论", "判断留痕 · 到期对账 · 可核查", build_methodology(), "methodology", big=False))
+          page("方法论", "判断留痕 · 到期对账 · 可核查", build_methodology(), "methodology", big=False,
+               urlpath="/methodology.html"))
 
     # 东盟+3 财政监测板块：机构产出 + 区域财政信号 + 相关判断
     amro = build_amro(decision_entries)
