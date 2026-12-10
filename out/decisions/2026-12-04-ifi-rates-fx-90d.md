@@ -32,7 +32,7 @@ items_used: 40
         ["rate", "interest rate", "fed funds"]
       ],
       "exclude_keywords": ["history", "historical", "simulation", "forecast", "estimate", "preview"],
-      "threshold": 3,
+      "threshold": 4.14,
       "type": "value",
       "action": "启动美元贷款定价上调机制，收紧货币转换窗口美元侧点差",
       "series": "DFF",
@@ -49,7 +49,7 @@ items_used: 40
         ["rise", "surge", "jump", "break"]
       ],
       "exclude_keywords": ["history", "forecast", "estimate"],
-      "threshold": 3,
+      "threshold": 5.25,
       "type": "value",
       "action": "重估固定利率贷款组合久期风险，扩大利率互换覆盖比例",
       "series": "DGS10",
@@ -66,7 +66,7 @@ items_used: 40
         ["yuan", "CNY", "RMB", "7.00"]
       ],
       "exclude_keywords": ["history", "forecast", "estimate", "stable"],
-      "threshold": 3,
+      "threshold": 7.0,
       "type": "value",
       "action": "触发人民币贷款成本重测，评估货币转换窗口人民币侧流动性溢价",
       "series": "USDCNY",
@@ -83,7 +83,7 @@ items_used: 40
         ["yen", "JPY", "currency"]
       ],
       "exclude_keywords": ["history", "forecast", "estimate", "workshop", "tokenized"],
-      "threshold": 3,
+      "threshold": 165,
       "type": "value",
       "action": "冻结日元新增敞口，启动日元资产负债匹配审查",
       "series": "USDJPY",

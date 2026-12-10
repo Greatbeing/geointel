@@ -44,7 +44,7 @@
     "2Y",
     "DGS2"
    ],
-   "threshold": 3,
+   "threshold": 5.0,
    "type": "value",
    "action": "加大美元资产久期对冲，压缩新兴市场外币债敞口",
    "series": "DGS10",
@@ -83,7 +83,7 @@
     "CNH",
     "forward"
    ],
-   "threshold": 3,
+   "threshold": 7.0,
    "type": "value",
    "action": "启动企业外币债务对冲计划，锁定远期汇率",
    "series": "USDCNY",
@@ -121,7 +121,7 @@
     "euro",
     "EUR"
    ],
-   "threshold": 3,
+   "threshold": 126,
    "type": "value",
    "action": "评估美元债务偿付压力，准备再融资预案",
    "series": "DXY",

@@ -135,18 +135,18 @@ class TestMemoParsing(unittest.TestCase):
 
 class TestDeliverFormatting(unittest.TestCase):
     def test_format_contains_key_parts(self):
+        # deliver 输出完整备忘录全文（JSON 结构块 + 正文各节），不再是摘要。
         with tempfile.TemporaryDirectory() as d:
             m = memo.load_memo(make_memo(d))
             out = deliver.format_memo(m)
             self.assertIn("未来 90 天半导体出口管制升级", out)
-            self.assertIn("加速收紧 45%", out)
-            self.assertIn("管控常态化 35%", out)
-            self.assertIn("碎片化升级 20%", out)
-            self.assertIn("T1", out)
+            self.assertIn("## 1. 问题与边界", out)
+            self.assertIn("## 6. 建议与触发条件", out)
+            self.assertIn("加速收紧", out)
             self.assertIn("启动供应链去风险预案", out)
             self.assertIn("2027-02-18", out)
             self.assertIn("选项 2", out)
-            self.assertIn("最晚决策点：2027-01-15", out)
+            self.assertIn("最晚决策点**：2027-01-15", out)
 
     def test_fresh_memo_printed(self):
         with tempfile.TemporaryDirectory() as d:
@@ -155,7 +155,7 @@ class TestDeliverFormatting(unittest.TestCase):
             with redirect_stdout(buf):
                 rc = deliver.main(["--memo", path, "--date", "2026-11-21"])
             self.assertEqual(rc, 0)
-            self.assertIn("加速收紧 45%", buf.getvalue())
+            self.assertIn("选项 2", buf.getvalue())
 
     def test_stale_memo_short_notice(self):
         with tempfile.TemporaryDirectory() as d:

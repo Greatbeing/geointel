@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated": "2026-12-09",
+  "updated": "2026-12-11",
   "sources": [
     {
       "id": "bbc-world",
@@ -613,6 +613,42 @@
       "category": "official",
       "weight": 1.3,
       "name_zh": "韩国·官方（央行/统计局/财政部）"
+    },
+    {
+      "id": "pboc-policy-research",
+      "name": "PBOC Policy Research",
+      "url": "http://127.0.0.1:1200/gov/pbc/zcyj",
+      "region": "cn",
+      "category": "macro_policy",
+      "weight": 1.2,
+      "name_zh": "中国人民银行·政策研究"
+    },
+    {
+      "id": "pboc-working-papers",
+      "name": "PBOC Working Papers",
+      "url": "http://127.0.0.1:1200/gov/pbc/gzlw",
+      "region": "cn",
+      "category": "macro_policy",
+      "weight": 1.1,
+      "name_zh": "中国人民银行·工作论文"
+    },
+    {
+      "id": "mof-tariff-docs",
+      "name": "MOF Tariff Policy Docs",
+      "url": "http://127.0.0.1:1200/gov/mof/gss",
+      "region": "cn",
+      "category": "trade",
+      "weight": 1.0,
+      "name_zh": "财政部·关税政策文件"
+    },
+    {
+      "id": "stats-latest",
+      "name": "NBS Latest Releases",
+      "url": "http://127.0.0.1:1200/gov/stats/sj/zxfb",
+      "region": "cn",
+      "category": "macro_policy",
+      "weight": 1.1,
+      "name_zh": "国家统计局·最新发布"
     }
   ]
 }
