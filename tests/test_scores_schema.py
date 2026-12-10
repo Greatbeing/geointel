@@ -165,6 +165,42 @@ class TestBackfillScenarios(unittest.TestCase):
                                          decisions_dir=decisions), 0)
 
 
+class TestBackfillMissingMemos(unittest.TestCase):
+    def test_backfill_missing_scores_unscored_memos(self):
+        memo = make_memo(stem="2026-11-22-test-memo")
+        with tempfile.TemporaryDirectory() as d:
+            decisions = os.path.join(d, "decisions")
+            os.makedirs(decisions)
+            # score.load_memo 的真实落盘形态：front-matter（冒号分隔）+ JSON 块
+            fm = "\n".join("%s: %s" % (k, v)
+                           for k, v in memo["frontmatter"].items())
+            payload = {k: memo["data"][k] for k in
+                       ("scenarios", "confidence", "review_date", "question")}
+            text = ("---\n%s\n---\n\n```json\n%s\n```\n\n%s\n"
+                    % (fm, json.dumps(payload, ensure_ascii=False), memo["body"]))
+            with open(os.path.join(decisions, "2026-11-22-test-memo.md"),
+                      "w", encoding="utf-8") as f:
+                f.write(text)
+            with open(os.path.join(decisions, "2026-11-22-test-memo.json"),
+                      "w", encoding="utf-8") as f:
+                json.dump(payload, f, ensure_ascii=False)
+            path = os.path.join(d, "scores.jsonl")
+            score._write_scores([], path)
+
+            self.assertEqual(
+                score.backfill_missing_memos(scores_path=path,
+                                             decisions_dir=decisions), 1)
+            rows = read_rows(path)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["memo"], "2026-11-22-test-memo")
+            self.assertIn("structural", rows[0])
+            # 幂等：再跑一次不重复入账
+            self.assertEqual(
+                score.backfill_missing_memos(scores_path=path,
+                                             decisions_dir=decisions), 0)
+            self.assertEqual(len(read_rows(path)), 1)
+
+
 class TestStructuralScoreWording(unittest.TestCase):
     def test_structural_score_accepts_alternate_wording(self):
         for phrase in ("最晚决策期限", "最晚决策日", "最晚决策时点"):

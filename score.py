@@ -383,6 +383,39 @@ def backfill_scenarios(scores_path=SCORES_PATH, decisions_dir=DECISIONS_DIR):
     return updated
 
 
+def backfill_missing_memos(scores_path=SCORES_PATH, decisions_dir=DECISIONS_DIR):
+    """给「有页面但没进台账」的备忘录补评结构分（补登漏网行）。
+
+    扫描 decisions_dir 下的 .md，逐份 load_memo + structural_score + record_structural。
+    record_structural 本身去重且保留 outcome，所以重复跑是幂等的；
+    单份失败只跳过不中断。返回新入账的份数。
+    """
+    rows = _read_scores(scores_path)
+    have = {r.get("memo") for r in rows}
+    added = 0
+    try:
+        names = sorted(os.listdir(decisions_dir))
+    except OSError:
+        return 0
+    for name in names:
+        if not name.endswith(".md"):
+            continue
+        stem = name[:-3]
+        if stem in have:
+            continue
+        try:
+            m = memo_mod.load_memo(os.path.join(decisions_dir, name))
+            s, deductions = structural_score(m)
+            record_structural(m, s, deductions, path=scores_path)
+            have.add(stem)
+            added += 1
+        except Exception:  # noqa: BLE001 — 单份坏备忘录不挡住补登其余份
+            continue
+    if added:
+        backfill_scenarios(scores_path=scores_path, decisions_dir=decisions_dir)
+    return added
+
+
 def record_outcome(m, occurred, path=SCORES_PATH):
     """复核日登记实际走向。occurred 为情景名，或 "none"（实际走向不在情景里）。
     返回 outcome 记录；情景名不存在时抛 ValueError。"""
@@ -443,7 +476,14 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true", help="给 out/decisions 下所有 memo 评结构分")
     ap.add_argument("--outcome", help="复核日用：memo 文件，登记实际走向")
     ap.add_argument("--occurred", help='实际发生的情景名，或 "none"（实际走向不在情景里）')
+    ap.add_argument("--backfill-missing", action="store_true",
+                    help="给有页面但没进台账的备忘录补评并入账")
     args = ap.parse_args(argv)
+
+    if args.backfill_missing:
+        n = backfill_missing_memos()
+        print(f"补登未入账备忘录：{n} 份")
+        return 0
 
     if args.all:
         paths = sorted(

@@ -676,10 +676,12 @@ def _fmt_brier(v):
     return "%.3f" % v if isinstance(v, (int, float)) else "—"
 
 
-def build_track_record(rows, question_map):
+def build_track_record(rows, question_map, unscored=0):
     """生成战绩页正文（render.build 调用；导航 key 为 track-record）。
 
     rows: load_score_rows 的结果；question_map: {memo stem: 首页问题文本}（无则用行里的 question）。
+    unscored: 有页面但尚未进台账的备忘录份数。台账只收已评分的，
+    这里必须把缺口说清，否则读者会以为 39 份文件凭空少了两份。
     累计 Brier 只对已复盘（outcome 非 None）的 memo 计算；预测 vs 结果
     逐条列出：主情景（最高概率）→ 实际走向 → 命中与否。
     """
@@ -700,11 +702,18 @@ def build_track_record(rows, question_map):
     if reviewed:
         stats.append("最高概率情景命中 <strong>%d/%d</strong>" % (n_hit, len(reviewed)))
         stats.append("覆盖失败 <strong>%d</strong> 次" % n_cover_fail)
+    if unscored:
+        stats.append("<strong>%d</strong> 份尚未入账（无结构分，不计入上数）" % unscored)
     parts = [
         '<p class="lede">每一条决策备忘录都要在复核日对答案：当时给的概率分布，'
         '和实际发生了什么。Brier 分累计越低，预测越准；没到期的先欠着，不猜。</p>',
         "<p>" + " · ".join(stats) + "</p>",
     ]
+    if unscored:
+        parts.append(
+            '<p class="note" style="text-indent:0;color:var(--ink-3);font-size:13px">'
+            "本页只列已入台账的备忘录；另有 %d 份已有页面但尚未入账，"
+            "补评后会自动进入本表，计数以台账为准。</p>" % unscored)
 
     # 每条备忘录：预测 vs 结果
     parts.append("<h2>预测 vs 结果</h2>")
@@ -759,6 +768,10 @@ LINK_LINE = re.compile(
 
 def clean_alert(text, seen):
     """告警去噪：去掉统计窗口、触发 ID、命中计数、英文线索词；标题行改为可点的链接。"""
+    # 告警真值门：历史上 value 型触发因阈值字段被数量窗口误用（如 thr=3）
+    # 生成过「观测值未达标却挂突破标题」的区块。渲染时按观测值 vs 标题数值复核：
+    # 不满足比较关系（含年份误读为阈值）时整块下线，不让错误标题上页面。
+    text = _drop_false_value_chunks(text)
     out, skip = [], False
     for line in text.split("\n"):
         s = line.strip()
@@ -797,7 +810,94 @@ def clean_alert(text, seen):
 
     text = "\n".join(out)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
-    return text
+    return _dedupe_alert_links(text)
+
+
+# 告警真值门用：解析「观测值：<日期> <值>（<SERIES> >= <n>」这类老区块
+_OBS_LINE_RE = re.compile(
+    r"观测值[：:]\s*(\d{4}-\d\d-\d\d)\s+([0-9]+(?:\.[0-9]+)?)")
+_OBS_CMP_RE = re.compile(r"（([A-Z0-9]+)\s*(>=|<=|>|<|==)\s*([0-9]+(?:\.[0-9]+)?)")
+_VALUE_OPS = {">=": lambda v, t: v >= t, "<=": lambda v, t: v <= t,
+              ">": lambda v, t: v > t, "<": lambda v, t: v < t,
+              "==": lambda v, t: v == t}
+
+
+def _drop_false_value_chunks(text):
+    """下线「标题阈值与观测值不符」的 value 型告警块。
+
+    判据：块内含「观测值：」且标题里能抽到声称阈值时，取首个观测值与块内
+    比较符阈值比较；标题阈值与比较阈值不一致、或观测值未达标，任一成立整块丢弃。
+    标题里没有可识别阈值（多为人工读数块）的块不在此列，原样保留。
+    """
+    if not text or "观测值" not in text:
+        return text
+    head, *chunks = re.split(r"(?m)^## ", text)
+    kept = []
+    for ch in chunks:
+        body = "## " + ch
+        if "观测值" not in body:
+            kept.append(body)
+            continue
+        title = ch.splitlines()[0] if ch.splitlines() else ""
+        # 去掉块首 [t1] 这类编号，避免把触发器编号当成阈值
+        title = re.sub(r"^\s*\[[^\]]+\]\s*", "", title)
+        claimed = set()
+        for m in re.finditer(r"\d+(?:\.\d+)?", title):
+            v = float(m.group(0))
+            if 1900 <= v <= 2099 and float(v).is_integer():
+                continue  # 年份不是阈值
+            tail = title[m.end():m.end() + 4]
+            if re.match(r"\s*(个|条|次|日|天|月|年|家|份)", tail):
+                continue  # 计数类数字（连续 3 日、3 条）不是比较阈值
+            claimed.add(v)
+        obs_m = _OBS_LINE_RE.search(body)
+        cmp_m = _OBS_CMP_RE.search(body)
+        if claimed and obs_m and cmp_m:
+            try:
+                obs_v = float(obs_m.group(2))
+                op, thr = cmp_m.group(2), float(cmp_m.group(3))
+            except ValueError:
+                kept.append(body)
+                continue
+            fn = _VALUE_OPS.get(op)
+            if fn is None or thr not in claimed or not fn(obs_v, thr):
+                continue  # 标题阈值与比较阈值不符，或观测值根本未达标：整块下线
+        kept.append(body)
+    return head + "".join(kept)
+
+
+def _dedupe_alert_links(text):
+    """同一告警块内的重复条目（同标题+同链接）只留一条。
+
+    历史告警里同题转载被记了多次（如同一条 PBoC 中间价新闻出现两遍），
+    页面上看着像独立证据；按（标题，链接）归一后在块内去重。
+    """
+    if not text:
+        return text
+    head, *chunks = re.split(r"(?m)^## ", text)
+    out_chunks = []
+    # 清洗之后是 markdown 链接行：- [标题](链接)（来源，日期）
+    md_link_re = re.compile(r"\[\s*(.+?)\s*\]\((https?://[^)\s]+)\)")
+    for ch in chunks:
+        seen_local, lines = set(), []
+        for ln in ch.splitlines():
+            s = ln.strip()
+            key = None
+            m = LINK_LINE.match(s)
+            if m:
+                key = (re.sub(r"\s+", " ", m.group(2)).strip().lower(), m.group(4).strip())
+            else:
+                m2 = md_link_re.search(s)
+                if m2:
+                    key = (re.sub(r"\s+", " ", m2.group(1)).strip().lower(),
+                           m2.group(2).strip())
+            if key is not None:
+                if key in seen_local:
+                    continue
+                seen_local.add(key)
+            lines.append(ln)
+        out_chunks.append("## " + "\n".join(lines))
+    return head + "".join(out_chunks)
 
 
 def materials_section(extra):
@@ -1036,6 +1136,10 @@ def amro_material(items, decisions, published_limit=12, regional_limit=26,
     # 计数用「本节实际列出多少条」，与括号里的数字对得上；材料池大小不上面。
     shown["counts"] = (len(shown["published"]), len(shown["regional"]),
                        len(shown["decisions"]))
+    # 口径句里的上限直接用参数，不再手写第二份数字（手写数曾和实物对不上）。
+    shown["published_limit"] = published_limit
+    shown["regional_limit"] = regional_limit
+    shown["decision_limit"] = decision_limit
     return shown
 
 
@@ -1210,6 +1314,16 @@ def _active_question_slugs():
     return slugs or None
 
 
+def _unscored_memos(out_dir, score_rows):
+    """有备忘录页面但还没入 scores.jsonl 台账的份数（战绩页计数要对得上文件数）。"""
+    try:
+        names = {os.path.splitext(n)[0] for n in os.listdir(out_dir) if n.endswith(".md")}
+    except OSError:
+        return 0
+    scored = {r.get("memo") for r in score_rows or []}
+    return len(names - scored)
+
+
 def _source_count():
     """信源数从 sources.json 现算，避免文案里的数字和配置脱节。"""
     try:
@@ -1239,13 +1353,15 @@ def build_amro(decision_entries):
         "缅甸、菲律宾、新加坡、泰国、越南，加上中国、日本、韩国。只收同时命中"
         "「成员/区域机制」与「宏观变量词」的条目——增长、物价、货币、外部账户、劳动力、"
         "统计发布，成员国名单独出现不进板块；按经济体轮转取数，单一国家最多两条。"
-        "每节只列最近 12 条（区域 26 条、判断 8 条），括号内为该节条数。"
-        "来源为 13 国央行/统计局/财政部、AMRO、东盟秘书处与全站其余 %d 个信源，"
-        "随采集每两小时更新一次。</p>"
+        "机构发布、区域信号、相关判断分别列最近 %d/%d/%d 条（上限 %d/%d/%d 条），括号内为实列条数；"
+        "来源为 13 国央行/统计局/财政部、AMRO、东盟秘书处与全站其余信源（全站共 %d 个），"
+        "随采集每两小时更新一次。区域汇率面板见每日简报的「10+3 区域汇率」节。</p>"
         % (pub_n, _item_rows(mat["published"]),
            reg_n, _item_rows(mat["regional"]),
            dec_n, _decision_rows(mat["decisions"]),
-           max(n_src - 18, 0))
+           pub_n, reg_n, dec_n,
+           mat.get("published_limit", 12), mat.get("regional_limit", 26),
+           mat.get("decision_limit", 8), n_src)
     )
     write("macro.html", page("10+3 宏观研究", "机构发布 · 区域信号 · 相关判断", body, "macro"))
     stale = os.path.join(SITE, "amro.html")
@@ -1336,11 +1452,15 @@ def build():
             '<p class="note">%s</p></div></li>'
             % (html.escape(e["day"] or "—"), e["url"], html.escape(e["question"]),
                " · ".join(note) or "—"))
+    total_memos = len(decisions)
+    latest_n = len(decision_entries)
     write("decisions.html",
           page("决策备忘录", "情景 · 概率 · 行动建议",
                '<p class="lede">每个条目只回答一个问题：边界、已知事实、关键不确定性、'
-               '情景与概率、选项评估、建议动作与触发条件、反面证据、复盘日期。</p>'
-               '<ul class="index-list">' + ("".join(rows) or "<li>暂无</li>") + "</ul>",
+               '情景与概率、选项评估、建议动作与触发条件、反面证据、复盘日期。'
+               '本页每题只列最新一版（共 %d 题、%d 版）；历次版本见各备忘录页底部的材料出处与'
+               '<a href="%s">预测战绩</a>台账。</p>'
+               '<ul class="index-list">' % (latest_n, total_memos, href("/track-record.html")) + ("".join(rows) or "<li>暂无</li>") + "</ul>",
                "decisions"))
 
     # 告警：同一触发条件只保留最近一次，条目改为可点标题，并跨链到对应备忘录
@@ -1374,7 +1494,8 @@ def build():
 
     # 战绩页：累计 Brier + 已复盘/待复盘 + 每条备忘录预测 vs 结果
     score_rows = load_score_rows()
-    track_body = build_track_record(score_rows, all_questions)
+    unscored_n = _unscored_memos(os.path.join(OUT, "decisions"), score_rows)
+    track_body = build_track_record(score_rows, all_questions, unscored=unscored_n)
     write("track-record.html",
           page("预测战绩", "复盘 · Brier · 预测 vs 结果", track_body,
                "track-record", big=False))
@@ -1475,8 +1596,11 @@ def build():
                              html.escape(e["question"]),
                              '<p class="note">%s</p>' % note if note else ""))
         if recent:
-            body_html += ('<div class="section-head">决策备忘录</div>'
-                          '<ul class="index-list">' + "".join(recent) + "</ul>")
+            body_html += ('<div class="section-head">决策备忘录（最新 %d/%d 题）</div>'
+                          '<ul class="index-list">%s</ul>'
+                          '<p class="note"><a href="%s">全部决策备忘录 →</a></p>'
+                          % (len(recent), len(decision_entries), "".join(recent),
+                             href("/decisions.html")))
         write("index.html", page(cn_date(day), "每日简报", body_html, "digest",
                                  tagline=True))
     else:

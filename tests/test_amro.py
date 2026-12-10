@@ -313,6 +313,49 @@ class AlertsScopeTest(unittest.TestCase):
         self.assertEqual(render._only_active_chunks(text, self.ACTIVE).strip(), "")
 
 
+class AlertTruthGateTest(unittest.TestCase):
+    """告警真值门：value 型区块的标题阈值与观测值不一致时整块下线。"""
+
+    def test_drops_value_chunk_observed_below_claimed_threshold(self):
+        text = ("\n## [t1] 美元/人民币升破 7.00 关口\n"
+                "- 关联决策：问题（2026-12-04-x）\n"
+                "- 观测值：2026-12-04 6.67059（USDCNY >= 3，连续 1 条满足）\n"
+                "- 触发后动作：动作\n")
+        out = render._drop_false_value_chunks(text)
+        self.assertNotIn("升破 7.00", out)
+
+    def test_drops_value_chunk_threshold_field_is_window(self):
+        text = ("\n## [t2] 美债 10 年收益率突破 5.25%\n"
+                "- 观测值：2026-12-03 5.08（DGS10 >= 3，连续 1 条满足）\n")
+        self.assertNotIn("突破 5.25%", render._drop_false_value_chunks(text))
+
+    def test_keeps_value_chunk_that_actually_meets_threshold(self):
+        text = ("\n## [t3] 美元指数突破 128\n"
+                "- 观测值：2026-12-03 129.5（DTWEXBGS >= 128，连续 1 条满足）\n")
+        self.assertIn("突破 128", render._drop_false_value_chunks(text))
+
+    def test_keeps_count_and_manual_chunks(self):
+        text = ("\n## [t4] 出现降息言论\n- 命中 3 条（阈值 3）\n"
+                "\n## [t5] 需人工读数的指标\n- 阈值：50；未绑定 market_series，需人工读数\n")
+        self.assertIn("出现降息言论", render._drop_false_value_chunks(text))
+        self.assertIn("需人工读数", render._drop_false_value_chunks(text))
+
+    def test_clean_alert_applies_gate_and_dedupes(self):
+        text = ("\n## [t1] 美元/人民币升破 7.00 关口\n"
+                "- 观测值：2026-12-04 6.67（USDCNY >= 3，连续 1 条满足）\n"
+                "\n## [t2] 有效计数触发\n"
+                "- 2026-12-09 PBoC nudges fix higher（gn-fx-rates）https://example.org/a\n"
+                "- 2026-12-09 PBoC nudges fix higher（gn-fx-rates）https://example.org/a\n")
+        out = render.clean_alert(text, set())
+        self.assertNotIn("升破 7.00", out)
+        self.assertEqual(out.count("PBoC nudges fix higher"), 1)
+
+    def test_only_one_strip_publisher_definition(self):
+        import inspect
+        src = inspect.getsource(render)
+        self.assertEqual(src.count("def _strip_publisher"), 1)
+
+
 class OfficialTitleGateTest(unittest.TestCase):
     """官方源只看标题判定宏观性：摘要多是机构模板话术，会把非宏观条目放进来。"""
 

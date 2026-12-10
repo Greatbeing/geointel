@@ -108,6 +108,12 @@ class TestBuildTrackRecord(unittest.TestCase):
         html_out = render.build_track_record(rows, {})
         self.assertIn("Brier —", html_out)
 
+    def test_unscored_gap_is_disclosed_not_silent(self):
+        rows = [_row("2026-11-11-a", "2026-11-11", OUTCOME_HIT)]
+        html_out = render.build_track_record(rows, {}, unscored=2)
+        self.assertIn("2</strong> 份尚未入账", html_out)
+        self.assertIn("另有 2 份已有页面但尚未入账", html_out)
+
 
 class TestRenderBuildTrackPage(unittest.TestCase):
     def setUp(self):

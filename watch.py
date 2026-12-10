@@ -448,7 +448,8 @@ def eval_value_trigger(t):
             ok = {">=": yoy >= thr, "<=": yoy <= thr, ">": yoy > thr, "<": yoy < thr}[op]
         except KeyError:
             return "manual", f"未知比较符 {op!r}，需人工读数"
-        return ("fired" if ok else "not-fired"), f"同比 {yoy:.2f}%（{series} {op} {thr:g}%）"
+        return (("fired" if ok else "not-fired"),
+                f"同比 {yoy:.2f}%（{series} {op} {thr:g}%）")
     try:
         threshold = float(t.get("threshold"))
     except (TypeError, ValueError):
@@ -478,7 +479,7 @@ def eval_value_trigger(t):
     check = OPS[op]
     vals = "、".join(f"{d} {v:g}" for d, v in hist)
     if all(check(v, threshold) for _d, v in hist):
-        return "fired", f"观测值：{vals}（{series} {op} {threshold:g}，连续 {window} 条满足）"
+        return ("fired", f"观测值：{vals}（{series} {op} {threshold:g}，连续 {window} 条满足）")
     return "not-fired", f"观测值：{vals}（未满足 {series} {op} {threshold:g}）"
 
 
