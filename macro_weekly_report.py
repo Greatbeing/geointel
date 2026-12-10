@@ -47,7 +47,8 @@ REPORT_PROMPT = """请依据下方证据包，写一份中文 10+3 周度宏观�
 ## 下周监测清单
 列出指标/事件、关注方向、为何重要；尽可能写可观测变量，不虚构数值阈值。
 ## 数据口径与限制
-说明宏观数据年度频率、最新年份差异、缺失值和信息覆盖边界；报告不是 AMRO 官方观点。
+用 3–5 条要点（每条以「- 」开头、一句话），逐条说明：数据频率与最新观测年、跨经济体年份不一致、缺失值/无观测指标、信息覆盖边界、以及本报告非官方观点。
+每条必须保留对应证据编号，不要把整节写成一段连续长文。
 
 硬约束：每个有事实或推断的段落都含至少一个有效 [E#]/[D#] 引用；不引用未提供的编号；不重复写采集任务说明。
 
@@ -179,6 +180,44 @@ def _evidence_text(packet):
                 f"{prior}{freshness} | World Bank Indicators API")
     return "\n".join(lines) if lines else "（本周无可用宏观证据）"
 
+
+LIMITATION_HEAD = "## 数据口径与限制"
+
+
+def format_limitations(text):
+    """把「数据口径与限制」整理成均衡条目，提升可读性；引用编号原样保留。
+
+    模型常把该节写成一大段（含多组 [D#]），页面上挤成一块难以逐条核对。
+    做法：按「；」「。」断句，再按长度贪心合并成条目（每条不超过 ~70 字），
+    不增删任何事实与编号；已是列表则原样返回。
+    """
+    if not text or LIMITATION_HEAD not in text:
+        return text
+    head, _sep, tail = text.partition(LIMITATION_HEAD)
+    m = re.search(r"(?m)^## ", tail)
+    section, rest = (tail[:m.start()], tail[m.start():]) if m else (tail, "")
+    body = section.strip()
+    if not body or body.lstrip().startswith(("- ", "* ")):
+        return text
+    sentences = [x.strip() for x in re.split(r"[；;。]", body) if x.strip()]
+    if len(sentences) < 2:
+        return text
+    lines, cur = [], ""
+    for sent in sentences:
+        cand = (cur + "；" + sent) if cur else sent
+        if cur and len(cand) > 70:
+            lines.append(cur)
+            cur = sent
+        else:
+            cur = cand
+    if cur:
+        lines.append(cur)
+    rendered = [("- " + x.rstrip("；;。") + "。") for x in lines if x.strip()]
+    if len(rendered) < 2:
+        return text
+    return head + LIMITATION_HEAD + chr(10) + chr(10).join(rendered) + chr(10) + chr(10) + rest
+
+
 def validate_citations(text, packet):
     """Reject invented IDs and uncited prose blocks; with evidence, require citations."""
     valid = {row["id"] for row in packet}
@@ -238,7 +277,7 @@ def render_report(packet, analysis, start_day, end_day, generated_at=None, scope
         f"> 监测区间：{start_day.isoformat()} 至 {end_day.isoformat()} · "
         f"生成时间：{generated_at} · 范围：{scope}\n\n"
         "> 本报告为自动化研究辅助材料，不代表 AMRO 官方观点；事实与推断以文内证据编号为准。\n\n")
-    body = (analysis or "").strip()
+    body = format_limitations((analysis or "").strip())
     if not body:
         body = "## 本周核心判断\n\n材料不足：本周未取得可支持区域判断的有效证据。\n\n## 数据口径与限制\n\n无可用证据，不能据此推断区域经济状况。"
     return header + body + "\n\n" + _evidence_index(packet) + "\n"

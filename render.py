@@ -348,6 +348,15 @@ h1.dateline{font-size:clamp(32px,5.4vw,48px); font-weight:600; letter-spacing:.0
 .sc-bar i{display:block;height:100%;background:var(--accent);opacity:.8}
 .sc-p{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-3)}
 .ev-sum{font-size:13px;color:var(--ink-3);line-height:1.55;margin:4px 0 0;text-indent:0}
+/* 口径：三条并排读，不再是挤在一起的一整段 */
+ul.caliber{list-style:none;margin:6px 0 0;padding:0}
+ul.caliber li{position:relative;padding:9px 0 9px 0;border-bottom:1px solid var(--rule);
+ margin:0;font-size:13.5px;line-height:1.75;text-indent:0;max-width:88ch}
+ul.caliber li:last-child{border-bottom:0}
+ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--ink);
+ font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+/* 报告正文条目行距放宽，避免密集段落糊成一片 */
+.body ul li{margin:0 0 .55em; line-height:1.75}
 .macro-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
 .macro-table-wrap table{min-width:900px;margin:0;font-size:13px}
 .macro-table-wrap th{white-space:normal;min-width:90px}
@@ -1874,11 +1883,14 @@ def build_amro(decision_entries):
         + _macro_indicator_panel() +
 
         '<div class="section-head">口径</div>'
-        '<p class="note">报告逐段标注证据编号（E# 情报 / D# 结构化数据），无出处不写数，'
-        '材料不足写「材料不足」；引用校验不通过则拒绝发布。'
-        '年度指标来自 World Bank 公开接口，标注观测年份，各经济体最新年份不同、不可当同年横截面；'
-        '区域汇率来自公开行情接口，过期标注日期。'
-        '本期证据包取自 10+3 十三个成员及单列中国香港经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源。</p>'
+        '<ul class="caliber">'
+        '<li><b>证据</b>报告逐段标注编号（E# 情报 / D# 结构化数据）；无出处不写数，'
+        '材料不足写「材料不足」，引用校验不通过则拒绝发布。</li>'
+        '<li><b>数据</b>年度指标来自 World Bank，标注观测年份，各经济体最新年份不同、'
+        '不可当同年横截面；区域汇率来自公开行情接口，过期标注日期。</li>'
+        '<li><b>范围</b>10+3 十三个成员（东盟十国加中国、日本、韩国），'
+        '另单列中国香港经济体；本期证据包取自上述经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源。</li>'
+        '</ul>'
         % n_src
     )
     write("macro.html", page("10+3 宏观研究", "研究报告 · 判断 · 数据 · 情报", body, "macro",
