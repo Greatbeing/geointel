@@ -1640,6 +1640,22 @@ def _macro_settlement(score_rows, question_map, tr=None, active=None):
     return "".join(parts)
 
 
+def _macro_fx_panel():
+    """10+3 区域汇率：六种区域货币对美元的最新值与前 1 周/1 月/3 月变动。
+
+    区域监测里最该有的高频数据；原先只在每日简报里，宏观页反而看不到。
+    数据缺失或过期时由采集层标注，绝不编数。
+    """
+    try:
+        import market_collect
+        md = market_collect.regional_panel()
+    except Exception:  # noqa: BLE001 — 面板缺失不阻断页面
+        return '<p class="note">区域汇率暂无更新。</p>'
+    if not md or md.strip() in ("区域汇率暂无更新。", ""):
+        return '<p class="note">区域汇率暂无更新。</p>'
+    return md2html(md)
+
+
 def _macro_market_panel():
     """硬数据面板：复用简报同款仪表条，过期数据由采集层标注，不编数字。"""
     try:
@@ -1801,7 +1817,9 @@ def _macro_weekly_panel():
     picked = []
     for blk in blocks[1:]:
         title = blk.splitlines()[0].strip() if blk.splitlines() else ""
-        if title.startswith(("本周核心判断", "本周事实与区域分化")):
+        # 只摘核心判断：报告里的事实段与下方「硬数据与年度指标」表是同一批数据，
+        # 页面上放两遍等于让读者读两遍同一组数字。
+        if title.startswith("本周核心判断"):
             picked.append("## " + blk)
     excerpt = head + "".join(picked) if picked else latest_raw
     report_html = md2html(excerpt)
@@ -1838,47 +1856,30 @@ def _evidence_rows(rows, tr, limit=10):
 def build_amro(decision_entries):
     mat = amro_material(_load_items(), decision_entries)
     n_src = _source_count()
-    try:
-        import translate
-        scen_names = []
-        for _e in decision_entries:
-            for _sc in ((_e.get("extra") or {}).get("scenarios") or []):
-                if _sc.get("name"):
-                    scen_names.append(_sc["name"])
-        tr = translate.translate_titles(
-            [it.get("title") for it in mat["published"] + mat["regional"]] + scen_names)
-    except Exception:  # noqa: BLE001 — 翻译层绝不阻断建站
-        tr = {}
-    active = _active_question_slugs()
-    qmap = {e["name"]: e["question"] for e in decision_entries}
-    score_rows = load_score_rows()
-    evidence = mat["published"][:5] + mat["regional"][:5]
+    # 页面只呈现报告与数据：判断留痕在「决策备忘录」页，证据索引在每期报告末尾，
+    # 这里不再搬运链接清单，也不为此多跑一次翻译。
     body = (
         '<p class="lede">这里直接发布 10+3 宏观研究报告：面向东盟十国加中国、日本、韩国，'
         '另单列中国香港经济体，承担区域宏观与金融稳定监测职能。报告基于公开情报与'
         '结构化指标构建带编号的证据包，逐段标注证据、区分事实与推断、给出传导机制与'
-        '可证伪条件；下方接当前判断、到期对账、硬数据与支撑情报。</p>'
+        '可证伪条件；下方是区域汇率与年度宏观指标底表。</p>'
 
         '<div class="section-head">10+3 宏观研究报告</div>'
         + _macro_weekly_panel() +
 
-        '<div class="section-head">当前判断与结局</div>'
-        + _macro_judgement_cards(decision_entries, active, tr)
-        + _macro_settlement(score_rows, qmap, tr, active) +
+        '<div class="section-head">区域汇率</div>'
+        + _macro_fx_panel() +
 
         '<div class="section-head">硬数据与年度指标</div>'
         + _macro_market_panel()
-        + _macro_indicator_panel()
-        + (('<div class="section-head">情报材料（%d）</div>'
-            '<ul class="index-list">%s</ul>') % (len(evidence), _evidence_rows(evidence, tr))
-           if evidence else '') +
+        + _macro_indicator_panel() +
 
         '<div class="section-head">口径</div>'
-        '<p class="note">报告与判断均标注证据编号；无出处不写数，材料不足写「材料不足」。'
-        '结局由人在复核日登记，未到期显示待对账。'
-        '硬数据与年度指标来自公开接口，标注观测日期/年份，过期不冒充最新。'
-        '情报来自 10+3 十三个成员及单列中国香港经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源，'
-        '按经济体轮转、单一经济体最多两条。</p>'
+        '<p class="note">报告逐段标注证据编号（E# 情报 / D# 结构化数据），无出处不写数，'
+        '材料不足写「材料不足」；引用校验不通过则拒绝发布。'
+        '年度指标来自 World Bank 公开接口，标注观测年份，各经济体最新年份不同、不可当同年横截面；'
+        '区域汇率来自公开行情接口，过期标注日期。'
+        '本期证据包取自 10+3 十三个成员及单列中国香港经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源。</p>'
         % n_src
     )
     write("macro.html", page("10+3 宏观研究", "研究报告 · 判断 · 数据 · 情报", body, "macro",
