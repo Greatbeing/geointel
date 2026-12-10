@@ -32,7 +32,7 @@ items_used: 40
         ["5.25", "5.30", "5.50"]
       ],
       "exclude_keywords": ["2 year", "2Y", "short end"],
-      "threshold": 3,
+      "threshold": 5.25,
       "type": "value",
       "action": "加速外债发行锁定成本，延长久期，压缩非核心项目融资",
       "series": "DGS10",
@@ -49,7 +49,7 @@ items_used: 40
         ["EM", "emerging market", "frontier"]
       ],
       "exclude_keywords": ["crypto", "stablecoin", "DXY futures"],
-      "threshold": 3,
+      "threshold": 126,
       "type": "value",
       "action": "收紧外债额度，全额对冲美元敞口，评估外汇储备充裕度",
       "series": "DTWEXBGS",
@@ -66,7 +66,7 @@ items_used: 40
         ["offshore", "CNH", "dim sum"]
       ],
       "exclude_keywords": ["CNY forward", "NDF", "fixing"],
-      "threshold": 5,
+      "threshold": 7.0,
       "type": "value",
       "action": "暂停人民币计价债券发行，转向美元/欧元市场，启动汇率风险应急预案",
       "series": "USDCNY",

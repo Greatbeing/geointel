@@ -32,7 +32,7 @@ items_used: 40
         ["Treasury", "UST", "bond yield"]
       ],
       "exclude_keywords": ["2-year", "short-end", "bill", "TIPS"],
-      "threshold": 3,
+      "threshold": 5.0,
       "type": "value",
       "action": "启动情景A应对：压缩外币久期、加大美元对冲比例、暂停新增非美元融资",
       "series": "DGS10",
