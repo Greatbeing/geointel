@@ -346,8 +346,17 @@ def inline(s):
     return s
 
 
-def md2html(text, demote=False):
+def md2html(text, demote=False, preserve_alert_links=False):
     """极简 markdown -> html。demote=True 时 h2 降为 h3（告警页用）。"""
+    saved_links = []
+    if preserve_alert_links:
+        # 只保留 clean_alert 自己生成的白名单 <a href title> 译文链接；
+        # 其他原始 HTML 仍全部转义，避免把告警原文当标记执行。
+        def _save_link(m):
+            saved_links.append(m.group(0))
+            return "\nALERTLINKTOKEN%d\n" % (len(saved_links) - 1)
+        text = re.sub(r'<a href="https?://[^"\s]+" title="[^"]*">[^<]*</a>',
+                      _save_link, text)
     text = html.escape(text)
     lines, pre, in_code, code = [], [], False, []
     for line in text.split("\n"):
@@ -505,7 +514,11 @@ def md2html(text, demote=False):
 
     flush()
     close_list()
-    return "".join(pre + body)
+    rendered = "".join(pre + body)
+    if preserve_alert_links:
+        for i, link in enumerate(saved_links):
+            rendered = rendered.replace("ALERTLINKTOKEN%d" % i, link)
+    return rendered
 
 
 def frontmatter(path):
@@ -1624,7 +1637,7 @@ def build():
         text = _only_active_chunks(text, active)
         if not text.strip():
             continue
-        body = md2html(text, demote=True)
+        body = md2html(text, demote=True, preserve_alert_links=True)
         body = re.sub(
             r"\{\{LINK:([a-z0-9-]+)\}\}",
             lambda m: '<a href="%s">%s</a>' % (
