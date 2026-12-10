@@ -1649,8 +1649,8 @@ def _macro_fx_panel():
     try:
         import market_collect
         md = market_collect.regional_panel()
-    except Exception:  # noqa: BLE001 — 面板缺失不阻断页面
-        return '<p class="note">区域汇率暂无更新。</p>'
+    except Exception:  # noqa: BLE001 — 面板缺失不阻断页面，也不留空标题
+        return ""
     if not md or md.strip() in ("区域汇率暂无更新。", ""):
         return ""  # 无数据就整节不出现，不留一个空标题
     return md2html(md)
