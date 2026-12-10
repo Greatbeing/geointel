@@ -332,6 +332,21 @@ h1.dateline{font-size:clamp(32px,5.4vw,48px); font-weight:600; letter-spacing:.0
   .top .brand svg{height:26px}
 }
 @media print{.masthead::after,.body h2::after{display:none}}
+
+/* 宏观研究台：判断卡 + 概率条，纯 CSS，不依赖 JS */
+.judge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin:18px 0 8px}
+.judge-card{border:1px solid var(--rule-2);padding:16px 18px;margin:0}
+.judge-card h3{font-family:var(--serif);font-size:16px;line-height:1.5;margin:0 0 6px}
+.judge-card h3 a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.judge-card h3 a:hover{border-bottom-color:var(--accent)}
+.judge-card .when{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.judge-card .card-lead{font-size:13px;color:var(--ink-2);margin:8px 0 0;line-height:1.5}
+.sc-row{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:8px;align-items:center;
+ margin:5px 0;font-size:12px;color:var(--ink-2)}
+.sc-bar{display:block;height:5px;background:var(--paper-2);border-radius:3px;overflow:hidden}
+.sc-bar i{display:block;height:100%;background:var(--accent);opacity:.8}
+.sc-p{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.ev-sum{font-size:13px;color:var(--ink-3);line-height:1.55;margin:4px 0 0;text-indent:0}
 """
 
 
@@ -1465,47 +1480,181 @@ def _source_count():
         return 0
 
 
+def _prob_bars(scenarios, tr=None):
+    """情景概率分布条：纯 HTML/CSS，不引入 JS。"""
+    out = []
+    for sc in scenarios or []:
+        name = str(sc.get("name") or "—")
+        name = (tr or {}).get(name) or name
+        prob = sc.get("prob")
+        try:
+            w = max(0, min(100, int(round(float(prob)))))
+            shown = "%g" % float(prob)
+        except (TypeError, ValueError):
+            w, shown = 0, "—"
+        out.append(
+            '<div class="sc-row"><span class="sc-n">%s</span>'
+            '<span class="sc-bar"><i style="width:%d%%"></i></span>'
+            '<span class="sc-p">%s%%</span></div>'
+            % (html.escape(name), w, html.escape(shown)))
+    return "".join(out) or '<p class="note">未记录情景。</p>'
+
+
+def _macro_judgement_cards(entries, active, tr=None):
+    """在役宏观判断：每题一张卡，主情景 + 概率分布 + 复盘日。"""
+    cards = []
+    for e in entries:
+        name = (e.get("name") or "").strip()
+        slug = name.split("-", 3)[-1] if name else ""
+        if active is not None and slug not in active:
+            continue
+        extra = e.get("extra") or {}
+        scen = extra.get("scenarios") or []
+        top = max(scen, key=lambda s: s.get("prob") or 0) if scen else None
+        bits = []
+        if e.get("day"):
+            bits.append(html.escape(e["day"]))
+        if e.get("conf"):
+            bits.append("置信度 %s" % html.escape(e["conf"]))
+        if extra.get("review_date"):
+            bits.append("复盘 %s" % html.escape(str(extra["review_date"])))
+        lead_name = (tr or {}).get(top.get("name")) or top.get("name") if top else None
+        lead = ("主情景：%s %s%%" % (lead_name, top.get("prob"))) if top else "主情景：待记录"
+        cards.append(
+            '<article class="judge-card"><h3><a href="%s">%s</a></h3>'
+            '<p class="when">%s</p>%s'
+            '<p class="card-lead">%s</p></article>'
+            % (e.get("url") or "#", html.escape(e.get("question") or name),
+               " · ".join(bits), _prob_bars(scen, tr), html.escape(lead)))
+    if not cards:
+        return '<p class="note">当前没有在役的宏观判断。</p>'
+    return '<div class="judge-grid">%s</div>' % "".join(cards)
+
+
+def _macro_settlement(score_rows, question_map, tr=None):
+    """决策结局：已对账的结果 + 待对账清单。系统不猜结局，只登记人写下的。"""
+    reviewed, pending = [], []
+    for r in score_rows:
+        q = r.get("question") or ""
+        if not _hit(q, DECISION_TERMS):
+            continue
+        if r.get("outcome"):
+            reviewed.append(r)
+        else:
+            pending.append(r)
+    briers = [r["outcome"]["brier"] for r in reviewed
+              if isinstance(r["outcome"].get("brier"), (int, float))]
+    stats = ["已对账 <strong>%d</strong> 份" % len(reviewed),
+             "待对账 <strong>%d</strong> 份" % len(pending)]
+    stats.append("累计 Brier <strong>%s</strong>" % (
+        _fmt_brier(sum(briers) / len(briers)) if briers else "—"))
+    parts = ['<p class="note">%s。结局由人在复核日登记，系统不猜「发生了什么」；'
+             '未到期的先欠着。</p>' % " · ".join(stats)]
+    if reviewed:
+        items = []
+        for r in reviewed:
+            o = r["outcome"]
+            scen = r.get("scenarios") or []
+            top = max(scen, key=lambda s: s.get("prob") or 0) if scen else None
+            items.append(
+                '<li><div class="when">%s</div><div><p class="what">'
+                '<a href="%s">%s</a></p><p class="note">预测 %s · 实际 %s · Brier %s · %s</p>'
+                '</div></li>'
+                % (html.escape(r.get("memo_date") or ""),
+                   href("/decisions/%s.html" % (r.get("memo") or "")),
+                   html.escape(question_map.get(r.get("memo")) or q or r.get("memo") or ""),
+                   html.escape(str((tr or {}).get(top.get("name")) or top.get("name")) if top else "—"),
+                   html.escape(str(o.get("occurred") or "—")),
+                   _fmt_brier(o.get("brier")), "命中" if o.get("top_hit") else "未命中"))
+        parts.append('<ul class="index-list">%s</ul>' % "".join(items))
+    elif pending:
+        due = sorted(r.get("review_date") or "" for r in pending if r.get("review_date"))
+        soon = due[0] if due else "—"
+        parts.append(
+            '<p class="lede">首批宏观判断尚未到期。最近复核日 <strong>%s</strong>，'
+            '届时逐条登记实际走向并计算 Brier；在此之前不写「预测准不准」。</p>' % html.escape(soon))
+    return "".join(parts)
+
+
+def _macro_market_panel():
+    """硬数据面板：复用简报同款仪表条，过期数据由采集层标注，不编数字。"""
+    try:
+        import market_collect
+        md = market_collect.dashboard_strip()
+    except Exception:  # noqa: BLE001 — 数据缺失不阻断研究台
+        return '<p class="note">市场数据暂无更新。</p>'
+    if "暂无更新" in md:
+        return '<p class="note">市场数据暂无更新。</p>'
+    return md2html(md, demote=True)
+
+
+def _evidence_rows(rows, tr, limit=14):
+    """支撑情报：标题（中文）+ 来源 + 日期 + 中文摘要；英文摘要不显示，保持页面语言一致。"""
+    out = []
+    for it in (rows or [])[:limit]:
+        title = it.get("title") or ""
+        shown = tr.get(title) or title
+        hover = (' title="%s"' % html.escape(title)) if shown != title else ""
+        summary = re.sub(r"\s+", " ", (it.get("summary") or "")).strip()
+        letters = [c for c in summary if c.isalpha()]
+        if letters and sum(1 for c in letters if "\u4e00" <= c <= "\u9fff") / len(letters) < 0.5:
+            summary = ""  # 英文摘要不进中文页面，标题已有译文
+        summary = summary[:120] + ("…" if len(summary) > 120 else "")
+        out.append(
+            '<li><div class="when">%s</div><div><p class="what"><a href="%s"%s>%s</a></p>'
+            '%s<p class="note">%s</p></div></li>'
+            % (html.escape((it.get("published") or "")[:10] or "—"),
+               html.escape(it.get("link") or "#"), hover, html.escape(shown),
+               ('<p class="ev-sum">%s</p>' % html.escape(summary)) if summary else "",
+               html.escape(_source_name(it.get("source")))))
+    return "".join(out) or '<li>暂无材料。</li>'
+
+
 def build_amro(decision_entries):
     mat = amro_material(_load_items(), decision_entries)
-    pub_n, reg_n, dec_n = mat["counts"]
     n_src = _source_count()
-    # 显示层翻译：把板块的英文标题批量译成中文（缓存进 out/translations.json）。
-    # LLM 不可用时 tr 为空 dict，标题保持英文原题——翻译是展示增强，不是建站依赖。
     try:
         import translate
+        scen_names = []
+        for _e in decision_entries:
+            for _sc in ((_e.get("extra") or {}).get("scenarios") or []):
+                if _sc.get("name"):
+                    scen_names.append(_sc["name"])
         tr = translate.translate_titles(
-            [it.get("title") for it in mat["published"] + mat["regional"]])
+            [it.get("title") for it in mat["published"] + mat["regional"]] + scen_names)
     except Exception:  # noqa: BLE001 — 翻译层绝不阻断建站
         tr = {}
+    active = _active_question_slugs()
+    qmap = {e["name"]: e["question"] for e in decision_entries}
+    score_rows = load_score_rows()
+    evidence = mat["published"][:6] + mat["regional"][:8]
     body = (
-        '<p class="lede">AMRO 的国别磋商报告与东盟秘书处的会议文件，是 10+3 区域'
-        "宏观叙事的一手材料；区域内的增长、物价、利率与外部账户变化，是另一端。"
-        "这个板块把两端放在同一页上，再接上已经写下的判断——只保留标题、来源与时间，"
-        "不做二次解读。</p>"
-        '<div class="section-head">机构发布（%d）</div>'
-        '<ul class="index-list">%s</ul>'
-        '<div class="section-head">区域宏观信号（%d）</div>'
-        '<ul class="index-list">%s</ul>'
-        '<div class="section-head">相关判断（%d）</div>'
-        '<ul class="index-list">%s</ul>'
+        '<p class="lede">这里不是新闻墙。每一条宏观判断都带着概率、证据和复核日，'
+        '到期登记实际走向后算 Brier——判断留痕，到期对账。先看判断，再看结局，'
+        '底下是支撑判断的硬数据与情报材料。</p>'
+
+        '<div class="section-head">当前判断</div>'
+        + _macro_judgement_cards(decision_entries, active, tr) +
+
+        '<div class="section-head">决策结局</div>'
+        + _macro_settlement(score_rows, qmap, tr) +
+
+        '<div class="section-head">硬数据</div>'
+        + _macro_market_panel() +
+
+        '<div class="section-head">支撑情报（%d）</div>' % len(evidence)
+        + '<ul class="index-list">%s</ul>' % _evidence_rows(evidence, tr) +
+
         '<div class="section-head">口径</div>'
-        '<p class="note">信号覆盖 13 个经济体：文莱、柬埔寨、印尼、老挝、马来西亚、'
-        "缅甸、菲律宾、新加坡、泰国、越南，加上中国、日本、韩国。只收同时命中"
-        "「成员/区域机制」与「宏观变量词」的条目——增长、物价、货币、外部账户、劳动力、"
-        "统计发布，成员国名单独出现不进板块；按经济体轮转取数，单一国家最多两条。"
-        "机构发布、区域信号、相关判断分别列最近 %d/%d/%d 条（上限 %d/%d/%d 条），括号内为实列条数；"
-        "来源为 13 国央行/统计局/财政部、AMRO、东盟秘书处与全站其余信源（全站共 %d 个），"
-        "随采集每两小时更新一次。区域汇率面板见每日简报的「10+3 区域汇率」节。"
-        "英文标题经机器翻译为中文显示（只改语言不改事实，译文缓存于仓库），"
-        "原题悬停条目可核对。</p>"
-        % (pub_n, _item_rows(mat["published"], tr),
-           reg_n, _item_rows(mat["regional"], tr),
-           dec_n, _decision_rows(mat["decisions"]),
-           pub_n, reg_n, dec_n,
-           mat.get("published_limit", 12), mat.get("regional_limit", 26),
-           mat.get("decision_limit", 8), n_src)
+        '<p class="note">判断只回答在役问题（questions.json），每题固定九节、情景互斥、概率合计 100；'
+        '概率变化必须说明证据。结局只在复核日由人登记，未到期显示待对账。'
+        '硬数据来自公开接口，过期标注日期，不拿旧数冒充新数。'
+        '情报材料来自 13 国官方源、AMRO、东盟秘书处等共 %d 个公开信源，'
+        '只取命中区域与宏观变量词的条目，按经济体轮转、单一经济体最多两条；'
+        '机器翻译只改标题语言，原题悬停可核对，不增删事实。</p>'
+        % n_src
     )
-    write("macro.html", page("10+3 宏观研究", "机构发布 · 区域信号 · 相关判断", body, "macro",
+    write("macro.html", page("10+3 宏观研究", "判断 · 结局 · 硬数据 · 情报", body, "macro",
                              urlpath="/macro.html"))
     stale = os.path.join(SITE, "amro.html")
     if os.path.exists(stale):
