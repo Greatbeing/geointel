@@ -37,9 +37,9 @@ class MacroPageScopeTest(unittest.TestCase):
 
     def test_fx_panel_degrades_without_data(self):
         out = render._macro_fx_panel()
-        self.assertTrue(out)
-        # 有数据时是表格，无数据时是一句说明——都不能是空串或抛异常
-        self.assertTrue("区域汇率" in out or "<table" in out)
+        self.assertIsInstance(out, str)
+        # 有数据时返回表格；无数据时返回空串，让调用方整节隐藏（不留空标题）
+        self.assertTrue(out == "" or "<table" in out)
 
 
 if __name__ == "__main__":

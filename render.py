@@ -1652,7 +1652,7 @@ def _macro_fx_panel():
     except Exception:  # noqa: BLE001 — 面板缺失不阻断页面
         return '<p class="note">区域汇率暂无更新。</p>'
     if not md or md.strip() in ("区域汇率暂无更新。", ""):
-        return '<p class="note">区域汇率暂无更新。</p>'
+        return ""  # 无数据就整节不出现，不留一个空标题
     return md2html(md)
 
 
@@ -1865,10 +1865,9 @@ def build_amro(decision_entries):
         '可证伪条件；下方是区域汇率与年度宏观指标底表。</p>'
 
         '<div class="section-head">10+3 宏观研究报告</div>'
-        + _macro_weekly_panel() +
-
-        '<div class="section-head">区域汇率</div>'
-        + _macro_fx_panel() +
+        + _macro_weekly_panel()
+        + (('<div class="section-head">区域汇率</div>' + _macro_fx_panel())
+           if _macro_fx_panel() else '') +
 
         '<div class="section-head">硬数据与年度指标</div>'
         + _macro_market_panel()
