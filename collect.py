@@ -141,7 +141,7 @@ def parse_feed(data, source):
 
 
 def fetch(source, timeout, attempts=3):
-    """抓一个源。429/5xx 退避重试——13 个 Google News 查询并发打过去会被限流，
+    """抓一个源。429/5xx 退避重试——14 个 Google News 查询并发打过去会被限流，
     不重试的话每轮都有几个源静默消失，板块就缺国别数据。"""
     req = urllib.request.Request(source["url"], headers={"User-Agent": UA,
                                                          "Accept": "application/rss+xml, application/xml, text/xml, */*"})

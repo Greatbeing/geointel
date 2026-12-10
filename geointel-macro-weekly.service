@@ -1,0 +1,15 @@
+[Unit]
+Description=geointel ASEAN+3 macro surveillance — weekly evidence report
+After=network-online.target magpie-gateway.service
+Wants=network-online.target magpie-gateway.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/data/workspace/geointel
+Environment=HOME=/data/home
+Environment=PATH=/data/home/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=GEOINTEL_BASE=/geointel
+ExecStart=/data/workspace/geointel/run-macro-weekly.sh
+StandardOutput=append:/data/workspace/geointel/logs/macro-weekly.out
+StandardError=append:/data/workspace/geointel/logs/macro-weekly.err
+TimeoutStartSec=3600

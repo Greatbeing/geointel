@@ -1,0 +1,10 @@
+[Unit]
+Description=geointel ASEAN+3 macro indicators — daily refresh (00:15 UTC)
+
+[Timer]
+OnCalendar=*-*-* 00:15:00 UTC
+Persistent=true
+Unit=geointel-macro-daily.service
+
+[Install]
+WantedBy=timers.target

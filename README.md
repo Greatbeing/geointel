@@ -42,17 +42,20 @@
 
 <br>
 
-### 10+3 宏观研究板块
+### 10+3 宏观研究板块（14 个成员经济体）
 
 `macro.html` 把三样东西放在一页上：AMRO 与东盟秘书处的公开产出、区域内的宏观新闻、以及已经写下的判断。
 
 - **机构发布**：AMRO 站点四个 RSS（最新、新闻稿、讲话、ASEAN+3 标签）全收；东盟秘书处只收命中研究/数据词的条目——它一天十几条礼节性会见，不收进来会把这一节刷屏。
-- **区域宏观信号**：覆盖 13 个经济体——文莱、柬埔寨、印尼、老挝、马来西亚、缅甸、菲律宾、新加坡、泰国、越南，加上中国、日本、韩国。每国接央行 / 统计局 / 财政部的官方发布（Google News `site:` 查询），region 存国家代码，分组不靠标题里的国名。
+- **区域宏观信号**：覆盖 14 个经济体——文莱、柬埔寨、印尼、老挝、马来西亚、缅甸、菲律宾、新加坡、泰国、越南，加上中国内地、中国香港、日本、韩国。中国香港单独采集、分组和展示，不并入中国内地；每个经济体接央行 / 统计局 / 财政部等官方发布（Google News `site:` 查询），region 存国家代码，分组不靠标题里的国名。
 - **两档宏观词**：核心词（增长、物价、货币、外部账户、劳动力）单独成立；弱词（税收、贸易、投资、指数、调查）只对官方源成立——不分档的话「税收养了煤老板的私人飞机」这种报道靠一个 tax 就进板块了。
 - **取数与去噪**：按经济体轮替，单一国家最多两条；空标题、纯机构名、模板页、订阅页有独立门槛。
 - **相关判断**：问题命中财政与宏观主题词的备忘录，带置信度与复盘日期。
+- **结构化指标**：每日从 World Bank Indicators API 更新实际 GDP 增速、CPI、经常账户占 GDP、外储进口覆盖月数、ILO 模型失业率、中央政府债务占 GDP；页面逐格标观测年，接口失败则保留旧值并标“旧”，不插值、不补零。
+- **国别覆盖**：显示近 45 日筛选到的各国宏观信号数与最近日期；这是公开情报的覆盖提示，不是风险评级或监测完整度。
+- **周度研究**：云端每周把近 7 日情报和年度指标编成 E#/D# 证据包，运用开放经济宏观、外部脆弱性、财政空间、货币政策权衡和区域溢出框架，产出“核心判断—事实与分化—传导机制—风险与证伪—下周监测”报告，并在 Pages 建档。
 
-口径写在页面末尾，不写在代码注释里。
+设计借鉴 AMRO 公布的国别监测、区域/金融/财政监测和专题研究结构；这是独立的自动化研究辅助工具，不代表 AMRO，也不等同于其完整职能。结构化数据为年度频率，各国最新年份可能不同；债务指标覆盖并不完整，缺失不代表零或低风险。口径写在页面末尾，不写在代码注释里。
 
 <br>
 
@@ -63,6 +66,8 @@
 ./run-digest.sh                      # 今日简报
 ./run-decide.sh "未来 90 天半导体出口管制升级的概率与应对" --horizon 90 --slug chips
 python3 render.py                    # 生成 docs/ 静态站
+python3 macro_collect.py             # 更新 ASEAN+3 年度指标快照
+python3 macro_weekly_report.py       # 生成当周带来源索引的宏观周报
 python3 -m unittest discover -s tests
 ```
 
@@ -79,6 +84,8 @@ python3 -m unittest discover -s tests
 | `collect.py` | 并发抓取、容错解析、URL 去重；429/5xx 退避重试；结束时汇总失败源 |
 | `store.py` | SQLite + FTS5；中文问题经 `LEXICON` 映射为英文检索词 |
 | `market_collect.py` | 利率与汇率（FRED · ECB · Frankfurter，免 key） |
+| `macro_collect.py` | World Bank 年度宏观指标采集；失败保留上次有效值并标记旧值 |
+| `macro_weekly_report.py` | E#/D# 证据约束的 ASEAN+3 周报生成、引用校验与归档 |
 | `digest.py` | 每日简报 |
 | `decide.py` | 决策备忘录，落盘即评结构分 |
 | `watch.py` | 触发条件：关键词组、排除词、LLM 复核、推送去重 |
@@ -135,8 +142,10 @@ export GEOINTEL_LLM_API_KEY="<your-deepseek-api-key>"   # 去 DeepSeek 平台申
 | `geointel-digest` | 00:20 UTC | 每日简报 |
 | `geointel-watch` | 00:45 UTC | 评估兜底 |
 | `geointel-decide` | 01:00 UTC | 轮转生成一份备忘录 |
+| `geointel-macro-daily` | 00:15 UTC | 更新 ASEAN+3 年度指标、渲染并发布宏观页 |
+| `geointel-macro-weekly` | 每周日 03:00 UTC | 生成带证据链的区域宏观报告并更新归档 |
 
-运行于 Instabox 云机，systemd user timer 驱动；空闲挂起后由 `Persistent=true` 补跑。
+运行于云机，systemd user timer 驱动；空闲挂起后由 `Persistent=true` 补跑。上述 timer 需要运行 `install-geointel.sh` 后才会安装启用；仓库中的配置不代表远端已经部署。
 
 </details>
 

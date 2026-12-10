@@ -1,0 +1,10 @@
+[Unit]
+Description=geointel ASEAN+3 macro surveillance — weekly report (Sunday 03:00 UTC)
+
+[Timer]
+OnCalendar=Sun *-*-* 03:00:00 UTC
+Persistent=true
+Unit=geointel-macro-weekly.service
+
+[Install]
+WantedBy=timers.target

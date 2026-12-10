@@ -580,12 +580,21 @@
     },
     {
       "id": "gn-cn-official",
-      "name": "China · Official (central bank / statistics / finance)",
+      "name": "Mainland China · Official (central bank / statistics / finance)",
       "url": "https://news.google.com/rss/search?q=(site:pbc.gov.cn+OR+site:stats.gov.cn+OR+site:mof.gov.cn)&hl=en-US&gl=US&ceid=US:en",
       "region": "cn",
       "category": "official",
       "weight": 1.3,
-      "name_zh": "中国·官方（央行/统计局/财政部）"
+      "name_zh": "中国内地·官方（央行/统计局/财政部）"
+    },
+    {
+      "id": "gn-hk-official",
+      "name": "Hong Kong SAR · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:hkma.gov.hk+OR+site:censtatd.gov.hk+OR+site:fstb.gov.hk+OR+site:budget.gov.hk)&hl=en-US&gl=US&ceid=US:en",
+      "region": "hk",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "中国香港·官方（金融管理局/统计处/财政及库务局/财政预算案）"
     },
     {
       "id": "gn-jp-official",

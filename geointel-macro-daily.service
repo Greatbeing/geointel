@@ -1,0 +1,15 @@
+[Unit]
+Description=geointel ASEAN+3 macro indicators — daily refresh and Pages publication
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/data/workspace/geointel
+Environment=HOME=/data/home
+Environment=PATH=/data/home/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=GEOINTEL_BASE=/geointel
+ExecStart=/data/workspace/geointel/run-macro-daily.sh
+StandardOutput=append:/data/workspace/geointel/logs/macro-daily.out
+StandardError=append:/data/workspace/geointel/logs/macro-daily.err
+TimeoutStartSec=900

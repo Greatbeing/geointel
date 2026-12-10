@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""macro_weekly_report.py — evidence-grounded ASEAN+3 weekly research.
+
+The report combines the repository's curated regional intelligence with the
+versioned World Bank annual-indicator snapshot. The model may interpret evidence,
+but may not add unsupported facts; each source is retained in a numbered index.
+
+Usage:
+  python3 macro_weekly_report.py
+  python3 macro_weekly_report.py --date 2026-12-12 --force
+"""
+import argparse
+import json
+import math
+import os
+import re
+import sys
+import tempfile
+from datetime import date, datetime, timedelta, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(HERE, "out", "macro-weekly")
+DATA_PATH = os.path.join(HERE, "out", "macro", "indicators.json")
+sys.path.insert(0, HERE)
+import llm  # noqa: E402
+import render  # noqa: E402
+import store  # noqa: E402
+
+REPORT_INDICATORS = ("gdp_growth", "inflation", "current_account",
+                     "reserves_months", "government_debt")
+CITATION_RE = re.compile(r"\[([ED]\d+)\]")
+
+SYSTEM_PROMPT = """你是 ASEAN+3 区域宏观与金融稳定研究员。只使用用户提供的证据包，不能引入外部事实、数字、国别评级或预测。必须区分「材料事实」与「分析推断」；推断写出可核验的传导链，不把相关性写成因果。年度宏观指标不是实时数据，必须注明观测年份；不同经济体数据年份不一致时不得称为同一时期比较。状态 current 表示有可用观测，stale 表示采集失败但沿用旧值，no-data 表示快照没有有效观测，unavailable 表示本轮抓取失败且没有旧值，snapshot-missing 表示整份快照不存在；这些状态不能互相替代，也不能把缺失值写成零。每个事实段、国别判断和传导判断至少引用一个证据编号 [E#] 或 [D#]。不确定的地方写“材料不足”。不需要显示原文链接，证据索引会由程序生成。"""
+SYSTEM_PROMPT += "\n\n范围说明：东盟十国、中国内地、中国香港、日本、韩国，共 14 个经济体；中国内地与中国香港必须分开处理，不得相互替代或合并数据。"
+
+REPORT_PROMPT = """请依据下方证据包，写一份中文 ASEAN+3 周度宏观研究报告。读者是金融/经济专业人士。使用合适的理论框架解释传导机制，但只在证据支持时使用，不要为了套框架而强行下结论。可用框架包括：开放经济宏观（外需—贸易—产出、汇率—进口价格—通胀、利差—资本流动）、外部脆弱性（经常账户—储备缓冲—融资约束）、财政空间/债务可持续性（利率—增长差与财政余额；若没有债务和利率证据则明确限制）、货币政策三难与政策权衡、金融/贸易溢出。不能从年度数据推断周内变化。
+
+严格按以下结构输出 Markdown 正文（不要输出报告标题、证据索引或参考文献）：
+## 本周核心判断
+3 条以内；每条注明“事实”或“推断”，并引用证据。
+## 本周事实与区域分化
+将可核验事实和成员经济体差异写清楚；证据不足的经济体明确指出。
+## 传导机制与宏观含义
+用“冲击/政策变化 → 变量 → 经济体/区域影响 → 可观察后果”写 2–4 条；说明理论框架和关键假设，段末引用证据。
+## 风险情景与证伪条件
+写基准/下行情景及可以推翻判断的观测，不凭空给概率。
+## 下周监测清单
+列出指标/事件、关注方向、为何重要；尽可能写可观测变量，不虚构数值阈值。
+## 数据口径与限制
+说明宏观数据年度频率、最新年份差异、缺失值和信息覆盖边界；报告不是 AMRO 官方观点。
+
+硬约束：每个有事实或推断的段落都含至少一个有效 [E#]/[D#] 引用；不引用未提供的编号；不重复写采集任务说明。
+
+证据包：
+{evidence}
+"""
+
+def _parse_published(value):
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).date()
+    except (TypeError, ValueError):
+        return None
+
+def _within_days(item, start_day, end_day):
+    published = _parse_published(item.get("published"))
+    return published is not None and start_day <= published <= end_day
+
+def _usable_observation(row):
+    if not isinstance(row, dict) or row.get("value") is None:
+        return False
+    try:
+        year = int(row.get("year"))
+        value = float(row.get("value"))
+    except (TypeError, ValueError):
+        return False
+    return 1900 <= year <= 2200 and math.isfinite(value)
+
+def build_data_evidence(snapshot):
+    """Return D# evidence for available observations and explicit coverage gaps."""
+    out = []
+    countries = (snapshot or {}).get("countries") or {}
+    definitions = (snapshot or {}).get("indicators") or {}
+    if not countries:
+        return [{"id": "D1", "kind": "data", "country_code": "",
+                 "country": "ASEAN+3 区域", "indicator_key": "snapshot",
+                 "indicator": "World Bank 年度指标快照", "code": "", "value": None,
+                 "year": None, "unit": "", "previous": None,
+                 "status": "snapshot-missing", "missing_reason": "采集快照不存在或不可读取",
+                 "retrieved_at": None, "url": "https://api.worldbank.org/v2/"}]
+    for code, country in countries.items():
+        metrics = country.get("indicators") or {}
+        for key in REPORT_INDICATORS:
+            row = metrics.get(key) or {}
+            spec = definitions.get(key) or {}
+            observations = [o for o in (row.get("observations") or [])
+                            if _usable_observation(o)]
+            observations.sort(key=lambda o: int(o.get("year") or 0))
+            indicator_code = row.get("code") or spec.get("code") or ""
+            source_url = row.get("source_url")
+            if not source_url and indicator_code:
+                source_url = (f"https://api.worldbank.org/v2/country/{code}/"
+                              f"indicator/{indicator_code}?format=json")
+            common = {
+                "id": f"D{len(out) + 1}", "kind": "data", "country_code": code,
+                "country": country.get("name") or code,
+                "indicator_key": key, "indicator": row.get("label") or spec.get("label") or key,
+                "code": indicator_code, "unit": row.get("unit") or spec.get("unit") or "",
+                "status": row.get("status") or ("unknown" if key not in metrics else "no-data"),
+                "retrieved_at": row.get("retrieved_at"),
+                "url": source_url or "https://api.worldbank.org/v2/",
+            }
+            if not observations:
+                common.update({"value": None, "year": None, "previous": None,
+                               "missing_reason": ("指标记录缺失" if key not in metrics
+                                                  else "快照无有效观测值")})
+                out.append(common)
+                continue
+            latest = observations[-1]
+            previous = observations[-2] if len(observations) > 1 else None
+            common.update({"value": latest.get("value"), "year": int(latest.get("year")),
+                           "previous": ({"value": previous.get("value"),
+                                         "year": int(previous.get("year"))} if previous else None)})
+            out.append(common)
+    return out
+
+def build_news_evidence(items, start_day, end_day):
+    """Filter and diversify current macro articles before assigning stable E# ids."""
+    rows = [item for item in (items or []) if _within_days(item, start_day, end_day)]
+    selected = render.amro_material(rows, [], published_limit=24,
+                                    regional_limit=52, decision_limit=0)
+    out = []
+    for item in selected["published"] + selected["regional"]:
+        out.append({
+            "id": f"E{len(out) + 1}", "kind": "news",
+            "title": item.get("title") or "（无标题）",
+            "source": render._source_name(item.get("source")),
+            "date": (item.get("published") or "")[:10],
+            "country_code": item.get("region") if item.get("region") in render.COUNTRY_CODES else "",
+            "summary": re.sub(r"\s+", " ", item.get("summary") or "").strip()[:900],
+            "url": item.get("link") or "",
+        })
+    return out
+
+def build_evidence_packet(items, snapshot, start_day, end_day):
+    news = build_news_evidence(items, start_day, end_day)
+    data = build_data_evidence(snapshot)
+    return news + data
+
+def _evidence_text(packet):
+    lines = []
+    for row in packet:
+        if row["kind"] == "news":
+            line = (f"[{row['id']}] 新闻 | {row['date'] or '日期未提供'} | {row['source']} | "
+                    f"标题：{row['title']}")
+            if row.get("country_code"):
+                line += f" | 官方源标记经济体：{row['country_code']}"
+            if row.get("summary"):
+                line += f" | 摘要：{row['summary']}"
+            lines.append(line)
+        else:
+            if row.get("value") is None:
+                lines.append(
+                    f"[{row['id']}] 年度数据覆盖状态 | {row['country']} | {row['indicator']}："
+                    f"{row.get('missing_reason') or '无可用数值'}；状态 {row.get('status') or 'unknown'} | "
+                    "World Bank Indicators API")
+                continue
+            prev = row.get("previous")
+            prior = (f"；前次 {prev['year']} 年 {prev['value']}{row['unit']}"
+                     if prev else "；无前次有效观测")
+            freshness = "（上次抓取失败，沿用旧值）" if row.get("status") == "stale" else ""
+            lines.append(
+                f"[{row['id']}] 年度数据 | {row['country']} | {row['indicator']} "
+                f"({row['code']}) = {row['value']}{row['unit']}，观测年 {row['year']}"
+                f"{prior}{freshness} | World Bank Indicators API")
+    return "\n".join(lines) if lines else "（本周无可用宏观证据）"
+
+def validate_citations(text, packet):
+    """Reject invented IDs and uncited prose blocks; with evidence, require citations."""
+    valid = {row["id"] for row in packet}
+    used = set(CITATION_RE.findall(text or ""))
+    unknown = sorted(used - valid)
+    if unknown:
+        raise ValueError("报告引用了不存在的证据编号：" + ", ".join(unknown))
+    if packet and not used:
+        raise ValueError("报告未引用任何证据编号，拒绝发布无依据研判")
+    for block in (text or "").split("\n\n"):
+        prose = "\n".join(line for line in block.splitlines()
+                          if line.strip() and not line.lstrip().startswith("#"))
+        if prose.strip() and packet and not CITATION_RE.search(prose):
+            raise ValueError("报告存在未引用的正文段落，拒绝发布")
+    return used
+
+def _evidence_index(packet):
+    lines = ["## 证据索引"]
+    if not packet:
+        return "\n".join(lines + ["本周没有可核验的宏观情报或结构化指标。"])
+    for row in packet:
+        url = row.get("url") or ""
+        link = f"[{row['id']}]({url})" if url.startswith("https://") else f"[{row['id']}]"
+        if row["kind"] == "news":
+            title = row["title"].replace("\n", " ")
+            lines.append(f"- {link} · {title} · {row['source']} · {row['date'] or '日期未提供'}")
+        else:
+            if row.get("value") is None:
+                lines.append(f"- {link} · {row['country']}，{row['indicator']}："
+                             f"无可用值 · 状态 {row.get('status') or 'unknown'} · "
+                             f"{row.get('missing_reason') or '无可用观测'}")
+                continue
+            prev = row.get("previous")
+            prior = (f"；前值 {prev['value']}{row['unit']}（{prev['year']}）" if prev else "")
+            lines.append(
+                f"- {link} · {row['country']}，{row['indicator']}："
+                f"{row['value']}{row['unit']}（{row['year']}）{prior} · "
+                f"World Bank 指标 {row['code']} · 状态 {row['status']}")
+    return "\n".join(lines)
+
+def render_report(packet, analysis, start_day, end_day, generated_at=None, scope=None):
+    generated_at = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    validate_citations(analysis, packet)
+    scope = scope or "东盟十国 + 中国内地、中国香港、日本、韩国；14 个经济体"
+    header = (
+        f"# ASEAN+3 周度宏观监测｜截至 {end_day.isoformat()}\n\n"
+        f"> 监测区间：{start_day.isoformat()} 至 {end_day.isoformat()} · "
+        f"生成时间：{generated_at} · 范围：{scope}\n\n"
+        "> 本报告为自动化研究辅助材料，不代表 AMRO 官方观点；事实与推断以文内证据编号为准。\n\n")
+    body = (analysis or "").strip()
+    if not body:
+        body = "## 本周核心判断\n\n材料不足：本周未取得可支持区域判断的有效证据。\n\n## 数据口径与限制\n\n无可用证据，不能据此推断区域经济状况。"
+    return header + body + "\n\n" + _evidence_index(packet) + "\n"
+
+def generate_analysis(packet, chat=None):
+    if not packet:
+        return ("## 本周核心判断\n\n材料不足：本周未取得可核验的宏观情报或结构化数据。\n\n"
+                "## 数据口径与限制\n\n无可用证据，不能据此推断区域经济状况。")
+    chat = chat or llm.chat
+    prompt = REPORT_PROMPT.format(evidence=_evidence_text(packet))
+    text = chat(prompt, system=SYSTEM_PROMPT, max_tokens=12000)
+    validate_citations(text, packet)
+    return text.strip()
+
+def make_report(items, snapshot, as_of=None, days=7, chat=None, generated_at=None):
+    as_of = as_of or datetime.now(timezone.utc).date()
+    start_day = as_of - timedelta(days=days - 1)
+    packet = build_evidence_packet(items, snapshot, start_day, as_of)
+    analysis = generate_analysis(packet, chat=chat)
+    return render_report(packet, analysis, start_day, as_of,
+                         generated_at=generated_at, scope=(snapshot or {}).get("scope"))
+
+def _write_atomic(path, content):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    fd, temp = tempfile.mkstemp(prefix=".macro-report-", dir=os.path.dirname(os.path.abspath(path)))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(content)
+        os.replace(temp, path)
+    finally:
+        try:
+            os.unlink(temp)
+        except FileNotFoundError:
+            pass
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Generate evidence-grounded ASEAN+3 weekly macro report")
+    ap.add_argument("--days", type=int, default=7, help="calendar-day report window")
+    ap.add_argument("--date", help="report end date YYYY-MM-DD (default: UTC today)")
+    ap.add_argument("--out-dir", default=OUT_DIR, help="Markdown report archive directory")
+    ap.add_argument("--dataset", default=DATA_PATH, help="World Bank snapshot JSON")
+    ap.add_argument("--force", action="store_true", help="regenerate an existing report for the same date")
+    args = ap.parse_args(argv)
+    if args.days < 1 or args.days > 31:
+        print("--days 必须在 1 至 31 之间。", file=sys.stderr)
+        return 2
+    try:
+        as_of = date.fromisoformat(args.date) if args.date else datetime.now(timezone.utc).date()
+    except ValueError:
+        print("日期格式错误，使用 YYYY-MM-DD。", file=sys.stderr)
+        return 2
+    target = os.path.join(args.out_dir, f"{as_of.isoformat()}.md")
+    if os.path.exists(target) and not args.force:
+        print(f"已存在，跳过重复生成：{target}")
+        return 0
+    snapshot = {}
+    try:
+        with open(args.dataset, encoding="utf-8") as f:
+            snapshot = json.load(f)
+    except (OSError, ValueError):
+        snapshot = {}
+    start_day = as_of - timedelta(days=args.days - 1)
+    try:
+        items = store.window(days=args.days + 1, limit=1800,
+                             categories=render.AMRO_REGIONAL_CATEGORIES)
+        items = [row for row in items if _within_days(row, start_day, as_of)]
+        report = make_report(items, snapshot, as_of, args.days)
+    except Exception as exc:  # noqa: BLE001 - retain failure, never publish an ungrounded report
+        print(f"周报生成失败：{type(exc).__name__}: {exc}", file=sys.stderr)
+        return 1
+    _write_atomic(target, report)
+    print(f"已生成：{target}")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
