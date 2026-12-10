@@ -10,6 +10,7 @@
   python3 macro_collect.py --out out/macro/indicators.json --start-year 2018
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -81,6 +82,82 @@ SCHEMA_VERSION = 1
 
 def utc_now():
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+def stable_json_sha256(value):
+    """Hash JSON data canonically so a run can identify its exact snapshot."""
+    payload = json.dumps(value, ensure_ascii=False, sort_keys=True,
+                         separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+def build_run_record(snapshot, start_year, end_year, run_at):
+    """Build a value-free audit record; never persist response bodies or error text."""
+    refresh = snapshot.get("refresh") or {}
+    source_statuses = refresh.get("indicator_status") or {}
+    countries = snapshot.get("countries") or {}
+    metrics = {}
+    allowed_fetch_status = {"ok", "partial", "failed"}
+    allowed_snapshot_status = {"current", "stale", "no-data", "unavailable"}
+    refresh_status = refresh.get("status")
+    if refresh_status not in allowed_fetch_status:
+        refresh_status = "failed"
+    for key in INDICATORS:
+        source_result = source_statuses.get(key) or {}
+        fetch_status = source_result.get("status")
+        if fetch_status not in allowed_fetch_status:
+            fetch_status = "failed"
+        failed_countries = source_result.get("failed_countries") or []
+        country_results = {}
+        counts = {"fresh": 0, "reused": 0, "missing": 0}
+        for code in COUNTRIES:
+            row = ((countries.get(code) or {}).get("indicators") or {}).get(key) or {}
+            snapshot_status = row.get("status")
+            if snapshot_status not in allowed_snapshot_status:
+                snapshot_status = "unavailable"
+            value_state = {"current": "fresh", "stale": "reused"}.get(
+                snapshot_status, "missing")
+            observations = row.get("observations") or []
+            years = sorted({item.get("year") for item in observations
+                            if isinstance(item, dict)
+                            and isinstance(item.get("year"), int)
+                            and not isinstance(item.get("year"), bool)})
+            counts[value_state] += 1
+            country_results[code] = {
+                "value_state": value_state,
+                "snapshot_status": snapshot_status,
+                "observation_years": years,
+            }
+        metrics[key] = {
+            "source_status": fetch_status,
+            "failed_countries": sorted(code for code in failed_countries
+                                        if code in COUNTRIES),
+            "value_state_counts": counts,
+            "countries": country_results,
+        }
+
+    snapshot_hash = stable_json_sha256(snapshot)
+    identity = {
+        "run_at": run_at,
+        "snapshot_sha256": snapshot_hash,
+        "requested_observation_period": {"start_year": start_year, "end_year": end_year},
+    }
+    return {
+        "schema_version": 1,
+        "run_id": stable_json_sha256(identity),
+        "run_at": run_at,
+        "snapshot_retrieved_at": (snapshot.get("source") or {}).get("retrieved_at"),
+        "snapshot_sha256": snapshot_hash,
+        "requested_observation_period": identity["requested_observation_period"],
+        "refresh_status": refresh_status,
+        "metrics": metrics,
+    }
+
+def append_run_record(path, record):
+    """Append one compact JSON record; persistence errors are allowed to fail loudly."""
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+    line = json.dumps(record, ensure_ascii=False, sort_keys=True, allow_nan=False)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(line + "\n")
 
 def api_url(country, indicator, start_year=2018, end_year=None):
     end_year = end_year or date.today().year
@@ -236,10 +313,11 @@ def build_snapshot(fetched, indicator_status, previous=None, retrieved_at=None):
     }
 
 def collect_snapshot(out_path=DEFAULT_OUT, start_year=2018, end_year=None,
-                     fetcher=None, retrieved_at=None):
+                     fetcher=None, retrieved_at=None, run_log_path=None):
     end_year = end_year or date.today().year
     if start_year < 1900 or end_year > 2200 or start_year > end_year:
         raise ValueError("采集年份必须满足 1900 <= start_year <= end_year <= 2200")
+    run_at = retrieved_at or utc_now()
     previous = load_previous(out_path)
     fetched, statuses = {}, {}
     for key, spec in INDICATORS.items():
@@ -252,15 +330,21 @@ def collect_snapshot(out_path=DEFAULT_OUT, start_year=2018, end_year=None,
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(snapshot, f, ensure_ascii=False, indent=2, sort_keys=True)
         f.write("\n")
+    if run_log_path is None:
+        run_log_path = os.path.join(os.path.dirname(os.path.abspath(out_path)),
+                                    "collection_runs.jsonl")
+    append_run_record(run_log_path, build_run_record(snapshot, start_year, end_year, run_at))
     return snapshot
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Collect 10+3 annual macro indicators")
     ap.add_argument("--out", default=DEFAULT_OUT, help="snapshot JSON output path")
+    ap.add_argument("--run-log", default=None,
+                    help="JSONL collection run log (default: collection_runs.jsonl beside snapshot)")
     ap.add_argument("--start-year", type=int, default=2018, help="first observation year")
     ap.add_argument("--end-year", type=int, default=None, help="last observation year (default: current year)")
     args = ap.parse_args(argv)
-    snapshot = collect_snapshot(args.out, args.start_year, args.end_year)
+    snapshot = collect_snapshot(args.out, args.start_year, args.end_year, run_log_path=args.run_log)
     status = snapshot["refresh"]["status"]
     print(f"Snapshot: {args.out}; refresh={status}; data source={snapshot['source']['name']}")
     return 1 if status == "failed" else 0
