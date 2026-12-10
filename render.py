@@ -71,7 +71,7 @@ body{
 
 .top{
   position:sticky; top:0; z-index:5;
-  max-width:720px; margin:0 auto; padding:20px 24px 14px;
+  max-width:1120px; margin:0 auto; padding:20px 24px 14px;
   display:flex; align-items:center; justify-content:space-between; gap:18px;
   background:var(--paper); border-bottom:1px solid var(--rule);
 }
@@ -87,7 +87,7 @@ body{
 .top nav a:hover{color:var(--ink)}
 .top nav a[aria-current]{color:var(--ink)}
 
-.wrap{max-width:720px; margin:0 auto; padding:0 24px 100px}
+.wrap{max-width:1120px; margin:0 auto; padding:0 24px 100px}
 
 .kicker{font-size:12.5px; color:var(--ink-3); letter-spacing:.1em; margin:46px 0 12px}
 h1.dateline{
@@ -115,7 +115,7 @@ h1.dateline.q{font-size:clamp(24px,3.6vw,31px); line-height:1.5}
   font-size:15.5px; font-weight:600; letter-spacing:.03em; color:var(--ink-2);
   margin:26px 0 6px;
 }
-.body p{margin:0 0 .6em; text-indent:2em; text-align:justify; text-justify:inter-ideograph}
+.body p{margin:0 0 .6em; text-indent:2em; text-align:justify; text-justify:inter-ideograph; max-width:78ch}
 .body p.lede{text-indent:0; font-size:16.5px; color:var(--ink-2); margin-bottom:1.1em}
 .body ul,.body ol{margin:0 0 1.1em; padding-left:1.5em}
 .body li{margin:0 0 .4em; text-align:left}
@@ -271,13 +271,13 @@ details.mat-details[open]>summary{border-bottom:1px solid var(--ink)}
   a{text-decoration:none}
 }
 /* ---- 编辑式打磨 ---- */
-.top{max-width:760px; padding:22px 24px 16px; border-bottom:0;
+.top{max-width:1120px; padding:22px 24px 16px; border-bottom:0;
   border-bottom:1px solid var(--rule); background:var(--paper);
   backdrop-filter:saturate(1.2) blur(8px)}
 .top nav a{font-size:13px; letter-spacing:.06em; position:relative; padding:2px 0}
 .top nav a[aria-current]::after{content:""; position:absolute; left:0; right:0; bottom:-17px;
   height:2px; background:var(--accent)}
-.wrap{max-width:760px}
+.wrap{max-width:1120px}
 .kicker{font-family:var(--mono); font-size:11.5px; letter-spacing:.24em; text-transform:uppercase; margin-top:56px}
 h1.dateline{font-size:clamp(32px,5.4vw,48px); font-weight:600; letter-spacing:.01em; margin-bottom:14px}
 .masthead{border-bottom:0; padding-bottom:30px; position:relative}
@@ -640,7 +640,7 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
         seo += '<link rel="canonical" href="%s">' % html.escape(SITE_ORIGIN + href(urlpath))
     now = datetime.now(timezone.utc)
     nav_links = [("简报", "/index.html", "digest"),
-                 ("宏观研究", "/macro.html", "macro"),
+                 ("区域宏观研究", "/macro.html", "macro"),
                  ("决策备忘录", "/decisions.html", "decisions"),
                  ("触发告警", "/alerts.html", "alerts"),
                  ("预测战绩", "/track-record.html", "track-record"),
@@ -1793,17 +1793,27 @@ def _macro_weekly_panel():
         return ('<p class="note">周报尚未生成。云端周度任务启用后，报告将在此更新；'
                 '归档入口：<a href="%s">周报列表</a>。</p>' % href("/macro-weekly/index.html"))
 
-    # 页面直接出研究报告：把最新一期报告全文渲染在宏观页，不只是摘要与链接。
-    report_html = md2html(latest_raw)
+    # 页面上只放报告开头的两节（核心判断 + 事实），全文进单期页面：
+    # 研究台要能一眼读完结论，细节留给正文，避免整页被一份长报告淹没。
     latest_day = os.path.basename(latest_path)[:-3]
-    links = ('<p class="macro-report-links"><a href="%s">打开 %s 单期页面</a>'
-             '<a href="%s">查看全部报告</a></p>'
+    blocks = re.split(r"(?m)^## ", latest_raw)
+    head = blocks[0] if blocks else ""
+    picked = []
+    for blk in blocks[1:]:
+        title = blk.splitlines()[0].strip() if blk.splitlines() else ""
+        if title.startswith(("本周核心判断", "本周事实与区域分化")):
+            picked.append("## " + blk)
+    excerpt = head + "".join(picked) if picked else latest_raw
+    report_html = md2html(excerpt)
+    links = ('<p class="macro-report-links">'
+             '<a href="%s">阅读 %s 全文（含传导机制、情景与证据索引）→</a>'
+             '<a href="%s">全部报告</a></p>'
              % (href("/macro-weekly/%s.html" % latest_day), html.escape(latest_day),
                 href("/macro-weekly/index.html")))
     return '<div class="macro-report-brief">%s</div>%s' % (report_html, links)
 
 
-def _evidence_rows(rows, tr, limit=14):
+def _evidence_rows(rows, tr, limit=10):
     """支撑情报：标题（中文）+ 来源 + 日期 + 中文摘要；英文摘要不显示，保持页面语言一致。"""
     out = []
     for it in (rows or [])[:limit]:
@@ -1842,7 +1852,7 @@ def build_amro(decision_entries):
     active = _active_question_slugs()
     qmap = {e["name"]: e["question"] for e in decision_entries}
     score_rows = load_score_rows()
-    evidence = mat["published"][:6] + mat["regional"][:8]
+    evidence = mat["published"][:5] + mat["regional"][:5]
     body = (
         '<p class="lede">这里直接发布 10+3 宏观研究报告：面向东盟十国加中国、日本、韩国，'
         '另单列中国香港经济体，承担区域宏观与金融稳定监测职能。报告基于公开情报与'
@@ -1852,31 +1862,23 @@ def build_amro(decision_entries):
         '<div class="section-head">10+3 宏观研究报告</div>'
         + _macro_weekly_panel() +
 
-        '<div class="section-head">当前判断</div>'
-        + _macro_judgement_cards(decision_entries, active, tr) +
-
-        '<div class="section-head">决策结局</div>'
+        '<div class="section-head">当前判断与结局</div>'
+        + _macro_judgement_cards(decision_entries, active, tr)
         + _macro_settlement(score_rows, qmap, tr, active) +
 
-        '<div class="section-head">硬数据</div>'
-        + _macro_market_panel() +
-
-        '<div class="section-head">年度结构化宏观指标</div>'
-        + _macro_indicator_panel() +
-
-        '<div class="section-head">国别情报覆盖（近 45 日）</div>'
-        + _macro_country_coverage_panel(mat) +
-
-        '<div class="section-head">支撑情报（%d）</div>' % len(evidence)
-        + '<ul class="index-list">%s</ul>' % _evidence_rows(evidence, tr) +
+        '<div class="section-head">硬数据与年度指标</div>'
+        + _macro_market_panel()
+        + _macro_indicator_panel()
+        + (('<div class="section-head">情报材料（%d）</div>'
+            '<ul class="index-list">%s</ul>') % (len(evidence), _evidence_rows(evidence, tr))
+           if evidence else '') +
 
         '<div class="section-head">口径</div>'
-        '<p class="note">判断只回答在役问题（questions.json），每题固定九节、情景互斥、概率合计 100；'
-        '概率变化必须说明证据。结局只在复核日由人登记，未到期显示待对账。'
-        '硬数据来自公开接口，过期标注日期，不拿旧数冒充新数。'
-        '情报材料来自 10+3 十三个成员及中国香港单列经济体的官方源、AMRO、东盟秘书处等共 %d 个公开信源，'
-        '只取命中区域与宏观变量词的条目，按经济体轮转、单一经济体最多两条；'
-        '机器翻译只改标题语言，原题悬停可核对，不增删事实。</p>'
+        '<p class="note">报告与判断均标注证据编号；无出处不写数，材料不足写「材料不足」。'
+        '结局由人在复核日登记，未到期显示待对账。'
+        '硬数据与年度指标来自公开接口，标注观测日期/年份，过期不冒充最新。'
+        '情报来自 10+3 十三个成员及单列中国香港经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源，'
+        '按经济体轮转、单一经济体最多两条。</p>'
         % n_src
     )
     write("macro.html", page("10+3 宏观研究", "研究报告 · 判断 · 数据 · 情报", body, "macro",
@@ -2081,7 +2083,7 @@ def build():
     search_entries += kb_search
     import search_index
     _nav = "".join('<a href="%s">%s</a>' % (href(pp), ll) for ll, pp in
-                   (("简报", "/index.html"), ("宏观研究", "/macro.html"),
+                   (("简报", "/index.html"), ("区域宏观研究", "/macro.html"),
                     ("决策备忘录", "/decisions.html"),
                     ("触发告警", "/alerts.html"), ("预测战绩", "/track-record.html"),
                     ("概率校准", "/calibration.html"), ("知识库", "/kb.html"),
