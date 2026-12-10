@@ -472,12 +472,12 @@
     },
     {
       "id": "amro-asean3",
-      "name": "AMRO · ASEAN+3",
+      "name": "AMRO · 10+3",
       "url": "https://amro-asia.org/tag/asean3/feed/",
       "region": "asean3",
       "category": "amro",
       "weight": 1.2,
-      "name_zh": "AMRO·东盟+3"
+      "name_zh": "AMRO·10+3"
     },
     {
       "id": "asean-secretariat",

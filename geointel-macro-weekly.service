@@ -1,5 +1,5 @@
 [Unit]
-Description=geointel ASEAN+3 macro surveillance — weekly evidence report
+Description=geointel 10+3 macro surveillance — weekly evidence report
 After=network-online.target magpie-gateway.service
 Wants=network-online.target magpie-gateway.service
 

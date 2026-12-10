@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""macro_collect.py — ASEAN+3 年度宏观指标采集（World Bank Indicators API）。
+"""macro_collect.py — 10+3 年度宏观指标采集（World Bank Indicators API）。
 
 只使用公开、免 key 的 World Bank Indicators API。采集的年度指标与行情面板分开：
 它们不是实时数据。每条观测保存经济体、指标代码、观测年份、抓取时间和原始 API 链接。
@@ -22,7 +22,7 @@ from datetime import date, datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_OUT = os.path.join(HERE, "out", "macro", "indicators.json")
 API_BASE = "https://api.worldbank.org/v2"
-USER_AGENT = "geointel ASEAN+3 macro surveillance (https://github.com/Greatbeing/geointel)"
+USER_AGENT = "geointel 10+3 macro surveillance (https://github.com/Greatbeing/geointel)"
 COUNTRIES = {
     "BN": {"name": "文莱", "english": "Brunei Darussalam"},
     "KH": {"name": "柬埔寨", "english": "Cambodia"},
@@ -118,7 +118,7 @@ def parse_payload(payload):
     return out
 
 def fetch_indicator(key, spec, start_year=2018, end_year=None, fetcher=None):
-    """Fetch an indicator for all 14 economies; fall back to country calls if needed.
+    """Fetch an indicator for the 13 10+3 members plus Hong Kong SAR as a separate economy.
 
     The aggregate route minimizes calls. A failed aggregate request is retried as
     bounded concurrent country requests so a slow/partial API response cannot erase
@@ -211,7 +211,7 @@ def build_snapshot(fetched, indicator_status, previous=None, retrieved_at=None):
     refresh_status = "failed" if not succeeded else ("partial" if failed or partial else "ok")
     return {
         "schema_version": SCHEMA_VERSION,
-        "scope": "ASEAN 10 + Mainland China + Hong Kong SAR + Japan + Korea (14 economies)",
+        "scope": "10+3: ASEAN 10 + China, Japan, Korea (13 members) plus Hong Kong SAR as a separate economy",
         "source": {"name": "World Bank Indicators API", "url": API_BASE,
                    "retrieved_at": retrieved_at},
         "refresh": {"attempted_at": retrieved_at, "status": refresh_status,
@@ -242,7 +242,7 @@ def collect_snapshot(out_path=DEFAULT_OUT, start_year=2018, end_year=None,
     return snapshot
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Collect ASEAN+3 annual macro indicators")
+    ap = argparse.ArgumentParser(description="Collect 10+3 annual macro indicators")
     ap.add_argument("--out", default=DEFAULT_OUT, help="snapshot JSON output path")
     ap.add_argument("--start-year", type=int, default=2018, help="first observation year")
     ap.add_argument("--end-year", type=int, default=None, help="last observation year (default: current year)")

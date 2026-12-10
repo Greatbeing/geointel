@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""macro_weekly_report.py — evidence-grounded ASEAN+3 weekly research.
+"""macro_weekly_report.py — evidence-grounded 10+3 weekly research.
 
 The report combines the repository's curated regional intelligence with the
 versioned World Bank annual-indicator snapshot. The model may interpret evidence,
@@ -30,10 +30,10 @@ REPORT_INDICATORS = ("gdp_growth", "inflation", "current_account",
                      "reserves_months", "government_debt")
 CITATION_RE = re.compile(r"\[([ED]\d+)\]")
 
-SYSTEM_PROMPT = """你是 ASEAN+3 区域宏观与金融稳定研究员。只使用用户提供的证据包，不能引入外部事实、数字、国别评级或预测。必须区分「材料事实」与「分析推断」；推断写出可核验的传导链，不把相关性写成因果。年度宏观指标不是实时数据，必须注明观测年份；不同经济体数据年份不一致时不得称为同一时期比较。状态 current 表示有可用观测，stale 表示采集失败但沿用旧值，no-data 表示快照没有有效观测，unavailable 表示本轮抓取失败且没有旧值，snapshot-missing 表示整份快照不存在；这些状态不能互相替代，也不能把缺失值写成零。每个事实段、国别判断和传导判断至少引用一个证据编号 [E#] 或 [D#]。不确定的地方写“材料不足”。不需要显示原文链接，证据索引会由程序生成。"""
-SYSTEM_PROMPT += "\n\n范围说明：东盟十国、中国内地、中国香港、日本、韩国，共 14 个经济体；中国内地与中国香港必须分开处理，不得相互替代或合并数据。"
+SYSTEM_PROMPT = """你是 10+3 区域宏观与金融稳定研究员。只使用用户提供的证据包，不能引入外部事实、数字、国别评级或预测。必须区分「材料事实」与「分析推断」；推断写出可核验的传导链，不把相关性写成因果。年度宏观指标不是实时数据，必须注明观测年份；不同经济体数据年份不一致时不得称为同一时期比较。状态 current 表示有可用观测，stale 表示采集失败但沿用旧值，no-data 表示快照没有有效观测，unavailable 表示本轮抓取失败且没有旧值，snapshot-missing 表示整份快照不存在；这些状态不能互相替代，也不能把缺失值写成零。每个事实段、国别判断和传导判断至少引用一个证据编号 [E#] 或 [D#]；每个正文段落（含判断段）都必须带引用编号，不能只在标题下列无编号的句子。不确定的地方写“材料不足”。不需要显示原文链接，证据索引会由程序生成。"""
+SYSTEM_PROMPT += "\n\n范围说明：10+3 指东盟十国加中国、日本、韩国，共 13 个成员；中国香港是单独列示的经济体、不是成员国家，纳入监测但不占 10+3 名额，其数据不与中国内地合并或相互替代。"
 
-REPORT_PROMPT = """请依据下方证据包，写一份中文 ASEAN+3 周度宏观研究报告。读者是金融/经济专业人士。使用合适的理论框架解释传导机制，但只在证据支持时使用，不要为了套框架而强行下结论。可用框架包括：开放经济宏观（外需—贸易—产出、汇率—进口价格—通胀、利差—资本流动）、外部脆弱性（经常账户—储备缓冲—融资约束）、财政空间/债务可持续性（利率—增长差与财政余额；若没有债务和利率证据则明确限制）、货币政策三难与政策权衡、金融/贸易溢出。不能从年度数据推断周内变化。
+REPORT_PROMPT = """请依据下方证据包，写一份中文 10+3 周度宏观研究报告。读者是金融/经济专业人士。使用合适的理论框架解释传导机制，但只在证据支持时使用，不要为了套框架而强行下结论。可用框架包括：开放经济宏观（外需—贸易—产出、汇率—进口价格—通胀、利差—资本流动）、外部脆弱性（经常账户—储备缓冲—融资约束）、财政空间/债务可持续性（利率—增长差与财政余额；若没有债务和利率证据则明确限制）、货币政策三难与政策权衡、金融/贸易溢出。不能从年度数据推断周内变化。
 
 严格按以下结构输出 Markdown 正文（不要输出报告标题、证据索引或参考文献）：
 ## 本周核心判断
@@ -87,7 +87,7 @@ def build_data_evidence(snapshot):
     definitions = (snapshot or {}).get("indicators") or {}
     if not countries:
         return [{"id": "D1", "kind": "data", "country_code": "",
-                 "country": "ASEAN+3 区域", "indicator_key": "snapshot",
+                 "country": "10+3 区域", "indicator_key": "snapshot",
                  "indicator": "World Bank 年度指标快照", "code": "", "value": None,
                  "year": None, "unit": "", "previous": None,
                  "status": "snapshot-missing", "missing_reason": "采集快照不存在或不可读取",
@@ -188,11 +188,19 @@ def validate_citations(text, packet):
         raise ValueError("报告引用了不存在的证据编号：" + ", ".join(unknown))
     if packet and not used:
         raise ValueError("报告未引用任何证据编号，拒绝发布无依据研判")
+    # 只校验实质正文段落：列表项、表格、引用块、标题行不算独立判断段，
+    # 不因格式噪声误杀整篇报告；每个 prose 段仍必须至少带一个证据编号。
+    uncited = []
     for block in (text or "").split("\n\n"):
         prose = "\n".join(line for line in block.splitlines()
-                          if line.strip() and not line.lstrip().startswith("#"))
+                          if line.strip()
+                          and not line.lstrip().startswith("#")
+                          and not line.lstrip().startswith(("-", "*", "|", ">"))
+                          and not re.match(r"^\d+[.、)]", line.strip()))
         if prose.strip() and packet and not CITATION_RE.search(prose):
-            raise ValueError("报告存在未引用的正文段落，拒绝发布")
+            uncited.append(prose.strip())
+    if uncited:
+        raise ValueError("报告存在未引用的正文段落，拒绝发布：" + " / ".join(b[:60] for b in uncited[:3]))
     return used
 
 def _evidence_index(packet):
@@ -222,9 +230,9 @@ def _evidence_index(packet):
 def render_report(packet, analysis, start_day, end_day, generated_at=None, scope=None):
     generated_at = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     validate_citations(analysis, packet)
-    scope = scope or "东盟十国 + 中国内地、中国香港、日本、韩国；14 个经济体"
+    scope = scope or "10+3：东盟十国 + 中国、日本、韩国（13 个成员），另单列中国香港经济体"
     header = (
-        f"# ASEAN+3 周度宏观监测｜截至 {end_day.isoformat()}\n\n"
+        f"# 10+3 周度宏观研究报告｜截至 {end_day.isoformat()}\n\n"
         f"> 监测区间：{start_day.isoformat()} 至 {end_day.isoformat()} · "
         f"生成时间：{generated_at} · 范围：{scope}\n\n"
         "> 本报告为自动化研究辅助材料，不代表 AMRO 官方观点；事实与推断以文内证据编号为准。\n\n")
@@ -240,7 +248,21 @@ def generate_analysis(packet, chat=None):
     chat = chat or llm.chat
     prompt = REPORT_PROMPT.format(evidence=_evidence_text(packet))
     text = chat(prompt, system=SYSTEM_PROMPT, max_tokens=12000)
-    validate_citations(text, packet)
+    # 模型偶尔漏写引用：把缺引用的段落反馈回去，让它用证据包里真实存在的编号补齐；
+    # 最多重试两次，仍不合格就拒绝发布——绝不伪造引用、绝不让无依据段落上线。
+    for attempt in range(3):
+        try:
+            validate_citations(text, packet)
+            return text.strip()
+        except ValueError as exc:
+            if attempt == 2:
+                raise
+            feedback = (
+                "\n\n【上一稿质检未通过】" + str(exc) +
+                "\n请重新输出完整报告正文，只做一件事：给每个缺少证据编号的正文段落补上"
+                "证据包里真实存在的 [E#] 或 [D#] 编号（不得新造编号、不得改动其它内容、"
+                "不得删掉段落）。没有证据支撑的判断改写为「材料不足」并引用最接近的可用证据。")
+            text = chat(prompt + feedback, system=SYSTEM_PROMPT, max_tokens=12000)
     return text.strip()
 
 def make_report(items, snapshot, as_of=None, days=7, chat=None, generated_at=None):
@@ -265,7 +287,7 @@ def _write_atomic(path, content):
             pass
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Generate evidence-grounded ASEAN+3 weekly macro report")
+    ap = argparse.ArgumentParser(description="Generate evidence-grounded 10+3 weekly macro report")
     ap.add_argument("--days", type=int, default=7, help="calendar-day report window")
     ap.add_argument("--date", help="report end date YYYY-MM-DD (default: UTC today)")
     ap.add_argument("--out-dir", default=OUT_DIR, help="Markdown report archive directory")

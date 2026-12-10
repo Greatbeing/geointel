@@ -3453,7 +3453,7 @@
     "status": "ok"
   },
   "schema_version": 1,
-  "scope": "ASEAN 10 + Mainland China + Hong Kong SAR + Japan + Korea (14 economies)",
+  "scope": "10+3: ASEAN 10 + China, Japan, Korea (13 members) plus Hong Kong SAR as a separate economy",
   "source": {
     "name": "World Bank Indicators API",
     "retrieved_at": "2026-12-10T12:02:03Z",

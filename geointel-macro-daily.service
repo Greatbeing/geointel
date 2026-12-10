@@ -1,5 +1,5 @@
 [Unit]
-Description=geointel ASEAN+3 macro indicators — daily refresh and Pages publication
+Description=geointel 10+3 macro indicators — daily refresh and Pages publication
 After=network-online.target
 Wants=network-online.target
 

@@ -1,4 +1,4 @@
-"""Offline tests for ASEAN+3 indicator collection, evidence reports and Pages rendering."""
+"""Offline tests for 10+3 indicator collection, evidence reports and Pages rendering."""
 import os
 import re
 import json
@@ -77,12 +77,12 @@ class MacroCollectorTest(unittest.TestCase):
         self.assertEqual(len(rows), 13)
         self.assertEqual(status["status"], "partial")
         self.assertEqual(status["failed_countries"], ["JP"])
-        self.assertEqual(len(seen), 14)  # aggregate plus the 13 missing economies
+        self.assertEqual(len(seen), 14)  # 13 10+3 members plus Hong Kong SAR as a separate economy
         snapshot = macro_collect.build_snapshot(
             {"gdp_growth": rows}, {"gdp_growth": status}, retrieved_at="2026-12-10T00:00:00Z")
         self.assertEqual(snapshot["countries"]["JP"]["indicators"]["gdp_growth"]["status"], "unavailable")
 
-    def test_snapshot_keeps_old_values_as_stale_and_has_all_14_economies(self):
+    def test_snapshot_keeps_old_values_as_stale_and_has_all_members_plus_hk(self):
         previous = {"countries": {"ID": {"name": "印度尼西亚", "indicators": {
             "inflation": {"observations": [{"year": 2023, "value": 3.2}],
                           "retrieved_at": "2026-01-01T00:00:00Z"}}}}}
@@ -134,7 +134,7 @@ class WeeklyReportEvidenceTest(unittest.TestCase):
                   "summary": "Consumer price inflation falls.",
                   "published": "2026-12-09T00:00:00Z", "source": "source-id",
                   "link": "https://example.org/inflation"}]
-        snapshot = {"scope": "ASEAN 10 + Mainland China + Hong Kong SAR + Japan + Korea (14 economies)",
+        snapshot = {"scope": "10+3: ASEAN 10 + China, Japan, Korea (13 members) plus Hong Kong SAR as a separate economy",
                     "countries": {"ID": {"name": "印度尼西亚", "indicators": {
                         "gdp_growth": {"label": "实际 GDP 增速", "code": "NY.GDP.MKTP.KD.ZG",
                                         "unit": "%", "status": "current",
@@ -162,7 +162,8 @@ class WeeklyReportEvidenceTest(unittest.TestCase):
                    "status": "current", "url": "https://api.worldbank.org/v2/indicator/NY.GDP.MKTP.KD.ZG"}]
         start, end = date(2026, 12, 4), date(2026, 12, 10)
         report = macro_weekly_report.render_report(packet, "## 本周核心判断\n\n事实 [D1]", start, end)
-        self.assertIn("14 个经济体", report)
+        self.assertIn("10+3", report)
+        self.assertIn("13 个成员", report)
         self.assertIn("[D1](https://api.worldbank.org", report)
         self.assertIn("不代表 AMRO 官方观点", report)
 
@@ -201,7 +202,7 @@ class MacroRenderingTest(unittest.TestCase):
             self.assertIn("<small>无观测</small>", out)
             self.assertIn("<small>采集失败</small>", out)
 
-    def test_country_coverage_has_all_14_economies_and_separates_hk(self):
+    def test_country_coverage_has_all_members_and_separates_hk(self):
         out = render._macro_country_coverage_panel({"country_coverage": {
             "id": {"count": 2, "latest": "2026-12-09"},
             "cn": {"count": 1, "latest": "2026-12-08"},
@@ -234,7 +235,7 @@ class MacroRenderingTest(unittest.TestCase):
             os.makedirs(os.path.join(render.OUT, "macro-weekly"))
             report_path = os.path.join(render.OUT, "macro-weekly", "2026-12-06.md")
             with open(report_path, "w", encoding="utf-8") as f:
-                f.write("# ASEAN+3 周度宏观监测\n\n## 本周核心判断\n\n事实 [E1]。\n\n## 证据索引\n\n[E1](https://example.org) · 来源\n")
+                f.write("# 10+3 周度宏观研究报告\n\n## 本周核心判断\n\n事实 [E1]。\n\n## 证据索引\n\n[E1](https://example.org) · 来源\n")
             try:
                 out = render._macro_weekly_panel()
                 self.assertIn("2026-12-06", out)

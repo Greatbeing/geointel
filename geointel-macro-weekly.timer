@@ -1,5 +1,5 @@
 [Unit]
-Description=geointel ASEAN+3 macro surveillance — weekly report (Sunday 03:00 UTC)
+Description=geointel 10+3 macro surveillance — weekly report (Sunday 03:00 UTC)
 
 [Timer]
 OnCalendar=Sun *-*-* 03:00:00 UTC

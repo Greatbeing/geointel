@@ -1,5 +1,5 @@
 #!/bin/bash
-# Daily ASEAN+3 annual indicator refresh, macro page render, and publication.
+# Daily 10+3 annual indicator refresh, macro page render, and publication.
 set -uo pipefail
 cd /data/workspace/geointel || exit 1
 LOG=/tmp/geointel-macro-daily.log

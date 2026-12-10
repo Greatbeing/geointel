@@ -1085,7 +1085,7 @@ def materials_section(extra):
 
 
 # ---- 10+3 宏观研究板块 ----
-# 覆盖 14 个经济体：东盟十国 + 中国内地、中国香港、日本、韩国。
+# 10+3 = 东盟十国 + 中国、日本、韩国（13 个成员）；中国香港作为单列经济体一并研究。
 # 口径说明：AMRO 与东盟秘书处的会议文件、报告、讲话，是 10+3 宏观叙事的一手材料；
 # 区域内的增长、物价、利率、外部账户变化是另一端。板块把两端放在一页上，再接上
 # 自己已经写下的判断——读机构材料的人容易脱离当地事实，读新闻的人容易脱离框架。
@@ -1140,7 +1140,7 @@ REGION_GROUP_TO_CODE = {
 AMRO_REGIONAL_CATEGORIES = ("official", "finance", "ifi", "macro_policy",
                              "policy", "trade")
 
-# 区域侧：10+3（东盟十国 + 中国内地、中国香港、日本、韩国）成员与区域机制。
+# 区域侧：10+3（东盟十国 + 中国、日本、韩国）成员与区域机制，另含中国香港单列经济体。
 REGION_TERMS = (
     "asean", "asean+3", "asean3", "cmim", "chiang mai", "aftn",
     "indonesia", "vietnam", "viet nam", "thailand", "philippines",
@@ -1226,7 +1226,7 @@ def _region_group(it):
 
 
 def _country_code_for_item(it):
-    """Map a selected signal to the requested 14-economy scope, if identifiable."""
+    """Map a selected signal to the 10+3 members plus separately listed Hong Kong economy."""
     group = _region_group(it)
     return group if group in COUNTRY_NAMES_ZH else REGION_GROUP_TO_CODE.get(group, "")
 
@@ -1235,7 +1235,7 @@ def _diversify(rows, per_group=2):
     """按成员轮转取数：单一经济体的新闻再多也只占 per_group 条。
 
     不这么做，中国/日本的宏观新闻会把区域一节刷满，板块标题里的
-    「东盟+3」就名不副实了。
+    「10+3」就名不副实了。
     """
     buckets, order = {}, []
     for it in rows:
@@ -1442,8 +1442,8 @@ def build_methodology():
         "关键词粗筛之后可经 LLM 逐条语义复核；复核不可用时降级回规则口径并标注「未复核」，"
         "不会静默吞掉告警。这条规则只对当前在役的问题生效，退役题目的旧告警不再上页面。</p>"
 
-        "<h2>6. ASEAN+3 宏观监测</h2>"
-        "<p>板块覆盖 14 个经济体：东盟十国、中国内地、中国香港、日本、韩国。中国香港单独列示，不与中国内地合并。监测设计借鉴 "
+        "<h2>6. 10+3 宏观监测</h2>"
+        "<p>板块覆盖 10+3 的 13 个成员：东盟十国、中国、日本、韩国；中国香港作为单列经济体一并研究，不占成员名额，数据不与内地合并。监测设计借鉴 "
         '<a href="https://www.amro-asia.org/about-us/surveillance/">AMRO 公开的监测框架</a>：'
         "国别脆弱性、区域溢出、金融与财政风险，以及专题研究；这是独立的自动化研究辅助工具，"
         "不代表 AMRO，也不声称覆盖其完整职能。机构材料收 AMRO 与东盟秘书处研究产出；区域信号需同时命中成员/机制词和宏观变量词。</p>"
@@ -1653,7 +1653,7 @@ def _macro_market_panel():
 
 
 def _macro_indicator_panel(path=None):
-    """14 个经济体最新可得年度宏观指标；标注观测年与沿用旧值状态。"""
+    """10+3 十三个成员及中国香港单列经济体的最新可得年度宏观指标；标注观测年与沿用旧值状态。"""
     path = path or os.path.join(OUT, "macro", "indicators.json")
     snapshot = load_json(path)
     countries = snapshot.get("countries") or {}
@@ -1779,28 +1779,28 @@ def _macro_weekly_panel():
                        '<a href="%s">报告归档</a></p>%s'
                        % (href("/macro.html"), href("/macro-weekly/index.html"), report_html))
         write("macro-weekly/%s.html" % day,
-              page("ASEAN+3 周度宏观监测", "周报 · %s" % day, report_body,
+              page("10+3 周度宏观研究报告", "周报 · %s" % day, report_body,
                    "macro", big=False, urlpath=report_path))
         archive_rows.append('<li><a href="%s">%s</a></li>' % (href(report_path), html.escape(day)))
 
-    archive_body = ('<p class="lede">覆盖东盟十国、中国内地、中国香港、日本、韩国共 14 个经济体。按周归档的 ASEAN+3 宏观监测报告，每期均含证据编号、'
+    archive_body = ('<p class="lede">覆盖 10+3 的 13 个成员（东盟十国加中国、日本、韩国），并单列中国香港经济体的监测数据。按周归档的 10+3 宏观监测研究报告，每期均含证据编号、'
                     '传导机制、风险情景与下周监测清单；自动化研究材料不代表 AMRO 官方观点。</p>'
                     '<ul class="plain-list">%s</ul>' % ("".join(archive_rows) or "<li>暂无周报。</li>"))
     write("macro-weekly/index.html",
-          page("ASEAN+3 宏观周报归档", "周度研究 · 报告索引", archive_body,
+          page("10+3 宏观研究报告归档", "周度研究 · 报告索引", archive_body,
                "macro", big=False, urlpath="/macro-weekly/index.html"))
     if not latest_raw:
         return ('<p class="note">周报尚未生成。云端周度任务启用后，报告将在此更新；'
                 '归档入口：<a href="%s">周报列表</a>。</p>' % href("/macro-weekly/index.html"))
 
-    excerpt = re.search(r"(?ms)^## 本周核心判断\s*\n(.*?)(?=^## |\Z)", latest_raw)
-    summary_html = md2html("## 本周核心判断\n" + excerpt.group(1)) if excerpt else md2html(latest_raw)
+    # 页面直接出研究报告：把最新一期报告全文渲染在宏观页，不只是摘要与链接。
+    report_html = md2html(latest_raw)
     latest_day = os.path.basename(latest_path)[:-3]
-    links = ('<p class="macro-report-links"><a href="%s">打开 %s 完整周报</a>'
-             '<a href="%s">查看全部周报</a></p>'
+    links = ('<p class="macro-report-links"><a href="%s">打开 %s 单期页面</a>'
+             '<a href="%s">查看全部报告</a></p>'
              % (href("/macro-weekly/%s.html" % latest_day), html.escape(latest_day),
                 href("/macro-weekly/index.html")))
-    return '<div class="macro-report-brief">%s</div>%s' % (summary_html, links)
+    return '<div class="macro-report-brief">%s</div>%s' % (report_html, links)
 
 
 def _evidence_rows(rows, tr, limit=14):
@@ -1848,6 +1848,9 @@ def build_amro(decision_entries):
         '到期登记实际走向后算 Brier——判断留痕，到期对账。先看判断，再看结局，'
         '底下是支撑判断的硬数据与情报材料。</p>'
 
+        '<div class="section-head">10+3 宏观研究报告</div>'
+        + _macro_weekly_panel() +
+
         '<div class="section-head">当前判断</div>'
         + _macro_judgement_cards(decision_entries, active, tr) +
 
@@ -1866,19 +1869,16 @@ def build_amro(decision_entries):
         '<div class="section-head">支撑情报（%d）</div>' % len(evidence)
         + '<ul class="index-list">%s</ul>' % _evidence_rows(evidence, tr) +
 
-        '<div class="section-head">每周区域研究</div>'
-        + _macro_weekly_panel() +
-
         '<div class="section-head">口径</div>'
         '<p class="note">判断只回答在役问题（questions.json），每题固定九节、情景互斥、概率合计 100；'
         '概率变化必须说明证据。结局只在复核日由人登记，未到期显示待对账。'
         '硬数据来自公开接口，过期标注日期，不拿旧数冒充新数。'
-        '情报材料来自 14 个经济体的官方源、AMRO、东盟秘书处等共 %d 个公开信源，'
+        '情报材料来自 10+3 十三个成员及中国香港单列经济体的官方源、AMRO、东盟秘书处等共 %d 个公开信源，'
         '只取命中区域与宏观变量词的条目，按经济体轮转、单一经济体最多两条；'
         '机器翻译只改标题语言，原题悬停可核对，不增删事实。</p>'
         % n_src
     )
-    write("macro.html", page("ASEAN+3 · 14 经济体宏观研究", "判断 · 结局 · 硬数据 · 情报", body, "macro",
+    write("macro.html", page("10+3 宏观研究", "判断 · 结局 · 硬数据 · 情报", body, "macro",
                              urlpath="/macro.html"))
     stale = os.path.join(SITE, "amro.html")
     if os.path.exists(stale):
@@ -2047,7 +2047,7 @@ def build():
           page("方法论", "判断留痕 · 到期对账 · 可核查", build_methodology(), "methodology", big=False,
                urlpath="/methodology.html"))
 
-    # 东盟+3 财政监测板块：机构产出 + 区域财政信号 + 相关判断
+    # 10+3 宏观研究板块：机构产出 + 区域宏观信号 + 相关判断
     amro = build_amro(decision_entries)
 
     # 全站检索索引（纯静态：search.json + 浏览器端过滤）

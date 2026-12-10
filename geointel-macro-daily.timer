@@ -1,5 +1,5 @@
 [Unit]
-Description=geointel ASEAN+3 macro indicators — daily refresh (00:15 UTC)
+Description=geointel 10+3 macro indicators — daily refresh (00:15 UTC)
 
 [Timer]
 OnCalendar=*-*-* 00:15:00 UTC

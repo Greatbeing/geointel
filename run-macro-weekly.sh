@@ -1,5 +1,5 @@
 #!/bin/bash
-# Weekly evidence-grounded ASEAN+3 macro report and static Pages archive.
+# Weekly evidence-grounded 10+3 macro report and static Pages archive.
 set -uo pipefail
 cd /data/workspace/geointel || exit 1
 LOG=/tmp/geointel-macro-weekly.log
