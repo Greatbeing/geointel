@@ -862,9 +862,13 @@ def clean_alert(text, seen):
                 shown = _tr.load_cache().get(original) or original
             except Exception:
                 shown = original
-            hover = (' title="%s"' % html.escape(original)) if shown != original else ""
-            out.append("- [%s](%s)%s（%s，%s）" % (shown, m.group(4), hover,
-                                                 _source_name(m.group(3)), m.group(1)))
+            if shown != original:
+                link_html = '<a href="%s" title="%s">%s</a>' % (
+                    html.escape(m.group(4), quote=True), html.escape(original, quote=True),
+                    html.escape(shown))
+            else:
+                link_html = "[%s](%s)" % (shown, m.group(4))
+            out.append("- %s（%s，%s）" % (link_html, _source_name(m.group(3)), m.group(1)))
             continue
         m = re.match(r"^-\s*阈值：([^；\n]+)", s)
         if m:
