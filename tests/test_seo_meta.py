@@ -109,6 +109,21 @@ class SeoMetaTest(unittest.TestCase):
         # 自动摘要同样截到 160 字以内
         self.assertLessEqual(len(_desc(render.page("概率校准", "长" * 300, BODY))), 160)
 
+    def test_lang_switch_in_top_nav(self):
+        # EN 入口在顶栏（不在页脚）：中文页顶栏出现 EN，英文页顶栏出现「中文」
+        doc = render.page("概率校准", "复盘", BODY, "calibration")
+        nav = re.search(r"<nav>(.*?)</nav>", doc, re.S).group(1)
+        self.assertIn('class="lang-switch"', nav)
+        self.assertIn('href="/geointel/en/"', nav)
+        self.assertIn(">EN<", nav)
+        # 页脚不再重复放 EN（避免双入口）
+        self.assertNotIn('href="/geointel/en/"', doc.split("colophon")[1])
+        en_doc = render.page("Track record", "Review", BODY, "track-record", lang="en")
+        en_nav = re.search(r"<nav>(.*?)</nav>", en_doc, re.S).group(1)
+        self.assertIn('href="/geointel/index.html"', en_nav)
+        self.assertIn(">中文<", en_nav)
+        self.assertIn('<html lang="en">', en_doc)
+
 
 if __name__ == "__main__":
     unittest.main()

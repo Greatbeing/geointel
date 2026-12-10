@@ -219,6 +219,17 @@ h1.dateline.q{font-size:clamp(24px,3.6vw,31px); line-height:1.5}
  margin-right:6px; font-variant-numeric:tabular-nums}
 .mat-list a{color:var(--ink-2); border-bottom-color:transparent}
 .mat-list a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+/* 材料出处默认折叠：正文读完再展开查出处，不把材料清单顶到第 9 节前面截断正文 */
+details.mat-details{margin:56px 0 0; border-top:1px solid var(--rule-2)}
+details.mat-details>summary{font-family:var(--mono); font-size:11.5px; letter-spacing:.24em;
+ color:var(--ink-3); text-transform:uppercase; padding:14px 0; cursor:pointer}
+details.mat-details[open]>summary{border-bottom:1px solid var(--ink)}
+.memo-nav{display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:56px 0 0;
+ padding-top:18px; border-top:1px solid var(--rule-2); font-size:13.5px; line-height:1.6}
+.memo-nav a{display:block; color:var(--ink-2)}
+.memo-nav .prev{text-align:left}.memo-nav .next{text-align:right}
+.memo-nav .label{display:block; font-size:11.5px; letter-spacing:.18em; color:var(--ink-3); margin-bottom:4px}
+@media (max-width:600px){.memo-nav{grid-template-columns:1fr}.memo-nav .next{text-align:left}}
 
 .colophon{
   margin-top:80px; padding-top:18px; border-top:1px solid var(--rule);
@@ -565,7 +576,7 @@ def _meta_text(s, limit=160):
 
 
 def page(title, kicker, body, current="", under=None, big=True, tagline=False,
-         description=None, urlpath=None):
+         description=None, urlpath=None, lang="zh-CN"):
     # SEO 基本面（评审 P1-5）：description / urlpath 都可选，老调用点不传照常出页。
     # <title> 加站名后缀（已含 geointel 不重复，大小写不敏感）；description 优先用参数，
     # 缺省时由 title 与 kicker 拼一句纯文本，保证不为空；canonical 只在给了 urlpath
@@ -581,17 +592,21 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
         # href() 已拼好 BASE，这里只补站点源，避免双前缀
         seo += '<link rel="canonical" href="%s">' % html.escape(SITE_ORIGIN + href(urlpath))
     now = datetime.now(timezone.utc)
+    nav_links = [("简报", "/index.html", "digest"),
+                 ("宏观研究", "/macro.html", "macro"),
+                 ("决策备忘录", "/decisions.html", "decisions"),
+                 ("触发告警", "/alerts.html", "alerts"),
+                 ("预测战绩", "/track-record.html", "track-record"),
+                 ("概率校准", "/calibration.html", "calibration"),
+                 ("知识库", "/kb.html", "kb"),
+                 ("检索", "/search.html", "search")]
     navs = []
-    for label, path, key in (("简报", "/index.html", "digest"),
-                             ("宏观研究", "/macro.html", "macro"),
-                             ("决策备忘录", "/decisions.html", "decisions"),
-                             ("触发告警", "/alerts.html", "alerts"),
-                             ("预测战绩", "/track-record.html", "track-record"),
-                             ("概率校准", "/calibration.html", "calibration"),
-                             ("知识库", "/kb.html", "kb"),
-                             ("检索", "/search.html", "search")):
+    for label, path, key in nav_links:
         cur = ' aria-current="page"' if key == current else ""
         navs.append('<a href="%s"%s>%s</a>' % (href(path), cur, label))
+    en_label = "EN" if lang != "en" else "中文"
+    en_href = href("/en/") if lang != "en" else href("/index.html")
+    navs.append('<a class="lang-switch" href="%s">%s</a>' % (en_href, en_label))
     under_html = ""
     if under:
         under_html = '<p class="under">%s</p>' % "".join(
@@ -603,7 +618,7 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
             tagline_html += '<p class="tagline tagline-sub">%s</p>' % html.escape(SLOGAN_SUB)
 
     return (
-        '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'
+        '<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2730%27 cy=%2734%27 r=%2722%27 fill=%27none%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Cpath d=%27M8 34H52%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Crect x=%2740%27 y=%276%27 width=%2714%27 height=%2714%27 fill=%27%239b2c1f%27/%3E%3C/svg%3E">'
         "<title>{doc_title}</title>{seo}<style>main h2{{margin:1.6em 0 .55em;padding-bottom:.35em;border-bottom:1px solid var(--line,#e5e5e5)}}main h3{{margin:1.1em 0 .35em}}main p{{line-height:1.55;margin:.4em 0}}main li{{line-height:1.5;margin:.2em 0}}ul.items{{list-style:none;padding:0;margin:.4em 0}}ul.items>li{{padding:.15em .75em;border-left:2px solid var(--line,#e2e2e2);margin:.3em 0}}.src{{display:inline-block;font-size:.85em;opacity:.65;margin-left:.2em}}.signal{{border:1px solid var(--line,#ddd);border-left:3px solid var(--accent,#b5651d);border-radius:6px;padding:.5em .9em;margin:.7em 0}}.sig-row{{margin:.3em 0}}.sig-label{{font-size:.82em;font-weight:600;opacity:.7;margin-bottom:.05em}}.sig-val p{{margin:0}}.sig-val ul{{margin:.2em 0 0 1.2em;padding:0}}.sig-val li{{margin:.15em 0}}{css}</style></head><body>"
@@ -616,12 +631,11 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
         '<footer class="colophon"><span class="slogan">{slogan}</span>'
         "<span>只基于抓取材料</span>"
         '<span><a href="{method}">方法论</a></span>'
-        '<span><a href="{en}">EN</a></span>'
         "<span>{updated} 更新</span></footer></div></body></html>"
     ).format(
-        title=html.escape(title), css=CSS, home=href("/index.html"), mark=WORDMARK,
+        lang=html.escape(lang), title=html.escape(title), css=CSS, home=href("/index.html"), mark=WORDMARK,
         doc_title=html.escape(doc_title), seo=seo,
-        method=href("/methodology.html"), en=href("/en/"),
+        method=href("/methodology.html"),
         nav="".join(navs), kicker=html.escape(kicker),
         q="" if big else " q", under=under_html, tagline=tagline_html, body=body,
         slogan=html.escape(SLOGAN),
@@ -933,6 +947,34 @@ def _dedupe_alert_links(text):
     return head + "".join(out_chunks)
 
 
+def _memo_nav_section(name, slug, by_slug):
+    """同题前后衔接：上一版（更早日期）与下一版（更新日期），避免读完一版就断链。"""
+    versions = by_slug.get(slug) or []
+    names = [v[0] for v in versions]  # 倒序：最新在前
+    try:
+        idx = names.index(name)
+    except ValueError:
+        return ""
+    left = ""
+    if idx + 1 < len(names):
+        prev_name = names[idx + 1]
+        left = ('<div class="prev"><span class="label">上一版</span>'
+                '<a href="%s">%s</a></div>'
+                % (href("/decisions/%s.html" % prev_name),
+                   html.escape(prev_name[:10])))
+    right = ""
+    if idx > 0:
+        next_name = names[idx - 1]
+        right = ('<div class="next"><span class="label">下一版</span>'
+                 '<a href="%s">%s</a></div>'
+                 % (href("/decisions/%s.html" % next_name),
+                    html.escape(next_name[:10])))
+    if not left and not right:
+        return ""
+    return ('<nav class="memo-nav" aria-label="同题历次版本">%s%s</nav>'
+            % (left or "<div></div>", right or "<div></div>"))
+
+
 def materials_section(extra):
     """备忘录尾部的「材料出处」清单：编号 → 原文链接 + 来源 + 日期。
 
@@ -964,8 +1006,9 @@ def materials_section(extra):
                ' <span class="src">（%s）</span>' % html.escape(note) if note else ""))
     if not items:
         return ""
-    return ('<div class="section-head">材料出处</div>'
-            '<ul class="index-list mat-list">' + "".join(items) + "</ul>")
+    return ('<details class="mat-details"><summary>材料出处（%d 条）</summary>'
+            '<ul class="index-list mat-list">' % len(items) +
+            "".join(items) + "</ul></details>")
 
 
 # ---- 10+3 宏观研究板块 ----
@@ -1430,6 +1473,16 @@ def build():
     decision_entries = []
     seen_slugs = set()
     all_questions = {}
+    # 同题版本链（倒序）：先扫一遍文件名分组，详情页底部才能挂上一版/下一版，
+    # 避免读完最新版就无路可退、或读旧版找不到更新版。
+    by_slug = {}
+    for _p in decisions:
+        _n = os.path.splitext(os.path.basename(_p))[0]
+        _m = re.match(r"^(\d{4}-\d\d-\d\d)-(.+)$", _n)
+        _slug = _m.group(2) if _m else _n
+        by_slug.setdefault(_slug, []).append((_n, _m.group(1) if _m else ""))
+    for _slug in by_slug:
+        by_slug[_slug].sort(reverse=True)
     scores = load_scores()
     for path in decisions:
         name = os.path.splitext(os.path.basename(path))[0]
@@ -1449,10 +1502,14 @@ def build():
             under.append("复盘 %s" % extra["review_date"])
         if meta.get("horizon_days"):
             under.append("视界 %s 天" % meta["horizon_days"])
+        _m2 = re.match(r"^\d{4}-\d\d-\d\d-(.+)$", name)
+        _slug = _m2.group(1) if _m2 else name
+        _body_html = (_kbl(md2html(strip_data_blocks(strip_ops(strip_lede(body))))) +
+                      '<p class="note">—— 正文完 ——</p>' +
+                      materials_section(extra) +
+                      _memo_nav_section(name, _slug, by_slug))
         write(os.path.join("decisions", name + ".html"),
-              page(question, "决策备忘录",
-                   _kbl(md2html(strip_data_blocks(strip_ops(strip_lede(body))))) +
-                   materials_section(extra), "decisions",
+              page(question, "决策备忘录", _body_html, "decisions",
                    under=under, big=False))
         # 旧日期的备忘录页面保留（可回看同一问题此前的判断），
         # 但索引只列每个 slug 的最新一条，否则周度重跑后首页会重复堆叠。
@@ -1492,8 +1549,8 @@ def build():
           page("决策备忘录", "情景 · 概率 · 行动建议",
                '<p class="lede">每个条目只回答一个问题：边界、已知事实、关键不确定性、'
                '情景与概率、选项评估、建议动作与触发条件、反面证据、复盘日期。'
-               '本页每题只列最新一版（共 %d 题、%d 版）；历次版本见各备忘录页底部的材料出处与'
-               '<a href="%s">预测战绩</a>台账。</p>'
+               '本页每题只列最新一版（共 %d 题、%d 版）；同题历次版本可在各备忘录页底部衔接跳转，'
+               '完整台账见<a href="%s">预测战绩</a>。</p>'
                '<ul class="index-list">' % (latest_n, total_memos, href("/track-record.html")) + ("".join(rows) or "<li>暂无</li>") + "</ul>",
                "decisions"))
 
@@ -1589,6 +1646,7 @@ def build():
                     ("触发告警", "/alerts.html"), ("预测战绩", "/track-record.html"),
                     ("概率校准", "/calibration.html"), ("知识库", "/kb.html"),
                     ("检索", "/search.html")))
+    _nav += '<a class="lang-switch" href="%s">EN</a>' % href("/en/")
     search_index.write_search(SITE, search_entries, CSS, href("/index.html"), WORDMARK, _nav)
 
     # 首页：最新简报 + 档案

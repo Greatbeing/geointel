@@ -97,6 +97,9 @@ class TestMaterialsSection(unittest.TestCase):
         ]}
         out = render.materials_section(extra)
         self.assertIn("材料出处", out)
+        # 默认折叠：用 <details> 包裹，读者读完正文再展开查出处，不把材料清单顶到正文中间
+        self.assertIn("<details", out)
+        self.assertIn("材料出处（2 条）", out)
         self.assertIn('href="https://example.org/ally"', out)
         self.assertIn('href="https://example.org/rare"', out)
         self.assertIn("[1]", out)
@@ -167,6 +170,27 @@ class TestDigestTraceability(unittest.TestCase):
     def test_digest_material_carries_links(self):
         text = digest.material(ITEMS)
         self.assertIn("https://example.org/ally", text)
+
+
+class TestMemoNavChain(unittest.TestCase):
+    def test_prev_next_chain_and_edges(self):
+        by_slug = {"q1": [("2026-12-09-q1", "2026-12-09"),
+                          ("2026-12-05-q1", "2026-12-05"),
+                          ("2026-12-01-q1", "2026-12-01")]}
+        mid = render._memo_nav_section("2026-12-05-q1", "q1", by_slug)
+        self.assertIn("上一版", mid)
+        self.assertIn("2026-12-01-q1.html", mid)
+        self.assertIn("下一版", mid)
+        self.assertIn("2026-12-09-q1.html", mid)
+        newest = render._memo_nav_section("2026-12-09-q1", "q1", by_slug)
+        self.assertNotIn("下一版", newest)
+        self.assertIn("上一版", newest)
+        oldest = render._memo_nav_section("2026-12-01-q1", "q1", by_slug)
+        self.assertNotIn("上一版", oldest)
+        self.assertIn("下一版", oldest)
+        # 单版本 / 不在链里：返回空，不渲染空导航框
+        self.assertEqual(render._memo_nav_section("x", "q1", {"q1": [("x", "2026-01-01")]}), "")
+        self.assertEqual(render._memo_nav_section("missing", "q1", by_slug), "")
 
 
 if __name__ == "__main__":
