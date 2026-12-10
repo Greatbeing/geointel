@@ -1583,13 +1583,25 @@ def _macro_judgement_cards(entries, active, tr=None):
     return '<div class="judge-grid">%s</div>' % "".join(cards)
 
 
-def _macro_settlement(score_rows, question_map, tr=None):
-    """决策结局：已对账的结果 + 待对账清单。系统不猜结局，只登记人写下的。"""
-    reviewed, pending = [], []
+def _macro_settlement(score_rows, question_map, tr=None, active=None):
+    """决策结局：只统计在役题的最新版本，与「当前判断」口径一致。
+
+    每道在役题可能有若干历史版本；结局只认最新版（若最新版已复盘），
+    否则显示待对账。退役题的旧结局留在台账页，不混进研究台。
+    """
+    latest = {}
     for r in score_rows:
         q = r.get("question") or ""
         if not _hit(q, DECISION_TERMS):
             continue
+        slug = r.get("slug") or re.sub(r"^\d{4}-\d\d-\d\d-", "", str(r.get("memo") or ""))
+        if active is not None and slug not in active:
+            continue
+        # memo 名含日期，字典序大的就是最新版
+        if slug not in latest or (r.get("memo") or "") > (latest[slug].get("memo") or ""):
+            latest[slug] = r
+    reviewed, pending = [], []
+    for r in latest.values():
         if r.get("outcome"):
             reviewed.append(r)
         else:
@@ -1840,7 +1852,7 @@ def build_amro(decision_entries):
         + _macro_judgement_cards(decision_entries, active, tr) +
 
         '<div class="section-head">决策结局</div>'
-        + _macro_settlement(score_rows, qmap, tr) +
+        + _macro_settlement(score_rows, qmap, tr, active) +
 
         '<div class="section-head">硬数据</div>'
         + _macro_market_panel() +
