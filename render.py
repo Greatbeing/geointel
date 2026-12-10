@@ -814,8 +814,17 @@ LINK_LINE = re.compile(
     r"^-\s*(\d{4}-\d{2}-\d{2})\s+(.+?)\s*（([^）]*)）\s*(https?://\S+)\s*$")
 
 
+def _display_title(title):
+    """页面标题显示缓存中文译文；原文留在悬停属性，模型输入不受影响。"""
+    try:
+        import translate
+        return translate.load_cache().get(title) or title
+    except Exception:
+        return title
+
+
 def clean_alert(text, seen):
-    """告警去噪：去掉统计窗口、触发 ID、命中计数、英文线索词；标题行改为可点的链接。"""
+    """告警去噪：去掉统计窗口、触发 ID、命中计数；标题与来源展示中文。"""
     # 告警真值门：历史上 value 型触发因阈值字段被数量窗口误用（如 thr=3）
     # 生成过「观测值未达标却挂突破标题」的区块。渲染时按观测值 vs 标题数值复核：
     # 不满足比较关系（含年份误读为阈值）时整块下线，不让错误标题上页面。
@@ -997,7 +1006,13 @@ def materials_section(extra):
             continue
         n = m.get("n")
         link = (m.get("link") or "").strip()
-        title = str(m.get("title") or "").strip()
+        original_title = str(m.get("title") or "").strip()
+        try:
+            import translate as _translate
+            title = _translate.load_cache().get(original_title) or original_title
+        except Exception:
+            title = original_title
+        title_attr = (' title="%s"' % html.escape(original_title)) if title != original_title else ""
         src = str(_source_name(str(m.get("source") or "").strip())).strip()
         day = str(m.get("published") or "").strip()
         bits = [b for b in (src, day) if b]
