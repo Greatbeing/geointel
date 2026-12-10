@@ -856,7 +856,14 @@ def clean_alert(text, seen):
         m = LINK_LINE.match(s)
         if m:
             # 来源列展示名而非内部 id（gn-fx-rates、nikkei-asia 这类不该上页面）
-            out.append("- [%s](%s)（%s，%s）" % (m.group(2), m.group(4),
+            original = m.group(2)
+            try:
+                import translate as _tr
+                shown = _tr.load_cache().get(original) or original
+            except Exception:
+                shown = original
+            hover = (' title="%s"' % html.escape(original)) if shown != original else ""
+            out.append("- [%s](%s)%s（%s，%s）" % (shown, m.group(4), hover,
                                                  _source_name(m.group(3)), m.group(1)))
             continue
         m = re.match(r"^-\s*阈值：([^；\n]+)", s)
