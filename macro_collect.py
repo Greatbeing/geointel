@@ -42,27 +42,39 @@ COUNTRIES = {
 INDICATORS = {
     "gdp_growth": {
         "code": "NY.GDP.MKTP.KD.ZG", "label": "实际 GDP 增速", "unit": "%",
-        "digits": 1, "definition": "GDP growth (annual %)"
+        "digits": 1, "frequency": "年度",
+        "definition": "GDP growth (annual %)",
+        "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
     },
     "inflation": {
         "code": "FP.CPI.TOTL.ZG", "label": "CPI 通胀", "unit": "%",
-        "digits": 1, "definition": "Inflation, consumer prices (annual %)"
+        "digits": 1, "frequency": "年度",
+        "definition": "Inflation, consumer prices (annual %)",
+        "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
     },
     "current_account": {
         "code": "BN.CAB.XOKA.GD.ZS", "label": "经常账户余额", "unit": "% GDP",
-        "digits": 1, "definition": "Current account balance (% of GDP)"
+        "digits": 1, "frequency": "年度",
+        "definition": "Current account balance (% of GDP)",
+        "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
     },
     "reserves_months": {
         "code": "FI.RES.TOTL.MO", "label": "外汇储备覆盖进口", "unit": "个月进口",
-        "digits": 1, "definition": "Total reserves in months of imports"
+        "digits": 1, "frequency": "年度",
+        "definition": "Total reserves in months of imports",
+        "definition_zh": "官方外汇储备可覆盖的进口月数。",
     },
     "unemployment": {
         "code": "SL.UEM.TOTL.ZS", "label": "失业率（ILO 模型估计）", "unit": "%",
-        "digits": 1, "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)"
+        "digits": 1, "frequency": "年度",
+        "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+        "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
     },
     "government_debt": {
         "code": "GC.DOD.TOTL.GD.ZS", "label": "中央政府债务", "unit": "% GDP",
-        "digits": 1, "definition": "Central government debt, total (% of GDP)"
+        "digits": 1, "frequency": "年度",
+        "definition": "Central government debt, total (% of GDP)",
+        "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
     },
 }
 SCHEMA_VERSION = 1
@@ -198,7 +210,8 @@ def build_snapshot(fetched, indicator_status, previous=None, retrieved_at=None):
             indicator_url = api_url(code, spec["code"])
             indicators[key] = {
                 "code": spec["code"], "label": spec["label"], "unit": spec["unit"],
-                "definition": spec["definition"], "digits": spec["digits"],
+                "definition": spec["definition"], "definition_zh": spec["definition_zh"],
+                "frequency": spec["frequency"], "digits": spec["digits"],
                 "observations": observations, "status": status,
                 "retrieved_at": last_retrieved, "source_url": indicator_url,
             }
@@ -211,7 +224,7 @@ def build_snapshot(fetched, indicator_status, previous=None, retrieved_at=None):
     refresh_status = "failed" if not succeeded else ("partial" if failed or partial else "ok")
     return {
         "schema_version": SCHEMA_VERSION,
-        "scope": "10+3：东盟十国加中国、日本、韩国（13 个成员），另单列中国香港经济体",
+        "scope": "ASEAN+3：东盟十国、中国内地、中国香港、日本、韩国，共 14 个经济体；中国香港单独列示",
         "source": {"name": "World Bank Indicators API", "url": API_BASE,
                    "retrieved_at": retrieved_at},
         "refresh": {"attempted_at": retrieved_at, "status": refresh_status,

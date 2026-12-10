@@ -99,6 +99,17 @@ class MacroCollectorTest(unittest.TestCase):
         self.assertEqual(metrics["government_debt"]["status"], "no-data")
         self.assertEqual(snapshot["refresh"]["status"], "partial")
 
+    def test_snapshot_persists_annual_frequency_and_chinese_definition(self):
+        statuses = {key: {"status": "ok"} for key in macro_collect.INDICATORS}
+        snapshot = macro_collect.build_snapshot(
+            {"gdp_growth": {"ID": [{"year": 2024, "value": 5.1}]}}, statuses,
+            retrieved_at="2026-12-10T00:00:00Z")
+        self.assertEqual(snapshot["indicators"]["gdp_growth"]["frequency"], "年度")
+        row = snapshot["countries"]["ID"]["indicators"]["gdp_growth"]
+        self.assertIn("上一年", row["definition_zh"])
+        self.assertEqual(row["frequency"], "年度")
+        self.assertIn("14 个经济体", snapshot["scope"])
+
     def test_year_range_rejects_invalid_order(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(ValueError):
@@ -187,6 +198,43 @@ class MacroRenderingTest(unittest.TestCase):
             self.assertIn("5.2", out)
             self.assertIn("年度序列不是实时数据", out)
             self.assertIn('role="region"', out)
+            self.assertIn("沿用旧值 1 个经济体", out)
+            self.assertIn("本地最近成功抓取", out)
+
+    def test_indicator_cards_show_definition_scope_frequency_period_and_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "indicators.json")
+            snapshot = {
+                "countries": {"ID": {"name": "印度尼西亚", "indicators": {
+                    "gdp_growth": {"status": "current", "retrieved_at": "2026-12-10T12:02:03Z",
+                                   "observations": [{"year": 2025, "value": 5.1}]}}}},
+                "indicators": {},
+                "refresh": {"status": "ok", "attempted_at": "2026-12-10T12:02:03Z"},
+            }
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(snapshot, f, ensure_ascii=False)
+            out = render._macro_indicator_panel(path)
+        self.assertIn("年度实际国内生产总值相对上一年的百分比变化", out)
+        self.assertIn("ASEAN+3 · 14 个经济体", out)
+        self.assertIn("有效观测</dt><dd>1/14</dd>", out)
+        self.assertIn("各国最新观测年份</dt><dd>2025</dd>", out)
+        self.assertIn("频率</dt><dd>年度</dd>", out)
+        self.assertIn("数据源</dt><dd>World Bank Indicators API</dd>", out)
+        self.assertIn("2026-12-10 12:02:03 UTC", out)
+        self.assertIn("本地抓取/尝试记录，不等同于 World Bank", out)
+        self.assertIn("https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG", out)
+        self.assertIn("https://api.worldbank.org/v2/indicator/NY.GDP.MKTP.KD.ZG?format=json", out)
+
+    def test_missing_indicator_snapshot_still_shows_metadata_and_missing_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "indicators.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"countries": {}, "indicators": {}, "refresh": {}}, f)
+            out = render._macro_indicator_panel(path)
+        self.assertIn("快照缺失", out)
+        self.assertIn("0/14", out)
+        self.assertIn("快照尚未生成", out)
+        self.assertIn("world bank", out.lower())
 
     def test_indicator_panel_distinguishes_no_data_from_fetch_failure(self):
         with tempfile.TemporaryDirectory() as directory:
