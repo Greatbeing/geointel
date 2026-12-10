@@ -104,7 +104,7 @@ class TestMaterialsSection(unittest.TestCase):
         self.assertIn('href="https://example.org/rare"', out)
         self.assertIn("[1]", out)
         self.assertIn("[2]", out)
-        self.assertIn("csis", out)
+        self.assertIn("CSIS 战略研究中心", out)
         self.assertIn("2026-11-22", out)
 
     def test_no_materials_no_section(self):

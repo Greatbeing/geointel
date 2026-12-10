@@ -998,7 +998,7 @@ def materials_section(extra):
         n = m.get("n")
         link = (m.get("link") or "").strip()
         title = str(m.get("title") or "").strip()
-        src = str(m.get("source") or "").strip()
+        src = str(_source_name(str(m.get("source") or "").strip())).strip()
         day = str(m.get("published") or "").strip()
         bits = [b for b in (src, day) if b]
         note = "，".join(bits)
@@ -1249,12 +1249,13 @@ _SOURCE_NAMES = None
 
 
 def _source_name(sid):
-    """信源 id → 展示名。页面上不该出现 amro-main 这种内部标识。"""
+    """信源 id → 展示名。一律取中文名（name_zh），缺失才退回英文名，
+    最后才退回 id——页面上不该出现 amro-main 这种内部标识。"""
     global _SOURCE_NAMES
     if _SOURCE_NAMES is None:
         try:
             with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as _f:
-                _SOURCE_NAMES = {s["id"]: s.get("name") or s["id"]
+                _SOURCE_NAMES = {s["id"]: s.get("name_zh") or s.get("name") or s["id"]
                                  for s in json.load(_f)["sources"]}
         except Exception:
             _SOURCE_NAMES = {}

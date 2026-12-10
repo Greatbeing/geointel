@@ -12,6 +12,7 @@
   out/decisions/<日期>-<slug>.json  机读版（scenarios/triggers/confidence）
 """
 import argparse
+import digest
 import glob
 import hashlib
 import json
@@ -142,7 +143,7 @@ def material(items):
         summary = (it.get("summary") or "")[:200].replace("\n", " ")
         link = (it.get("link") or "").strip()
         tail = " " + link if link else ""
-        lines.append(f"[{i}] ({it['source']} · {it['published'][:10]}) {it['title']} — {summary}{tail}")
+        lines.append(f"[{i}] ({digest._source_display(it['source'])} · {it['published'][:10]}) {it['title']} — {summary}{tail}")
     return "\n".join(lines)
 
 

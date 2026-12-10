@@ -163,6 +163,23 @@ def _source_display(sid):
     return _SRC_NAMES.get(sid or "", sid or "")
 
 
+
+
+_SRC_ZH = None
+
+
+def source_display_zh(sid):
+    """同 _source_display，但优先中文名（name_zh）——页面引用层用。"""
+    global _SRC_ZH
+    if _SRC_ZH is None:
+        try:
+            with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as f:
+                _SRC_ZH = {s["id"]: s.get("name_zh") or s.get("name") or s["id"]
+                           for s in json.load(f)["sources"]}
+        except Exception:  # noqa: BLE001
+            _SRC_ZH = {}
+    return _SRC_ZH.get(sid or "", sid or "")
+
 def material(items):
     lines = []
     for i, it in enumerate(items, 1):
