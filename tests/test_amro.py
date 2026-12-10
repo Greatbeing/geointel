@@ -350,7 +350,17 @@ class AlertTruthGateTest(unittest.TestCase):
         self.assertNotIn("升破 7.00", out)
         self.assertEqual(out.count("PBoC nudges fix higher"), 1)
 
-    def test_only_one_strip_publisher_definition(self):
+    def test_dedupe_same_title_different_links(self):
+        # 同题转载、Google News 跳转链接不同：归一化标题相同就只留第一条
+        text = ("\n## [t6] 央行中间价信号（关键词组合命中）\n"
+                "- 2026-11-30 PBoC nudges USD/CNY fix higher - VT Markets（gn-fx-rates）https://news.google.com/rss/articles/AAA\n"
+                "- 2026-11-30 PBoC nudges USD/CNY fix higher - VT Markets（gn-fx-rates）https://news.google.com/rss/articles/BBB\n"
+                "- 2026-11-30 PBOC Slightly Nudges Daily Yuan Fix - TradingPedia（gn-fx-rates）https://news.google.com/rss/articles/CCC\n")
+        out = render._dedupe_alert_links(render.clean_alert(text, set()))
+        self.assertEqual(out.count("PBoC nudges USD/CNY fix higher"), 1)
+        self.assertIn("Slightly Nudges", out)  # 不同标题不合并
+
+    def test_strip_publisher_only_one_definition(self):
         import inspect
         src = inspect.getsource(render)
         self.assertEqual(src.count("def _strip_publisher"), 1)

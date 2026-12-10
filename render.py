@@ -867,15 +867,22 @@ def _drop_false_value_chunks(text):
 
 
 def _dedupe_alert_links(text):
-    """同一告警块内的重复条目（同标题+同链接）只留一条。
+    """同一告警块内的重复条目只留一条。
 
     历史告警里同题转载被记了多次（如同一条 PBoC 中间价新闻出现两遍），
-    页面上看着像独立证据；按（标题，链接）归一后在块内去重。
+    页面上看着像独立证据。判重用归一化后的标题（小写、去空白、去尾部
+    「 - 出版方」）：同一标题即使 Google News 跳转链接不同，也只留第一条，
+    免得读者把转载当成多份独立证据。
     """
     if not text:
         return text
     head, *chunks = re.split(r"(?m)^## ", text)
     out_chunks = []
+
+    def _norm_title(t):
+        t = _strip_publisher(t or "")
+        return re.sub(r"\s+", " ", t).strip().lower().rstrip(" .-")
+
     # 清洗之后是 markdown 链接行：- [标题](链接)（来源，日期）
     md_link_re = re.compile(r"\[\s*(.+?)\s*\]\((https?://[^)\s]+)\)")
     for ch in chunks:
@@ -885,13 +892,12 @@ def _dedupe_alert_links(text):
             key = None
             m = LINK_LINE.match(s)
             if m:
-                key = (re.sub(r"\s+", " ", m.group(2)).strip().lower(), m.group(4).strip())
+                key = _norm_title(m.group(2))
             else:
                 m2 = md_link_re.search(s)
                 if m2:
-                    key = (re.sub(r"\s+", " ", m2.group(1)).strip().lower(),
-                           m2.group(2).strip())
-            if key is not None:
+                    key = _norm_title(m2.group(1))
+            if key:
                 if key in seen_local:
                     continue
                 seen_local.add(key)
@@ -1256,9 +1262,9 @@ def build_methodology():
         "<h2>6. 材料口径（10+3 宏观研究）</h2>"
         "<p>「宏观研究」板块覆盖 13 个经济体：东盟十国加中国、日本、韩国。机构发布收 AMRO 与东盟秘书处的"
         "研究类材料；区域信号只收同时命中成员/区域机制词与宏观变量词的条目，按经济体轮转取数、"
-        "单一国家最多两条，官方源只按标题判定以免机构模板话术污染。市场面还有 10+3 区域汇率面板"
-        "（印尼盾、泰铢、林吉特、比索、新加坡元、韩元对美元，含 1 周/1 月/3 月变动），数据走免 key 的"
-        "公开接口，过期的标注「旧」，不拿旧数冒充新数。</p>"
+        "单一国家最多两条，官方源只按标题判定以免机构模板话术污染。区域汇率（印尼盾、泰铢、林吉特、"
+        "比索、新加坡元、韩元对美元，含 1 周/1 月/3 月变动）在每日简报的「10+3 区域汇率」面板呈现，"
+        "数据走免 key 的公开接口，过期的标注「旧」，不拿旧数冒充新数。</p>"
 
         "<h2>7. 知识库</h2>"
         "<p>术语与主题框架来自外部参考，自动维护的机构/指标词条只收能用原文逐字核验的事实："
