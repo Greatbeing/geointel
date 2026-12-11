@@ -48,7 +48,7 @@ items_used: 40
       "threshold": 128,
       "type": "value",
       "action": "触发紧急汇率风险委员会，授权动用储备干预或加速本币化结算比例",
-      "series": "DXY",
+      "series": "DTWEXBGS",
       "op": ">=",
       "window": 3
     },
@@ -186,7 +186,7 @@ items_used: 40
 | 编号 | 类型 | 可观测指标/关键词组 | 阈值 | 触发后动作 |
 |---|---|---|---|---|
 | t1 | count | Fed/FOMC + rate hike/hikes/raises rates + 25bp/quarter point | 3 组均命中 | 启动外币债务对冲加速计划，将美元敞口对冲比例从 60% 提至 85% |
-| t2 | value | DXY（美元广义指数） | ≥128，连续 3 个交易日 | 触发紧急汇率风险委员会，授权动用储备干预或加速本币化结算比例 |
+| t2 | value | DTWEXBGS（美元广义指数） | ≥128，连续 3 个交易日 | 触发紧急汇率风险委员会，授权动用储备干预或加速本币化结算比例 |
 | t3 | value | USDCNY（美元/人民币） | ≥7.0，连续 2 个交易日 | 启动离岸人民币流动性预案，向香港窗口提供 2000 亿离岸流动性，暂停企业海外放款审批 |
 | t4 | count | sovereign/government/country + default/restructuring/missed payment + IMF/Paris Club/bondholder committee | 2 组均命中 | 冻结新增非必要外币债务发行，重审存量敞口国家上限 |
 | t5 | count | BOJ/Bank of Japan/Kazuo Ueda + rate hike/raises rate/tightens policy + 25bp/0.25%/quarter point | 3 组均命中 | 评估日元套息交易平仓对亚洲信贷利差冲击，准备回购日元债券头寸 |

@@ -112,7 +112,7 @@
   {
    "id": "t3",
    "description": "美元指数连续3个交易日≥125，融资成本显著抬升",
-   "series": "DXY",
+   "series": "DTWEXBGS",
    "op": ">=",
    "threshold": 125,
    "window": 3,

@@ -64,7 +64,7 @@
    "threshold": 128,
    "type": "value",
    "action": "触发紧急汇率风险委员会，授权动用储备干预或加速本币化结算比例",
-   "series": "DXY",
+   "series": "DTWEXBGS",
    "op": ">=",
    "window": 3
   },

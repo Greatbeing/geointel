@@ -65,7 +65,7 @@
    "threshold": 128,
    "type": "value",
    "action": "暂停新增美元计价融资，转向在岸人民币/离岸点心债融资窗口",
-   "series": "DXY",
+   "series": "DTWEXBGS",
    "op": ">=",
    "window": 3
   },

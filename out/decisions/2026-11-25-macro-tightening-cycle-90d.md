@@ -50,9 +50,12 @@ items_used: 40
         ["intervention", "fix", "counter-cyclical factor", "reserve requirement", "capital control", "macroprudential"]
       ],
       "exclude_keywords": ["strengthen", "rally", "appreciation", "bullish"],
-      "threshold": 3,
-      "type": "count",
-      "action": "启动应急预案：执行预设远期锁汇、压降境外债到期敞口、申请跨境融资宏观审慎额度"
+      "threshold": 7.0,
+      "type": "value",
+      "action": "启动应急预案：执行预设远期锁汇、压降境外债到期敞口、申请跨境融资宏观审慎额度",
+      "series": "USDCNY",
+      "op": ">=",
+      "window": 3
     },
     {
       "id": "t3",

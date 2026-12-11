@@ -124,7 +124,7 @@
    "threshold": 126,
    "type": "value",
    "action": "评估美元债务偿付压力，准备再融资预案",
-   "series": "DXY",
+   "series": "DTWEXBGS",
    "op": ">=",
    "window": 3
   },

@@ -48,7 +48,7 @@ items_used: 40
       "threshold": 128,
       "type": "value",
       "action": "暂停新增美元计价融资，转向在岸人民币/离岸点心债融资窗口",
-      "series": "DXY",
+      "series": "DTWEXBGS",
       "op": ">=",
       "window": 3
     },
@@ -197,7 +197,7 @@ items_used: 40
 | ID | 类型 | 条件描述 | 可观测指标/关键词组 | 阈值 | 触发动作 |
 |---|---|---|---|---|---|
 | t1 | count | 美联储加息预期重燃 | ["Fed","FOMC"] + ["hike","raise"] + ["terminal","peak"] | 3 条/周 | 启动美元债务对冲加速计划，远期覆盖率 60%→90% |
-| t2 | value | 美元指数突破临界点 | DXY (FRED) | ≥128（连续 3 日） | 暂停新增美元融资，转向在岸/点心债窗口 |
+| t2 | value | 美元指数突破临界点 | DTWEXBGS (FRED) | ≥128（连续 3 日） | 暂停新增美元融资，转向在岸/点心债窗口 |
 | t3 | count | 日本实质干预/政策转向 | ["Japan","BOJ"] + ["intervention","buy yen"] + ["policy","rate hike"] | 2 条/周 | 平仓日元套息头寸，评估日元债再融资风险 |
 | t4 | value | 离岸人民币跌破关口 | USDCNY (ECB) | ≥7.10（连续 2 日） | 锁定远期结汇 80%，暂停美元债新发 |
 | t5 | count | 信用利差异常扩大 | ["high yield","junk"] + ["spread","widen"] + ["default","restructuring"] | 3 条/周 | 激活应急流动性预案，动用备用额度，削减非核心外币敞口 |
