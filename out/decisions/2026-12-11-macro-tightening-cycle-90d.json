@@ -48,7 +48,7 @@
     "维持",
     "降息"
    ],
-   "threshold": 3,
+   "threshold": 4.0,
    "type": "value",
    "action": "将存量美元债对冲比例从 60% 提升至 85%，新增项目定价锚定 SOFR+ 利差上限",
    "series": "DFF",
@@ -88,7 +88,7 @@
     "平稳",
     "基本稳定"
    ],
-   "threshold": 3,
+   "threshold": 7.0,
    "type": "value",
    "action": "启动人民币计价融资窗口，暂停新增美元承诺费支付，改用离岸人民币结算",
    "series": "USDCNY",
@@ -175,7 +175,7 @@
     "口头",
     "警告"
    ],
-   "threshold": 2,
+   "threshold": 165,
    "type": "value",
    "action": "将日元敞口对冲比例提至 90%，新增日元计价项目暂停定价",
    "series": "USDJPY",

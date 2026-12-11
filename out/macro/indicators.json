@@ -6,7 +6,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -42,7 +44,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/BN/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -50,7 +52,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -86,7 +90,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/BN/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -94,7 +98,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [],
           "retrieved_at": null,
@@ -105,7 +111,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -141,7 +149,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/BN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -149,7 +157,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -185,7 +195,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/BN/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -193,7 +203,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -229,7 +241,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/BN/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -243,7 +255,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -279,7 +293,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/CN/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -287,7 +301,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -323,7 +339,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/CN/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -331,7 +347,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [],
           "retrieved_at": null,
@@ -342,7 +360,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -378,7 +398,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/CN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -386,7 +406,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -422,7 +444,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/CN/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -430,7 +452,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -466,7 +490,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/CN/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -480,7 +504,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -516,7 +542,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -524,7 +550,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -560,7 +588,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -568,7 +596,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [],
           "retrieved_at": null,
@@ -579,7 +609,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -615,7 +647,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -623,7 +655,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -651,7 +685,7 @@
               "year": 2023
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -659,7 +693,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -695,7 +731,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -709,7 +745,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -745,7 +783,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/ID/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -753,7 +791,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -789,7 +829,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/ID/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -797,7 +837,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [],
           "retrieved_at": null,
@@ -808,7 +850,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -844,7 +888,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/ID/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -852,7 +896,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -888,7 +934,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/ID/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -896,7 +942,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -932,7 +980,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/ID/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -946,7 +994,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -982,7 +1032,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/JP/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -990,7 +1040,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -1026,7 +1078,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/JP/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1034,7 +1086,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [],
           "retrieved_at": null,
@@ -1045,7 +1099,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -1081,7 +1137,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/JP/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1089,7 +1145,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -1125,7 +1183,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/JP/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -1133,7 +1191,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -1169,7 +1229,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/JP/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1183,7 +1243,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -1219,7 +1281,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1227,7 +1289,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -1263,7 +1327,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1271,7 +1335,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [
             {
@@ -1287,7 +1353,7 @@
               "year": 2023
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1295,7 +1361,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -1331,7 +1399,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1339,7 +1407,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -1375,7 +1445,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -1383,7 +1453,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -1419,7 +1491,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1433,7 +1505,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -1469,7 +1543,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1477,7 +1551,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -1513,7 +1589,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1521,7 +1597,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [
             {
@@ -1553,7 +1631,7 @@
               "year": 2024
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1561,7 +1639,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -1597,7 +1677,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1605,7 +1685,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -1641,7 +1723,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -1649,7 +1731,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -1685,7 +1769,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1699,7 +1783,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -1735,7 +1821,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1743,7 +1829,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -1779,7 +1867,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1787,7 +1875,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [],
           "retrieved_at": null,
@@ -1798,7 +1888,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -1834,7 +1926,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1842,7 +1934,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -1878,7 +1972,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -1886,7 +1980,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -1922,7 +2018,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1936,7 +2032,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -1948,7 +2046,7 @@
               "year": 2019
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MM/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1956,7 +2054,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -1992,7 +2092,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MM/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2000,7 +2100,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [],
           "retrieved_at": null,
@@ -2011,7 +2113,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -2023,7 +2127,7 @@
               "year": 2019
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MM/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2031,7 +2135,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -2043,7 +2149,7 @@
               "year": 2019
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MM/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -2051,7 +2157,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -2087,7 +2195,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MM/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2101,7 +2209,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -2137,7 +2247,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2145,7 +2255,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -2181,7 +2293,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2189,7 +2301,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [
             {
@@ -2221,7 +2335,7 @@
               "year": 2024
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2229,7 +2343,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -2265,7 +2381,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2273,7 +2389,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -2309,7 +2427,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -2317,7 +2435,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -2353,7 +2473,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2367,7 +2487,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -2403,7 +2525,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2411,7 +2533,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -2447,7 +2571,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2455,7 +2579,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [],
           "retrieved_at": null,
@@ -2466,7 +2592,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -2502,7 +2630,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2510,7 +2638,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -2546,7 +2676,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -2554,7 +2684,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -2590,7 +2722,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2604,7 +2736,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -2640,7 +2774,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2648,7 +2782,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -2684,7 +2820,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2692,7 +2828,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [
             {
@@ -2724,7 +2862,7 @@
               "year": 2024
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2732,7 +2870,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -2768,7 +2908,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2776,7 +2916,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -2812,7 +2954,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -2820,7 +2962,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -2856,7 +3000,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2870,7 +3014,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -2906,7 +3052,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2914,7 +3060,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -2950,7 +3098,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2958,7 +3106,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [
             {
@@ -2990,7 +3140,7 @@
               "year": 2024
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2998,7 +3148,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -3034,7 +3186,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3042,7 +3194,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -3078,7 +3232,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -3086,7 +3240,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -3122,7 +3278,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3136,7 +3292,9 @@
         "current_account": {
           "code": "BN.CAB.XOKA.GD.ZS",
           "definition": "Current account balance (% of GDP)",
+          "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "经常账户余额",
           "observations": [
             {
@@ -3172,7 +3330,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/VN/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -3180,7 +3338,9 @@
         "gdp_growth": {
           "code": "NY.GDP.MKTP.KD.ZG",
           "definition": "GDP growth (annual %)",
+          "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
           "digits": 1,
+          "frequency": "年度",
           "label": "实际 GDP 增速",
           "observations": [
             {
@@ -3216,7 +3376,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/VN/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3224,7 +3384,9 @@
         "government_debt": {
           "code": "GC.DOD.TOTL.GD.ZS",
           "definition": "Central government debt, total (% of GDP)",
+          "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
           "digits": 1,
+          "frequency": "年度",
           "label": "中央政府债务",
           "observations": [],
           "retrieved_at": null,
@@ -3235,7 +3397,9 @@
         "inflation": {
           "code": "FP.CPI.TOTL.ZG",
           "definition": "Inflation, consumer prices (annual %)",
+          "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
           "digits": 1,
+          "frequency": "年度",
           "label": "CPI 通胀",
           "observations": [
             {
@@ -3271,7 +3435,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/VN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3279,7 +3443,9 @@
         "reserves_months": {
           "code": "FI.RES.TOTL.MO",
           "definition": "Total reserves in months of imports",
+          "definition_zh": "官方外汇储备可覆盖的进口月数。",
           "digits": 1,
+          "frequency": "年度",
           "label": "外汇储备覆盖进口",
           "observations": [
             {
@@ -3315,7 +3481,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/VN/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -3323,7 +3489,9 @@
         "unemployment": {
           "code": "SL.UEM.TOTL.ZS",
           "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+          "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
           "digits": 1,
+          "frequency": "年度",
           "label": "失业率（ILO 模型估计）",
           "observations": [
             {
@@ -3359,7 +3527,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-10T12:02:03Z",
+          "retrieved_at": "2026-12-11T15:08:42Z",
           "source_url": "https://api.worldbank.org/v2/country/VN/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3372,48 +3540,60 @@
     "current_account": {
       "code": "BN.CAB.XOKA.GD.ZS",
       "definition": "Current account balance (% of GDP)",
+      "definition_zh": "经常账户余额占国内生产总值（GDP）的比重。",
       "digits": 1,
+      "frequency": "年度",
       "label": "经常账户余额",
       "unit": "% GDP"
     },
     "gdp_growth": {
       "code": "NY.GDP.MKTP.KD.ZG",
       "definition": "GDP growth (annual %)",
+      "definition_zh": "年度实际国内生产总值相对上一年的百分比变化。",
       "digits": 1,
+      "frequency": "年度",
       "label": "实际 GDP 增速",
       "unit": "%"
     },
     "government_debt": {
       "code": "GC.DOD.TOTL.GD.ZS",
       "definition": "Central government debt, total (% of GDP)",
+      "definition_zh": "中央政府债务总额占国内生产总值（GDP）的比重。",
       "digits": 1,
+      "frequency": "年度",
       "label": "中央政府债务",
       "unit": "% GDP"
     },
     "inflation": {
       "code": "FP.CPI.TOTL.ZG",
       "definition": "Inflation, consumer prices (annual %)",
+      "definition_zh": "消费者价格指数的年度百分比变化；不是月度环比或周内通胀。",
       "digits": 1,
+      "frequency": "年度",
       "label": "CPI 通胀",
       "unit": "%"
     },
     "reserves_months": {
       "code": "FI.RES.TOTL.MO",
       "definition": "Total reserves in months of imports",
+      "definition_zh": "官方外汇储备可覆盖的进口月数。",
       "digits": 1,
+      "frequency": "年度",
       "label": "外汇储备覆盖进口",
       "unit": "个月进口"
     },
     "unemployment": {
       "code": "SL.UEM.TOTL.ZS",
       "definition": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+      "definition_zh": "ILO 模型估算的失业人口占劳动力比重；属于模型估算，并非当期调查值。",
       "digits": 1,
+      "frequency": "年度",
       "label": "失业率（ILO 模型估计）",
       "unit": "%"
     }
   },
   "refresh": {
-    "attempted_at": "2026-12-10T12:02:03Z",
+    "attempted_at": "2026-12-11T15:08:42Z",
     "failed_indicators": [],
     "indicator_status": {
       "current_account": {
@@ -3453,10 +3633,10 @@
     "status": "ok"
   },
   "schema_version": 1,
-  "scope": "10+3：东盟十国加中国、日本、韩国（13 个成员），另单列中国香港经济体",
+  "scope": "ASEAN+3：东盟十国、中国内地、中国香港、日本、韩国，共 14 个经济体；中国香港单独列示",
   "source": {
     "name": "World Bank Indicators API",
-    "retrieved_at": "2026-12-10T12:02:03Z",
+    "retrieved_at": "2026-12-11T15:08:42Z",
     "url": "https://api.worldbank.org/v2"
   }
 }
