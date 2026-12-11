@@ -1369,6 +1369,56 @@ def _load_items(days=45, limit=1500):
         return []
 
 
+_SOURCE_ALIASES = None
+
+
+def _source_aliases():
+    """英文展示名 -> 中文展示名（含去掉尾部机构后缀的宽松匹配）。
+
+    简报正文里的来源是生成时写下的英文名（Financial Times、Nikkei Asia），
+    页面上要统一为中文名；映射只做等值匹配，绝不猜测。
+    """
+    global _SOURCE_ALIASES
+    if _SOURCE_ALIASES is None:
+        try:
+            with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as _f:
+                data = json.load(_f)
+        except Exception:
+            data = {}
+        rows = data.get("sources") or []
+        m = {}
+        for r in rows:
+            en, zh = (r.get("name") or "").strip(), (r.get("name_zh") or "").strip()
+            if en and zh:
+                m[en.lower()] = zh
+        # 简报正文常写短名（Financial Times / Google News Trade），补别名表
+        for en, zh in (data.get("cite_aliases") or {}).items():
+            m.setdefault(str(en).lower(), str(zh))
+        _SOURCE_ALIASES = m
+    return _SOURCE_ALIASES
+
+
+CITE_SRC_RE = re.compile(r"（([^（）]{2,40})，(\s*)(\d{4}-\d{2}-\d{2}[^）]*)）")
+
+
+def _localize_citations(html_text):
+    """把「（Financial Times，2026-12-10 21:08Z）」里的英文来源换成中文名。
+
+    只替换英文名部分，日期原样；查不到映射就保留原文。
+    """
+    alias = _source_aliases()
+
+    def repl(m):
+        name, sep, tail = m.group(1).strip(), m.group(2), m.group(3)
+        zh = alias.get(name.lower())
+        if not zh:
+            return m.group(0)
+        # 英文名换成中文名，原分隔符（半角逗号/空格）与日期原样保留
+        return "（%s%s%s）" % (zh, sep or "，", tail)
+
+    return CITE_SRC_RE.sub(repl, html_text or "")
+
+
 _SOURCE_NAMES = None
 
 
@@ -2080,7 +2130,8 @@ def build():
         day = os.path.splitext(os.path.basename(path))[0]
         _meta, body = frontmatter(path)
         write(os.path.join("digest", day + ".html"),
-              page(cn_date(day), "每日简报", _kbl(md2html(strip_ops(strip_lede(body)))), "digest"))
+              page(cn_date(day), "每日简报",
+                   _localize_citations(_kbl(md2html(strip_ops(strip_lede(body))))), "digest"))
         digest_entries.append((day, _meta))
 
     decision_entries = []
@@ -2266,7 +2317,7 @@ def build():
     if digests:
         day = digest_entries[0][0]
         _meta, body = frontmatter(digests[0])
-        body_html = _kbl(md2html(strip_ops(strip_lede(body))))
+        body_html = _localize_citations(_kbl(md2html(strip_ops(strip_lede(body)))))
         # 显著入口：战绩卡（在最新简报正文之前）
         reviewed_n = sum(1 for r in score_rows if r.get("outcome"))
         pending_n = len(score_rows) - reviewed_n

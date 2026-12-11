@@ -650,5 +650,38 @@
       "weight": 1.1,
       "name_zh": "国家统计局·最新发布"
     }
-  ]
+  ],
+  "cite_aliases": {
+    "google news trade": "谷歌新闻·贸易",
+    "google news energy markets": "谷歌新闻·能源市场",
+    "google news geopolitics": "谷歌新闻·地缘政治",
+    "google news semiconductors": "谷歌新闻·半导体",
+    "google news china economy": "谷歌新闻·中国经济",
+    "google news middle east": "谷歌新闻·中东",
+    "google news ai regulation": "谷歌新闻·AI 监管",
+    "google news latin america": "谷歌新闻·拉美",
+    "google news climate": "谷歌新闻·气候",
+    "google news global rates & fx": "谷歌新闻·全球利率与汇率",
+    "google news imf & sovereign debt": "谷歌新闻·IMF 与主权债务",
+    "google news aiib & ndb": "谷歌新闻·亚投行与新开发银行",
+    "google news mdb policy & climate finance": "谷歌新闻·多边开发银行政策与气候融资",
+    "federal reserve": "美联储",
+    "financial times": "金融时报",
+    "nikkei asia": "日经亚洲",
+    "us state department": "美国国务院",
+    "south china morning post": "南华早报",
+    "the straits times world": "海峡时报·国际",
+    "the guardian world": "卫报·国际",
+    "bank of japan": "日本央行",
+    "european central bank": "欧洲央行",
+    "bank for international settlements": "国际清算银行",
+    "world trade organization": "世界贸易组织",
+    "asian development bank news": "亚行新闻",
+    "asian development bank publications": "亚行出版物",
+    "asean secretariat": "东盟秘书处",
+    "financial stability board": "金融稳定理事会",
+    "mit technology review": "MIT 科技评论",
+    "ars technica": "Ars Technica",
+    "hacker news": "Hacker News"
+  }
 }

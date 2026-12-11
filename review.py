@@ -225,8 +225,10 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
         earliest = min(
             (r.get("review_date") for r in rows if r.get("review_date")),
             default=None)
-        summary.append(
-            "暂无已复盘 memo" + (f"，首个复核日 {earliest}" if earliest else ""))
+        # 无已复盘样本时不在这里重复「暂无」：下方「已复盘」与「概率分档」两节
+        # 会合并说明一次，避免同一句话说三遍。
+        if earliest:
+            summary.append(f"首个复核日 {earliest}")
     parts.append("<p>" + " · ".join(summary) + "</p>")
 
     # 已复盘明细
@@ -234,7 +236,8 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
     reviewed.sort(key=lambda r: (r.get("review_date") or "", r.get("memo") or ""))
     parts.append("<h2>已复盘</h2>")
     if not reviewed:
-        parts.append("<p>暂无。复核日到了之后，用 review.py --memo … --occurred \"情景名\" 登记。</p>")
+        parts.append("<p>还没有到期的 memo。复核日到了由人登记实际走向，"
+                     "登记后这一节会逐条列出预测与实际。</p>")
     else:
         rows_html = []
         for r in reviewed:
@@ -288,7 +291,8 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
     parts.append("<h2>概率分档校准</h2>")
     buckets = calibration_buckets(rows)
     if not any(b["n"] for b in buckets):
-        parts.append("<p>暂无已复盘样本。每个情景按当时给的概率分档，复盘后比较“说 X% 的事实际发生了几成”。</p>")
+        parts.append("<p>同上，需要已复盘的 memo 才能校准。"
+                     "有了样本后，这里按当时给的概率分档，比较“说 X% 的事实际发生了几成”。</p>")
     else:
         body = "".join(
             "<tr><td>%s–%s%%</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (

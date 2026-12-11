@@ -135,10 +135,35 @@ def _fact_sections(body):
     return "".join(m.group(0) for m in FACT_SECTION_RE.finditer(body or ""))
 
 
-def grounding_state(decisions_dir=DECISIONS, sample=8):
-    """最近 sample 份备忘录：事实行带引用比例 + 无出处金额/百分比数量。
+def _prose_lines(section):
+    """从事实段里取「正文句子」：排除表格行、代码块、纯列表符号行。
 
-    只用结构判据（正则有 [n]），不判断引用是否真的支撑结论——那是人工复核项。
+    硬数据快照表本身就是证据（表内有来源列），把它当无出处正文会系统性低估接地率。
+    """
+    out = []
+    for ln in (section or "").split("\n"):
+        t = ln.strip()
+        if not t:
+            continue
+        if t.startswith("|") or t.startswith("```"):   # 表格 / 代码块
+            continue
+        if re.match(r"^[-*]\s*$", t):                   # 空列表符号
+            continue
+        if t.startswith("#"):                           # 标题行不含判断，不该计入分母
+            continue
+        if re.match(r"^[-=*_]{3,}$", t):                # 分隔线
+            continue
+        out.append(t)
+    return out
+
+
+def grounding_state(decisions_dir=DECISIONS, sample=8):
+    """最近 sample 份备忘录：正文事实句带引用比例 + 真实无出处数字。
+
+    口径与生成管线一致（score.check_grounding）：
+    - 表格行与硬数据表数值算「有出处」；
+    - 日期、材料引用编号、年份不计为待核数字；
+    - 只判断结构（有无 [n] / 是否出现在硬数据允许值内），是否真的支撑结论属人工复核。
     """
     if not os.path.isdir(decisions_dir):
         return {"memos": 0, "cited_ratio": None, "unsourced": None, "worst": []}
@@ -158,23 +183,22 @@ def grounding_state(decisions_dir=DECISIONS, sample=8):
         with open(os.path.join(decisions_dir, n), encoding="utf-8") as f:
             body = f.read()
         sec = _fact_sections(body)
-        lines = [ln for ln in sec.split("\n") if ln.strip().startswith(("1.", "2.", "3.", "4.",
-                                                                          "5.", "6.", "7.", "8.",
-                                                                          "9.")) or
-                 re.match(r"^\s*[-*]\s", ln)]
+        lines = _prose_lines(sec)
         for ln in lines:
             total += 1
             if CITE_RE.search(ln):
                 cited += 1
-        for amt in AMOUNT_RE.findall(sec):
-            if not CITE_RE.search(ln or ""):
-                pass
-        # 粗略：金额/百分比不出现在任何带引用的行里，记为疑似无出处
-        uncited_amounts = len([a for a in AMOUNT_RE.findall(sec)]) - len(
-            [a for ln in lines if CITE_RE.search(ln) for a in AMOUNT_RE.findall(ln)])
-        unsourced += max(0, uncited_amounts)
-        if uncited_amounts > 0:
-            worst.append((n, uncited_amounts))
+        # 无出处金额：只统计既无 [n] 又不在硬数据表内的正文句
+        sec_wo_tables = "\n".join(ln for ln in (sec or "").split("\n")
+                                   if not ln.strip().startswith("|"))
+        bad = 0
+        for ln in _prose_lines(sec_wo_tables):
+            if CITE_RE.search(ln):
+                continue
+            bad += len(AMOUNT_RE.findall(ln))
+        unsourced += bad
+        if bad:
+            worst.append((n, bad))
     worst.sort(key=lambda x: -x[1])
     return {"memos": len(picked),
             "cited_ratio": round(100.0 * cited / total, 1) if total else None,

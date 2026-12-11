@@ -186,7 +186,9 @@ class TestBuildPage(unittest.TestCase):
         out = review.build_page(self.scores, self.out, today=date(2026, 11, 22))
         with open(out, encoding="utf-8") as _f:
             text = _f.read()
-        self.assertIn("暂无已复盘 memo", text)
+        # 无已复盘样本时不再三处重复「暂无」，改为一次引导式说明
+        self.assertIn("还没有到期的 memo", text)
+        self.assertLessEqual(text.count("暂无"), 1, "「暂无」重复过多，页面看起来像故障")
         self.assertIn("2027-01-15", text)
         self.assertIn("结构分一览", text)
 
