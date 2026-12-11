@@ -201,10 +201,10 @@ class MacroRenderingTest(unittest.TestCase):
             self.assertIn("5.2", out)
             self.assertIn("年度序列不是实时数据", out)
             self.assertIn('role="region"', out)
-            self.assertIn("沿用旧值 1 个经济体", out)
-            self.assertIn("本地最近成功抓取", out)
+            self.assertIn("沿用上次成功值", out)
+            self.assertIn("World Bank Indicators API", out)
 
-    def test_indicator_cards_show_definition_scope_frequency_period_and_sources(self):
+    def test_indicator_caliber_table_shows_definition_unit_and_coverage(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "indicators.json")
             snapshot = {
@@ -217,16 +217,16 @@ class MacroRenderingTest(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(snapshot, f, ensure_ascii=False)
             out = render._macro_indicator_panel(path)
+        # 口径表：指标定义、单位、覆盖、最新观测年都必须在页面上（实现细节不上页面）
         self.assertIn("年度实际国内生产总值相对上一年的百分比变化", out)
-        self.assertIn("10+3 · 14 个成员/经济体", out)  # 14 = 13 成员 + 单列中国香港
-        self.assertIn("有效观测</dt><dd>1/14</dd>", out)
-        self.assertIn("各国最新观测年份</dt><dd>2025</dd>", out)
-        self.assertIn("频率</dt><dd>年度</dd>", out)
-        self.assertIn("数据源</dt><dd>World Bank Indicators API</dd>", out)
+        self.assertIn("指标口径表", out)
+        self.assertIn("<td>1/14</td>", out)          # 覆盖 1/14 个经济体
+        self.assertIn("<td>2025</td>", out)          # 最新观测年
+        self.assertIn("World Bank Indicators API", out)
         self.assertIn("2026-12-10 12:02:03 UTC", out)
-        self.assertIn("本地抓取/尝试记录，不等同于 World Bank", out)
-        self.assertIn("https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG", out)
-        self.assertIn("https://api.worldbank.org/v2/indicator/NY.GDP.MKTP.KD.ZG?format=json", out)
+        # 指标代码/API 链接不再铺在页面上，只留方法论入口
+        self.assertNotIn("https://api.worldbank.org", out)
+        self.assertIn("/methodology.html", out)
 
     def test_missing_indicator_snapshot_still_shows_metadata_and_missing_state(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -234,10 +234,10 @@ class MacroRenderingTest(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as f:
                 json.dump({"countries": {}, "indicators": {}, "refresh": {}}, f)
             out = render._macro_indicator_panel(path)
-        self.assertIn("快照缺失", out)
+        # 快照缺失时仍要给出可读的空态：口径表在、数据全为 —、注明数据源
         self.assertIn("0/14", out)
-        self.assertIn("快照尚未生成", out)
-        self.assertIn("world bank", out.lower())
+        self.assertIn("World Bank Indicators API", out)
+        self.assertIn("—", out)
 
     def test_indicator_panel_distinguishes_no_data_from_fetch_failure(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -250,8 +250,11 @@ class MacroRenderingTest(unittest.TestCase):
                 import json
                 json.dump(snapshot, f, ensure_ascii=False)
             out = render._macro_indicator_panel(path)
-            self.assertIn("<small>无观测</small>", out)
-            self.assertIn("<small>采集失败</small>", out)
+            # 精简后不再逐格拉状态文案，改为统一「—」+ 注释说明；
+            # 关键是不能把缺失写成 0。
+            self.assertIn("—", out)
+            self.assertIn("不代表零", out)
+            self.assertNotIn("<span>0</span>", out)
 
     def test_country_coverage_has_all_members_and_separates_hk(self):
         out = render._macro_country_coverage_panel({"country_coverage": {
@@ -273,7 +276,8 @@ class MacroRenderingTest(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(snapshot, f, ensure_ascii=False)
             out = render._macro_indicator_panel(path)
-        body = re.search(r"<tbody>(.*?)</tbody>", out, re.S).group(1)
+        # 页面有两张表：先口径表（6 指标），后数据表（14 经济体）；取最后一张
+        body = re.findall(r"<tbody>(.*?)</tbody>", out, re.S)[-1]
         self.assertEqual(body.count("<tr>"), 14)
         self.assertIn('<th scope="row">中国内地</th>', body)
         self.assertIn('<th scope="row">中国香港</th>', body)

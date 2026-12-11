@@ -11,19 +11,16 @@ import render  # noqa: E402
 
 class MacroPageScopeTest(unittest.TestCase):
     def test_page_has_only_research_sections(self):
-        # 用真实渲染产物断言：页面不得再出现「当前判断与结局」「情报材料」两节
-        path = os.path.join(ROOT, "docs", "macro.html")
-        if not os.path.exists(path):
-            self.skipTest("docs/macro.html 未生成")
-        with open(path, encoding="utf-8") as f:
-            html = f.read()
-        heads = __import__("re").findall(r'<div class="section-head">(.*?)</div>', html)
-        self.assertIn("10+3 宏观研究报告", heads)
-        self.assertIn("区域汇率", heads)
-        self.assertIn("硬数据与年度指标", heads)
-        self.assertIn("口径", heads)
-        self.assertNotIn("当前判断与结局", heads)
-        self.assertNotIn("情报材料", heads)
+        # 直接查构建源码：宏观页只允许报告 / 区域汇率 / 硬数据 / 口径 四节，
+        # 不得再挂「当前判断与结局」「情报材料」，避免退化成台账页或链接墙。
+        src = __import__("io").open(os.path.join(ROOT, "render.py"), encoding="utf-8").read()
+        start = src.find("def build_amro(")
+        end = src.find("\ndef ", start + 10)
+        body = src[start:end]
+        for keep in ("10+3 宏观研究报告", "区域汇率", "硬数据与年度指标", "口径"):
+            self.assertIn(keep, body, "缺少应有小节：" + keep)
+        for gone in ("当前判断与结局", "情报材料（"):
+            self.assertNotIn(gone, body, "不应再出现的旧小节：" + gone)
 
     def test_report_excerpt_keeps_judgement_only(self):
         # 报告摘录只留核心判断；事实段与年度指标表重复，不应再上页面

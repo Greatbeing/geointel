@@ -1759,7 +1759,7 @@ def _macro_market_panel():
 
 
 def _macro_indicator_panel(path=None):
-    """10+3 年度指标来源、定义、覆盖与新鲜度卡片。"""
+    """10+3 年度指标：紧凑口径表 + 数据表（不再逐指标铺卡片）。"""
     path = path or os.path.join(OUT, "macro", "indicators.json")
     snapshot = load_json(path) or {}
     countries = snapshot.get("countries") or {}
@@ -1777,7 +1777,8 @@ def _macro_indicator_panel(path=None):
         "current_account": "经常账户余额", "reserves_months": "储备覆盖进口",
         "unemployment": "失业率", "government_debt": "中央政府债务",
     }
-    order = ("BN", "KH", "ID", "LA", "MY", "MM", "PH", "SG", "TH", "VN", "CN", "HK", "JP", "KR")
+    order = ("BN", "KH", "ID", "LA", "MY", "MM", "PH", "SG", "TH", "VN",
+             "CN", "HK", "JP", "KR")
     economy_total = len(order)
 
     def valid_observations(row):
@@ -1803,150 +1804,55 @@ def _macro_indicator_panel(path=None):
             return text[:-1].replace("T", " ") + " UTC"
         return text.replace("T", " ")
 
+    # --- 口径表：指标 / 定义 / 单位 / 覆盖 / 最新年份 ---
+    spec_rows = []
     headers = ['<th scope="col">经济体</th>']
-    cards = []
     for key in keys:
         spec = dict(default_definitions.get(key) or {})
-        saved_spec = definitions.get(key) or {}
-        if isinstance(saved_spec, dict):
-            spec.update(saved_spec)
-        code = spec.get("code") or ""
+        saved = definitions.get(key) or {}
+        if isinstance(saved, dict):
+            spec.update(saved)
         label = spec.get("label") or labels[key]
         unit = spec.get("unit") or ""
-        definition = spec.get("definition_zh") or spec.get("definition") or "指标定义暂缺。"
-        frequency = spec.get("frequency") or "年度"
-        covered_codes, stale_codes, unavailable_codes, no_data_codes = [], [], [], []
-        latest_years, retrieved_times = [], []
-        for country_code in order:
-            country = countries.get(country_code) or {}
-            metrics = country.get("indicators") or {}
-            row = metrics.get(key) or {}
+        definition = (spec.get("definition_zh") or spec.get("definition")
+                      or "指标定义暂缺。")
+        covered, years = [], []
+        for code in order:
+            row = ((countries.get(code) or {}).get("indicators") or {}).get(key) or {}
             valid = valid_observations(row)
             if valid:
-                covered_codes.append(country_code)
-                latest_years.append(max(year for year, _ in valid))
-            if row.get("status") == "stale":
-                stale_codes.append(country_code)
-            if row.get("retrieved_at"):
-                retrieved_times.append(str(row.get("retrieved_at")))
-            if not valid:
-                if row.get("status") in ("unavailable", "failed"):
-                    unavailable_codes.append(country_code)
-                else:
-                    no_data_codes.append(country_code)
+                covered.append(code)
+                years.append(max(y for y, _ in valid))
+        year_text = "—"
+        if years:
+            lo, hi = min(years), max(years)
+            year_text = str(lo) if lo == hi else "%d–%d" % (lo, hi)
+        spec_rows.append(
+            "<tr><th scope=\"row\">%s</th><td>%s</td><td>%s</td>"
+            "<td>%d/%d</td><td>%s</td></tr>"
+            % (html.escape(label), html.escape(definition), html.escape(unit or "—"),
+               len(covered), economy_total, html.escape(year_text)))
+        unit_text = ("<small>%s</small>" % html.escape(unit)) if unit else ""
+        headers.append('<th scope="col">%s%s</th>' % (html.escape(label), unit_text))
 
-        latest_year_text = "无可用观测"
-        if latest_years:
-            lo, hi = min(latest_years), max(latest_years)
-            latest_year_text = str(lo) if lo == hi else "%d–%d" % (lo, hi)
-        latest_success = max(retrieved_times) if retrieved_times else None
-        refresh_time = (snapshot.get("refresh") or {}).get("attempted_at")
-        if not refresh_time:
-            refresh_time = (snapshot.get("source") or {}).get("retrieved_at")
-        if latest_success:
-            freshness_label, freshness_time = "本地最近成功抓取", display_time(latest_success)
-        elif refresh_time:
-            freshness_label, freshness_time = "本地最近尝试", display_time(refresh_time)
-        else:
-            freshness_label, freshness_time = "本地抓取记录", "暂无记录"
+    caliber_table = (
+        '<div class="macro-table-wrap" role="region" aria-label="指标口径表" tabindex="0">'
+        '<table><thead><tr><th scope="col">指标</th><th scope="col">定义</th>'
+        '<th scope="col">单位</th><th scope="col">覆盖</th>'
+        '<th scope="col">最新观测年</th></tr></thead><tbody>%s</tbody></table></div>'
+        % "".join(spec_rows))
 
-        if not countries:
-            badge, warning = "快照缺失", True
-        elif not covered_codes:
-            badge, warning = "无可用观测", True
-        elif stale_codes or unavailable_codes or no_data_codes:
-            badge, warning = "存在缺口或旧值", True
-        else:
-            badge, warning = "覆盖完整", False
-        badge_class = "macro-source-badge warn" if warning else "macro-source-badge"
-
-        issue_parts = []
-        if stale_codes:
-            issue_parts.append("沿用旧值 %d 个经济体" % len(stale_codes))
-        if unavailable_codes:
-            issue_parts.append("采集失败 %d 个经济体" % len(unavailable_codes))
-        if no_data_codes:
-            issue_parts.append("无观测 %d 个经济体" % len(no_data_codes))
-        if not countries:
-            status_text = "快照尚未生成，当前无法核验缺失或过期状态。"
-        elif issue_parts:
-            status_text = "；".join(issue_parts)
-        else:
-            status_text = "所有经济体均有可用观测。"
-
-        detail_parts = []
-        if stale_codes:
-            stale_names = [((countries.get(c) or {}).get("name") or COUNTRY_NAMES_ZH.get(c.lower(), c))
-                           for c in stale_codes]
-            detail_parts.append("沿用旧值：" + "、".join(stale_names))
-        if unavailable_codes:
-            names = [((countries.get(c) or {}).get("name") or COUNTRY_NAMES_ZH.get(c.lower(), c))
-                     for c in unavailable_codes]
-            detail_parts.append("采集失败且无旧值：" + "、".join(names))
-        if no_data_codes:
-            names = [((countries.get(c) or {}).get("name") or COUNTRY_NAMES_ZH.get(c.lower(), c))
-                     for c in no_data_codes]
-            detail_parts.append("暂无观测：" + "、".join(names))
-        details_html = ""
-        if countries and detail_parts:
-            details_html = '<p class="macro-source-missing">%s</p>' % html.escape("；".join(detail_parts))
-
-        text = html.escape(label)
-        if unit:
-            text += '<small>%s</small>' % html.escape(unit)
-        if code:
-            href_source = "https://api.worldbank.org/v2/indicator/%s?format=json" % html.escape(code, quote=True)
-            text = '<a href="%s">%s</a>' % (href_source, text)
-        headers.append('<th scope="col">%s</th>' % text)
-
-        source_links = ""
-        if code:
-            safe_code = html.escape(code, quote=True)
-            source_links = (
-                '<p class="macro-source-links">'
-                '<a href="https://data.worldbank.org/indicator/%s">World Bank 指标页</a>'
-                '<a href="https://api.worldbank.org/v2/indicator/%s?format=json">World Bank API</a>'
-                '</p>' % (safe_code, safe_code)
-            )
-        cards.append(
-            '<article class="macro-source-card" aria-label="%s 数据来源与口径">'
-            '<span class="%s">%s</span>'
-            '<h3>%s <small>%s</small></h3>'
-            '<p class="macro-source-def"><strong>定义：</strong>%s</p>'
-            '<dl class="macro-source-meta">'
-            '<div><dt>单位</dt><dd>%s</dd></div>'
-            '<div><dt>频率</dt><dd>%s</dd></div>'
-            '<div><dt>地理覆盖</dt><dd>10+3 · %d 个成员/经济体</dd></div>'
-            '<div><dt>有效观测</dt><dd>%d/%d</dd></div>'
-            '<div><dt>各国最新观测年份</dt><dd>%s</dd></div>'
-            '<div><dt>数据源</dt><dd>World Bank Indicators API</dd></div>'
-            '<div class="wide"><dt>%s</dt><dd>%s</dd></div>'
-            '</dl>'
-            '<p class="macro-source-status"><strong>%s</strong></p>%s%s'
-            '</article>'
-            % (html.escape(label), badge_class, html.escape(badge),
-               html.escape(label), html.escape(code or "World Bank"),
-               html.escape(definition), html.escape(unit or "未注明"), html.escape(frequency),
-               economy_total, len(covered_codes), economy_total, html.escape(latest_year_text),
-               html.escape(freshness_label), html.escape(freshness_time),
-               html.escape(status_text), details_html, source_links)
-        )
-
+    # --- 数据表：经济体 × 指标 ---
     body_rows = []
     for code in order:
         country = countries.get(code) or {}
         name = country.get("name") or COUNTRY_NAMES_ZH.get(code.lower(), code)
         cells = ['<th scope="row">%s</th>' % html.escape(name)]
-        metrics = country.get("indicators") or {}
         for key in keys:
-            row = metrics.get(key) or {}
+            row = (country.get("indicators") or {}).get(key) or {}
             valid = valid_observations(row)
             if not valid:
-                missing_labels = {"no-data": "无观测", "unavailable": "采集失败",
-                                  "stale": "旧值不可用"}
-                missing_label = missing_labels.get(row.get("status"), "暂无数据")
-                cells.append('<td><span>—</span><small>%s</small></td>'
-                             % html.escape(missing_label))
+                cells.append('<td><span>—</span></td>')
                 continue
             year, value = max(valid, key=lambda pair: pair[0])
             digits = row.get("digits", 1)
@@ -1955,11 +1861,8 @@ def _macro_indicator_panel(path=None):
             except (TypeError, ValueError):
                 value_text = "%.1f" % value
             stale = row.get("status") == "stale"
-            mark = "†" if stale else ""
-            tip = ' title="最近一次成功抓取：%s"' % html.escape(row.get("retrieved_at") or "未知") if stale else ""
-            year_note = "%d%s%s" % (year, mark, " · 沿用旧值" if stale else "")
-            cells.append('<td%s><span>%s</span><small>%s</small></td>'
-                         % (tip, html.escape(value_text), html.escape(year_note)))
+            cells.append('<td><span>%s</span><small>%d%s</small></td>'
+                         % (html.escape(value_text), year, "†" if stale else ""))
         body_rows.append("<tr>%s</tr>" % "".join(cells))
 
     refresh = snapshot.get("refresh") or {}
@@ -1967,19 +1870,18 @@ def _macro_indicator_panel(path=None):
     status_map = {"ok": "完整", "partial": "部分更新", "failed": "更新失败"}
     status = status_map.get(refresh.get("status"), "状态未知")
     checked = display_time(refresh.get("attempted_at") or source.get("retrieved_at"))
-    scope = "10+3 十三个成员（东盟十国加中国、日本、韩国），另单列中国香港经济体"
-    return (
-        '<p class="macro-refresh-note"><strong>覆盖范围：</strong>%s。'
-        '<strong>最近检查：</strong>%s（%s）。卡片时间是本地抓取/尝试记录，不等同于 World Bank 的发布日期或源端更新时间。</p>'
-        '<div class="macro-source-grid" aria-label="年度指标来源、定义和新鲜度卡片">%s</div>'
-        '<div class="macro-table-wrap" role="region" aria-label="10+3 年度宏观指标表" tabindex="0">'
-        '<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
-        '<p class="note">数值下方为各经济体最新可得观测年份；年度序列不是实时数据，最新年份可能不同，不能视为同年横截面或周内信号。'
-        '† 表示该经济体本轮抓取失败、沿用上次成功值；— 表示当前无可用观测。中央政府债务指标覆盖有限，空白不代表零。'
-        '各指标来源链接见上方卡片，指标名称链接至 World Bank API。</p>'
-        % (html.escape(scope), html.escape(checked), html.escape(status), "".join(cards),
-           "".join(headers), "".join(body_rows)))
 
+    return (
+        caliber_table
+        + '<div class="macro-table-wrap" role="region" aria-label="10+3 年度宏观指标表" tabindex="0">'
+        '<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
+        % ("".join(headers), "".join(body_rows))
+        + '<p class="note">数值右下小字为观测年份；年度序列不是实时数据，各经济体最新年份不同，'
+        '不能当作同年横截面比较。— 表示当前无可用观测，不代表零；年份后 † 表示本轮抓取失败、沿用上次成功值；中央政府债务指标覆盖有限。'
+        '数据源 World Bank Indicators API，最近一轮抓取 %s（%s），'
+        '指标代码与原始接口见 <a href="%s">方法论</a>。</p>'
+        % (html.escape(checked), html.escape(status), href("/methodology.html"))
+    )
 
 def _macro_country_coverage_panel(material):
     coverage = (material or {}).get("country_coverage") or {}
@@ -2200,9 +2102,27 @@ def build():
             "url": href("/decisions/" + name + ".html"),
         })
 
-    # 决策索引
+    # 决策索引：按日期倒序列出全部版本（不只每题最新一版）——
+    # 判断留痕要能顺着日期看，缺日期会让人以为漏发了判断。
+    latest_names = {e["name"] for e in decision_entries}
+    all_entries = []
+    for path in decisions:
+        name = os.path.splitext(os.path.basename(path))[0]
+        meta, _body = frontmatter(path)
+        extra = load_json(path[:-3] + ".json")
+        question = meta.get("question") or extra.get("question") or name
+        day = name[:10] if re.match(r"^\d{4}-\d\d-\d\d", name) else ""
+        conf_raw = str(extra.get("confidence") or "").strip()
+        all_entries.append({
+            "name": name, "question": question, "day": day, "extra": extra,
+            "conf": CONFIDENCE_CN.get(conf_raw.lower(), conf_raw),
+            "score": scores.get(name),
+            "url": href("/decisions/" + name + ".html"),
+            "is_latest": name in latest_names,
+        })
+    all_entries.sort(key=lambda e: (e["day"] or "", e["name"]), reverse=True)
     rows = []
-    for e in decision_entries:
+    for e in all_entries:
         note = []
         if e["conf"]:
             note.append("置信度 %s" % html.escape(e["conf"]))
@@ -2214,6 +2134,8 @@ def build():
             note.append("主情景 %s %s%%" % (html.escape(str(top.get("name", ""))), top.get("prob", "")))
         if e["extra"].get("review_date"):
             note.append("复盘 %s" % e["extra"]["review_date"])
+        if not e.get("is_latest"):
+            note.append("旧版")
         rows.append(
             '<li><div class="when">%s</div><div><p class="what"><a href="%s">%s</a></p>'
             '<p class="note">%s</p></div></li>'
@@ -2225,9 +2147,9 @@ def build():
           page("决策备忘录", "情景 · 概率 · 行动建议",
                '<p class="lede">每个条目只回答一个问题：边界、已知事实、关键不确定性、'
                '情景与概率、选项评估、建议动作与触发条件、反面证据、复盘日期。'
-               '本页每题只列最新一版（共 %d 题、%d 版）；同题历次版本可在各备忘录页底部衔接跳转，'
-               '完整台账见<a href="%s">预测战绩</a>。</p>'
-               '<ul class="index-list">' % (latest_n, total_memos, href("/track-record.html")) + ("".join(rows) or "<li>暂无</li>") + "</ul>",
+               '本页按日期倒序列出全部 %d 版判断（%d 个问题），最新一版不带「旧版」标记；'
+               '完整台账与到期对账见<a href="%s">预测战绩</a>。</p>'
+               '<ul class="index-list">' % (total_memos, latest_n, href("/track-record.html")) + ("".join(rows) or "<li>暂无</li>") + "</ul>",
                "decisions"))
 
     # 告警：同一触发条件只保留最近一次，条目改为可点标题，并跨链到对应备忘录
@@ -2351,25 +2273,6 @@ def build():
         if archive:
             body_html += ('<div class="section-head">历史简报</div>'
                           '<ul class="plain-list">' + "".join(archive) + "</ul>")
-        recent = []
-        for e in decision_entries[:6]:
-            bits = []
-            if e["conf"]:
-                bits.append("置信度 %s" % html.escape(e["conf"]))
-            if e.get("score") is not None:
-                bits.append("结构分 %s/100" % e["score"])
-            note = " · ".join(bits)
-            recent.append('<li><div class="when">%s</div><div><p class="what">'
-                          '<a href="%s">%s</a></p>%s</div></li>'
-                          % (html.escape(e["day"] or "—"), e["url"],
-                             html.escape(e["question"]),
-                             '<p class="note">%s</p>' % note if note else ""))
-        if recent:
-            body_html += ('<div class="section-head">决策备忘录（最新 %d/%d 题）</div>'
-                          '<ul class="index-list">%s</ul>'
-                          '<p class="note"><a href="%s">全部决策备忘录 →</a></p>'
-                          % (len(recent), len(decision_entries), "".join(recent),
-                             href("/decisions.html")))
         write("index.html", page(cn_date(day), "每日简报", body_html, "digest",
                                  tagline=True))
     else:
