@@ -108,7 +108,10 @@ class MacroCollectorTest(unittest.TestCase):
         row = snapshot["countries"]["ID"]["indicators"]["gdp_growth"]
         self.assertIn("上一年", row["definition_zh"])
         self.assertEqual(row["frequency"], "年度")
-        self.assertIn("14 个经济体", snapshot["scope"])
+        # 口径统一：只写 10+3（13 成员 + 单列中国香港），不得出现「14 国/14 个经济体」
+        self.assertIn("10+3", snapshot["scope"])
+        self.assertIn("13 个成员", snapshot["scope"])
+        self.assertNotIn("14 个经济体", snapshot["scope"])
 
     def test_year_range_rejects_invalid_order(self):
         with tempfile.TemporaryDirectory() as directory:
