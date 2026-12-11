@@ -1718,6 +1718,18 @@ def _macro_settlement(score_rows, question_map, tr=None, active=None):
     return "".join(parts)
 
 
+SCOPE_ZH_CANON = "10+3：东盟十国加中国、日本、韩国（13 个成员），另单列中国香港经济体"
+_SCOPE_OLD_RE = re.compile(r"ASEAN\+3[：:][^·\n]*?14 个经济体[^·\n]*")
+
+
+def _normalize_scope(text):
+    """旧周报里写死的范围口径（ASEAN+3…14 个经济体）统一为 10+3 口径。
+
+    历史报告正文保留原样，只把「范围」这一行归一，避免同站点两套说法。
+    """
+    return _SCOPE_OLD_RE.sub(SCOPE_ZH_CANON, text or "")
+
+
 def _macro_fx_panel():
     """10+3 区域汇率：六种区域货币对美元的最新值与前 1 周/1 月/3 月变动。
 
@@ -2007,7 +2019,7 @@ def _macro_weekly_panel():
         if latest_path is None:
             latest_raw = raw
             latest_path = path
-        report_html = md2html(raw)
+        report_html = md2html(_normalize_scope(raw))
         report_path = "/macro-weekly/%s.html" % day
         report_body = ('<p class="note"><a href="%s">返回宏观研究</a> · '
                        '<a href="%s">报告归档</a></p>%s'
@@ -2040,7 +2052,7 @@ def _macro_weekly_panel():
         if title.startswith("本周核心判断"):
             picked.append("## " + blk)
     excerpt = head + "".join(picked) if picked else latest_raw
-    report_html = md2html(excerpt)
+    report_html = md2html(_normalize_scope(excerpt))
     links = ('<p class="macro-report-links">'
              '<a href="%s">阅读 %s 全文（含传导机制、情景与证据索引）→</a>'
              '<a href="%s">全部报告</a></p>'
