@@ -1747,7 +1747,7 @@ def _macro_market_panel():
 
 
 def _macro_indicator_panel(path=None):
-    """Render source, definition, coverage and freshness cards for annual ASEAN+3 indicators."""
+    """10+3 年度指标来源、定义、覆盖与新鲜度卡片。"""
     path = path or os.path.join(OUT, "macro", "indicators.json")
     snapshot = load_json(path) or {}
     countries = snapshot.get("countries") or {}
@@ -1904,7 +1904,7 @@ def _macro_indicator_panel(path=None):
             '<dl class="macro-source-meta">'
             '<div><dt>单位</dt><dd>%s</dd></div>'
             '<div><dt>频率</dt><dd>%s</dd></div>'
-            '<div><dt>地理覆盖</dt><dd>ASEAN+3 · %d 个经济体</dd></div>'
+            '<div><dt>地理覆盖</dt><dd>10+3 · %d 个成员/经济体</dd></div>'
             '<div><dt>有效观测</dt><dd>%d/%d</dd></div>'
             '<div><dt>各国最新观测年份</dt><dd>%s</dd></div>'
             '<div><dt>数据源</dt><dd>World Bank Indicators API</dd></div>'
@@ -1955,12 +1955,12 @@ def _macro_indicator_panel(path=None):
     status_map = {"ok": "完整", "partial": "部分更新", "failed": "更新失败"}
     status = status_map.get(refresh.get("status"), "状态未知")
     checked = display_time(refresh.get("attempted_at") or source.get("retrieved_at"))
-    scope = "东盟十国、中国内地、中国香港、日本、韩国，共 14 个经济体（中国香港单独列示）"
+    scope = "10+3 十三个成员（东盟十国加中国、日本、韩国），另单列中国香港经济体"
     return (
         '<p class="macro-refresh-note"><strong>覆盖范围：</strong>%s。'
         '<strong>最近检查：</strong>%s（%s）。卡片时间是本地抓取/尝试记录，不等同于 World Bank 的发布日期或源端更新时间。</p>'
         '<div class="macro-source-grid" aria-label="年度指标来源、定义和新鲜度卡片">%s</div>'
-        '<div class="macro-table-wrap" role="region" aria-label="ASEAN+3 14 个经济体年度宏观指标表" tabindex="0">'
+        '<div class="macro-table-wrap" role="region" aria-label="10+3 年度宏观指标表" tabindex="0">'
         '<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
         '<p class="note">数值下方为各经济体最新可得观测年份；年度序列不是实时数据，最新年份可能不同，不能视为同年横截面或周内信号。'
         '† 表示该经济体本轮抓取失败、沿用上次成功值；— 表示当前无可用观测。中央政府债务指标覆盖有限，空白不代表零。'

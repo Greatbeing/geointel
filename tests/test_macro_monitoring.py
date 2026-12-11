@@ -215,7 +215,7 @@ class MacroRenderingTest(unittest.TestCase):
                 json.dump(snapshot, f, ensure_ascii=False)
             out = render._macro_indicator_panel(path)
         self.assertIn("年度实际国内生产总值相对上一年的百分比变化", out)
-        self.assertIn("ASEAN+3 · 14 个经济体", out)
+        self.assertIn("10+3 · 14 个成员/经济体", out)  # 14 = 13 成员 + 单列中国香港
         self.assertIn("有效观测</dt><dd>1/14</dd>", out)
         self.assertIn("各国最新观测年份</dt><dd>2025</dd>", out)
         self.assertIn("频率</dt><dd>年度</dd>", out)
