@@ -310,7 +310,8 @@ def draft_entries(sources, existing, n, chat=None):
         chat = llm.chat
     mats = "\n\n".join("[%s]\n%s" % (k, v[:1500]) for k, v in sources.items())
     ex = "\n".join("- %s (%s)" % (e["title"], e["kind"]) for e in existing) or "（无）"
-    out = chat(PROMPT.format(existing=ex, n=n, materials=mats[:60000]), max_tokens=8000)
+    # 预算与 decide 对齐：推理模型会先吃掉大段 reasoning，8000 曾导致每日更新间歇性 exhaust 失败（2026-12-06 起）
+    out = chat(PROMPT.format(existing=ex, n=n, materials=mats[:60000]), max_tokens=32000)
     if isinstance(out, dict):
         out = out.get("content") or out.get("text") or ""
     return parse_json(out).get("entries") or []
