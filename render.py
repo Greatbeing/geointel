@@ -358,7 +358,7 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 /* 报告正文条目行距放宽，避免密集段落糊成一片 */
 .body ul li{margin:0 0 .55em; line-height:1.75}
 .macro-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
-.macro-table-wrap table{min-width:900px;margin:0;font-size:13px;border-collapse:collapse}
+.macro-table-wrap table{width:100%;min-width:900px;margin:0;font-size:13px;border-collapse:collapse}
 .macro-table-wrap th{white-space:normal;min-width:90px;text-align:left;padding:10px 12px;
  border-bottom:2px solid var(--rule-2);font-weight:600;vertical-align:bottom}
 .macro-table-wrap th small{display:block;margin-top:3px;color:var(--ink-3);font-weight:400;font-size:11px}
