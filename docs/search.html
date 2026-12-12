@@ -322,6 +322,10 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .macro-num td{white-space:nowrap;text-align:right}
 .macro-num td:last-child{text-align:center}
 .macro-num tbody tr:nth-child(odd){background:rgba(29,29,27,.02)}
+/* 表头对齐方式与数据一致，避免表头与列内容错位 */
+.macro-num th{text-align:right}
+.macro-num th:first-child{text-align:left}
+.macro-num th:last-child{text-align:center}
 .macro-coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 18px;list-style:none;padding:0;margin:12px 0}
 .macro-coverage li{padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px}
 .macro-coverage small{display:block;color:var(--ink-3);font-size:12px}
