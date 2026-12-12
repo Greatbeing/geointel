@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>geointel — sovereign-lending judgement ledger</title>
+<style>
+  :root{--paper:#f6f3ec;--ink:#1d1d1b;--ink2:#4f4b44;--ink3:#86806f;--rule:#e2dccf;--accent:#9b2c1f}
+  @media (prefers-color-scheme:dark){:root{--paper:#151513;--ink:#e8e4dc;--ink2:#b3ada2;--ink3:#7e786e;--rule:#2e2b26;--accent:#d0705a}}
+  body{margin:0;background:var(--paper);color:var(--ink);font:400 16.5px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 24px 90px}
+  .kicker{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink3);margin:40px 0 10px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(28px,4.6vw,40px);line-height:1.25;margin:0 0 6px;font-weight:600}
+  h2{font-family:Georgia,"Times New Roman",serif;font-size:21px;margin:44px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+  p{margin:0 0 .7em;color:var(--ink2)}
+  p.lede{font-size:17.5px;color:var(--ink)}
+  a{color:inherit;text-decoration:none;border-bottom:1px solid var(--rule)}
+  a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  ul{margin:0 0 1em;padding-left:1.4em;color:var(--ink2)}
+  .top{max-width:720px;margin:0 auto;padding:20px 24px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule)}
+  .top nav a{margin-left:18px;font-size:13px;color:var(--ink3)}
+  .brand{font-weight:700;letter-spacing:.02em}
+  .colophon{border-top:1px solid var(--rule);margin-top:80px;padding-top:16px;font-size:12.5px;color:var(--ink3)}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="brand">geointel</span>
+  <nav>
+    <a href="/geointel/">中文站</a>
+    <a href="/geointel/macro.html">Macro (10+3)</a>
+    <a href="/geointel/track-record.html">Track record</a>
+    <a href="/geointel/methodology.html">Methodology</a>
+  </nav>
+</div>
+<div class="wrap">
+  <p class="kicker">Sovereign lending · judgement ledger · settled every 90 days</p>
+  <h1>geointel</h1>
+  <p class="lede">Most intelligence tools stop at “what happened”. geointel goes three steps
+  further: it states probabilities, writes down how it could be wrong, and scores itself
+  on the day the forecast matures.</p>
+
+  <h2>What it is</h2>
+  <p>A zero-dependency pipeline (Python standard library + SQLite FTS5) that collects
+  67 public sources every two hours — official releases, central-bank and finance-ministry
+  communications from the 13 economies of the 10+3 region, AMRO publications, multilateral development
+  bank announcements — and turns them into daily briefs, dated decision memos, trigger
+  alerts and a public track record. It runs unattended on systemd timers.</p>
+
+  <h2>How a memo works</h2>
+  <ul>
+    <li><strong>Boundaries first</strong> — the decision actually being made, what is excluded, the latest decision date.</li>
+    <li><strong>Evidence with receipts</strong> — every factual claim carries a numbered citation that resolves to a source, date and original link. Market numbers come only from the hard-data table.</li>
+    <li><strong>Probabilities, not adjectives</strong> — three mutually exclusive scenarios summing to 100, each anchored to cited evidence.</li>
+    <li><strong>Falsifiable triggers</strong> — observable indicator, threshold, and the action that follows. Keyword triggers are decomposed as actor × action × object; numeric triggers bind to market series.</li>
+    <li><strong>Settled on schedule</strong> — on the review date a human records what actually happened; the memo is scored with a Brier score, and misses stay on the public record.</li>
+  </ul>
+
+  <h2>Grounding checks</h2>
+  <p>Claims are checked deterministically, without another model: numbers in the facts and
+  historical-comparison sections must appear in the retrieved material, the trigger
+  thresholds, or the hard-data table. Unsupported figures are flagged in the memo record.
+  Each new version of a question receives the previous version and must explain why each
+  scenario probability moved — revisions require stated evidence.</p>
+
+  <h2>Status</h2>
+  <p>The system went live in November 2026. The first cohort of memos matures from
+  mid-December 2026, so calibration statistics will only become meaningful once settled
+  outcomes accumulate. Until then, quality is tracked with structural scores, citation
+  coverage and source-health metrics — all published on the site.</p>
+
+  <p>Full methodology (Chinese): <a href="/geointel/methodology.html">/methodology.html</a>.
+  Regional macro board: <a href="/geointel/macro.html">/macro.html</a>.</p>
+
+  <div class="colophon">geointel · judgement on record, settled on schedule · based only on collected material</div>
+</div>
+</body>
+</html>

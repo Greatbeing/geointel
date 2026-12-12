@@ -1,0 +1,502 @@
+{
+ "scenarios": [
+  {
+   "name": "美联储主导加息、美元持续走强",
+   "prob": 45
+  },
+  {
+   "name": "协调性暂停、汇率区间震荡",
+   "prob": 35
+  },
+  {
+   "name": "风险厌恶/政策失误、美元先扬后抑",
+   "prob": 20
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "美联储 12 月议息会议加息 25bp 且点阵图中位数上移",
+   "keywords": [
+    "Federal Reserve",
+    "FOMC",
+    "rate hike",
+    "25 basis points",
+    "dot plot",
+    "median projection"
+   ],
+   "keyword_groups": [
+    [
+     "Federal Reserve",
+     "Fed",
+     "FOMC"
+    ],
+    [
+     "raises",
+     "hikes",
+     "increases"
+    ],
+    [
+     "25 basis points",
+     "25bp",
+     "quarter point"
+    ],
+    [
+     "dot plot",
+     "projections",
+     "median"
+    ]
+   ],
+   "exclude_keywords": [
+    "cut",
+    "pause",
+    "hold",
+    "dovish"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "上调情景1概率至 60%，启动美元敞口对冲加码程序",
+   "series": "",
+   "op": "",
+   "window": 1
+  },
+  {
+   "id": "t2",
+   "description": "联邦基金利率实测 ≥ 4.14%（较现值 3.89% 上移 25bp）",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 4.14,
+   "type": "value",
+   "action": "确认情景1生效，外币贷款定价基准上调 25bp，关闭美元/人民币远期锁汇窗口",
+   "series": "DFF",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t3",
+   "description": "欧洲央行德科斯表态维持限制性立场或暗示不急于降息",
+   "keywords": [
+    "ECB",
+    "de Cos",
+    "restrictive",
+    "rate cut",
+    "premature",
+    "inflation"
+   ],
+   "keyword_groups": [
+    [
+     "ECB",
+     "European Central Bank",
+     "de Cos",
+     "Hernández de Cos"
+    ],
+    [
+     "maintains",
+     "keeps",
+     "holds"
+    ],
+    [
+     "restrictive",
+     "tight",
+     "sufficiently restrictive"
+    ],
+    [
+     "premature",
+     "too early",
+     "not rushing"
+    ]
+   ],
+   "exclude_keywords": [
+    "cut",
+    "ease",
+    "dovish",
+    "accelerate"
+   ],
+   "threshold": 2,
+   "type": "count",
+   "action": "下调情景2概率，欧元/人民币远期结售汇报价上调 100-150 点",
+   "series": "",
+   "op": "",
+   "window": 1
+  },
+  {
+   "id": "t4",
+   "description": "美元/人民币即期 ≥ 6.85（较现值 6.67 贬值 2.7%）",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 6.85,
+   "type": "value",
+   "action": "触发人民币贬值压力测试，暂停新增美元计价贷款承诺，启动存量敞口分批对冲",
+   "series": "USDCNY",
+   "op": ">=",
+   "window": 3
+  },
+  {
+   "id": "t5",
+   "description": "日本央行宣布退出负利率或调整 YCC 上限",
+   "keywords": [
+    "Bank of Japan",
+    "BOJ",
+    "negative rate",
+    "YCC",
+    "yield curve control",
+    "exit"
+   ],
+   "keyword_groups": [
+    [
+     "Bank of Japan",
+     "BOJ",
+     "Kazuo Ueda"
+    ],
+    [
+     "exits",
+     "ends",
+     "abolishes",
+     "raises"
+    ],
+    [
+     "negative interest rate",
+     "negative rate",
+     "short-term rate"
+    ],
+    [
+     "YCC",
+     "yield curve control",
+     "10-year yield target"
+    ]
+   ],
+   "exclude_keywords": [
+    "maintains",
+    "continues",
+    "keeps",
+    "unchanged"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "日元/人民币掉期曲线重估，日元计价贷款利差上调 15-20bp",
+   "series": "",
+   "op": "",
+   "window": 1
+  },
+  {
+   "id": "t6",
+   "description": "美债 10 年收益率连续 3 个交易日 ≥ 5.30%",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 5.3,
+   "type": "value",
+   "action": "判定长端利率重定价，所有外币贷款新发行定价锚定 10 年期互换利率+固定加点",
+   "series": "DGS10",
+   "op": ">=",
+   "window": 3
+  }
+ ],
+ "confidence": "medium",
+ "review_date": "2027-03-07",
+ "question": "未来 90 天美联储、欧央行、日央行利率路径与美元/欧元/日元对人民币汇率变动对国际金融组织外币贷款成本及利率货币转换窗口的影响",
+ "generated_at": "2026-12-08T01:00:40Z",
+ "horizon_days": 90,
+ "items_used": 40,
+ "sources": [
+  "bis-speeches",
+  "cnbc",
+  "dw-world",
+  "fed",
+  "ft",
+  "gn-energy",
+  "gn-fx-rates",
+  "gn-geopolitics",
+  "gn-imf-debt",
+  "gn-wb-imf",
+  "guardian-world",
+  "marketwatch",
+  "politico-eu",
+  "scmp",
+  "straits-times"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "11th Joint BIS, BoE, ECB and IMF Spillover Conference – Call for papers - European Central Bank",
+   "source": "gn-imf-debt",
+   "published": "2026-11-20",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOOG1OVmJ0M2I3MWltNXlSdWR6aFFBRnFIY1NZNzNBbFptTWUzODVFNGVmbnVVd0M1UFRiSUF4WlI1YW1TdTk1ZVVHR050UkV1RTZLQk5qOV96RE4zYThnTHotTnJ1el9XNGhLSjJWdXQ3MERtX1h5WEt0M094bERMaWtaLVA4UnN2a1JIOTMxT1FqN2l1UGc?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - Fana News -",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPc3BtaVFGS19JTzF4VmdzbXJtcXNnRTBpdHFtdFJqRkM3WWlqbWdzTmJGS3g0QVY1UjBpRlc3eVNOMDlBOFJiYW9wSFBqbjllMVFfb0hBZEw3SUNZSm1Vb3U0eVpIbDZETGRZTFotRm1TNWZfOWtEVTdCQ1ZxSXNUbVFKaUxPLXpaTFEtQTlKempSSXlRVU1TVmlBNm1wU204VVByaUJFckV5bjZ4RnJJ?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - وكالة الانباء الاردنية",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOSy1BeDZxd0NuUzExNW5TZlliOXYtUUplQUhRLWFZUnJMYlI4UDkteW01UW15YjZkOS0xM043ckd3UVg5Q1VEZ2p6bFRnc2oxVlV5eUEtdGhXWWQ4bEJVaWpjRWFEZ3NNSzk1M3Z1ZDYtdmNsbVZJbTh0TjUxcDltVFRIekpReFl0VjVQMTBwbXJYQUR0MjRZajJrMVA4VDhIci1F?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "FX Market Summary: 3.3% Core PCE, Fed Hike Bets Lift Dollar - FinanceFeeds",
+   "source": "gn-geopolitics",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOdGVzZzVfQjFGdU9DdzNYYl9CTmZyMmd1Q0M3U0RIS2xGdGxwV0FNUmtKcHFDOVlRRkxTRE00WTI5LXZzWlEya2Rvd3JJZ2dJdmQtWFBObDJWTGtKcDVrY3pxOWR1VG5pMWJLSXZ4OTd2a2lJcWdWTkZPaEladC1wN3hFcXFLRE1aSThYZXJMR1F5OVNMenFrdUxmSXYxT0tqTWtDdml2QzBORkV6SFhOUnd0d3VSLXE2MFlzZw?oc=5"
+  },
+  {
+   "n": 5,
+   "title": "PBoC says it will maintain the yuan exchange rate basically stable at a reasonable equilibrium level and keep exchange rate flexibility - Newsquawk",
+   "source": "gn-fx-rates",
+   "published": "2026-11-27",
+   "link": "https://news.google.com/rss/articles/CBMigAJBVV95cUxNZXVPVEZ2RTVhSWFSSXJZWW91alFFeDVnVzZFa2ljTy1aOUZRWjJYaWxfX0hYNXhqdDFhcDNQODFMSkl5TXczZFB2WTFtd2R6M3VYT0RSYjZ6OE5NYXJlSlFfYzBEYVZ4Rm9Cb2pvcHh1dVR4WUNpSk5NRXRCTDZWeGZuSUV6RFBFaHBJOHpqdUFHbEtOSHYxZUZOLXlpRnhTbG5vR25ma2VJZWRlQ2x1YnA1QnltcXpCQ0lHazlwMnBOT2M3UFRGcGljNEUwb3JNUmdzckZ5UG5HVUhPNjRBY29lMXJTRUd5ejVtV3hROTVPRGlGbUFVbFpzamxsQXBG?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "US dollar hits record high as markets watch global central bank rates - IDNFinancials",
+   "source": "gn-fx-rates",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNbUVUNklFc2xrb1didFRkZVJHU1dTVjlzdElHU3RkQnVZblhYV2JCX1NhT2txeEhBUmJTRjhBamlDbEJ6U1NVSDkydUl0YWZkUS1mRXE4azE3bXRWMzJvY1BVbHNMY3hMbWhOSjB1S2hnR0UxVE9LSlQxUEt0Vk1Ua1p1VE5VWVhJczJoZ250bk9PZFZjYkw3eXgxV2NyMWNmU0cwNlNXX1NkcFdBQzBv?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "Bank of Japan updates on tokenized central bank money at IMF event - Ledger Insights",
+   "source": "gn-imf-debt",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOV2FBb3pJVXhETHJSSng1czJhOEkzT09HTG5GMllMRUlTcjdvV0d2aDZjV0hiT3N3Z1k2SXlGb0JNdzJndVBsY05mYm5hV1lUa3RveTYwaXpTVnhxN3FQNnVMZkV2QVBQVTAwajh0R0NOaDNPS05ET2pyUlFoNk51SFZTWGtmTko5UmtHN1NXRlYyTFNvdTkzaGdaZnA1Q3c?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "Rubel down against US dollar, yuan, Russian currency at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9pNGJKb1hLWGVPZ1F5SHBvQWRBTEd5dk1XOURlVGd1VnBYM2lCOGphTWNvaWIxZ1ZXcDdvMjcza2w1SUdDZDhFMDFKWThtQQ?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "Central Bank Digital Currency - Looking Ahead Towards Future Financial Infrastructure - International Monetary Fund | IMF",
+   "source": "gn-wb-imf",
+   "published": "2026-11-17",
+   "link": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxNT0x6eEc0VFprQlN1dXR4cjlrb29zdVZBcE5YbHZuNHFrTDQ3NVZWVUZJWndZdjU3c3ZDZjJhamVMVFFKXzJONTk1NnpJdGtXSjNBQ0N5RlNJRkpiQ1hmN1VlQmdDSUxuVDFoTUloSElSdE4zOHNCdU5id1ZZTEhIQV9TX1Y5ajk5ZmRYVFRfYjNLVFV2ZkxqRXpRc2MwblJETWdwTVdfSkFCcW9Lb0lObXVzb25iQm5pbGU0LTl6b0JSTVpzc2x6TS1mdnhBa2hQbmY1ZlhwR0wySEY0Q1cwLTdjbTNqcFgtMUthaGRKMA?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "Inflation gets worse. Now the Fed has no choice but to raise U.S. interest rates.",
+   "source": "marketwatch",
+   "published": "2026-11-25",
+   "link": "https://www.marketwatch.com/story/inflation-gets-worse-now-the-fed-no-choice-but-to-raise-u-s-interest-rates-8b0c2c1f?mod=mw_rss_topstories"
+  },
+  {
+   "n": 11,
+   "title": "PBoC Nudges Yuan Reference Rate Higher Against Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-11-20",
+   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQeUlXZ0hpR0VuSEsxOHhYREtDMFhOYkV6bEdIOVpabWp3cWdzVkhsblhfWGlCV2xkdlBUVjAwS2FjT3lLQlhYMTJ5bmZtTmRMTTdvandZNHo4TnpDakFpWTRTcVg2WkpvSmE5bW1wcXZ1bk14NlB2MkVlRlBMSXdnOE1KNnFYQ3JVRWtGVVJwSnoxdWNITFlnLU1B?oc=5"
+  },
+  {
+   "n": 12,
+   "title": "PBOC Nudges Yuan Fix Slightly Stronger Against Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNSlcwTFZjd3hxWWY3OUNrNDkyWnluN0FGd2dJMGZJN1pKM2xpYk5pdlBDWGJuM2dxajg1MWw1MFdIZmRDbk9la2gzT281QjY3NGxjYTlLaGdLdlF3dllTRzNJMGhpYzVOQkplUzhCWE9DbmFVUUxocGRnVFpPMmJHRUFPRlF1VUNqNURsWEZYYlFkYl9XZ1FyYWRR?oc=5"
+  },
+  {
+   "n": 13,
+   "title": "PBOC Nudges Yuan Reference Rate Stronger vs. Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQbWZOeDk3YzUwNW85SFE2bnktZ0JJZlNuMm4weFRhbTB0MEtRdWo4aFVqSFdHVHQ3VWdUMnBWT2Y2WjZaT0FRT2FjdjdFRm55dWNUdkcxTkszQUdob2FKak5USW54SS1ybmZ5V01VbzA3Y2ZxamFGWkhiWTB5c0RLMl9MRUQ1Z1lzV3VrS2Jrb1JxcUNpMGc?oc=5"
+  },
+  {
+   "n": 14,
+   "title": "PBOC Nudges Yuan Fix Slightly Stronger Against the Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPXzZ1QXVYaV9OekdOb0R0Sjg5RFVKRGVMS2dPWlREVjFuUzdMOFJ4enBRRTJGcHM0QzFKcjFxRjBvcl9OTWlLblZiMzVta1RjY0F5LTlQR2t4SlhrdUFtRmJ4VDRDQ1R5M1lQWXFUeU12MURja1Fxb3lqWEthRzdGUWxROTgwZ2tGbHlxeGZiZnVXQXBLZVhQVzZ5Njd0NjZ0eGc?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "France and Germany complete political deal for ECB leadership",
+   "source": "politico-eu",
+   "published": "2026-11-20",
+   "link": "https://www.politico.eu/article/france-germany-complete-political-deal-for-ecb-leadership"
+  },
+  {
+   "n": 16,
+   "title": "PBOC Slightly Nudges Daily Yuan Fix Against U.S. Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPenhyU25UZm9ZU25EZTJHQ1lPcnVKdHdnQ210Y3JaeERWb0NEZDNpZ2V1cDAybk9feEtoRmV0eEtsampwVm50U0NLQ1N6ZFpIWlJ4b3ZsTTZJM1dUdE9qakVwRGlUOWhzeDJGeE1YWkI5Smd2S3NEcl82eTFJZEplSW54c3g2dENjblpkanV2LUhWdzItNmgzQkVoNA?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "FED'S JEFFERSON ON IMF PANEL: IF AI ALTERS LONG-RUN NEUTRAL INTEREST RATE, THEN MONETARY POLICY WILL NEED TO ADJUST - TradingView",
+   "source": "gn-imf-debt",
+   "published": "2026-11-19",
+   "link": "https://news.google.com/rss/articles/CBMiggJBVV95cUxOZkVOb1UwbXJRQ3FvTWVqTDdVVFpORk85WF9SLUYySDlpcHVXbHVJa21waC10TGptWnhrUDMwWXJNc0FYQ3J3VkxleW0ycXZjLVYtZU0wZlZhOW5HUkZuLTI0QzI1Q21YeF9qT3dySzRXSy1USFBFckYwMDNoX1NIeW95NktXd0pkUFUxLV9GZ1BaT3RwSmtSQUhPdEJDdFlMUGdxVzg4TVJOVnRaZFVBdm0xVlNVYnJ6OVdUWVFOa2ZIaWIxMDl5bVpMaHRwUGtzbng2eWc0bF9oMVB1cl9uR1pCbk43TkFRYzBsYnZyRHQ4NlpoQVdhZmswdkRkWkZFMlE?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "Dollar And Yuan Weaken On Belarusian Currency And Stock Exchange On November 19 - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-11-19",
+   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQdmFvbFM1R2lIMy1MQV82ZHJRblVrazh0LUg0VXloeFV1QnhMUllVZ0hhVDVxZ1MyVEFJYWRpVl9UcDVxU1Z4eEVTQkh4bnJLUkRVWnVGZExsb0NNWWYzQ1hmMExlUy1aNGg3enlwX29Uak5uOGlSb3JBejc0S0NQSXpVOGlCc2podUxKZkItUHJTZS1nLWx2RF81ZEpUajJ4OWdqbFhR0gGrAUFVX3lxTE9ZMFpIbnhHeVA2OHZ1TlYzN1ZuOG5CdExvelc1dW9feEdFMVNobm5ZVDdIT0Y0d2pBenMxSXBNTExtckV0Z2Z6NUlCRmYtTmVETUtEd1dFVTlQZWZBcDVhX1g5bVFBQi1fZzN3QnF4MUNqcVgwSnpmQlRuRXFTNXVlU3p6RkFtLWpVdzBFdW5Db3NoZzdaWDVDX295cVlpUm4tdlE5QUgxRFlqQQ?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "PBOC Nudges Yuan Fix Weaker at 6.7079 vs US Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNcldlYkRGYm5PaF9fSGxrS3hkRU5DN1BXOHVjR2IwOEJBZzRJNVBRUEhmVmkxczVvTGJCWnJqcXNzVzV6QjZRVE1VTTNiSldrTzk3SFA2eFNXUG5HaXJ3NlpTQUtDc2tiekxMN2RuNEJBU0x1TG9BQXFfWGRoTXhnd01SZGg0cjZtZFNDeGVsZDgxZ0swa3c?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "EU aims to pick new ECB chief by year-end",
+   "source": "dw-world",
+   "published": "2026-11-09",
+   "link": "https://www.dw.com/en/eu-aims-to-pick-new-ecb-chief-by-year-end/a-79898169?maca=en-rss-en-world-4025-rdf"
+  },
+  {
+   "n": 21,
+   "title": "Dollar, Euro and Yuan Weaken on the Belarusian Currency and Stock Exchange on November 18 - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-11-18",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPX0QyZ2tCUlQ3MFB4ajdOcE5icC1WYnQyVUlQRkJBMG14aWJDUkZXLUpwWVA4UmkwcV9VbzZjRzM0VG1UZE5pNVB3WXFqZUFwNm8zd3ZwMURNdDVMZnozYWtsMG9VcGJXc0lDYkI3bHlUTnZJVGtrdGVzQ0N4OERxQ0ZDX1VtTlpNb1NISlowWmw0WURnZ1c1aUMzZWp0RTNHUjV0Y2FVMFpHTzZIQURkLVpB0gG3AUFVX3lxTFBYTTJDOGQ4STF1ZGhpcmlkTkdCNXdkNWNtNTlreUd6Y2VZV3dESFJoZjlVVWdFMzhfQzdld1B5dWVNejhkTGZ0QTZldkpqOU03QkI5TVh0X0pXTXMwSlc5ZnNFaGQ4V2JOVzdXakplMjV6US1OaFVzdkphc1BiRXl3cWhrSjZaQUh5TE9ZU3Nsb2R2MFVaTHFRVHExWWx5cElxV29kNmtNNzVjVV9EYXdncU54dWdoQQ?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "US Dollar, Euro and Yuan Rise on Belarusian Currency and Stock Exchange on 4 December - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOa2QxbEVJbVVJMWo5R09nSGJaVUFnX3ItRURVNUFOQ0hsbEtQYkRIeDJSeTIwLXoxMXgzTG5jTXIwdDJVZGlRbHhnVXItY3A0R1pUbk1pVHNkZTVQdGR4TmNUSVVPNFJNc0x4dkVrai1NNnNhMWFOcTBRTk1rRUxCd1RTQVhNdmRMV0QtTHpfQXZOSWpvN2gxN2NQQVZEbEFVZ00zSmJSRlVVU3Nm0gGyAUFVX3lxTE9nYTZKTlpZeURZM0Ywd2tscTc0cXNBcEFlVEtvYURFS0lmNzR2QmdpRGgxcW1OdWZuZWQ2UGFRT3hmWUh0Vzd1bHJVMVVPX0h5TF9wQy00al82NXVjYk93N2NtdEpTVFhpUzF3cWFiUFMzdnU4cHo2VE5ZSVRqR25WVmtKdl93M2EyaFBIc2JLTm9zZ0Z5akVtQnBnYzVaSDdwbnFOSUx2UzRKVWRHR1Z2T0E?oc=5"
+  },
+  {
+   "n": 23,
+   "title": "China's yuan eases as dollar gains on Fed tightening bets - marketscreener.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOczRBdUtERWR2eDFSLWRia3hEUHU1QVVmTUlSLXE1djBwQkxwZlFXVXMwdU5PRS1FY0pvX3FIMUkyT0FqQS1YWlZISzhkaE4zOXlGOUtGM1JFUEVRakFkNzU4OTFlTnlobFhRdkoxZ21DRW9SbDVMV3JrbVNEeW5nS0JvVjg5MzV4V2JfMkxNYzVoVTJFOTBUaTRqaGpEWERDUWRCUWcweVlQYldrWURr?oc=5"
+  },
+  {
+   "n": 24,
+   "title": "Dollar strength dominates FX markets - Kuwait Times",
+   "source": "gn-energy",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNWmUxTDdhNWJacU5VMllLbWsyUDc2bHRPMGQwUmVlZGxjaFJ5eDJCR0JvMzVrNDFnbDdmNXB0MGZ3WjNzaEM5cENKSDV6dmxxZGdralN2TEk3QVhzWjBpc3R1d3RFSlowd1hhLVFEMWRGWk5wbVBmZ3QtOXlGRGlYMHFXZi1zZS1JTkpuTtIBkAFBVV95cUxObDNMLUVyNkJFVDliazdHMk5LZWlRRTAxV204WG9sT2xaczJtTmY1ODI2SHhVQnVlSWhTcGpmTlNvc2pYbHNSTXhFMHRiZko5ckx2SVltMUlETnNGMUhOaGZtb1B6Q1JCa21qdndHR1BRRXNwSGNQb3hiR2FoUXdiUmxJMU00QWI3UjJaUnJDZmw?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "Navigating stormy waters - reflections on monetary policy",
+   "source": "bis-speeches",
+   "published": "2026-11-10",
+   "link": "https://www.bis.org/speeches/20261110-navigating-stormy-waters-reflections-monetary-policy"
+  },
+  {
+   "n": 26,
+   "title": "Yuan weakens against dollar despite Chinese central bank's strongest midpoint in over four years - The Economic Times",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMiggJBVV95cUxPQXFndzVzTlNkekJNM18tcXR6VkZmc2t6RVpYLVJVc0M5S0NNbWRtWFM4dm9LWXNBekdQX053WlJNMG9kOEd4OG9ha2Z1ZXdiMzZ0OGtpUm9ZRmJxaDFhSzFMakdjNVNETGw0LWpxQy1PVi1VdkNmSThOc3UxVmxIRDZ0QVFlTnJMRlNCRVZmU3JteFdKWWRwdnF6bjhsbjR3R1RYdWJVVDVfQndlaDF3WGFRNEhZdGVHUEpaMmg2ZjRJWDVxYzhiWVpLdV84d3V2WmpzN1JOM2o5UEdmcTJLaXVJR3ZmTnF6WnpJTG4wOUV0SlNINXN5YzNLUDFfZmhIV1HSAYcCQVVfeXFMUE5Gb0hkeXF0N01oZmRzeWtPYV9nXzZHU2k3cGhRS3NPU05iUGF2MTFhaThIOHpRT0hmVFJRcUtfSnNnd1RKUFZEZ1FpeS1JbFRqemRZNUFSdmJFeU9PWHFWeFdveXhydE9tT2NTcFg0eEhBS2k2b3duQ3A3aThyeXJUMFN3ZFVUeXpncV8wNjFGTEFKa1BNWG9DZ2pkWmVGaDNyMW1uUkZSTXdJcVdESDBxbGkzMm5HZ3Y1TEVlUlQydzNuMGZMU0ZJejJzclZMMGdTTjNxLU5RQnZfN2d1SVVlWmpqd0lIRl81bEpKb1FSOXNMU1hFclhQLTlrRzdtSkdRcFhmeXc?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "Spain’s Pablo Hernández de Cos set to lead European Central Bank",
+   "source": "cnbc",
+   "published": "2026-11-26",
+   "link": "https://www.cnbc.com/2026/11/26/pablo-hernandez-de-cos-ecb-president.html"
+  },
+  {
+   "n": 28,
+   "title": "New York Fed says FX markets stay resilient amid geopolitical volatility - Traders Union",
+   "source": "gn-geopolitics",
+   "published": "2026-11-16",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQWHdqR0RSNmhsMzBFTmVoazl2SVV2UUMyb1dEMzhSYXF3c05WMy00NC0zS3lORFViZmN5WDFMNlZueXFrYkhtRlFZQlllTWYzeUJIUjRvcEZYUS1DbzhubFhjV28zVVFJdWNiQ3l5dFhkLVd4OGJDdjdMeDJGR2pqaFVsdlladUFOOHdoMmp4MXF5dUk?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "Fed's Goolsbee calls inflation report 'borderline disturbing' as central bank weighs more hikes",
+   "source": "cnbc",
+   "published": "2026-11-11",
+   "link": "https://www.cnbc.com/2026/11/11/goolsbee-october-inflation-fed-rates-disturbing-distressing.html"
+  },
+  {
+   "n": 30,
+   "title": "EXCLUSIVE: Chinese banks boost dollar deposit rates, sources say, as Beijing seeks to smooth yuan rally - Reuters",
+   "source": "gn-fx-rates",
+   "published": "2026-11-08",
+   "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQTzF1MFhueDRWX1A3LWlGYWJuZ21hMjNBQkE5aG9JdElOT1pYeUNrMHUxS2lXaGQ4RDAxUUp1T256bjBXelZMZ3UyNDA1UEI5QlJ4SHgwX3QweWsyczBnRUhRTC1PZGtpRUVFNzVycWp3d1RQVE0zUm40SUNURVdES2EwZmpNUFNlMGV5S1lXajlza3A4OW1RSGFzWldtU1N1N0N1R0kxbTUxRGtXU29FX0x3M2J6SU5yVjBxWk1yZmN2WHdvR01UMGtqaw?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "Federal Reserve announces College Fed Challenge winners",
+   "source": "fed",
+   "published": "2026-11-20",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/other20261120b.htm"
+  },
+  {
+   "n": 32,
+   "title": "Fed officials expect more rate hikes, worry about AI impact on inflation, minutes show",
+   "source": "cnbc",
+   "published": "2026-11-18",
+   "link": "https://www.cnbc.com/2026/11/18/fed-minutes-october-2026.html"
+  },
+  {
+   "n": 33,
+   "title": "A misty outlook for rates",
+   "source": "ft",
+   "published": "2026-11-17",
+   "link": "https://www.ft.com/content/c53ae58c-64b9-4d90-8a0b-d338e80f4614?syn-25a6b1a6=1"
+  },
+  {
+   "n": 34,
+   "title": "PBoC Governor Pan meets with ECB officials; PBoC Governor Pan says China and the EU should strengthen communication - Newsquawk",
+   "source": "gn-fx-rates",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNampqRkMtczlKZzZmQmVfOFZRRzhIQ0hsU2ZWNnl1ajBvcTRHOTlwb3dRRzI0bjRpZ2RPQmZpZHdycWpVZEJVeUg3blF4UlNSQURQRUFLaHYzM1NGS0d3SW5VMTBpQWlkSWt6ZS16eXJ6WExqXzdpY2R4bi1fREh3NTZPZldOYmZxM3VHWk81M193NEpGYk9Z?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "Hawkish Fed poised to raise rates despite stock market turmoil",
+   "source": "ft",
+   "published": "2026-11-26",
+   "link": "https://www.ft.com/content/3890f725-66dd-4613-8a60-d9e3ea38d25a?syn-25a6b1a6=1"
+  },
+  {
+   "n": 36,
+   "title": "Spain’s Pablo Hernandez de Cos to succeed Lagarde as European Central Bank chief",
+   "source": "scmp",
+   "published": "2026-11-26",
+   "link": "https://www.scmp.com/news/world/europe/article/3375963/spains-pablo-hernandez-de-cos-succeed-lagarde-european-central-bank-chief"
+  },
+  {
+   "n": 37,
+   "title": "ECB turns to crisis veteran De Cos as new strains loom",
+   "source": "straits-times",
+   "published": "2026-11-26",
+   "link": "https://www.straitstimes.com/world/europe/ecb-turns-to-crisis-veteran-de-cos-as-new-strains-loom"
+  },
+  {
+   "n": 38,
+   "title": "The Fed says inflation hasn’t gotten any better ahead of its key December vote to raise rates",
+   "source": "marketwatch",
+   "published": "2026-11-25",
+   "link": "https://www.marketwatch.com/story/the-fed-says-inflation-hasnt-gotten-any-better-ahead-of-its-key-december-vote-to-raise-rates-65024d33?mod=mw_rss_topstories"
+  },
+  {
+   "n": 39,
+   "title": "UAE GDP growth forecast 2027: How the Central Bank, World Bank, IMF, Fitch, Moody's and S&P compare - Emirates 24|7",
+   "source": "gn-imf-debt",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQZ2xLQm9BZDloVlEwSVNXX1lCcUZoUEtRUENQZFFNcDBYSjRrLW5COTA4SjE0amVfdjh5V2tYN3hNc1FKT1B5M3llVEIyU1hpSWtvTXhLVHF0OFhub1V6VXZwQy1wWWJGVlYwQVpQanJvS0hTenBLR0lSbHphSHRrUmpFR2dDSlNWRHRLWlktOGJOWno3al94ZXpTaHdnQXdQeF94Q1pSdWNONnJTM3FWUkFCNFAzbVBoQ0ljZzBrcmFJZzJlQ2pxMdIB4wFBVV95cUxOMXNkLUdQRktvMEhPWUNyNkZpb3lPZzFQSDZhSndxbS1RSVdhR1BsZng5NkdJUUdKTlRXbVdsZkdTeS14TGxvQ3BzSDVaWkZsZUpVTUpySnhLbzJuRW9EWVVsQ09mQldGWlhpUzZ2NHdzcUlLNmxEQWhKSk9aNWlobDg0dHJZOE9FR1Z2MnQ2UWhvLU9wN3oxNXgyNy1rZ1dGODFKaS1oY3pVY2NBcGlIVS1YM05BZXFaTzE5UkpXdUs3OXFTOERhcWhxVS1Gb181TGJTYkIyZjgtYk9CbTRhT0ZnSQ?oc=5"
+  },
+  {
+   "n": 40,
+   "title": "Spain’s Pablo Hernández de Cos wins race to be next ECB president",
+   "source": "guardian-world",
+   "published": "2026-11-26",
+   "link": "https://www.theguardian.com/business/2026/nov/26/spain-pablo-hernandez-de-cos-next-ecb-president"
+  }
+ ]
+}

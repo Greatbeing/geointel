@@ -1,0 +1,496 @@
+{
+ "date": "2026-12-12",
+ "generated_at": "2026-12-12T01:20:59Z",
+ "items": [
+  {
+   "title": "Trump, Putin and Zelenskyy agree to Ukraine ‘holiday ceasefire’",
+   "source": "ft",
+   "link": "https://www.ft.com/content/1f659276-6b8d-47a9-8eab-72d02a3b3b73?syn-25a6b1a6=1",
+   "published": "2026-12-11T20:24:53Z",
+   "category": "finance"
+  },
+  {
+   "title": "Ryanair reveals data breach affecting 500,000 customers",
+   "source": "ft",
+   "link": "https://www.ft.com/content/48ce1d2e-c967-474a-b156-be59fdbd7565?syn-25a6b1a6=1",
+   "published": "2026-12-11T19:55:42Z",
+   "category": "finance"
+  },
+  {
+   "title": "Donald Trump Jr’s VC firm receives $94mn loan for first real estate project",
+   "source": "ft",
+   "link": "https://www.ft.com/content/d31626ad-c20b-4559-a969-14f50c90600f?syn-25a6b1a6=1",
+   "published": "2026-12-11T17:56:22Z",
+   "category": "finance"
+  },
+  {
+   "title": "Japan's Sojitz to buy US food, beverage plant builder Dennis",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/business-deals/japan-s-sojitz-to-buy-us-food-beverage-plant-builder-dennis",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "world"
+  },
+  {
+   "title": "Nissan to invest $1.4bn to expand production in 3 US plants",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/automobiles/nissan-to-invest-1.4bn-to-expand-production-in-3-us-plants",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "world"
+  },
+  {
+   "title": "South Korea's SK Hynix to build chip-packaging plant in Malaysia",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/tech/semiconductors/south-korea-s-sk-hynix-to-build-chip-packaging-plant-in-malaysia",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "world"
+  },
+  {
+   "title": "Chinese demand for Tokyo condos drops on tougher Japan visa rules",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/markets/property/chinese-demand-for-tokyo-condos-drops-on-tougher-japan-visa-rules",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "world"
+  },
+  {
+   "title": "AI boom lifts Japan's unicorn pipeline to record 19 companies",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/technology/artificial-intelligence/ai-boom-lifts-japan-s-unicorn-pipeline-to-record-19-companies",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan tightens controls on purchases of security-sensitive land",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/politics/defense/japan-tightens-controls-on-purchases-of-security-sensitive-land",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "world"
+  },
+  {
+   "title": "Toyota risks emissions fines if excluded from EU incentives for EVs",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/automobiles/toyota-risks-emissions-fines-if-excluded-from-eu-incentives-for-evs",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "world"
+  },
+  {
+   "title": "China's industrial edge blocks Southeast Asia's growth path",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/spotlight/big-in-asia/china-s-industrial-edge-blocks-southeast-asia-s-growth-path",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "world"
+  },
+  {
+   "title": "In the rough: small vendors burned by collapse of LIV golf league",
+   "source": "ft",
+   "link": "https://www.ft.com/content/8a3c4e3a-550d-4aa7-88e9-265d34bfdb58?syn-25a6b1a6=1",
+   "published": "2026-12-11T17:10:32Z",
+   "category": "finance"
+  },
+  {
+   "title": "Chinese Yuan: UOB sees scope for weakness against US Dollar - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPakhmcWJraDR3T3FEY05mX2ZpMmtiVHFkaE85RS15OFZYR2dsckFrX2NkMU56UjZFY3ZtS0d4dVNmVng3bFNuLU9KdHlKVmdYTHVnSkV0bEZ1UjlRTmFOSDVvV2VIeDlMTEc0S0R2ZUpyazBfd0c3a08zSUZOdzFYQVJUdTkyZ2lyY21FdXZnYlZwUTZaaG9kWUZQSUVqanJxTVJRTnk5cElzVXViaDVlcTFR?oc=5",
+   "published": "2026-12-11T20:23:41Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Chinese Yuan: May weaken against US Dollar – UOB - FXStreet",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNaU1ZU2RpZ1RqS3NVNFkxejI1QXkzcmJUTlE5VmNGMUI0YnhVNDdxckFpa1lSSVVpLXFCTlJmaXRQMEVUS3NqNHdNX3ZwaVJHdU1ETDFQTjVyYkpXRFpDQmptb3pwcElhZVlRQlA3LXJJSWpDSklvSkJqQkYwNGlJcGpIMk8yVkxxN2dXUUZRZnJfdw?oc=5",
+   "published": "2026-12-11T20:19:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "AIIB Signs Record $1.6 Billion Climate Reform Package With COP31 Host Türkiye - ESG News",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE4wSktUbkJSSHE2dDZYVzRWaWh2RGIzVDdtOTU2b05sX1pzbmRTaXlIOUVDVEozRjZUTHdjQVBvVEt4TUpaNjJOVFlhLTdrWkxmVnZzdWlJZXFwVnZMNTFiS2g3S0hqUjJrNWxjQi0yODNXUS1rbVB3eUJ3?oc=5",
+   "published": "2026-12-11T16:31:17Z",
+   "category": "ifi"
+  },
+  {
+   "title": "US officials optimistic about post-Netanyahu Israel",
+   "source": "ft",
+   "link": "https://www.ft.com/content/eb7bea37-42cb-4fb6-8fc5-2e4dd6c1112c?syn-25a6b1a6=1",
+   "published": "2026-12-11T16:23:09Z",
+   "category": "finance"
+  },
+  {
+   "title": "OECD joins IMF and World Bank in flagging AI widening gap with poor countries - Cryptopolitan",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBvNm1Bdnc4TzdQaTZOcEFXQjhTTlZCamZNQUNISVZYdUg2Y2FZckFkSmlIejJqTE4xMG5UNUwtc09iLWpUamZNbXZUUjUybV9BdGRIcmgxZHZBR3JkUWJLMFhCUnJtMGpaVVRDU2pLU2hvOU05NHVDaFphVQ?oc=5",
+   "published": "2026-12-11T19:50:57Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "To Stop a Global Sovereign-Debt Crisis, the U.S. Needs Fiscal Reforms - Treasury & Risk",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNSzdlNW9YUjZ3WXdUamY0TVB2UVZkbDZtR0R5OFcyLVkxTGFwZkwySDJlU2hGbjUzZnoyWFNWQjJVZndIR3dPNWROd2JmaVN4SmxVei1Va3NaNlB2S09waUlGTUVZU1RSd3BiZDEzZmpMNnZNNUFrRFZEYlc1aVBqVmNUV256NWV6cjR0R0FONlZ2RFhIaE9LcGp0ZlVRQlJDZTFFbjhvakxEUQ?oc=5",
+   "published": "2026-12-11T19:49:11Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank",
+   "source": "fed",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261211a.htm",
+   "published": "2026-12-11T16:00:00Z",
+   "category": "finance"
+  },
+  {
+   "title": "Dude, where’s my Santa rally?",
+   "source": "ft",
+   "link": "https://www.ft.com/content/37fd131b-aa5e-4ce3-923a-0e01fcc0209d?syn-25a6b1a6=1",
+   "published": "2026-12-11T15:52:09Z",
+   "category": "finance"
+  },
+  {
+   "title": "The IMF warned of the risks of Ukraine taking on new debt - Українські Національні Новини (УНН)",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPWjA0MTRWZDczUFhNOC1pV3N1UHRqazRNNE5Xdzh1c1ZPd2Q0al9WN0hUVHV0WXdEUTFnOXZJMzFyeloxcEdhMHpONHU0cndFZ1poUUhxclhVVEFqTWMwM2xUU1FBUnBvTGZJR0VPdlBNamtwcUY0akhpTDFYWXpSaFFVVGZ3SVnSAYYBQVVfeXFMT0QwWVQzTlFKUFBORDNMQnVUQ2xfZ183T2FCNjBBSEt4dk9oR0EwRHVrbzRUX2haTzZWU296S255RVZ4ajJ3M05wMk04YXlBQm1QdmJBakx5SU1vQzE1TlZObU1NbjNBM25kX0tsNGdSVWF4Mk82eTBoNzFPR0lwbEFhUFp3SFE?oc=5",
+   "published": "2026-12-11T19:09:52Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Living Population in the Third Quarter of 2025 - 국가데이터처",
+   "source": "gn-kr-official",
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBUNHA1bEZYTEVzcnFYVFZUM3Y4OUFnODZpUXlKRzEyTFBHU3g2RzZBSGU4UmNoNU5GOWxuLVRwcTFFYmFzN0VUbnh5S0ZFVEJyM1p1ZjBrRU1PSXgxR3ByUmZtRkhUOGROcWdYTnNNTS13YnB5VUk3X05kNXg?oc=5",
+   "published": "2026-12-11T12:30:29Z",
+   "category": "official"
+  },
+  {
+   "title": "FILE PHOTO: A view of the International Monetary Fund (IMF) logo at its headquarters in Washington, D.C. - The Daily News | Texas' Oldest Newspaper",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNWHJ1ZDkyQkd5a1M1WlJlTDljYS1qRUNpWjMyZVV3MVBuN0JuSDFtWUlPcl9ZcWlPRGxUZ2FVVUJyYkpndDN2T0FPMThuc2FQRFJ5R1FUdVJRMU83SXFqT05fLTNZNUc4NlkwLXM1YXRqWjMxVmdfdE81ckIxTFBPQ1F0a2ZKN3FaYlVrODRYYW5TOFJBOFhjLW5FNmJsa09sLXpDaFBNWmU2NnlXODRCbU5LbzRKSG5EdU5Xc0V1SVdrcGhGaTM4NXViUHQ5R0lkTklEQ1V0UkhyVUZUYTVPcmwwZ0lJRnA5dUM0X1NnQmcwTDJKUHZ5b2Y4SkY4bTNiV3ZvRDBOOGM1cFk?oc=5",
+   "published": "2026-12-11T18:17:31Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Tech stocks stabilise after sharp sell-off",
+   "source": "ft",
+   "link": "https://www.ft.com/content/57c5e95a-0384-40ea-962c-c82fb2480faf?syn-25a6b1a6=1",
+   "published": "2026-12-11T14:46:18Z",
+   "category": "finance"
+  },
+  {
+   "title": "NABARD and AIIB inks $200 Mn loan agreement to power India's green transition - AgroSpectrum India",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNVTZ6d1VMM0JfZHN6OVp3UG1ValZHdTFSamdMejA5elZuWHpWQWJ1Z1k2LUtGUTByNy1jNHhIUEtBVE1yS0xKWjF3Z0psY29OZUhNd1RWSHFaVzZyZHRGbnc4dFZRWmRkM0w3N3JkU05WN2tZSERvUzNldXJZZUR2bHdBSzRwa2NNZ19FOWtqY1FfNnlTX3p6VVpkaUlZYlBYNmZRZ3NyMDVXRU0wZHE2XzNWYW1HaS13YlBWaFM3c05oQQ?oc=5",
+   "published": "2026-12-11T14:44:32Z",
+   "category": "ifi"
+  },
+  {
+   "title": ": , T'ngdy h ntua - Bộ Tài chính",
+   "source": "gn-vn-official",
+   "link": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxNZ2tCUzFtTV91bl9hMVFjc3pqUlY2dEI1Q1ZnMXNwRmt0MHIyT1pGdjhKQzVwOEhuVU10clZPVU5BUzY2ZVlldkZLWnY5LWE1VjY5d2dlU1dpdHNfZEFBdnlFV1M3aERuNE1vUnJsMEk2RWFlbVV0eFlLVFBrci1ndGJ4a3VyV0Z2cTFqMW9xN0U0SjZ3U2xDdTBqOGRQaFgzRHZjRmtSX0Rud29Zc3hQVUJHWk5LUmxjQWpFdlpwRzNxSVFnTjVOSmdJTFFlZ3c4ei1BNERkaWJpZVJjWWxLTmtLQ2RzQXZVOFkxTEwyZzNrempHQ1I5YjN0NGI3WWs?oc=5",
+   "published": "2026-12-11T11:17:03Z",
+   "category": "official"
+  },
+  {
+   "title": "Car bomb kills three senior military officers in Kyiv",
+   "source": "ft",
+   "link": "https://www.ft.com/content/793b8c32-a079-46e9-8f2a-df128a1a3c00?syn-25a6b1a6=1",
+   "published": "2026-12-11T14:05:10Z",
+   "category": "finance"
+  },
+  {
+   "title": "India’s clean energy projects get a funding boost: NABARD and AIIB sign $200 million deal - NewsMeter",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQMkxzd01lNmxoS1BwRFM3UHhMbTRfT2JEa2ludDZCb3YxUHlwM3ZTRzJUYkRPb1ZGaERxVVJuLUxGU3VWdVpxeG5lRmR2dGdNYzR6cGZlZzlKVUNBNU5ZdHZRZ0ZDbFYweDlObkFqM01vRVBJd3NpbkdlNFhJRGZiQlR3RGxmcGhfbGpINlRBZDdPWEJKUGV0NzdSMy1DS09OX0dRVmZBMVlJVW93RUhFTVVtOFhHVFhMd2xVWXVR?oc=5",
+   "published": "2026-12-11T14:04:27Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Trigger for Earth’s greatest mass extinction may be buried in the mantle",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/trigger-earth-s-greatest-mass-extinction-may-be-buried-mantle",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "science"
+  },
+  {
+   "title": "DNA hidden in stalagmite may lead to new way to date ancient genetic material",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/dna-hidden-stalagmite-may-lead-new-way-date-ancient-genetic-material",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "science"
+  },
+  {
+   "title": "The early evolution of flight took a twisty path",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/early-evolution-flight-took-twisty-path",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "science"
+  },
+  {
+   "title": "Federal research spending at U.S. universities rose last year despite Trump. Surprised?",
+   "source": "science-news",
+   "link": "https://www.science.org/content/article/federal-research-spending-u-s-universities-rose-last-year-despite-trump-surprised",
+   "published": "2026-12-11T21:06:49Z",
+   "category": "science"
+  },
+  {
+   "title": "NABARD, AIIB Sign USD 200 Million Loan Agreement to Finance India’s Green Transition - Indian PSU",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE90bWFrQS1ITjJUWEZJYk1JRkVNWnV3YjNzSXVnQnl2dmhlOGgzTXlUUjVEMENpdTJkRmZ3bkFwOWVRTHA5RnZ3YzJsS2lOd01FdzdNejVWSXc4b3VTNXJ2X0lydERXQTNnM1RtUnRUMVNHVkpVOWlsMUR3MHZjNnc?oc=5",
+   "published": "2026-12-11T13:39:10Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Oil tumbles to four-month low over Iran peace hopes",
+   "source": "ft",
+   "link": "https://www.ft.com/content/ae1d8740-dca7-4230-ab81-7c242f0e7018?syn-25a6b1a6=1",
+   "published": "2026-12-11T13:33:22Z",
+   "category": "finance"
+  },
+  {
+   "title": "Police respond to shooting at the Milwaukee Islamic Da’wa Center",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/us-news/2026/dec/11/milwaukee-shooting-islamic-center",
+   "published": "2026-12-11T20:49:41Z",
+   "category": "world"
+  },
+  {
+   "title": "Milwaukee Islamic center shooting latest updates: police respond to incident as official says ‘multiple victims’ possible",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/us-news/live/2026/dec/11/milwaukee-shooting-islamic-center-updates",
+   "published": "2026-12-11T20:48:30Z",
+   "category": "world"
+  },
+  {
+   "title": "No 10 publishes Man City dossier outlining Burnham’s meetings with club – latest updates",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/politics/live/2026/dec/11/no-10-publishes-man-city-dossier-outlining-burnhams-meetings-with-club-latest-updates",
+   "published": "2026-12-11T20:44:32Z",
+   "category": "world"
+  },
+  {
+   "title": "Timor-Leste’s Petroleum Wealth Is Running Against the Clock as Economic Pressures Mount - Devdiscourse",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOc3JTVnhuV0FIT0JOZmVWMGVzUTVJc0FNY05oQTk5R00wdmxWNUZlUDNCeHVGS0pveTdKWklYOW9ESlEyX1JqZzdMZzJ3eWR0UWkycktiaTVMNFVCUHJGVjUtVnhRaG8yVjROdjRmNEY3WDRpaVZ6SEp6dWduaURhbHRuVXV1TEtsbHlrT243WTRrRGhtMWE5ZW5sdHN3czNDbVJQdWlaZFdZOXZtTERJZUU1OXdvbTVrekI3SDBMcDhQbE93b2VLc2M5NTlqZkowRVBWLUlXd9IB3AFBVV95cUxPMDFHbkl1TkJHSjc1cjRwb2syb0RaYVdQcmpleFJSNWoxSUJxWTRhQ2l3c1R1SXFnTGdRVnkwMnZIb05LakZVTElGTi1CdkFDeTU1RTRVNi10M0tRbkVweHhkc2xZM0gtNklVeVI1RFVZQ3FURVZVY0RsZFVyR2U4UDdkUm56TlR0MWdLblZFSHJteDJ1dW4wLTdXTmpvMTE5VjZNdlBBLXRrM0VpQ3RFNFVndl9hVlBMMFVWRUlZbWFLMU9yQmtkNWljeEpLbmJCQ1JlUXlmS05qQUha?oc=5",
+   "published": "2026-12-11T16:46:51Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Netflix wins US broadcasting rights for men’s World Cup as Fox loses deal",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/sports/2026/12/11/netflix-wins-us-broadcasting-rights-for-world-cup-as-fox-loses-deal?traffic_source=rss",
+   "published": "2026-12-11T20:36:31Z",
+   "category": "world"
+  },
+  {
+   "title": "Police responding to reported shooting at Milwaukee Islamic centre",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/news/2026/12/11/police-responding-to-reported-shooting-at-milwaukee-islamic-centre?traffic_source=rss",
+   "published": "2026-12-11T20:32:00Z",
+   "category": "world"
+  },
+  {
+   "title": "Can Gadi Eisenkot deliver political change in Israel?",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/video/inside-story/2026/12/11/can-gadi-eisenkot-deliver-political-change-in-israel?traffic_source=rss",
+   "published": "2026-12-11T20:31:19Z",
+   "category": "world"
+  },
+  {
+   "title": "IMF Approves $105 Million Flood Aid for Nepal - South Asian Herald",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE0wRkRGTzVnZXNVd0ZpZlR2NWhZT2FkRThrZW12ZlhpWjQyRlkyTlRDSTZjYzFhdENoNkI2Uks5TkgxRmFRYUlpYnlWcGpKZjJsamxBRlFqT0FmUnROT2kydFdNNTBLM3d4TVh3dDZEdkVibXZDeDBBbFVjTXBfWGs?oc=5",
+   "published": "2026-12-11T16:19:40Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "ArcherMind Technology Rings HKEX Listing Bell: Hong Kong Stock Exchange Continues to Welcome China's Chip Industry Niche Segment Champions - 36Kr",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5DR2FORFZIbEwydHU5LVVHNEpBVVh4RDZ0V1ZaRHJfS1pEVHhfTlN1ZTJObzh3WjVIYTJiU0RBdnUxMDR0N0tlVUowLVlid0IwanRF?oc=5",
+   "published": "2026-12-11T16:14:33Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "CBDT Simplifies Reporting Requirements for New Development Bank to Claim Income-tax Exemption under Schedule VII - A2Z Taxcorp LLP",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNeXdPNEF1R0hRUTRZRklpbmdHV1NLcS0teDMzVVluNE93RlZud2drYndaVWhIWjdsSGVQSENlNlp2SnlzQXNDUjRPakpSbTRLU3JnNS16amxwM1djemFVeVdndnJDYlJPaWF6TXZQOHpmODl6Sm1UNEY1TW00YUF4TEV0YncyTGNHenBKZU1IRG8zZkU2a01iSnlDNFFUUmFqb0lsNWdtejRVTDJWVWdEMlpfNXZoT3puOUNUX0tZSFVySEd2SmRVYkhEYThVeTdKT3c?oc=5",
+   "published": "2026-12-11T12:41:34Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Bosnia's economy to grow by 2.3% in 2026 - IMF - SeeNews",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPX09BejZJa3BHQW95YVVPVHYzdVR0ZlkzYy1RRm50SDllZ0FyaThUNXF6WVRjcVVvLU9YTEZlaElOQjJ0aTJzYVpZSVh0eDFsWkwzTUVMd3g2eDJrd0pyeHJMMHBKTUhFMV9EbUxCYTFua1k0TEpCMk5rQmlOM2Y3NkU2aDMxUkpwMGJn?oc=5",
+   "published": "2026-12-11T15:41:40Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "NABARD, AIIB sign $200 million loan pact to finance India's low-carbon infrastructure - Fortune India",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQcW9zSkJLeTl4LTB6TGNwNjJXY181MUNUSHdPOUpTamtNRjJ4QmNNR3RkUDRKN2NXWldkNTlGNXR0R2dXRnRVRk9yLU5BWnVPdmVSSFFfRTV6UFI3bjQ5dnlKV1JxMjNMYUpsbi14Vjk2Y09mbktQY2s5LWdlOVd3M1ZoT1lnRnI3SXY3dkt0X0l0ek9qZGZ1Nk5yNEtxVE5sbDNYMDNCaFRwT0ttUmk3cXpQZ3FSRkppVmlPOWFzcDUzM1dXdkJMUU5LWUnSAdoBQVVfeXFMTzZ4cUxCTGVRM1czRUZaUlQwZzQ5bDFLUXBLS1dja1c2Q0daYjZmVUY4ZlYyZTJzMWdjRl9xa3FTUFZnTGJBY1ItNWNHU1NTXzdOa0dlWG14bHFtYnFETk5kVmNrdVZXVWlNVHl3WU1WMnNheDY5ejdoQUp5djlYQ3pqZHFWcTQ4UnpLX09iSE9Tc0JzMFJSOTg3THpVa0hwd2F0TnI1TkdMZkJQTGgyT2Iyb2pub0k0YjZ5U1dnM2VQejhKWS1YVkp1UXJUVVJrbjNoYjAxc0wyelE?oc=5",
+   "published": "2026-12-11T12:21:25Z",
+   "category": "ifi"
+  },
+  {
+   "title": "IMF Staff Conclude Bosnia and Herzegovina Visit - Mirage News",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQQ29zclI2QTJ5Vi16VGJKNFJ6RjdHUUpxZHJneWJDZHV6NnpMQ0IwWTlreEtEcWdEZ05wZ3Q3NEEtVFBvUjFFVEZWSUFsMVk4TG1hczFHOC1KVXlKX2NpSjhkZ1l1X25PUTJwT3hKNERGN0NZRWxfOFluVjhKc181aGdnNFpXN1VtUzZV?oc=5",
+   "published": "2026-12-11T15:29:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "China's Jinghua Micro hit with 110 million yuan fraud penalty; Guotai Haitong leads advance-compensation fund - BigGo Finance",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5NMElWNXg0VDdOUWtNdENCSVJmUDRSdU5GTzh3cFZwRnBIOVBGR0hLMVRvYXFLNG9wd2pNVjhGQWNjYVRQYkt3NExVQU9ZeVo1N1Z3U3JReTEzeTFnMDJkTHdQN1BUVlZneWw4VWhZS29QMlBkd2c?oc=5",
+   "published": "2026-12-11T15:25:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "50th Anniversary of Malaysia-China Diplomatic Relations - Bank Negara Malaysia",
+   "source": "gn-my-official",
+   "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxNNTREVmNvb3N2RmNpMU0wWnJXaXN0TGNkeUZzelF3R2VPNERoM0tCcG15OVh0eXBERmYycXF3dVJZX1RqNEhwZUxVbHpvQ0J1MnRZSlNGVzYxT3BDY29DOXpJT2M2UXJWeVl5UFE0c013RGNDN0syUnpsWXRnOEo1WVl3UFpaTGJnQkRfUzhOWUhDZEJIeUNWOTYtOEFHNTZfUjV3cnQ2OGxDWHJEN1pCN3dqMmpkb0VwVHl2NEptU3duUHlfblNkbjRNZFp1T0VoMmFMQkVUV2JDeDNsa3NsLUc4clRXdEthLWhxUmpRYjhVc2hiYWZB?oc=5",
+   "published": "2026-12-11T09:23:48Z",
+   "category": "official"
+  },
+  {
+   "title": "MAHIR - Bank Negara Malaysia",
+   "source": "gn-my-official",
+   "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBHTW43LV8tYjB6NVdJc0JZR1NvN2RkSms4NjBqSEZsVkFibk9xRWFDYUE0SVk1ZnNMa0FDblNHN2F0QmxGTUVqb3BZNkc2RE50ZF83dGtpRUg1WmVPRVFnS21ENnl3aWxQV0JiVnJ0bw?oc=5",
+   "published": "2026-12-11T09:21:50Z",
+   "category": "official"
+  },
+  {
+   "title": "What are your top investment tips for 2027?",
+   "source": "ft",
+   "link": "https://www.ft.com/content/bb7b1eab-27f8-4f97-b85d-53c0226f832e?syn-25a6b1a6=1",
+   "published": "2026-12-11T12:00:02Z",
+   "category": "finance"
+  },
+  {
+   "title": "NABARD, AIIB sign $200 million loan agreement for climate mitigation - BusinessLine",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxPMHUyQmpoaU54bTZsLWVnWXpoUkJiVGo5bnhjZ3pMT2NQeTB4LXBYeXV6bDlDYi1oZFV5WjNGZE1ESG1qejJYcS13MG8zcmttN3pKWjNaV09FWHhHbUp4RXdfZ2twbi15R2ZFV0xNR2tNU3VJZ2lQVEQ1WVQ5M3dLSG1JS1NYT0dEd1d0cUtvbWxyTk1EcDdJaEEtd0pBcld3TVV4SWQwcl9mUUQxNTIzOVhEZWoyTTJCdlRjWjNFWEplV1FwQy1mVUtkLUhWSU1lV3BZMEFiNUFpOFNMdGfSAeQBQVVfeXFMTklKbHRNYWZlcFhUNFJuSE1McFNsRWNieXZUUG1yYktySFJzakIxczdpOHpuYnpQYnJfNXozYm8zN2tMdjU4ZWtjYzJ0YWVSYTJ4MVNEYmN0Vk5DU0NUcG1ydW4xUUVTT0pFTWQ0XzdfOUIwbUhIM0lXUm0xQlpmQUZIZF9jVXFNMUMtMEMwN3YxUmNRSjBMcGFRa1dIZWF1djBfSHppTXlWVFFzSUMyaDI1Zi04YjhtTG1WOVBaLVBlLUd1cWJFRG9mRzZwVFV1TEZ3MmtlblItX2I1cVFsMkJTYWFx?oc=5",
+   "published": "2026-12-11T11:55:23Z",
+   "category": "ifi"
+  },
+  {
+   "title": "2nd Infantry Division Expands Aerial Reconnaissance With New Drones",
+   "source": "defense-gov",
+   "link": "https://www.war.gov/News/News-Stories/Article/Article/4673947/2nd-infantry-division-expands-aerial-reconnaissance-with-new-drones",
+   "published": "2026-12-11T18:48:46Z",
+   "category": "security"
+  },
+  {
+   "title": "Kenya's outstanding loans from the International Monetary Fund [IMF] - The Star, Kenya",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOc29hbGNYNlZNMGpYdUFKLXV3Mmh6aEJXVHZoR2NPTm40T3d1VldSTEZQUzhpYVFwWFV0Q25UV3pRS01wVG9mTXdGM3h4NHlEajIwU2xDa2lhc2toRVNsRlJDaUNjblI3Zkk4eVJUc25IQ0o5Q1NnQ2E5VzZWVVZmWlNuVkVxR19URnlDZm9oQVZ6M2ZJSlZud3l3SlBJZGM3UVN5N0F2UXhid0IzdXYtcW4yRkFISUNSTlphR0JB?oc=5",
+   "published": "2026-12-11T14:47:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Why dim software factories are the way forward",
+   "source": "mit-tr",
+   "link": "https://www.technologyreview.com/2026/12/11/1152208/why-dim-software-factories-are-the-way-forward",
+   "published": "2026-12-11T18:23:07Z",
+   "category": "tech"
+  },
+  {
+   "title": "Sri Lanka faces $1.5bn post-IMF gap, wages ‘game of wits’ to cap T-bill yields - EconomyNext",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQWFB4SEVjbHMyUERxc3p1dHRDWTZkYXJQRVNWOFVKX3l0MGcySzZmZ0lZTDhtVTdWSkp6cTJhdnVVWnlyOUlGd29kUXVOM2o2VkY5VWhzb2lyUFo5Z2ZJaFE3VWNsckpvU1RHWk9TRnFaQmVQX2lvZS05ZktLbC1nMkdUN3JVOExFWlZtcDE0aTRCd0ROa29GY2xjekFsdFI1Ui1hNFc2MXQ5Zw?oc=5",
+   "published": "2026-12-11T14:30:50Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Combat Weather Squadron Airmen Demonstrate Capabilities During Training Center Rotation",
+   "source": "defense-gov",
+   "link": "https://www.war.gov/News/News-Stories/Article/Article/4673919/combat-weather-squadron-airmen-demonstrate-capabilities-during-training-center",
+   "published": "2026-12-11T17:43:57Z",
+   "category": "security"
+  },
+  {
+   "title": "Ukraine’s central bank governor resigns over tensions with Zelenskyy",
+   "source": "ft",
+   "link": "https://www.ft.com/content/d0a07863-d3f3-4fc4-ade3-a73851109171?syn-25a6b1a6=1",
+   "published": "2026-12-11T10:38:56Z",
+   "category": "finance"
+  },
+  {
+   "title": "Bangladesh: Rampura-Amulia-Demra (RAD) Expressway Project - Asian Infrastructure Investment Bank (AIIB)",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOWmhkMUxPNi1VVGM1cExCTzEyWDJfbThHVDhZZE9PR3pITlFXTnpiVVVtSndoQlN3ai0yX1ZrWkV6ZTNOOFc4T2x0Rlh6cDBFSlFiR09qSUNwM3hJQXNMVkU1RXRWOTNvM0VMR2tSNF9TN3hEbFNQZzJRa2RxRTRQQXVieHZtVVMtdlhuTWtqYi02NFVSbVN1cWVKMHZiQ05kalkxWHkySEhlS2tKYlpxakJzNGVvQQ?oc=5",
+   "published": "2026-12-11T10:37:36Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Emerging markets aren’t what you think",
+   "source": "ft",
+   "link": "https://www.ft.com/content/961e70ee-49ee-44bf-9d5c-062046b17938?syn-25a6b1a6=1",
+   "published": "2026-12-11T10:33:49Z",
+   "category": "finance"
+  },
+  {
+   "title": "Morgan Stanley says brace for AI to reignite the US-China trade war - Business Insider",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNWkFlWDM5V01JQmtYX2NlMUpXaXdLQ19FNy1QZDhEejhkNm9GdUM2UmRJS1piRm1JVVRrTS02VmdlUDREUVBBZ291X0xTLXB1cElza2JhMGlfSEx5WWRCV3RMRDhSaTNva0ZlRU0tMmRIYjVRb2R4NHpvOURWaUJqR2dfODdmaU0?oc=5",
+   "published": "2026-12-11T20:50:00Z",
+   "category": "trade"
+  },
+  {
+   "title": "Currency-Related Regulations - Bank Negara Malaysia",
+   "source": "gn-my-official",
+   "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1aY1Y4Z2o5NkRKdW9hanJsSWlpbTBMOEx6TnJMdlBUTVpjRDVtUUg3S1k2NlJOZmtkN0MzN05wYlBfM1ZFUlluZmNDQnFwTGFfSUhfQmtVWU1ETVNFSTdyemFHOUVYQ1FjYmsxWXBRV1RGa1AySVlGMnI4MA?oc=5",
+   "published": "2026-12-11T07:15:25Z",
+   "category": "official"
+  },
+  {
+   "title": "Currency - Bank Negara Malaysia",
+   "source": "gn-my-official",
+   "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE8xUlFWWTBwMEpsS0plSXhVLVdtUUNZNmdqRnpXQnRrTEIzZWR2bllXY25jVWg5WGFpY2ZqVlNFakpKVmNKQnZZdEJURkhYU3dNb2owZA?oc=5",
+   "published": "2026-12-11T07:15:25Z",
+   "category": "official"
+  },
+  {
+   "title": "Bessent’s market interventions fade as investors bet against ‘the house’",
+   "source": "ft",
+   "link": "https://www.ft.com/content/067c9b3f-f836-4c78-aaa9-69535b3f3ada?syn-25a6b1a6=1",
+   "published": "2026-12-11T09:45:00Z",
+   "category": "finance"
+  },
+  {
+   "title": "New UK and EU Semiconductor and Computing Tech Export Controls: Five Steps for Businesses - JD Supra",
+   "source": "gn-chips",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1lRTZDTTlQNGxsTVdQNGJiYUt2Z0dvLVI0LU1DZDkxMUpRV3JEeXBZN1Rxb3NmMTdRa0hfdTBUR3RkSVRhMFU2Z2dyTWlJSnZCeW5XcjlJSi0yZF85ZmpGM0NWUDRCS3VjU0x4UUppOFJ3aG54Sm5OYlFfN21fN3c?oc=5",
+   "published": "2026-12-11T20:26:15Z",
+   "category": "tech"
+  },
+  {
+   "title": "California lawmakers return to Capitol with AI regulation, cost of living on agenda - ABC10",
+   "source": "gn-ai-reg",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNSXREUmp0NkNWUHlhRmhCWnl0OXpoSVRZOGhaZzZnM1pMeEI3bXlfLW9Wd0lLYzlIUnlNUWVCODV2S0h3YzRFeHpHMGpoVUJ1NFR6QVBMM0hqeUJOZGlsRVdlYlJpcDZIN2RmVXFKV1pvc3QtajhrMW1EM2kwR3lhVlZncXZ0N1oxSTZWUDlrWm1mTHlod0ZCNmk2dGtYZw?oc=5",
+   "published": "2026-12-11T20:17:00Z",
+   "category": "policy"
+  },
+  {
+   "title": "Voyager 1 stopped communicating, so NASA tried turning it off and on again",
+   "source": "ars",
+   "link": "https://arstechnica.com/space/2026/12/voyager-1-stopped-communicating-so-nasa-tried-turning-it-off-and-on-again",
+   "published": "2026-12-11T20:07:30Z",
+   "category": "tech"
+  },
+  {
+   "title": "CDC finally reports all measles deaths after RFK Jr. deleted some from data",
+   "source": "ars",
+   "link": "https://arstechnica.com/health/2026/12/cdc-finally-reports-all-measles-deaths-after-rfk-jr-deleted-some-from-data",
+   "published": "2026-12-11T19:49:32Z",
+   "category": "tech"
+  },
+  {
+   "title": "Noise complaints soar as delivery drones reach more US cities, FAA data shows",
+   "source": "ars",
+   "link": "https://arstechnica.com/gadgets/2026/12/rise-of-us-delivery-drones-spurs-record-noise-complaints-diy-flight-trackers",
+   "published": "2026-12-11T19:25:36Z",
+   "category": "tech"
+  },
+  {
+   "title": "ASEAN and Morocco Advance Cooperation at the 3rd ASEAN-Morocco Joint Sectoral Cooperation Committee Meeting",
+   "source": "asean-secretariat",
+   "link": "https://asean.org/asean-and-morocco-advance-cooperation-at-the-3rd-asean-morocco-joint-sectoral-cooperation-committee-meeting",
+   "published": "2026-12-11T08:40:21Z",
+   "category": "asean3"
+  }
+ ]
+}

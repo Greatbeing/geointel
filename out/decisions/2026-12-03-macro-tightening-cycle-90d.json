@@ -1,0 +1,471 @@
+{
+ "scenarios": [
+  {
+   "name": "美元霸权延续·美联储高位维稳",
+   "prob": 45
+  },
+  {
+   "name": "管制分化·人民币锚定稳中贬值",
+   "prob": 35
+  },
+  {
+   "name": "信用事件·跨资产流动性冲击",
+   "prob": 20
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "美联储加息预期重燃，终端利率隐含定价上移",
+   "keywords": [
+    "Fed",
+    "hike",
+    "rate",
+    "terminal",
+    "dot plot",
+    "FOMC"
+   ],
+   "keyword_groups": [
+    [
+     "Fed",
+     "Federal Reserve",
+     "FOMC"
+    ],
+    [
+     "hike",
+     "raise",
+     "increase",
+     "tighten"
+    ],
+    [
+     "terminal",
+     "peak",
+     "higher for longer"
+    ]
+   ],
+   "exclude_keywords": [
+    "cut",
+    "pause",
+    "dovish",
+    "ease"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "启动美元债务对冲加速计划，将远期覆盖率从 60% 提至 90%",
+   "series": "",
+   "op": "",
+   "window": 1
+  },
+  {
+   "id": "t2",
+   "description": "美元指数突破 128，触发新兴市场资金外流临界点",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 128,
+   "type": "value",
+   "action": "暂停新增美元计价融资，转向在岸人民币/离岸点心债融资窗口",
+   "series": "DTWEXBGS",
+   "op": ">=",
+   "window": 3
+  },
+  {
+   "id": "t3",
+   "description": "美元/日元升破 165，日本当局实质干预或政策转向",
+   "keywords": [
+    "Japan",
+    "BOJ",
+    "intervention",
+    "yen",
+    "currency"
+   ],
+   "keyword_groups": [
+    [
+     "Japan",
+     "BOJ",
+     "Bank of Japan",
+     "Tokyo"
+    ],
+    [
+     "intervention",
+     "intervene",
+     "buy yen",
+     "sell dollar"
+    ],
+    [
+     "policy",
+     "rate hike",
+     "yield curve control",
+     "YCC"
+    ]
+   ],
+   "exclude_keywords": [
+    "verbal",
+    "warning",
+    "monitor",
+    "watch"
+   ],
+   "threshold": 2,
+   "type": "count",
+   "action": "平仓日元套息头寸，评估日元计价债务再融资风险",
+   "series": "",
+   "op": "",
+   "window": 1
+  },
+  {
+   "id": "t4",
+   "description": "离岸人民币兑美元跌破 7.10，央行逆周期因子重启",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 7.1,
+   "type": "value",
+   "action": "锁定远期结汇比例至 80%，暂停美元计价债券新发",
+   "series": "USDCNY",
+   "op": ">=",
+   "window": 2
+  },
+  {
+   "id": "t5",
+   "description": "高收益债券指数波动率飙升或单日信用利差扩张 >50bp",
+   "keywords": [
+    "credit spread",
+    "high yield",
+    "CDS",
+    "default",
+    "liquidity"
+   ],
+   "keyword_groups": [
+    [
+     "high yield",
+     "junk bond",
+     "leveraged loan"
+    ],
+    [
+     "spread",
+     "widen",
+     "blowout",
+     "CDS"
+    ],
+    [
+     "default",
+     "bankruptcy",
+     "restructuring",
+     "missed payment"
+    ]
+   ],
+   "exclude_keywords": [
+    "investment grade",
+    "IG",
+    "sovereign"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "激活应急流动性预案，动用备用信贷额度，削减非核心外币敞口",
+   "series": "",
+   "op": "",
+   "window": 1
+  }
+ ],
+ "confidence": "medium",
+ "review_date": "2027-03-01",
+ "question": "未来 90 天全球金融条件收紧或分化情景下的外币债务与汇率风险（对照历史紧缩周期代价）与应对",
+ "generated_at": "2026-12-03T01:01:55Z",
+ "horizon_days": 90,
+ "items_used": 40,
+ "sources": [
+  "aljazeera",
+  "cnbc",
+  "ecb",
+  "gn-china-econ",
+  "gn-fx-rates",
+  "gn-geopolitics",
+  "gn-imf-debt",
+  "gn-mideast",
+  "hn",
+  "nikkei-asia",
+  "scmp"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "Dollar, Euro and Yuan Weaken on the Belarusian Currency and Stock Exchange on November 18 - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-11-18",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPX0QyZ2tCUlQ3MFB4ajdOcE5icC1WYnQyVUlQRkJBMG14aWJDUkZXLUpwWVA4UmkwcV9VbzZjRzM0VG1UZE5pNVB3WXFqZUFwNm8zd3ZwMURNdDVMZnozYWtsMG9VcGJXc0lDYkI3bHlUTnZJVGtrdGVzQ0N4OERxQ0ZDX1VtTlpNb1NISlowWmw0WURnZ1c1aUMzZWp0RTNHUjV0Y2FVMFpHTzZIQURkLVpB0gG3AUFVX3lxTFBYTTJDOGQ4STF1ZGhpcmlkTkdCNXdkNWNtNTlreUd6Y2VZV3dESFJoZjlVVWdFMzhfQzdld1B5dWVNejhkTGZ0QTZldkpqOU03QkI5TVh0X0pXTXMwSlc5ZnNFaGQ4V2JOVzdXakplMjV6US1OaFVzdkphc1BiRXl3cWhrSjZaQUh5TE9ZU3Nsb2R2MFVaTHFRVHExWWx5cElxV29kNmtNNzVjVV9EYXdncU54dWdoQQ?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "Offshore yuan bond sales top US dollar debt in Hong Kong for first time - South China Morning Post",
+   "source": "gn-fx-rates",
+   "published": "2026-11-16",
+   "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQT21MQVJPLXRhODN4R1FOanpzeEx1dm1pdFlsNDJIc1hrQzNwZzdJUjl5YkkyWXJfd0U0RF9CMjZQVGRjZXgtbmpibUpoV0F0c0FtQUR1cDZ6clAweHJ4b0QzckVBc3hIN2wxcVZ4QVFGTDFXX18tYmJabUU2cERWb0MyMFQ2VkxYd3d0aTJXaWJiSTE2NlU4UXMtQ1l4by1PNkI3OHlueU5SYk92OG1ZbVMyMERvR195UXNLN1ViZXBJMFo5SFBYMTdUSWxFaXBxcWJBYjRuOURlN0E5SUdCYQ?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "[Yuan Devaluation] China Raises Foreign-Currency Reserve Requirement to Curb Appreciation Despite Undervaluation Criticism, Complicating Calculations on Exports, Domestic Demand and De-dollarization - https://economy.ac/",
+   "source": "gn-china-econ",
+   "published": "2026-11-16",
+   "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1NZTJGZW1CcHd1cmsyNkV5ODUyOXdFemRjdUFTLWNxbi1LaldwaVpfWXhDcG5qY2xEb21TVHZublpMdmN2VkFINjd1YzF6NWhRY2ZZSUtibw?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "Rubel down against US dollar, yuan, Russian currency at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9pNGJKb1hLWGVPZ1F5SHBvQWRBTEd5dk1XOURlVGd1VnBYM2lCOGphTWNvaWIxZ1ZXcDdvMjcza2w1SUdDZDhFMDFKWThtQQ?oc=5"
+  },
+  {
+   "n": 5,
+   "title": "US Dollar, Euro And Chinese Yuan Rise In First Winter Trading Session On BCSE - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNbk5GMWg4V1ItYTdwY00yLVU3QnBlY2E3VW92M0hWT1Vad0pBQVpkLTl4REpEQWh5S2NBR0JRa3JqUS1OMWczay1MNVRRVUM1MG0ycTlNSkFjSml0UGdqLUtnRGYwNDh0dWxaM1hJalhlQlMwUC1jM0Jzd29TMk4xUWxlSjJpNExTNzJfNGtWNHMzdkpSTndDcHZuVXo0VXowNWfSAacBQVVfeXFMTUhaRWxZOVRJQmtuU3IzdEl3eW9Qa2hnTEdvQmhtRVpjd0JfRUthT2ZtSnAzNDQ0RUw3ay1jVVo3TTFrOUFyakh0dDhfT09qWUJMVTVaY19OTkhoQnhyaFU1dGVnS0VFcGRuZHdQVHBnSlNjdldoRzZsOHUyeFQyQ1BtQVgwWFhJNUFpUHM5cXBjT3NRVmFyaXdlMzdxN1g4d1NlYzc0Nzg?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "Dollar And Yuan Weaken On Belarusian Currency And Stock Exchange On November 19 - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-11-19",
+   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQdmFvbFM1R2lIMy1MQV82ZHJRblVrazh0LUg0VXloeFV1QnhMUllVZ0hhVDVxZ1MyVEFJYWRpVl9UcDVxU1Z4eEVTQkh4bnJLUkRVWnVGZExsb0NNWWYzQ1hmMExlUy1aNGg3enlwX29Uak5uOGlSb3JBejc0S0NQSXpVOGlCc2podUxKZkItUHJTZS1nLWx2RF81ZEpUajJ4OWdqbFhR0gGrAUFVX3lxTE9ZMFpIbnhHeVA2OHZ1TlYzN1ZuOG5CdExvelc1dW9feEdFMVNobm5ZVDdIT0Y0d2pBenMxSXBNTExtckV0Z2Z6NUlCRmYtTmVETUtEd1dFVTlQZWZBcDVhX1g5bVFBQi1fZzN3QnF4MUNqcVgwSnpmQlRuRXFTNXVlU3p6RkFtLWpVdzBFdW5Db3NoZzdaWDVDX295cVlpUm4tdlE5QUgxRFlqQQ?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "Alibaba in Talks for Potential Yuan, Dollar Bond Sale Next Year - Bloomberg.com",
+   "source": "gn-fx-rates",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQOXNFMnc0c0p5cHBVblZMNlI4V1JKdGdqdG1LdjgwbFBNNTJoMWpzNmZUMU50a3pTMERpQjNHdHdIVTRJOTgwWFZDQVlTNXNEMktiaTRtRWxhV01qSHp5QjZEX0lYcjBsR0h3Rk1vQjVXMnBzN1ppOEwwRjVDcVJoTk1HMzg5cW1YS09CVjlSclR5ZW1nWi16bnZoUXB5bjZKVGNrZlN4NjZXMjZpVFRjMGloTQ?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "Offshore Yuan Eclipses US Dollar in Hong Kong Bond Listings - Thailand Business News",
+   "source": "gn-fx-rates",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQWWlHTDhjLWk3U2RSX0RxaXNFS0RHWTlneUlNdDNBeDhhbG1KVXV2dFRZdHo2ZzZXQzI2U3RHRTF2ZTFWWFpJbU9CN2hVc2VNSTFLRk0wRlZUTGk4NFIzam1fSnpBSG0tQUFzVTBLT2g1enpYOG1aRkZIT2FoazJYdThrY3NJVkUzdlU5RmhyYTVScGxnYjE5YVNHNTBmbzNFcUgtR0F3OEVZN3E1NHFyNzhkZ2NtUQ?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "China Eastern raises $420M in offshore yuan bond for aircraft, debt - Dealroom",
+   "source": "gn-fx-rates",
+   "published": "2026-11-18",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQWnlWVk84ODV6am1BVFZ2OHNza1dfejVQMThXTFB1Vk1ybTlERU1qVnhpcTg1dU5BYklDQ1FxNGkwTHd2RUJUeWxrekNZaFVaSUhmcmhpaFRBcnRoNmNSa2VPSUUwemZQOGpkbVZ3S0hyVlRRUVRkbnJKOUxSWFVORTBueWhwbUlKZlIyWmVva0x5ZXlKbl9yYl94QUV1UEE1?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "Alibaba in talks for potential yuan, dollar bond sale next year- Bloomberg News - TradingView",
+   "source": "gn-fx-rates",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxNdHBDOTBFV1U1djJvVlRnaFh3VnJHUVhCa2Y0N2k5b3VFWjR5LWZlWXVUd3YyaVo0MGhKUEhOaEoxM2pMMGo1V3Q5cGxqb3gtT3hrc2hxbDU0dXltb0hxS0ZtamdONzJEYzU1QU9JVTdMNEpuTkVlTURNSGR5VUhtV1owUVdTQzlETXI2NWh6SkVSLW9tazVsRkREeEFDSjdCWGZYRjJIR01zZ2ZoZmVReWNsbHEzMUt3X3lvZjdsc21LQTAzZy0tSWY4RUU0eVVZSlFPTWVyUnlSQ0FxVmxReg?oc=5"
+  },
+  {
+   "n": 11,
+   "title": "Japan FX intervention data underscores challenge of reversing weak yen",
+   "source": "nikkei-asia",
+   "published": "2026-11-10",
+   "link": "https://asia.nikkei.com/business/markets/currencies/japan-fx-intervention-data-underscores-challenge-of-reversing-weak-yen"
+  },
+  {
+   "n": 12,
+   "title": "Alibaba in talks for potential yuan, dollar bond sale next year — Bloomberg - The Edge Malaysia",
+   "source": "gn-fx-rates",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5GWHI1cXJudmk4REx1SVJRcWJpX1dpUkN6Rk1WMURkQm5NQTQ3NkZhY0g1YXlwb3RuWmp5NVRJQjExS2tUUjZNV2E1ZVRFWHZH?oc=5"
+  },
+  {
+   "n": 13,
+   "title": "Hong Kong’s dim sum bond boom reflects China’s growing yuan ambitions",
+   "source": "scmp",
+   "published": "2026-11-28",
+   "link": "https://www.scmp.com/opinion/hong-kong-opinion/article/3375896/hong-kongs-dim-sum-bond-boom-reflects-chinas-growing-yuan-ambitions"
+  },
+  {
+   "n": 14,
+   "title": "Japan's Economy Stalls in Q3 as Weak Yen, Middle East Conflict Fuel Inflation; BOJ December Rate Hike Expected - BigGo Finance",
+   "source": "gn-mideast",
+   "published": "2026-11-16",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1OT3BHYXo0SzBmZkcwQlhHMjNfZG9yMWlRSG82U05iZTVQdHlvcFo2VWljaDhwbFViWWRwVVN4WGg3U0JZeUEtODVuVkt6dFE5RXdGQzNqZ2FNNTloZmdhbk14cUZySkViSHk0QzF4bGstS3d5a2c?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "China puts yuan within easier reach of Africa, but adoption faces major hurdles: report",
+   "source": "scmp",
+   "published": "2026-11-10",
+   "link": "https://www.scmp.com/economy/policy/article/3373817/china-puts-yuan-within-easier-reach-africa-adoption-faces-major-hurdles-report"
+  },
+  {
+   "n": 16,
+   "title": "FX Market Summary: 3.3% Core PCE, Fed Hike Bets Lift Dollar - FinanceFeeds",
+   "source": "gn-geopolitics",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOdGVzZzVfQjFGdU9DdzNYYl9CTmZyMmd1Q0M3U0RIS2xGdGxwV0FNUmtKcHFDOVlRRkxTRE00WTI5LXZzWlEya2Rvd3JJZ2dJdmQtWFBObDJWTGtKcDVrY3pxOWR1VG5pMWJLSXZ4OTd2a2lJcWdWTkZPaEladC1wN3hFcXFLRE1aSThYZXJMR1F5OVNMenFrdUxmSXYxT0tqTWtDdml2QzBORkV6SFhOUnd0d3VSLXE2MFlzZw?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "China Bank Bond Yields Climb, Prompting Seven Lenders to Hit Pause on 80 Billion Yuan of Debt Sales - BigGo Finance",
+   "source": "gn-fx-rates",
+   "published": "2026-11-19",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBjZHRWaDIxUDk2Wi1WekRUcG9yQVd6OC13N1J6a1ZHdmRqa3hrZXlnYnNxVlFJTVFLTS1iTjRMSzRjRDhtVnZyQ2JJcmtCbEVNWTA3OWI3VVotS1NxeHd1VjBTMjZWVUtRSjRTYjZXMlpnY2treFE?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "PBoC says it will maintain the yuan exchange rate basically stable at a reasonable equilibrium level and keep exchange rate flexibility - Newsquawk",
+   "source": "gn-fx-rates",
+   "published": "2026-11-27",
+   "link": "https://news.google.com/rss/articles/CBMigAJBVV95cUxNZXVPVEZ2RTVhSWFSSXJZWW91alFFeDVnVzZFa2ljTy1aOUZRWjJYaWxfX0hYNXhqdDFhcDNQODFMSkl5TXczZFB2WTFtd2R6M3VYT0RSYjZ6OE5NYXJlSlFfYzBEYVZ4Rm9Cb2pvcHh1dVR4WUNpSk5NRXRCTDZWeGZuSUV6RFBFaHBJOHpqdUFHbEtOSHYxZUZOLXlpRnhTbG5vR25ma2VJZWRlQ2x1YnA1QnltcXpCQ0lHazlwMnBOT2M3UFRGcGljNEUwb3JNUmdzckZ5UG5HVUhPNjRBY29lMXJTRUd5ejVtV3hROTVPRGlGbUFVbFpzamxsQXBG?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "Euro zone bond yields fall on lower oil price, geopolitics in focus - TradingView",
+   "source": "gn-geopolitics",
+   "published": "2026-11-05",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOb1NTVGpHNnZWYmtiOEVLeEx0ejVtMnpRRlcxYnNENHg3Y3ZJODlvazJlU1V4T2NWeE9UaF91LVY0WWR3QTFsMndtZll0RFR5aC16Rnd5WW1xeHJ4cFlEUEwtMmdGcWVvcVBiOEpvQVFDTXI5ZHY2TVlZd3k4UTBJa0Rac0J0LTlfLThkTUhRQXhYTHFJZl8yeEJEZ05RX0xWM0tlZlR4SjhuT2JMMlgwdXRnNUVvaEJiT2FBZV9jeXptaUlnT1dGeldEb0QyZlRaakE?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "Philip R. Lane: The euro yield curve: 2026 versus 2019",
+   "source": "ecb",
+   "published": "2026-12-02",
+   "link": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261202_1~29936d0754.en.html"
+  },
+  {
+   "n": 21,
+   "title": "Govt forms committees to develop local currency bond market under IMF programme - Investify",
+   "source": "gn-imf-debt",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQLWpfZldGN0Z6MlN4ZG9DVVlNeHptU1dJNGJPZ3NmYlZ4TVRySl9Jc0dkZTZuVWQ3eHBuZVNoeXNWdWI0OUlieWZVX0J0dGVkQVRoMFlXZGNlWUl1bTdPNEJqWndIVG5qNFkxYkxWa1B4bXpPbkJxWDlvQ0JYRzBHY2g4Mkt1VGtpLVpwZmFCYXFuejMtdEpVb3ZJemNHYmd4djh0NGc3eWJhZHRHVEEzYWN2eXFRVVBHeENMbk1aRQ?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "Top 10 African countries with the highest debt to the IMF in November 2026 - Yen News",
+   "source": "gn-imf-debt",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPWEJGTHI0cjBRcnhXTjJGdngzaG1sbGo4Qzk0aE1jRXJZOU1QQXRaV2p1YVhIazBmanFPVkZoYTVxOFllekxIUDdtNkYtd25lOE1rZWlUaW1NbFRRejQwc0ZqSmJRQmZSd3k0ZUY5d1k5c2lPaEFPMHBXWVRzTWpZeDVVRXVBXzJIVUlUag?oc=5"
+  },
+  {
+   "n": 23,
+   "title": "China to raise FX reserve requirement to slow yuan's rally - Reuters",
+   "source": "gn-fx-rates",
+   "published": "2026-11-03",
+   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPWDB4ZFZKQmtlWTg4RlI1Tng1by1TNV9FMlZCSkFERGc1VmlndWxsUG5kNWFvemN0YXg2VmRneGNvTVh2YU9GdXRlTjJVRXZ3eE82UlZBS1Y5YWJOOUVMQk05elJZRVR6cDBnd3U2eGxHNUZtNFJsR3hqb294LWpHMDh5VmtZUnlPZTZjWFRhMDM3d19ya1pHbW54ZzZZay1uTmkxZlV2NFliV0s2blFSSU9qSTZYTnJi?oc=5"
+  },
+  {
+   "n": 24,
+   "title": "Govt forms committees to develop local currency bond market under IMF programme - Profit by Pakistan Today",
+   "source": "gn-imf-debt",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQMzVLeTR5ZWxQQWhjQktnWEVwSzU0ZjhIcjhIZ1NoNnpqRlN6SXpHVUxRM0trZjFVT1pXQ3BIMl9rZUtsaGVJaEdBdWNaWWZSSTdPbG1jenJuejdjZmFfUFFidjRUUVB3emFJMjV4d0NwZnVhOHV4QWJwVHlIS1dJcDQ5NmJ0c2ZTOXhuVXhKMG1BeG9QWUM3anJScU56WlV4RzhnWkRKVVA2OG15aU9yU3d2RE93MnVYblNodzEwVklteW5S?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "Yen falls past 161 to dollar as strong US economy bolsters greenback-buying",
+   "source": "nikkei-asia",
+   "published": "2026-12-02",
+   "link": "https://asia.nikkei.com/business/markets/currencies/yen-falls-past-161-to-dollar-as-strong-us-economy-bolsters-greenback-buying"
+  },
+  {
+   "n": 26,
+   "title": "Yuan's 4-year high driven by FX supply, corporate conversion: expert - Global Times",
+   "source": "gn-fx-rates",
+   "published": "2026-11-18",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFB5cXByYTV3MG9oU2JFci11N1ZPRnFfSlFYWWJRZTJNdW1PUkZfRDRMZVZubFFRWjR5Y2JITnNleGpsSlBRcjVkdjJ0Y1hVOHd1bVRva0R6NFpLb0lHLWlZMU9R?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "China cuts margin requirement to 80pc, unlocking 400b yuan liquidity - The Standard (HK)",
+   "source": "gn-fx-rates",
+   "published": "2026-11-22",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNVjAtOW9hWmFCcUZBaVhRZ1Nqb2VqN3RGU3VfX1I0QnBvVExad3B1UHEzMk9pV3FSdnN2V1NhY3FfeVpuUnp1U1p6czdFaFRLSnZCazZUWEVCU1ptQkRBUnlYSzhNWDVLakVjaEtQem5laVVza3BuWkhoWVRPNXM1bnUwT0ZUTmp0clFvdk0xYVZKQnhwUHppTFlyOFZQaDRXMmR2N1Fjd3lPTTdRRC1yVW9xTk8wbnI1dmlNazlB?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "IMF warns: Euro model might push inflation to 9%, with public debt hitting 72% of GDP - CdM",
+   "source": "gn-imf-debt",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNSWJWZWF0bnZjVElWc1BRTXpjQTJ2TWVuZFJ2V2dzZjkwc2JSLVBpNzQ0aDN6eERYZlp3NzFqTGZxU054dW1RQ2xlSW9xWDJoUE1ZUVEzNGlzQVRQOXB5N1BVTFBfTjFqLV9CUkR4NnRNSFFWWE5uSjFZMHdmSU84a0xMRnJ4Y3lFNlg4aEtGanVIOXpGWTVUa1M5M1ZncE9tQ0ZUSkJmVk9zYmd4dHc?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "Offshore yuan dip looks like a liquidity blip, not a trend shift - Investing.com",
+   "source": "gn-fx-rates",
+   "published": "2026-11-19",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPaHdGSmYxM1ZEZ2J1bE1razMxbFdHN0E1RC1QWmpMZDRuSGdTcGxMNG5MVlhmNnpob3RILWpqOHpfblZkdjdxaVl5d0lkdHFRc1BadU55T05DRVNOb2ZkU3BRRkgzNDUyUjViQVNNQWxwalhGV290SXlHaHNiSXp1bzExdjZGTnBWaWI0MUZpX21uMXRoUDJjT0FaZmYtbWlfSVNtY2VEeVo2Q3ZtTUk2ZHhrbmlaMjdfZ0E?oc=5"
+  },
+  {
+   "n": 30,
+   "title": "AI strife spurs risk-off mode as China government bond yield drops to record low - South China Morning Post",
+   "source": "gn-china-econ",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNZEI3MTJnVW5oREJlbEhRdDhkTjFEU0hqYnBXTG80ak9mWFgtLUhIQTlwdXZyakNWMGJycVFKSVAtM3lzdGZEUi1MNEZ2LUlYYlp3NTVXWndoNzNiQU01RjFwcndZWVpMRFFqN3pkd0MzYTZOYWNaS0stVW9zUzZQOEVlN2JWRWZoU3VnX0Myd3YxYTlZQjlGc2tGclpVQS1tTldvQTBKU2dDbE9oM2hhM3JwekRUTkVLNS1qUjY1UDZ5QWVRLURWbEhONGNFdw?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "Al Jazeera visits Tehran market as currency hits record low",
+   "source": "aljazeera",
+   "published": "2026-12-01",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/1/al-jazeera-visits-tehran-market-as-currency-hits-record-low?traffic_source=rss"
+  },
+  {
+   "n": 32,
+   "title": "10-year Treasury yield races back to 5% as inflation data, Waller comments drive rate hike expectations",
+   "source": "cnbc",
+   "published": "2026-11-10",
+   "link": "https://www.cnbc.com/2026/11/10/us-bonds-treasurys-yields.html"
+  },
+  {
+   "n": 33,
+   "title": "CoreWeave bond yield tops 16% as AI credit stress rises",
+   "source": "hn",
+   "published": "2026-11-10",
+   "link": "https://www.cnbc.com/2026/11/06/coreweave-bond-yield-tops-16percent-as-ai-credit-stress-rises.html"
+  },
+  {
+   "n": 34,
+   "title": "South Korea's Yuan Settlements Rise to 74% of Yen Levels Over Decade : Economy : JKN - 재경일보",
+   "source": "gn-fx-rates",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5QZlRybHg4elhwNWVrX1hUdmxaeVl0QVVsajNqUDhmeHBWSHQzQXpwWjR3UWd0blZQb3BvZjhEbzlFRVdRSGtKOXFURGgydVJERjVwdjBQR0Y4UXNMRmZjeE1B?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "Euro zone inflation eases from three-year high — but rate hike still looms",
+   "source": "cnbc",
+   "published": "2026-12-01",
+   "link": "https://www.cnbc.com/2026/12/01/euro-zone-inflation-interest-rates.html"
+  },
+  {
+   "n": 36,
+   "title": "Why Japan may wait before stepping in as yen weakens beyond key level",
+   "source": "scmp",
+   "published": "2026-12-02",
+   "link": "https://www.scmp.com/economy/global-economy/article/3376550/why-japan-may-wait-stepping-yen-weakens-beyond-key-level"
+  },
+  {
+   "n": 37,
+   "title": "Hui: yuan poised to become globally appealing currency - The Standard (HK)",
+   "source": "gn-fx-rates",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNNTFtbjR6VjlqbXA4eEJ2b05kR2JGejFIQXAydnFjd2NhS2thNS1kSDhzdklBbmRKWjdvWDd5QWZETnNxWW9GOElHSElTZHR3cTdjNmlLb0p5TlhFTF96VlZyQ3NIdzZid2tVdDVtNUpoZEJPcDVlQWJ3SEZYdzZxeHlHNG1GVk01TmlkZjF4Y0t1dmhPZnE5Y0UwWGNoRmdoMVFqNVJHRkYzd0U?oc=5"
+  },
+  {
+   "n": 38,
+   "title": "Euro Set for Biggest Drop in Two Decades Against Yuan This Year - Bloomberg.com",
+   "source": "gn-fx-rates",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNdmRfdlhSS0pHcURIQUdHekg4SHFIU3NxN3RVZVUzX2xFaXBsZ2wtalFHSUJQUU1qOWdPaVF6eHRSYW5kV3AzaERxdlFyeUMzajlsckw1eDFyMl80YjV3Ri1WSTlmQnhaUFFDbU5iejhsRW05MENMODdPVGhyeHBXTVZzbzZaLUdPbkQ3dlltQ090RTN0STNpQzROZUJiUUFzSm9Ld0VJZzZHcGpiUmN0WkZHemE?oc=5"
+  },
+  {
+   "n": 39,
+   "title": "Offshore Yuan Weakens After PBOC Moves to Cool Currency Rally - Bloomberg.com",
+   "source": "gn-fx-rates",
+   "published": "2026-11-03",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQZVdSMnhjS2dEckEzRDNTTDhEcE03WU4zUTJHMmk4dUZ4LWtnbDVROGx0UnRoVmFiTHBUN3BfU2hPai0tektpZkZscDFhWkw0SzlNdURnYlRrQzBreldyMDQ0TTk3anpjaWFRWFpobUZvclNRMWlQbGZidDZHd1NVVjFwVkVaSXBNZklvLURUdE1sWHFUbzBBM0dlaTE1VkFyZDhKVlBNOUxNNUlscUxCdk53?oc=5"
+  },
+  {
+   "n": 40,
+   "title": "Yuan expands global role as companies embrace wider use of currency - chinadailyhk",
+   "source": "gn-fx-rates",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1NSk1LYXpLMUh5M3AtbDJha05NR21uU2phUzJYYkQwRkFzN1FJVUJLUDJzdXUwZERLcy1QZWROSFJNV3I4N1F5X1VxQW9CSDk3dEllZi0wWHI?oc=5"
+  }
+ ]
+}
