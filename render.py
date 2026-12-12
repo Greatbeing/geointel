@@ -1900,6 +1900,7 @@ def _macro_indicator_panel(path=None):
                len(covered), economy_total, html.escape(year_text)))
         unit_text = ("<small>%s</small>" % html.escape(unit)) if unit else ""
         headers.append('<th scope="col">%s%s</th>' % (html.escape(label), unit_text))
+    headers.append('<th scope="col">主观测年</th>')
 
     caliber_table = (
         '<div class="macro-table-wrap" role="region" aria-label="指标口径表" tabindex="0">'
@@ -1908,11 +1909,20 @@ def _macro_indicator_panel(path=None):
         '<th scope="col">最新观测年</th></tr></thead><tbody>%s</tbody></table></div>'
         % "".join(spec_rows))
 
-    # --- 数据表：经济体 × 指标 ---
+    # --- 数据表：经济体 × 指标（年份只在偏离主观测年时标出，避免整列重复 2025）---
     body_rows = []
     for code in order:
         country = countries.get(code) or {}
         name = country.get("name") or COUNTRY_NAMES_ZH.get(code.lower(), code)
+        # 主观测年 = 该经济体各指标最新观测年的众数
+        tally = {}
+        for key in keys:
+            row = (country.get("indicators") or {}).get(key) or {}
+            valid = valid_observations(row)
+            if valid:
+                y = max(v[0] for v in valid)
+                tally[y] = tally.get(y, 0) + 1
+        modal_year = max(tally, key=lambda y: tally[y]) if tally else None
         cells = ['<th scope="row">%s</th>' % html.escape(name)]
         for key in keys:
             row = (country.get("indicators") or {}).get(key) or {}
@@ -1927,8 +1937,13 @@ def _macro_indicator_panel(path=None):
             except (TypeError, ValueError):
                 value_text = "%.1f" % value
             stale = row.get("status") == "stale"
-            cells.append('<td><span>%s</span><small>%d%s</small></td>'
-                         % (html.escape(value_text), year, "†" if stale else ""))
+            # 只有偏离主观测年或沿用旧值时才显示年份，其余格保持干净
+            mark = ""
+            if stale or (modal_year is not None and year != modal_year):
+                mark = '<small>%d%s</small>' % (year, "†" if stale else "")
+            cells.append('<td><span>%s</span>%s</td>' % (html.escape(value_text), mark))
+        cells.append('<td><span>%s</span></td>'
+                     % (html.escape(str(modal_year)) if modal_year else "—"))
         body_rows.append("<tr>%s</tr>" % "".join(cells))
 
     refresh = snapshot.get("refresh") or {}
@@ -1942,8 +1957,9 @@ def _macro_indicator_panel(path=None):
         + '<div class="macro-table-wrap" role="region" aria-label="10+3 年度宏观指标表" tabindex="0">'
         '<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>'
         % ("".join(headers), "".join(body_rows))
-        + '<p class="note">数值右下小字为观测年份；年度序列不是实时数据，各经济体最新年份不同，'
-        '不能当作同年横截面比较。— 表示当前无可用观测，不代表零；年份后 † 表示本轮抓取失败、沿用上次成功值；中央政府债务指标覆盖有限。'
+        + '<p class="note">每格只显示数值，观测年统一标在行尾「主观测年」；只有偏离该年的'
+        '指标才在格内标出年份（如旧数据），† 表示本轮抓取失败、沿用上次成功值。年度序列不是实时数据，'
+        '各经济体最新年份不同，不能当作同年横截面比较。— 表示当前无可用观测，不代表零；中央政府债务指标覆盖有限。'
         '数据源 World Bank Indicators API，最近一轮抓取 %s（%s），'
         '指标代码与原始接口见 <a href="%s">方法论</a>。</p>'
         % (html.escape(checked), html.escape(status), href("/methodology.html"))
