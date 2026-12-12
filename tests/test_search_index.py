@@ -31,6 +31,13 @@ class IndexTest(unittest.TestCase):
         self.assertNotIn("http://x", idx[0]["x"])
         self.assertIn("链接", idx[0]["x"])
 
+    def test_strip_md_keeps_dates_and_drops_ops(self):
+        idx = si.build_index([{"title": "t", "kicker": "k", "url": "/u", "date": "2026-12-12",
+                               "text": "统计窗口：过去24小时\n数据截至 2026-12-11，macro-tightening"}])
+        self.assertIn("2026-12-11", idx[0]["x"])
+        self.assertIn("macro-tightening", idx[0]["x"])
+        self.assertNotIn("统计窗口", idx[0]["x"])
+
     def test_clean_title_and_source(self):
         self.assertEqual(si.clean_title("Oil falls 6% - Axios"), ("Oil falls 6%", "Axios"))
         idx = si.build_index([{"title": "Fed holds rates - Reuters", "kicker": "k",
