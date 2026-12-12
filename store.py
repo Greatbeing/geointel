@@ -450,7 +450,7 @@ def market_history(series, limit=60):
 
 # 月度序列保留更久：同比需要 12 个月前的点，再留一年的余量
 MONTHLY_KEEP_DAYS = 730
-MONTHLY_SERIES = ("CPILFESL", "PCEPILFE")
+MONTHLY_SERIES = ("CPILFESL", "PCEPILFE", "UNRATE")
 
 
 def prune_market(days=180, monthly_days=None):

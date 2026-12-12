@@ -52,10 +52,16 @@ SERIES = {
     "DE10Y":    {"label": "德国 10 年国债", "unit": "%",    "fmt": "{:.2f}%",  "kind": "fred", "freq": "M"},
     "JP10Y":    {"label": "日本 10 年国债", "unit": "%",    "fmt": "{:.2f}%",  "kind": "fred", "freq": "M"},
     "COPPER":   {"label": "铜价（月均）", "unit": "$/t",    "fmt": "{:.0f}",   "kind": "fred", "freq": "M"},
+    # ---- A3 预期类（FRED 免 key）：市场隐含通胀、实际利率、期限溢价；失业率月频只作背景 ----
+    "T10YIE":   {"label": "10 年盈亏平衡通胀", "unit": "%", "fmt": "{:.2f}%",  "kind": "fred"},
+    "DFII10":   {"label": "10 年实际利率（TIPS）", "unit": "%", "fmt": "{:.2f}%", "kind": "fred"},
+    "TP10":     {"label": "10 年期限溢价（Kim-Wright）", "unit": "%", "fmt": "{:.2f}%", "kind": "fred", "freq": "W"},
+    "UNRATE":   {"label": "美国失业率", "unit": "%",        "fmt": "{:.1f}%",  "kind": "fred", "freq": "M"},
 }
 
 # 可用于子预测自动结算的序列：日频才行（结算回看 STALE_DAYS=7 天，月频会无法结算）
-FORECASTABLE = tuple(k for k, v in SERIES.items() if v.get("freq") != "M")
+# 周频（如 Kim-Wright 期限溢价，滞后约 1 周）同样只作背景
+FORECASTABLE = tuple(k for k, v in SERIES.items() if v.get("freq") not in ("M", "W"))
 
 # FRED 代码 -> 内部序列名
 FRED_MAP = {
@@ -66,6 +72,7 @@ FRED_MAP = {
     "ECBDFR": "ECBDFR", "DCOILBRENTEU": "BRENT", "DCOILWTICO": "WTI",
     "DHHNGSP": "HHGAS", "BAMLH0A0HYM2": "USHY", "VIXCLS": "VIX",
     "IRLTLT01DEM156N": "DE10Y", "IRLTLT01JPM156N": "JP10Y", "PCOPPUSDM": "COPPER",
+    "T10YIE": "T10YIE", "DFII10": "DFII10", "THREEFYTP10": "TP10", "UNRATE": "UNRATE",
 }
 
 # 10+3 区域汇率（美元兑东盟货币等）：FRED 没有这些序列，走 Frankfurter/ECB 口径的免 key 接口。
