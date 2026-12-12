@@ -18,12 +18,11 @@ class LayoutTest(unittest.TestCase):
         self.assertIsNotNone(m)
         self.assertGreaterEqual(int(m.group(1)), 1000)
 
-    def test_prose_line_length_capped_on_wide_layout(self):
-        # 版面变宽后正文段落要限宽，否则一行过长难读
+    def test_prose_and_tables_share_container_width(self):
+        # 正文/口径不限宽，与表格同占容器宽度，避免模块宽窄不一
         doc = render.page("测试", "副标题", "<p>正文</p>")
-        m = re.search(r"\.body p\{[^}]*max-width:(\d+)ch", doc)
-        self.assertIsNotNone(m, "正文段落缺少 max-width 限制")
-        self.assertLessEqual(int(m.group(1)), 90)
+        self.assertNotRegex(doc, r"\.body p\{[^}]*max-width:\d+ch",
+                            "正文不应再限宽，应与表格同宽")
 
     def test_nav_label_is_regional_macro(self):
         doc = render.page("测试", "副标题", "<p>正文</p>", "macro")
