@@ -1766,14 +1766,14 @@ def _macro_risk_panel():
         signals, meanings = [], []
         if m1v is not None and abs(m1v) >= 2:
             signals.append("波动")
-            meanings.append("1 个月变动超 2%%")
+            meanings.append("1 个月变动超 2%")
         # regional_panel 的变动是 USD/X：正值=美元升值=本币贬值（对本国是压力）
         if m3v is not None and m3v >= 4:
             signals.append("本币压力")
-            meanings.append("3 个月对美元贬值超 4%%")
+            meanings.append("3 个月对美元贬值超 4%")
         elif m3v is not None and m3v >= 6:
             signals.append("贬值压力")
-            meanings.append("3 个月对美元贬值超 6%%")
+            meanings.append("3 个月对美元贬值超 6%")
         rows.append((name, val, day, w1, m1, m3, signals, meanings))
     if not rows:
         return ""
@@ -1790,8 +1790,8 @@ def _macro_risk_panel():
                       html.escape(m1), html.escape(m3), html.escape(sig),
                       html.escape(mean)))
     out.append("</tbody></table></div>")
-    out.append('<p class="note">信号由确定性阈值判定（1月 |Δ|≥2%%、3月贬值 ≥4%% 记压力、'
-               '≥6%% 记贬值压力），不是主观判断；依据见当期报告核心判断的证据编号。'
+    out.append('<p class="note">信号由确定性阈值判定（1月 |Δ|≥2%、3月贬值 ≥4% 记压力、'
+               '≥6% 记贬值压力），不是主观判断；依据见当期报告核心判断的证据编号。'
                '区域汇率数据截至各序列最新观测日。</p>')
     return "".join(out)
 
