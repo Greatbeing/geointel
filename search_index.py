@@ -30,7 +30,11 @@ def strip_md(text):
     text = re.sub(r"```.*?```", " ", text, flags=re.S)
     text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"^\|.*$", " ", text, flags=re.M)
-    text = re.sub(r"[#>*_`\-]+", " ", text)
+    # 运维行不进摘要（统计窗口/源状态等是生成流程残留，页面本身也不显示）
+    text = re.sub(r"(?m)^(统计窗口|源状态|抓取状态|覆盖率).*$", " ", text)
+    # 只删 markdown 符号；连字符保留——旧写法把 2026-12-11 删成「2026 12 11」、把带连字符的词拆开
+    text = re.sub(r"[#>*_`~]", " ", text)
+    text = re.sub(r"(?m)^\s*[-*+]\s+", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
@@ -83,10 +87,15 @@ PAGE = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 .sr-meta{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3)}
 .sr-kick{border:1px solid var(--rule-2);padding:1px 8px;color:var(--ink-2);letter-spacing:.06em}
 .sr-src{margin-left:auto;letter-spacing:.03em}
-.sr-title{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.45;margin:7px 0 6px}
-.sr-title a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
-.sr-title a:hover{color:var(--accent);border-bottom-color:var(--accent)}
-.sr-snip{color:var(--ink-2);font-size:14px;line-height:1.75;margin:0}
+/* 用 .body 前缀提高优先级：站点的 .body h3（等宽/大写/字距）与 .body p（首行缩进2em）
+   优先级更高，不加前缀会被压住——这正是结果标题挤成小号等宽字、摘要每段缩进的原因 */
+.body .sr-title{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.45;margin:7px 0 6px;text-transform:none;letter-spacing:normal}
+.body .sr-title a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.body .sr-title a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.body .sr-title.en a{font-family:Georgia,"Times New Roman","Songti SC",serif;letter-spacing:.005em}
+.body .sr-snip{color:var(--ink-2);font-size:14px;line-height:1.75;margin:0;text-indent:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sr-item{padding:18px 8px;margin:0 -8px}
+.sr-item:hover{background:var(--paper-2)}
 .sr-item mark{background:transparent;color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent)}
 .sr-more{display:block;margin:22px auto 0;font:inherit;font-size:14px;padding:9px 26px;border:1px solid var(--rule-2);background:transparent;color:var(--ink-2);cursor:pointer}
 .sr-more:hover{color:var(--accent);border-color:var(--accent)}
@@ -129,8 +138,10 @@ function score(e,terms){let sc=0;const t=e.t.toLowerCase(),x=e.x.toLowerCase();
   return sc;}
 function item(e,terms){
   const src=e.s?'<span class="sr-src">'+esc(e.s)+'</span>':'';
+  const letters=e.t.match(/[A-Za-z]/g)||[], cjk=e.t.match(/[\u4e00-\u9fff]/g)||[];
+  const en=letters.length>cjk.length?' en':'';
   return '<article class="sr-item"><div class="sr-meta"><span class="sr-kick">'+esc(e.k||'条目')+'</span><time>'+esc(cnDate(e.d))+'</time>'+src+'</div>'
-    +'<h3 class="sr-title"><a href="'+esc(e.u)+'">'+hi(e.t,terms)+'</a></h3>'
+    +'<h3 class="sr-title'+en+'"><a href="'+esc(e.u)+'">'+hi(e.t,terms)+'</a></h3>'
     +'<p class="sr-snip">'+snippet(e.x,terms)+'</p></article>';
 }
 function run(){
