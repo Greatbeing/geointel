@@ -400,6 +400,11 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .macro-source-missing{font-size:11px;color:var(--ink-3);margin:6px 0 0}
 .macro-refresh-note{border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:12px 0;color:var(--ink-2);font-size:12px;line-height:1.6}
 """
+try:  # 判断账本层样式；模块缺失不影响旧页面
+    import ledger_view as _lv
+    CSS += _lv.CSS
+except Exception:  # noqa: BLE001
+    _lv = None
 
 
 def inline(s):
@@ -679,14 +684,15 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
         # href() 已拼好 BASE，这里只补站点源，避免双前缀
         seo += '<link rel="canonical" href="%s">' % html.escape(SITE_ORIGIN + href(urlpath))
     now = datetime.now(timezone.utc)
+    # 导航收为 6 项：简报仍是首页主体；告警、校准、知识库、方法论移到页脚，原地址照常生成
     nav_links = [("简报", "/index.html", "digest"),
                  ("区域宏观研究", "/macro.html", "macro"),
+                 ("主线", "/pillars.html", "pillars"),
                  ("决策备忘录", "/decisions.html", "decisions"),
-                 ("触发告警", "/alerts.html", "alerts"),
-                 ("预测战绩", "/track-record.html", "track-record"),
-                 ("概率校准", "/calibration.html", "calibration"),
-                 ("知识库", "/kb.html", "kb"),
+                 ("战绩", "/track-record.html", "track-record"),
                  ("检索", "/search.html", "search")]
+    if current in ("alerts", "calibration"):
+        current = "track-record"
     navs = []
     for label, path, key in nav_links:
         cur = ' aria-current="page"' if key == current else ""
@@ -717,12 +723,14 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
         '<div class="body">{body}</div>'
         '<footer class="colophon"><span class="slogan">{slogan}</span>'
         "<span>只基于抓取材料</span>"
-        '<span><a href="{method}">方法论</a></span>'
+        '<span class="foot-links"><a href="{method}">方法论</a> · <a href="{alerts}">触发告警</a> · '
+        '<a href="{calib}">概率校准</a> · <a href="{kbh}">知识库</a></span>'
         "<span>{updated} 更新</span></footer></div></body></html>"
     ).format(
         lang=html.escape(lang), title=html.escape(title), css=CSS, home=href("/index.html"), mark=WORDMARK,
         doc_title=html.escape(doc_title), seo=seo,
-        method=href("/methodology.html"),
+        method=href("/methodology.html"), alerts=href("/alerts.html"),
+        calib=href("/calibration.html"), kbh=href("/kb.html"),
         nav="".join(navs), kicker=html.escape(kicker),
         q="" if big else " q", under=under_html, tagline=tagline_html, body=body,
         slogan=html.escape(SLOGAN),
@@ -2183,6 +2191,10 @@ def build():
     for _slug in by_slug:
         by_slug[_slug].sort(reverse=True)
     scores = load_scores()
+    try:
+        _lv_rows = _lv.load_all() if _lv else []
+    except Exception:  # noqa: BLE001
+        _lv_rows = []
     for path in decisions:
         name = os.path.splitext(os.path.basename(path))[0]
         meta, body = frontmatter(path)
@@ -2203,7 +2215,16 @@ def build():
             under.append("视界 %s 天" % meta["horizon_days"])
         _m2 = re.match(r"^\d{4}-\d\d-\d\d-(.+)$", name)
         _slug = _m2.group(1) if _m2 else name
-        _body_html = (_kbl(md2html(strip_data_blocks(strip_ops(strip_lede(body))))) +
+        _lv_top = ""
+        if _lv:
+            try:
+                _lv_top = _lv.thesis_html(extra.get("thesis"))
+                _mine = [r for r in _lv_rows if r["memo"] == name]
+                if _mine:
+                    _lv_top += "<h2>子预测（自动结算）</h2>" + _lv.forecast_table(_mine, href("/decisions/"))
+            except Exception:  # noqa: BLE001
+                _lv_top = ""
+        _body_html = (_lv_top + _kbl(md2html(strip_data_blocks(strip_ops(strip_lede(body))))) +
                       '<p class="note">—— 正文完 ——</p>' +
                       materials_section(extra) +
                       _memo_nav_section(name, _slug, by_slug))
@@ -2306,6 +2327,20 @@ def build():
     score_rows = load_score_rows()
     unscored_n = _unscored_memos(os.path.join(OUT, "decisions"), score_rows)
     track_body = build_track_record(score_rows, all_questions, unscored=unscored_n)
+    if _lv:
+        try:
+            _s = _lv.summary(_lv_rows)
+            track_body = (
+                _lv.home_strip(_lv_rows, "#forecasts")
+                + '<h2 id="forecasts">子预测台账</h2>'
+                '<p class="lede">每份备忘录附 3–5 条绑定市场序列的二元命题（7 / 30 / 90 天）。'
+                '到期由系统按行情自动结算并计 Brier，不经人手；这是最快、最硬的对账。</p>'
+                + _lv.forecast_table(_lv_rows, href("/decisions/"),
+                                     empty="首批子预测随下一份备忘录生成，7 天后开始结算。")
+                + "<h2>子预测校准</h2>" + _lv.calibration_table(_lv_rows)
+                + '<h2>情景对账</h2>' + track_body)
+        except Exception:  # noqa: BLE001
+            pass
     write("track-record.html",
           page("预测战绩", "复盘 · Brier · 预测 vs 结果", track_body,
                "track-record", big=False, urlpath="/track-record.html"))
@@ -2406,6 +2441,11 @@ def build():
             '<p class="note" style="margin:6px 0 0;color:var(--ink-3);text-indent:0">'
             "每条备忘录都在复核日对答案，预测准不准，看这一页。</p></a></div>"
             % (href("/track-record.html"), reviewed_n, pending_n, mean_brier))
+        if _lv:
+            try:
+                track_card = _lv.home_strip(_lv_rows, href("/track-record.html")) + track_card
+            except Exception:  # noqa: BLE001
+                pass
         body_html = track_card + pillar_card + body_html
         archive = []
         for d, _m in digest_entries[1:31]:
