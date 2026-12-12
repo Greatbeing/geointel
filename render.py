@@ -2414,9 +2414,9 @@ def build():
     import search_index
     _nav = "".join('<a href="%s">%s</a>' % (href(pp), ll) for ll, pp in
                    (("简报", "/index.html"), ("区域宏观研究", "/macro.html"),
+                    ("主线", "/pillars.html"),
                     ("决策备忘录", "/decisions.html"),
-                    ("触发告警", "/alerts.html"), ("预测战绩", "/track-record.html"),
-                    ("概率校准", "/calibration.html"), ("知识库", "/kb.html"),
+                    ("战绩", "/track-record.html"),
                     ("检索", "/search.html")))
     _nav += '<a class="lang-switch" href="%s">EN</a>' % href("/en/")
     search_index.write_search(SITE, search_entries, CSS, href("/index.html"), WORDMARK, _nav)
