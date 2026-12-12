@@ -147,6 +147,8 @@ export GEOINTEL_LLM_API_KEY="<your-deepseek-api-key>"   # 去 DeepSeek 平台申
 
 运行于云机，systemd user timer 驱动；空闲挂起后由 `Persistent=true` 补跑。上述 timer 需要运行 `install-geointel.sh` 后才会安装启用；仓库中的配置不代表远端已经部署。
 
+生成物（`docs/`、`out/`、`scores.jsonl`、`forecasts.jsonl`、`questions.json.state.json`）不进 `main`（已在 `.gitignore` 中排除，本地保留）：`publish.sh` 把它们同步到同级目录的 `geointel-artifacts` 克隆并推到 `artifacts` 分支，GitHub Pages 从 `artifacts:/docs` 发布。artifacts 目录可用环境变量 `GEOINTEL_ARTIFACTS_DIR` 覆盖，不存在时首次发布会自动 clone。
+
 </details>
 
 <details>

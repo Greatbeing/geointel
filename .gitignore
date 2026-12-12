@@ -1,4 +1,9 @@
 data/
 logs/
+docs/
+out/
+scores.jsonl
+forecasts.jsonl
+questions.json.state.json
 __pycache__/
 *.pyc
