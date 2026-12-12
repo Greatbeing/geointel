@@ -1301,6 +1301,12 @@ def _acceptable(it):
     return not any(w in low for w in JUNK_TERMS)
 
 
+try:
+    from taxonomy import GLOBAL_ONLY_SOURCES as _GLOBAL_ONLY
+except Exception:  # noqa: BLE001
+    _GLOBAL_ONLY = frozenset()
+
+
 def amro_material(items, decisions, published_limit=12, regional_limit=26,
                   decision_limit=8):
     """从条目与决策里挑出板块的三组材料。纯函数，便于单测。"""
@@ -1309,6 +1315,8 @@ def amro_material(items, decisions, published_limit=12, regional_limit=26,
     for it in items:
         if not _acceptable(it):
             continue
+        if it.get("source") in _GLOBAL_ONLY:
+            continue  # 全球主干信源不进 10+3 板块
         # 匹配用去掉出版方的标题：Google News 标题尾部的社名常含宏观词
         # （"Monetary Authority of Singapore"），会制造假命中；展示仍用原标题。
         blob = _strip_publisher(it.get("title") or "") + " " + (it.get("summary") or "")

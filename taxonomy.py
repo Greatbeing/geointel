@@ -48,6 +48,12 @@ SOURCE_PILLAR = {
     "gn-chips": "trade_geo", "gn-ai-reg": "trade_geo",
 }
 
+# G2 新增的全球主干信源：只进 global，不进 10+3 透镜（保证区域页面与改造前一致）
+GLOBAL_ONLY_SOURCES = frozenset({
+    "fed-speeches", "ecb-blog", "gn-pboc", "gn-iea", "gn-opec", "gn-china-macro",
+    "gn-eurozone", "gn-em", "gn-commod", "gn-reuters-macro", "gn-oecd",
+})
+
 # 区域透镜：asean3 = 东盟十国 + 中日韩 + 中国香港（原 AMRO 板块口径）
 LENSES = {
     "global": "全球主干",
@@ -75,6 +81,8 @@ def lenses_of(item):
     """条目属于哪些透镜（可多个）。宏观非主题条目不进任何透镜。"""
     if not isinstance(item, dict) or pillar_of(item) == "offtopic":
         return ()
+    if item.get("source") in GLOBAL_ONLY_SOURCES:
+        return ("global",)
     region = (item.get("region") or "").lower()
     cat = item.get("category") or ""
     out = []
