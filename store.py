@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """store.py — SQLite 存储层：条目、FTS 检索、统计。
 
-零依赖，只用标准库。数据库默认 /data/workspace/geointel/data/intel.db。
+零依赖，只用标准库。数据库默认 <仓库>/data/intel.db，可用 GEOINTEL_DB 覆盖。
 """
 import os
 import sqlite3
 from datetime import datetime, timedelta, timezone
 
-DB = os.environ.get("GEOINTEL_DB", "/data/workspace/geointel/data/intel.db")
+# 默认放在仓库自己的 data/ 下；云机上仓库即 /data/workspace/geointel，路径与旧版一致
+DB = os.environ.get("GEOINTEL_DB", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "intel.db"))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS items (
