@@ -131,6 +131,7 @@ n 是上面材料列表里的编号。只写材料里有的。
   （如 SOFR+80bp、USD/CNY 6.70-6.80 这类表里没有的组合报价或区间），
   也不得借「（估计）」标注写入自创报价。
 - 不编造来源、日期、机构；材料不足就写「材料不足」。
+- 标〔背景·未命中检索〕的材料只是补位，与问题未必相关；不得作为「已知事实」的唯一依据。
 - 每条事实、情景观察点、反面证据都必须带材料编号 [n]；材料列表每条
   已含来源、日期与原文链接——读者要能顺着 [n] 找到原文核对。没有 [n]
   支撑的判断必须写成判断，不得写成事实。
@@ -151,7 +152,8 @@ def material(items):
         summary = (it.get("summary") or "")[:200].replace("\n", " ")
         link = (it.get("link") or "").strip()
         tail = " " + link if link else ""
-        lines.append(f"[{i}] ({digest._source_display(it['source'])} · {it['published'][:10]}) {it['title']} — {summary}{tail}")
+        bg = "〔背景·未命中检索〕" if (it.get("matched") is False or it.get("fallback") is True) else ""
+        lines.append(f"[{i}] {bg}({digest._source_display(it['source'])} · {it['published'][:10]}) {it['title']} — {summary}{tail}")
     return "\n".join(lines)
 
 

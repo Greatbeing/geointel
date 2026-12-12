@@ -212,6 +212,7 @@ def search(query, limit=40, days=30, categories=None):
     rows = rerank(rows, wterms)[:limit]
     for r in rows:
         r["fallback"] = False
+        r["matched"] = True
     # 相关性兜底：只有 FTS 命中太少时才补，且只从白名单分类、且必须共享至少一个
     # 非泛词的检索词。宁可少给材料，也不拿无关高权重条目凑数——那会污染备忘录输入，
     # 模型还会一本正经地引用它们。补进来的条目打 fallback=True 便于事后审计。
@@ -238,6 +239,7 @@ def search(query, limit=40, days=30, categories=None):
             if not any(t in blob for t in strong):
                 continue
             row["fallback"] = True
+            row["matched"] = False
             per_source[row["source"]] = per_source.get(row["source"], 0) + 1
             extra.append(row)
             have.add(row["id"])
