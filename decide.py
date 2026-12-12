@@ -412,6 +412,12 @@ def run_question(q, out_dir, now):
         meta["grounding"] = grounding
     except Exception:  # noqa: BLE001
         grounding = None
+    try:  # A4：分析分（推导质量），与结构分并列；失败不阻断
+        import analysis_score
+        _as, _ad = analysis_score.analysis_score(meta, body)
+        meta["analysis"] = {"score": _as, "deductions": [{"points": p, "reason": r} for p, r in _ad]}
+    except Exception:  # noqa: BLE001
+        pass
     with open(os.path.join(out_dir, name + ".json"), "w", encoding="utf-8") as _f:
         json.dump(meta, _f,
                   ensure_ascii=False, indent=1)

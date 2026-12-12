@@ -35,6 +35,46 @@ def _slug(name):
     return m.group(1) if m else (name or "")
 
 
+# R3：信源只给候选主线，内容必须命中该主线的词才算数——否则华为芯片会进「货币政策」
+PILLAR_TERMS = {
+    "monetary": ("central bank", "rate cut", "rate hike", "interest rate", "policy rate", "fed", "fomc",
+                 "ecb", "boj", "pboc", "bank of england", "monetary", "imf", "央行", "利率", "降息", "加息"),
+    "rates": ("yield", "treasury", "bond", "gilt", "bund", "curve", "term premium", "收益率", "国债"),
+    "fx": ("dollar", "yuan", "yen", "euro", "currency", "exchange rate", "forex", "rupiah", "汇率", "美元"),
+    "growth_inflation": ("gdp", "inflation", "cpi", "pmi", "recession", "growth", "economy", "jobs",
+                         "unemployment", "通胀", "增长", "经济"),
+    "commodities": ("oil", "crude", "brent", "opec", "gas", "lng", "copper", "commodit", "energy", "原油", "能源"),
+    "credit": ("credit", "spread", "default", "high yield", "junk", "lending", "bank", "loan", "liquidity",
+               "volatility", "vix", "信用", "违约"),
+    "fiscal_sovereign": ("debt", "sovereign", "fiscal", "budget", "deficit", "rating", "imf", "world bank",
+                         "aiib", "adb", "bond issue", "restructur", "债务", "财政", "主权"),
+    "trade_geo": ("tariff", "trade", "export", "sanction", "war", "ceasefire", "conflict", "supply chain",
+                  "关税", "贸易", "制裁"),
+}
+_PUB_RE = re.compile(r"\s+[-–|]\s+[^-–|]{2,60}$")
+
+
+def clean_title(t):
+    """去掉 Google News 标题尾部的「 - 发布方」。"""
+    return _PUB_RE.sub("", (t or "").strip())
+
+
+def _on_topic(it, p):
+    hay = (" " + (it.get("title") or "") + " " + (it.get("summary") or "")[:300] + " ").lower()
+    for t in PILLAR_TERMS.get(p, ()):
+        if t.isascii():
+            if re.search(r"(?<![a-z])" + re.escape(t), hay):
+                return True
+        elif t in hay:
+            return True
+    return False
+
+
+def _publisher(t):
+    m = _PUB_RE.search(t or "")
+    return m.group(0).strip(" -–|") if m else ""
+
+
 def group(decision_entries, score_rows, items, qp):
     """返回 {pillar: {judgements, reviewed, hits, briers, materials}}，不含 offtopic。"""
     out = {p: {"judgements": [], "reviewed": 0, "hits": 0, "briers": [], "materials": []}
@@ -51,10 +91,16 @@ def group(decision_entries, score_rows, items, qp):
             out[p]["hits"] += 1 if o.get("top_hit") else 0
             if isinstance(o.get("brier"), (int, float)):
                 out[p]["briers"].append(o["brier"])
+    seen = {p: set() for p in out}
     for it in items or []:
-        p = taxonomy.pillar_of(it)
-        if p in out:
-            out[p]["materials"].append(it)
+        cands = [taxonomy.pillar_of(it)] + [p for p in PILLAR_TERMS if p != taxonomy.pillar_of(it)]
+        for p in cands:
+            if p in out and _on_topic(it, p):
+                key = re.sub(r"\W+", "", clean_title(it.get("title")).lower())[:60]
+                if key and key not in seen[p]:
+                    seen[p].add(key)
+                    out[p]["materials"].append(it)
+                break
     for g in out.values():
         g["materials"].sort(key=lambda it: it.get("published") or "", reverse=True)
     return out
@@ -99,14 +145,27 @@ def body(groups, per_pillar=5):
         parts.append("<h3>近期材料</h3>")
         mats = g["materials"][:per_pillar]
         if mats:
-            parts.append('<ul class="items">' + "".join(
-                '<li><a href="%s">%s</a> <span class="src">%s · %s</span></li>' % (
-                    html.escape(it.get("link") or "#"), html.escape(it.get("title") or ""),
-                    html.escape(it.get("source") or ""), html.escape((it.get("published") or "")[:10]))
-                for it in mats) + "</ul>")
+            parts.append('<ul class="items">' + "".join(_mat_li(it) for it in mats) + "</ul>")
         else:
-            parts.append("<p>暂无。</p>")
+            parts.append("<p>材料不足。</p>")
     return "".join(parts)
+
+
+def _zh(title):
+    try:
+        import translate
+        return translate.load_cache().get(title) or title
+    except Exception:  # noqa: BLE001
+        return title
+
+
+def _mat_li(it):
+    raw = it.get("title") or ""
+    shown = clean_title(_zh(raw)) or clean_title(raw)
+    pub = _publisher(raw) or (it.get("source") or "")
+    return ('<li><a href="%s" title="%s">%s</a> <span class="src">%s · %s</span></li>' % (
+        html.escape(it.get("link") or "#"), html.escape(clean_title(raw)), html.escape(shown),
+        html.escape(pub), html.escape((it.get("published") or "")[:10])))
 
 
 def summary_line(groups):
