@@ -1216,6 +1216,27 @@ DECISION_TERMS = (
 )
 
 
+# ---- G3：区域透镜配置驱动 ----
+# 10+3 板块口径以 lenses/asean3.json 为准；文件缺失或损坏时退回上面的内置值，不让页面挂掉。
+LENS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lenses")
+
+
+def load_lens(lens_id):
+    path = os.path.join(LENS_DIR, f"{lens_id}.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            consts = json.load(f).get("constants") or {}
+    except (OSError, ValueError):
+        return {}
+    return {k: (tuple(v) if isinstance(v, list) else v) for k, v in consts.items()}
+
+
+ASEAN3_LENS = load_lens("asean3")
+for _k, _v in ASEAN3_LENS.items():
+    if _k in globals():
+        globals()[_k] = _v
+
+
 def _hit(text, terms):
     """词项命中：ASCII 词要求词边界（同 watch.hit），CJK 词仍用子串。
 
