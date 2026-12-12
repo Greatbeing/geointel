@@ -21,6 +21,7 @@ import re
 import sys
 from datetime import datetime, timedelta, timezone
 
+import forecast
 import llm
 import memo
 import render
@@ -43,7 +44,7 @@ TEMPLATE = """决策问题：{question}
 
 最新硬数据（市场序列，数值与日期以表为准）：
 {market_table}
-
+{calibration}
 **输出顺序硬要求**：先输出 JSON 代码块，再输出完整备忘录。
 （JSON 在最前，即使后文被截断，结构数据也一定已给出。）
 
@@ -60,6 +61,13 @@ count 型必须给 keyword_groups：组内关键词是 OR（同义表达），�
 ["export control","export restriction"]]，而不是把三组词平铺后任中一词。
 keywords 保留为各组词的并集，供旧工具读取；exclude_keywords 用于排除已知的
 同词异义噪声，没有就写 []。任一排除词命中即排除该材料，宁缺毋滥。
+JSON 还必须含 "forecasts" 字段：3–5 条可由系统自动结算的二元子预测，
+期限覆盖 7 天、30 天、{horizon} 天三档（各至少 1 条），格式：
+{{"id":"f1","question":"YYYY-MM-DD 10 年美债收益率 ≥ 4.50%","prob":35,
+"resolution":{{"series":"DGS10","op":">=","value":4.5,"date":"YYYY-MM-DD"}}}}
+series 只能用硬数据表里的序列（DFF、DGS2、DGS10、US210、USDCNY、EURUSD、USDJPY、DTWEXBGS），
+op 只能是 >= / > / <= / <，date 是结算日（生成日 + 期限）。prob 是命题为真的概率（0–100），
+阈值要选在真正不确定的位置，不要出 99% 或 1% 的送分题。
 
 第二步，紧接着输出完整备忘录，严格按以下结构（中文）：
 
@@ -238,13 +246,40 @@ def build_prompt(question, horizon, days, items, prev=None):
     """拼一条备忘录的完整提示词：问题 + 情报材料 + 最新硬数据表 + 上期对照。"""
     prompt = TEMPLATE.format(question=question, horizon=horizon, days=days,
                              n=len(items), material=material(items),
-                             market_table=market_table())
+                             market_table=market_table(),
+                             calibration=_calibration_block())
     marker = "**输出顺序硬要求**"
     if marker in prompt:
         prompt = prompt.replace(marker, delta_block(prev) + marker, 1)
     else:
         prompt = delta_block(prev) + prompt
     return prompt
+
+
+def _calibration_block():
+    """P2：历史子预测的校准偏差回流到 prompt；样本不足或出错时为空。"""
+    try:
+        fb = forecast.prompt_feedback()
+    except Exception:  # noqa: BLE001 — 回流失败不阻断备忘录
+        fb = ""
+    return ("\n历史校准反馈：\n" + fb + "\n") if fb else ""
+
+
+FORECAST_SERIES = {"DFF", "DGS2", "DGS10", "US210", "USDCNY", "EURUSD", "USDJPY", "DTWEXBGS"}
+
+
+def clean_forecasts(raw, now):
+    """只留格式合格、序列已知、结算日在生成日之后的子预测；id 去重。"""
+    out, seen = [], set()
+    for f in raw or []:
+        f = forecast.normalize(f, known_series=FORECAST_SERIES)
+        if not f or f["id"] in seen:
+            continue
+        if f["resolution"]["date"] <= now.date().isoformat():
+            continue
+        seen.add(f["id"])
+        out.append(f)
+    return out
 
 
 def _parse_memo_date(value):
@@ -311,6 +346,7 @@ def run_question(q, out_dir, now):
         meta["review_date_raw"] = raw_review
         meta["review_date"] = want.isoformat()
         review_fixed = (raw_review, meta["review_date"])
+    meta["forecasts"] = clean_forecasts(meta.get("forecasts"), now)
     meta.update({
         "question": question,
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -352,7 +388,8 @@ def run_question(q, out_dir, now):
     with open(memo_path, "w", encoding="utf-8") as _f:
         _f.write(header + body.strip() + "\n")
     detail = f"written: {name}.md  scenarios={len(meta.get('scenarios') or [])} " \
-             f"triggers={len(meta.get('triggers') or [])}"
+             f"triggers={len(meta.get('triggers') or [])} " \
+             f"forecasts={len(meta['forecasts'])}"
     if review_fixed:
         detail += f"  review_date {review_fixed[0]!r} -> {review_fixed[1]}"
     if grounding and grounding.get("unsupported_numbers"):
