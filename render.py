@@ -950,12 +950,8 @@ def clean_alert(text, seen):
                 shown = _tr.load_cache().get(original) or original
             except Exception:
                 shown = original
-            if shown != original:
-                link_html = '<a href="%s" title="%s">%s</a>' % (
-                    html.escape(m.group(4), quote=True), html.escape(original, quote=True),
-                    html.escape(shown))
-            else:
-                link_html = "[%s](%s)" % (shown, m.group(4))
+            # 统一走 markdown 链接：原始 <a> 会被告警链接保护逻辑拆成三个空列表项（R4）
+            link_html = "[%s](%s)" % (shown.replace("[", "（").replace("]", "）"), m.group(4))
             out.append("- %s（%s，%s）" % (link_html, _source_name(m.group(3)), m.group(1)))
             continue
         m = re.match(r"^-\s*阈值：([^；\n]+)", s)
