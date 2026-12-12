@@ -69,7 +69,7 @@ JSON 还必须含 "forecasts" 字段：3–5 条可由系统自动结算的二�
 {{"id":"f1","question":"YYYY-MM-DD 10 年美债收益率 ≥ 4.50%","prob":35,
 "resolution":{{"series":"DGS10","op":">=","value":4.5,"date":"YYYY-MM-DD"}}}}
 series 只能用硬数据表里的日频序列（DFF、ECBDFR、DGS2、DGS10、US210、USDCNY、EURUSD、USDJPY、DTWEXBGS、
-BRENT、WTI、HHGAS、USHY、VIX），月频序列（CPILFESL、PCEPILFE、DE10Y、JP10Y、COPPER）只作背景、不得用于子预测；
+BRENT、WTI、HHGAS、USHY、VIX、T10YIE、DFII10），月频/周频序列（CPILFESL、PCEPILFE、DE10Y、JP10Y、COPPER、UNRATE、TP10）只作背景、不得用于子预测；
 子预测应覆盖问题所属主线，不要全押美债与美元，
 op 只能是 >= / > / <= / <，date 是结算日（生成日 + 期限）。prob 是命题为真的概率（0–100），
 阈值要选在真正不确定的位置，不要出 99% 或 1% 的送分题。
@@ -284,7 +284,8 @@ def _calibration_block():
 
 # 与 market_collect.FORECASTABLE 保持一致（tests/test_series_g1.py 校验）；日频才能自动结算
 FORECAST_SERIES = {"DFF", "ECBDFR", "DGS2", "DGS10", "US210", "USDCNY", "EURUSD", "USDJPY",
-                   "DTWEXBGS", "BRENT", "WTI", "HHGAS", "USHY", "VIX"}
+                   "DTWEXBGS", "BRENT", "WTI", "HHGAS", "USHY", "VIX",
+                   "T10YIE", "DFII10"}
 
 
 def clean_forecasts(raw, now):
