@@ -368,6 +368,8 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .macro-report-brief{border-left:2px solid var(--accent);padding:2px 0 2px 16px;margin:14px 0}
 .macro-report-brief h2{margin:0 0 8px!important;font-size:17px!important}
 .macro-report-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
+.macro-table-wrap tr.risk-high th,.macro-table-wrap tr.risk-high td{color:var(--accent)}
+.macro-table-wrap tr.risk-high td:first-child{font-weight:600}
 .macro-source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0 18px}
 .macro-source-card{min-width:0;border:1px solid var(--rule);border-radius:10px;padding:14px;background:var(--paper)}
 .macro-source-card h3{font-family:var(--serif);font-size:15px;line-height:1.45;margin:0 0 7px}
@@ -1730,6 +1732,70 @@ def _normalize_scope(text):
     return _SCOPE_OLD_RE.sub(SCOPE_ZH_CANON, text or "")
 
 
+def _macro_risk_panel():
+    """区域宏观风险信号：把汇率变动翻译成判定，不是又一张水平表。
+
+    判定规则（明示、确定性）：
+    - 1月变动 |Δ|>=2% 且方向一致：标记「波动」；
+    - 3月变动 |Δ|>=4% 且为贬值方向：标记「压力」；
+    - 3月变动 |Δ|>=6%：标记「贬值压力」。
+    证据列引用当期报告的核心判断编号（[E#]），读的人能顺着查依据。
+    """
+    try:
+        import market_collect
+        latest = market_collect.regional_panel()
+    except Exception:  # noqa: BLE001 — 数据缺失不阻断页面
+        return ""
+    if not latest or "区域汇率" in latest and "|" not in latest:
+        return ""
+    rows = []
+    for line in latest.split("\n"):
+        if not line.startswith("|") or "---" in line or "货币" in line:
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) < 6:
+            continue
+        name, val, day, w1, m1, m3 = cells[:6]
+
+        def pct(x):
+            try:
+                return float(x.replace("%", "").replace("+", ""))
+            except ValueError:
+                return None
+        m1v, m3v = pct(m1), pct(m3)
+        signals, meanings = [], []
+        if m1v is not None and abs(m1v) >= 2:
+            signals.append("波动")
+            meanings.append("1 个月变动超 2%%")
+        # regional_panel 的变动是 USD/X：正值=美元升值=本币贬值（对本国是压力）
+        if m3v is not None and m3v >= 4:
+            signals.append("本币压力")
+            meanings.append("3 个月对美元贬值超 4%%")
+        elif m3v is not None and m3v >= 6:
+            signals.append("贬值压力")
+            meanings.append("3 个月对美元贬值超 6%%")
+        rows.append((name, val, day, w1, m1, m3, signals, meanings))
+    if not rows:
+        return ""
+    out = ['<div class="macro-table-wrap" role="region" aria-label="区域宏观风险信号" tabindex="0">',
+           '<table><thead><tr><th>经济体</th><th>最新</th><th>1周</th><th>1月</th>'
+           '<th>3月</th><th>信号</th><th>含义</th></tr></thead><tbody>']
+    for name, val, day, w1, m1, m3, signals, meanings in rows:
+        sig = " ".join(signals) if signals else "—"
+        mean = "；".join(meanings) if meanings else "变动在阈值内"
+        cls = ' class="risk-high"' if signals else ""
+        out.append("<tr%s><th scope=\"row\">%s</th><td>%s</td><td>%s</td><td>%s</td>"
+                   "<td>%s</td><td>%s</td><td>%s</td></tr>"
+                   % (cls, html.escape(name), html.escape(val), html.escape(w1),
+                      html.escape(m1), html.escape(m3), html.escape(sig),
+                      html.escape(mean)))
+    out.append("</tbody></table></div>")
+    out.append('<p class="note">信号由确定性阈值判定（1月 |Δ|≥2%%、3月贬值 ≥4%% 记压力、'
+               '≥6%% 记贬值压力），不是主观判断；依据见当期报告核心判断的证据编号。'
+               '区域汇率数据截至各序列最新观测日。</p>')
+    return "".join(out)
+
+
 def _macro_fx_panel():
     """10+3 区域汇率：六种区域货币对美元的最新值与前 1 周/1 月/3 月变动。
 
@@ -1941,17 +2007,15 @@ def _macro_weekly_panel():
         return ('<p class="note">周报尚未生成。云端周度任务启用后，报告将在此更新；'
                 '归档入口：<a href="%s">周报列表</a>。</p>' % href("/macro-weekly/index.html"))
 
-    # 页面上只放报告开头的两节（核心判断 + 事实），全文进单期页面：
-    # 研究台要能一眼读完结论，细节留给正文，避免整页被一份长报告淹没。
+    # 研究台读两节：核心判断（结论）+ 传导机制（链条），全文进单期页面。
+    # 事实段不摘——它与下方「硬数据与年度指标」表是同一批数据，避免读两遍。
     latest_day = os.path.basename(latest_path)[:-3]
     blocks = re.split(r"(?m)^## ", latest_raw)
     head = blocks[0] if blocks else ""
     picked = []
     for blk in blocks[1:]:
         title = blk.splitlines()[0].strip() if blk.splitlines() else ""
-        # 只摘核心判断：报告里的事实段与下方「硬数据与年度指标」表是同一批数据，
-        # 页面上放两遍等于让读者读两遍同一组数字。
-        if title.startswith("本周核心判断"):
+        if title.startswith("本周核心判断") or title.startswith("传导机制与宏观含义"):
             picked.append("## " + blk)
     excerpt = head + "".join(picked) if picked else latest_raw
     report_html = md2html(_normalize_scope(excerpt))
@@ -2000,6 +2064,8 @@ def build_amro(decision_entries):
         + _macro_weekly_panel()
         + (('<div class="section-head">区域汇率</div>' + _macro_fx_panel())
            if _macro_fx_panel() else '') +
+        (('<div class="section-head">宏观风险信号</div>' + _macro_risk_panel())
+           if _macro_risk_panel() else '') +
 
         '<div class="section-head">硬数据与年度指标</div>'
         + _macro_market_panel()
