@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "updated": "2026-12-11",
+  "version": 4,
+  "updated": "2026-12-12",
   "sources": [
     {
       "id": "bbc-world",
@@ -192,69 +192,6 @@
       "name_zh": "CNBC"
     },
     {
-      "id": "hn",
-      "name": "Hacker News",
-      "url": "https://hnrss.org/frontpage",
-      "region": "global",
-      "category": "tech",
-      "weight": 0.7,
-      "name_zh": "Hacker News"
-    },
-    {
-      "id": "techcrunch",
-      "name": "TechCrunch",
-      "url": "https://techcrunch.com/feed/",
-      "region": "global",
-      "category": "tech",
-      "weight": 0.8,
-      "name_zh": "TechCrunch"
-    },
-    {
-      "id": "ars",
-      "name": "Ars Technica",
-      "url": "https://feeds.arstechnica.com/arstechnica/index",
-      "region": "global",
-      "category": "tech",
-      "weight": 0.9,
-      "name_zh": "Ars Technica"
-    },
-    {
-      "id": "mit-tr",
-      "name": "MIT Technology Review",
-      "url": "https://www.technologyreview.com/feed/",
-      "region": "global",
-      "category": "tech",
-      "weight": 1.0,
-      "name_zh": "MIT 科技评论"
-    },
-    {
-      "id": "arxiv-ai",
-      "name": "arXiv cs.AI",
-      "url": "https://export.arxiv.org/rss/cs.AI",
-      "region": "global",
-      "category": "science",
-      "weight": 0.6,
-      "name_zh": "arXiv 人工智能"
-    },
-    {
-      "id": "nature",
-      "name": "Nature",
-      "url": "https://www.nature.com/nature.rss",
-      "region": "global",
-      "category": "science",
-      "weight": 1.1,
-      "name_zh": "《自然》"
-    },
-    {
-      "id": "science-news",
-      "name": "Science News",
-      "url": "https://www.science.org/rss/news_current.xml",
-      "region": "global",
-      "category": "science",
-      "weight": 1.0,
-      "name_zh": "科学新闻"
-    },
-    {
       "id": "gn-geopolitics",
       "name": "Google News · Geopolitics",
       "url": "https://news.google.com/rss/search?q=geopolitics&hl=en-US&gl=US&ceid=US:en",
@@ -269,7 +206,7 @@
       "url": "https://news.google.com/rss/search?q=%22semiconductor+export+controls%22&hl=en-US&gl=US&ceid=US:en",
       "region": "global",
       "category": "tech",
-      "weight": 0.9,
+      "weight": 0.6,
       "name_zh": "谷歌新闻·半导体"
     },
     {
@@ -305,7 +242,7 @@
       "url": "https://news.google.com/rss/search?q=%22AI+regulation%22&hl=en-US&gl=US&ceid=US:en",
       "region": "global",
       "category": "policy",
-      "weight": 0.9,
+      "weight": 0.6,
       "name_zh": "谷歌新闻·AI 监管"
     },
     {
@@ -325,15 +262,6 @@
       "category": "world",
       "weight": 0.7,
       "name_zh": "谷歌新闻·拉美"
-    },
-    {
-      "id": "gn-climate",
-      "name": "Google News · Climate",
-      "url": "https://news.google.com/rss/search?q=%22climate+change%22&hl=en-US&gl=US&ceid=US:en",
-      "region": "global",
-      "category": "science",
-      "weight": 0.7,
-      "name_zh": "谷歌新闻·气候"
     },
     {
       "id": "adb-news",
@@ -649,6 +577,105 @@
       "category": "macro_policy",
       "weight": 1.1,
       "name_zh": "国家统计局·最新发布"
+    },
+    {
+      "id": "fed-speeches",
+      "name": "Federal Reserve Speeches",
+      "url": "https://www.federalreserve.gov/feeds/speeches.xml",
+      "region": "americas",
+      "category": "macro_policy",
+      "weight": 1.2,
+      "name_zh": "美联储讲话"
+    },
+    {
+      "id": "ecb-blog",
+      "name": "ECB Blog",
+      "url": "https://www.ecb.europa.eu/rss/blog.html",
+      "region": "europe",
+      "category": "macro_policy",
+      "weight": 1.1,
+      "name_zh": "欧央行博客"
+    },
+    {
+      "id": "gn-pboc",
+      "name": "Google News · PBoC",
+      "url": "https://news.google.com/rss/search?q=%22People%27s+Bank+of+China%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "asia",
+      "category": "macro_policy",
+      "weight": 1.0,
+      "name_zh": "谷歌新闻·中国人民银行"
+    },
+    {
+      "id": "gn-iea",
+      "name": "Google News · IEA",
+      "url": "https://news.google.com/rss/search?q=site:iea.org&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 1.1,
+      "name_zh": "谷歌新闻·国际能源署"
+    },
+    {
+      "id": "gn-opec",
+      "name": "Google News · OPEC",
+      "url": "https://news.google.com/rss/search?q=OPEC+oil+output&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 0.9,
+      "name_zh": "谷歌新闻·欧佩克"
+    },
+    {
+      "id": "gn-china-macro",
+      "name": "Google News · China Macro",
+      "url": "https://news.google.com/rss/search?q=China+(GDP+OR+PMI+OR+CPI+OR+PBOC)&hl=en-US&gl=US&ceid=US:en",
+      "region": "asia",
+      "category": "finance",
+      "weight": 1.0,
+      "name_zh": "谷歌新闻·中国宏观"
+    },
+    {
+      "id": "gn-eurozone",
+      "name": "Google News · Eurozone Economy",
+      "url": "https://news.google.com/rss/search?q=eurozone+economy&hl=en-US&gl=US&ceid=US:en",
+      "region": "europe",
+      "category": "finance",
+      "weight": 0.9,
+      "name_zh": "谷歌新闻·欧元区经济"
+    },
+    {
+      "id": "gn-em",
+      "name": "Google News · Emerging Markets",
+      "url": "https://news.google.com/rss/search?q=%22emerging+markets%22+(bonds+OR+currencies)&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 0.9,
+      "name_zh": "谷歌新闻·新兴市场"
+    },
+    {
+      "id": "gn-commod",
+      "name": "Google News · Commodities",
+      "url": "https://news.google.com/rss/search?q=commodities+(oil+OR+copper+OR+gold)+prices&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 0.8,
+      "name_zh": "谷歌新闻·大宗商品"
+    },
+    {
+      "id": "gn-reuters-macro",
+      "name": "Google News · Reuters Macro",
+      "url": "https://news.google.com/rss/search?q=site:reuters.com+(inflation+OR+%22central+bank%22+OR+bond+yields)&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 1.1,
+      "name_zh": "谷歌新闻·路透宏观"
+    },
+    {
+      "id": "gn-oecd",
+      "name": "Google News · OECD",
+      "url": "https://news.google.com/rss/search?q=site:oecd.org+economic&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "ifi",
+      "weight": 1.1,
+      "name_zh": "谷歌新闻·经合组织"
     }
   ],
   "cite_aliases": {

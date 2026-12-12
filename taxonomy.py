@@ -40,6 +40,12 @@ SOURCE_PILLAR = {
     "eia": "commodities", "gn-energy": "commodities",
     "gn-china-econ": "growth_inflation",
     "gn-trade": "trade_geo", "wto": "trade_geo",
+    # G2 新增 / 调整
+    "fed-speeches": "monetary", "ecb-blog": "monetary", "gn-pboc": "monetary",
+    "gn-iea": "commodities", "gn-opec": "commodities", "gn-commod": "commodities",
+    "gn-china-macro": "growth_inflation", "gn-eurozone": "growth_inflation",
+    "gn-oecd": "growth_inflation", "gn-em": "fx", "gn-reuters-macro": "rates",
+    "gn-chips": "trade_geo", "gn-ai-reg": "trade_geo",
 }
 
 # 区域透镜：asean3 = 东盟十国 + 中日韩 + 中国香港（原 AMRO 板块口径）
