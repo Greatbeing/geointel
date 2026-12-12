@@ -88,8 +88,8 @@ NAV_RE = re.compile(r"<nav>(.*?)</nav>", re.S)
 
 def site_state(docs=DOCS):
     if not os.path.isdir(docs):
-        return {"pages": 0, "nav_items": {}, "broken": [], "kb_pages": 0,
-                "search_kb": None}
+        return {"pages": 0, "nav_items": {}, "nav_variants": [], "broken": [],
+                "broken_count": 0, "kb_pages": 0, "search_kb": None}
     pages, navs, broken = 0, {}, []
     nav_files = {}
     for dp, _, fs in os.walk(docs):

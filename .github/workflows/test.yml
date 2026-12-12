@@ -24,6 +24,9 @@ jobs:
         run: python -W error::ResourceWarning -m unittest discover -s tests -v
       - name: Site consistency gate (bench.py)
         run: |
+          # docs/ 已迁到 artifacts 分支（P4）；门禁检查的是已部署站点的一致性
+          git fetch -q origin artifacts
+          git checkout -q origin/artifacts -- docs
           python bench.py --no-tests --json > /tmp/bench.json
           python - <<'PY'
           import json
