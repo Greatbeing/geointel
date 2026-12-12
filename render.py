@@ -1216,6 +1216,27 @@ DECISION_TERMS = (
 )
 
 
+# ---- G3：区域透镜配置驱动 ----
+# 10+3 板块口径以 lenses/asean3.json 为准；文件缺失或损坏时退回上面的内置值，不让页面挂掉。
+LENS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lenses")
+
+
+def load_lens(lens_id):
+    path = os.path.join(LENS_DIR, f"{lens_id}.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            consts = json.load(f).get("constants") or {}
+    except (OSError, ValueError):
+        return {}
+    return {k: (tuple(v) if isinstance(v, list) else v) for k, v in consts.items()}
+
+
+ASEAN3_LENS = load_lens("asean3")
+for _k, _v in ASEAN3_LENS.items():
+    if _k in globals():
+        globals()[_k] = _v
+
+
 def _hit(text, terms):
     """词项命中：ASCII 词要求词边界（同 watch.hit），CJK 词仍用子串。
 
@@ -1301,6 +1322,12 @@ def _acceptable(it):
     return not any(w in low for w in JUNK_TERMS)
 
 
+try:
+    from taxonomy import GLOBAL_ONLY_SOURCES as _GLOBAL_ONLY
+except Exception:  # noqa: BLE001
+    _GLOBAL_ONLY = frozenset()
+
+
 def amro_material(items, decisions, published_limit=12, regional_limit=26,
                   decision_limit=8):
     """从条目与决策里挑出板块的三组材料。纯函数，便于单测。"""
@@ -1309,6 +1336,8 @@ def amro_material(items, decisions, published_limit=12, regional_limit=26,
     for it in items:
         if not _acceptable(it):
             continue
+        if it.get("source") in _GLOBAL_ONLY:
+            continue  # 全球主干信源不进 10+3 板块
         # 匹配用去掉出版方的标题：Google News 标题尾部的社名常含宏观词
         # （"Monetary Authority of Singapore"），会制造假命中；展示仍用原标题。
         blob = _strip_publisher(it.get("title") or "") + " " + (it.get("summary") or "")
@@ -2301,6 +2330,26 @@ def build():
     # 10+3 宏观研究板块：机构产出 + 区域宏观信号 + 相关判断
     amro = build_amro(decision_entries)
 
+    # G5 全球主线视图：判断 · 结算 · 材料按 pillar 聚合；失败不阻断建站
+    pillar_card = ""
+    try:
+        import pillars_view
+        try:
+            _p_items = _load_items()
+        except Exception:
+            _p_items = []
+        _pg = pillars_view.group(decision_entries, score_rows, _p_items,
+                                 pillars_view.question_pillars())
+        write("pillars.html", page("全球宏观主线", "判断 · 结算 · 材料",
+                                   pillars_view.body(_pg), "pillars", big=False,
+                                   urlpath="/pillars.html"))
+        pillar_card = (
+            '<div class="track-card"><a href="%s">'
+            '<p class="kicker" style="margin:0 0 6px">全球宏观主线</p>'
+            "<p>%s</p></a></div>" % (href("/pillars.html"), pillars_view.summary_line(_pg)))
+    except Exception:
+        pillar_card = ""
+
     # 全站检索索引（纯静态：search.json + 浏览器端过滤）
     search_entries = []
     for path in digests:
@@ -2357,7 +2406,7 @@ def build():
             '<p class="note" style="margin:6px 0 0;color:var(--ink-3);text-indent:0">'
             "每条备忘录都在复核日对答案，预测准不准，看这一页。</p></a></div>"
             % (href("/track-record.html"), reviewed_n, pending_n, mean_brier))
-        body_html = track_card + body_html
+        body_html = track_card + pillar_card + body_html
         archive = []
         for d, _m in digest_entries[1:31]:
             archive.append('<li><a href="%s">%s</a></li>'

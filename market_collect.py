@@ -41,7 +41,21 @@ SERIES = {
     # 月度物价指数（FRED，发布滞后约半个月）：存指数水平，触发器用同比/环比增速时再算
     "CPILFESL": {"label": "核心 CPI 指数", "unit": "",        "fmt": "{:.1f}",   "kind": "fred", "freq": "M"},
     "PCEPILFE": {"label": "核心 PCE 指数", "unit": "",        "fmt": "{:.1f}",   "kind": "fred", "freq": "M"},
+    # ---- G1 全球宏观主干（FRED 免 key，日频）----
+    "ECBDFR":   {"label": "欧央行存款便利利率", "unit": "%", "fmt": "{:.2f}%",  "kind": "fred"},
+    "BRENT":    {"label": "布伦特原油", "unit": "$/bbl",    "fmt": "{:.1f}",   "kind": "fred"},
+    "WTI":      {"label": "WTI 原油", "unit": "$/bbl",      "fmt": "{:.1f}",   "kind": "fred"},
+    "HHGAS":    {"label": "亨利港天然气", "unit": "$/MMBtu", "fmt": "{:.2f}",   "kind": "fred"},
+    "USHY":     {"label": "美国高收益债利差", "unit": "pp",  "fmt": "{:.2f}pp", "kind": "fred"},
+    "VIX":      {"label": "VIX 波动率", "unit": "",         "fmt": "{:.1f}",   "kind": "fred"},
+    # 月频（OECD 口径，滞后约 1–2 个月）：只做背景，不用于子预测结算
+    "DE10Y":    {"label": "德国 10 年国债", "unit": "%",    "fmt": "{:.2f}%",  "kind": "fred", "freq": "M"},
+    "JP10Y":    {"label": "日本 10 年国债", "unit": "%",    "fmt": "{:.2f}%",  "kind": "fred", "freq": "M"},
+    "COPPER":   {"label": "铜价（月均）", "unit": "$/t",    "fmt": "{:.0f}",   "kind": "fred", "freq": "M"},
 }
+
+# 可用于子预测自动结算的序列：日频才行（结算回看 STALE_DAYS=7 天，月频会无法结算）
+FORECASTABLE = tuple(k for k, v in SERIES.items() if v.get("freq") != "M")
 
 # FRED 代码 -> 内部序列名
 FRED_MAP = {
@@ -49,6 +63,9 @@ FRED_MAP = {
     "DEXCHUS": "USDCNY", "DEXUSEU": "EURUSD", "DEXJPUS": "USDJPY",
     "DTWEXBGS": "DTWEXBGS",
     "CPILFESL": "CPILFESL", "PCEPILFE": "PCEPILFE",
+    "ECBDFR": "ECBDFR", "DCOILBRENTEU": "BRENT", "DCOILWTICO": "WTI",
+    "DHHNGSP": "HHGAS", "BAMLH0A0HYM2": "USHY", "VIXCLS": "VIX",
+    "IRLTLT01DEM156N": "DE10Y", "IRLTLT01JPM156N": "JP10Y", "PCOPPUSDM": "COPPER",
 }
 
 # 10+3 区域汇率（美元兑东盟货币等）：FRED 没有这些序列，走 Frankfurter/ECB 口径的免 key 接口。
@@ -66,6 +83,7 @@ REGIONAL_FX = {
 DASHBOARD_ROWS = [
     ["DFF", "DGS2", "DGS10", "US210"],
     ["USDCNY", "EURUSD", "USDJPY", "DTWEXBGS"],
+    ["ECBDFR", "BRENT", "USHY", "VIX"],
 ]
 
 

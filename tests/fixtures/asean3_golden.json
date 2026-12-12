@@ -1,0 +1,385 @@
+{
+ "default": {
+  "country_coverage": {
+   "bn": {
+    "count": 0,
+    "latest": ""
+   },
+   "cn": {
+    "count": 1,
+    "latest": "2026-12-08T00:00:00Z"
+   },
+   "hk": {
+    "count": 1,
+    "latest": "2026-12-05T00:00:00Z"
+   },
+   "id": {
+    "count": 1,
+    "latest": "2026-12-08T00:00:00Z"
+   },
+   "jp": {
+    "count": 0,
+    "latest": ""
+   },
+   "kh": {
+    "count": 1,
+    "latest": "2026-12-04T00:00:00Z"
+   },
+   "kr": {
+    "count": 1,
+    "latest": "2026-12-08T05:00:00Z"
+   },
+   "la": {
+    "count": 1,
+    "latest": "2026-12-03T00:00:00Z"
+   },
+   "mm": {
+    "count": 1,
+    "latest": "2026-12-02T00:00:00Z"
+   },
+   "my": {
+    "count": 1,
+    "latest": "2026-12-10T00:00:00Z"
+   },
+   "ph": {
+    "count": 1,
+    "latest": "2026-12-09T00:00:00Z"
+   },
+   "sg": {
+    "count": 1,
+    "latest": "2026-12-09T00:00:00Z"
+   },
+   "th": {
+    "count": 1,
+    "latest": "2026-12-10T00:00:00Z"
+   },
+   "vn": {
+    "count": 3,
+    "latest": "2026-12-08T03:00:00Z"
+   }
+  },
+  "counts": [
+   3,
+   13,
+   2
+  ],
+  "decision_limit": 8,
+  "decisions": [
+   {
+    "day": "2026-12-09",
+    "question": "未来 90 天世界银行、亚行、亚投行贷款重点投向",
+    "url": "/a.html"
+   },
+   {
+    "day": "2026-12-08",
+    "question": "未来 90 天全球利率中枢与主权评级",
+    "url": "/b.html"
+   }
+  ],
+  "published": [
+   {
+    "category": "amro",
+    "id": "amro-main-AMRO's 2026 Annual C",
+    "link": "https://example.org/00857184",
+    "published": "2026-12-09T00:00:00Z",
+    "region": "asean3",
+    "source": "amro-main",
+    "summary": "",
+    "title": "AMRO's 2026 Annual Consultation Report on the Philippines"
+   },
+   {
+    "category": "amro",
+    "id": "amro-main-AMRO-CARF Joint Conf",
+    "link": "https://example.org/67ea8f32",
+    "published": "2026-12-04T00:00:00Z",
+    "region": "asean3",
+    "source": "amro-main",
+    "summary": "",
+    "title": "AMRO-CARF Joint Conference"
+   },
+   {
+    "category": "asean3",
+    "id": "asean-sec-ASEAN Economic Outlo",
+    "link": "https://example.org/fbdf930f",
+    "published": "2026-12-07T00:00:00Z",
+    "region": "asean3",
+    "source": "asean-sec",
+    "summary": "",
+    "title": "ASEAN Economic Outlook report released"
+   }
+  ],
+  "published_limit": 12,
+  "regional": [
+   {
+    "category": "official",
+    "id": "bot-Bank of Thailand kee",
+    "link": "https://example.org/f6498cf3",
+    "published": "2026-12-10T00:00:00Z",
+    "region": "th",
+    "source": "bot",
+    "summary": "",
+    "title": "Bank of Thailand keeps policy rate unchanged"
+   },
+   {
+    "category": "official",
+    "id": "dosm-Monthly statistics b",
+    "link": "https://example.org/55bde1c7",
+    "published": "2026-12-10T00:00:00Z",
+    "region": "my",
+    "source": "dosm",
+    "summary": "monetary statistics",
+    "title": "Monthly statistics bulletin"
+   },
+   {
+    "category": "official",
+    "id": "bsp-BSP: inflation eases",
+    "link": "https://example.org/cc3c78e1",
+    "published": "2026-12-09T00:00:00Z",
+    "region": "ph",
+    "source": "bsp",
+    "summary": "",
+    "title": "BSP: inflation eases in November"
+   },
+   {
+    "category": "official",
+    "id": "mas-MAS bond auction res",
+    "link": "https://example.org/a67a3a52",
+    "published": "2026-12-09T00:00:00Z",
+    "region": "sg",
+    "source": "mas",
+    "summary": "",
+    "title": "MAS bond auction results"
+   },
+   {
+    "category": "finance",
+    "id": "gn-x-Korea central bank s",
+    "link": "https://example.org/6c566b53",
+    "published": "2026-12-08T05:00:00Z",
+    "region": "",
+    "source": "gn-x",
+    "summary": "",
+    "title": "Korea central bank signals rate cut"
+   },
+   {
+    "category": "finance",
+    "id": "gn-x-Vietnam GDP growth b",
+    "link": "https://example.org/37608ce6",
+    "published": "2026-12-08T03:00:00Z",
+    "region": "",
+    "source": "gn-x",
+    "summary": "",
+    "title": "Vietnam GDP growth beats forecast"
+   },
+   {
+    "category": "finance",
+    "id": "src-Indonesia widens fis",
+    "link": "https://example.org/9ab7f781",
+    "published": "2026-12-08T00:00:00Z",
+    "region": "",
+    "source": "src",
+    "summary": "budget gap",
+    "title": "Indonesia widens fiscal deficit as revenue slows"
+   },
+   {
+    "category": "finance",
+    "id": "gn-china-econ-China GDP slows as s",
+    "link": "https://example.org/955a74bb",
+    "published": "2026-12-08T00:00:00Z",
+    "region": "asia",
+    "source": "gn-china-econ",
+    "summary": "",
+    "title": "China GDP slows as stimulus fades"
+   },
+   {
+    "category": "finance",
+    "id": "gn-x-Vietnam exports lift",
+    "link": "https://example.org/d98691df",
+    "published": "2026-12-07T00:00:00Z",
+    "region": "",
+    "source": "gn-x",
+    "summary": "",
+    "title": "Vietnam exports lift growth outlook"
+   },
+   {
+    "category": "finance",
+    "id": "gn-x-Hong Kong bond yield",
+    "link": "https://example.org/13a4bc4b",
+    "published": "2026-12-05T00:00:00Z",
+    "region": "",
+    "source": "gn-x",
+    "summary": "",
+    "title": "Hong Kong bond yields climb - Reuters"
+   },
+   {
+    "category": "trade",
+    "id": "gn-x-Cambodia trade defic",
+    "link": "https://example.org/3be6232f",
+    "published": "2026-12-04T00:00:00Z",
+    "region": "",
+    "source": "gn-x",
+    "summary": "",
+    "title": "Cambodia trade deficit narrows"
+   },
+   {
+    "category": "ifi",
+    "id": "adb-news-ADB approves loan to",
+    "link": "https://example.org/6032e33f",
+    "published": "2026-12-03T00:00:00Z",
+    "region": "asia",
+    "source": "adb-news",
+    "summary": "",
+    "title": "ADB approves loan to Laos for fiscal reform"
+   },
+   {
+    "category": "finance",
+    "id": "gn-x-Myanmar kyat weakens",
+    "link": "https://example.org/84f61c79",
+    "published": "2026-12-02T00:00:00Z",
+    "region": "",
+    "source": "gn-x",
+    "summary": "",
+    "title": "Myanmar kyat weakens, inflation surges"
+   }
+  ],
+  "regional_limit": 26
+ },
+ "tight": {
+  "country_coverage": {
+   "bn": {
+    "count": 0,
+    "latest": ""
+   },
+   "cn": {
+    "count": 1,
+    "latest": "2026-12-08T00:00:00Z"
+   },
+   "hk": {
+    "count": 1,
+    "latest": "2026-12-05T00:00:00Z"
+   },
+   "id": {
+    "count": 1,
+    "latest": "2026-12-08T00:00:00Z"
+   },
+   "jp": {
+    "count": 0,
+    "latest": ""
+   },
+   "kh": {
+    "count": 1,
+    "latest": "2026-12-04T00:00:00Z"
+   },
+   "kr": {
+    "count": 1,
+    "latest": "2026-12-08T05:00:00Z"
+   },
+   "la": {
+    "count": 1,
+    "latest": "2026-12-03T00:00:00Z"
+   },
+   "mm": {
+    "count": 1,
+    "latest": "2026-12-02T00:00:00Z"
+   },
+   "my": {
+    "count": 1,
+    "latest": "2026-12-10T00:00:00Z"
+   },
+   "ph": {
+    "count": 1,
+    "latest": "2026-12-09T00:00:00Z"
+   },
+   "sg": {
+    "count": 1,
+    "latest": "2026-12-09T00:00:00Z"
+   },
+   "th": {
+    "count": 1,
+    "latest": "2026-12-10T00:00:00Z"
+   },
+   "vn": {
+    "count": 3,
+    "latest": "2026-12-08T03:00:00Z"
+   }
+  },
+  "counts": [
+   2,
+   4,
+   1
+  ],
+  "decision_limit": 1,
+  "decisions": [
+   {
+    "day": "2026-12-09",
+    "question": "未来 90 天世界银行、亚行、亚投行贷款重点投向",
+    "url": "/a.html"
+   }
+  ],
+  "published": [
+   {
+    "category": "amro",
+    "id": "amro-main-AMRO's 2026 Annual C",
+    "link": "https://example.org/00857184",
+    "published": "2026-12-09T00:00:00Z",
+    "region": "asean3",
+    "source": "amro-main",
+    "summary": "",
+    "title": "AMRO's 2026 Annual Consultation Report on the Philippines"
+   },
+   {
+    "category": "amro",
+    "id": "amro-main-AMRO-CARF Joint Conf",
+    "link": "https://example.org/67ea8f32",
+    "published": "2026-12-04T00:00:00Z",
+    "region": "asean3",
+    "source": "amro-main",
+    "summary": "",
+    "title": "AMRO-CARF Joint Conference"
+   }
+  ],
+  "published_limit": 2,
+  "regional": [
+   {
+    "category": "official",
+    "id": "bot-Bank of Thailand kee",
+    "link": "https://example.org/f6498cf3",
+    "published": "2026-12-10T00:00:00Z",
+    "region": "th",
+    "source": "bot",
+    "summary": "",
+    "title": "Bank of Thailand keeps policy rate unchanged"
+   },
+   {
+    "category": "official",
+    "id": "dosm-Monthly statistics b",
+    "link": "https://example.org/55bde1c7",
+    "published": "2026-12-10T00:00:00Z",
+    "region": "my",
+    "source": "dosm",
+    "summary": "monetary statistics",
+    "title": "Monthly statistics bulletin"
+   },
+   {
+    "category": "official",
+    "id": "bsp-BSP: inflation eases",
+    "link": "https://example.org/cc3c78e1",
+    "published": "2026-12-09T00:00:00Z",
+    "region": "ph",
+    "source": "bsp",
+    "summary": "",
+    "title": "BSP: inflation eases in November"
+   },
+   {
+    "category": "official",
+    "id": "mas-MAS bond auction res",
+    "link": "https://example.org/a67a3a52",
+    "published": "2026-12-09T00:00:00Z",
+    "region": "sg",
+    "source": "mas",
+    "summary": "",
+    "title": "MAS bond auction results"
+   }
+  ],
+  "regional_limit": 4
+ }
+}

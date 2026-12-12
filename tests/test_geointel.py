@@ -47,7 +47,11 @@ class TestQuestionsConfig(unittest.TestCase):
         with open(os.path.join(ROOT, "questions.json"), encoding="utf-8") as f:
             qs = json.load(f)["questions"]
         self.assertEqual(qs, questions.QUESTIONS)
-        self.assertEqual(len(qs), 4)
+        self.assertEqual(len(qs), 10)
+        import taxonomy
+        for q in qs:
+            self.assertIn(q.get("pillar"), taxonomy.PILLARS)
+        self.assertEqual({q["pillar"] for q in qs} | {"offtopic"}, set(taxonomy.PILLARS))
         slugs = [q["slug"] for q in qs]
         self.assertEqual(len(slugs), len(set(slugs)))
         for q in qs:
