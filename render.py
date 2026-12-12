@@ -1908,8 +1908,8 @@ def _macro_indicator_panel(path=None):
             "<td>%d/%d</td><td>%s</td></tr>"
             % (html.escape(label), html.escape(definition), html.escape(unit or "—"),
                len(covered), economy_total, html.escape(year_text)))
-        unit_text = ("<small>%s</small>" % html.escape(unit)) if unit else ""
-        headers.append('<th scope="col">%s%s</th>' % (html.escape(label), unit_text))
+        # 表头单行：只放指标名，单位已在上方口径表，避免两行表头
+        headers.append('<th scope="col">%s</th>' % html.escape(label))
     headers.append('<th scope="col">主观测年</th>')
 
     caliber_table = (
