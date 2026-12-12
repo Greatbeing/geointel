@@ -62,6 +62,8 @@ count 型必须给 keyword_groups：组内关键词是 OR（同义表达），�
 ["export control","export restriction"]]，而不是把三组词平铺后任中一词。
 keywords 保留为各组词的并集，供旧工具读取；exclude_keywords 用于排除已知的
 同词异义噪声，没有就写 []。任一排除词命中即排除该材料，宁缺毋滥。
+JSON 还必须含 "thesis" 字段（推导链的机读版，页面直接展示）：
+{{"state":"用框架判断的当前状态，一句话，带硬数据数值","priced":"市场已定价什么（读自硬数据表）","view":"本备忘录的核心判断","edge":"与市场定价的分歧及依据；无分歧写「与市场一致」","chain":["A → B [n]","B → C [n]"],"drivers":[{{"variable":"变量名","series":"序列或空","range":"取值区间","scenario":"对应情景名"}}]}}
 JSON 还必须含 "forecasts" 字段：3–5 条可由系统自动结算的二元子预测，
 期限覆盖 7 天、30 天、{horizon} 天三档（各至少 1 条），格式：
 {{"id":"f1","question":"YYYY-MM-DD 10 年美债收益率 ≥ 4.50%","prob":35,
@@ -84,11 +86,21 @@ op 只能是 >= / > / <= / <，date 是结算日（生成日 + 期限）。prob 
 不要改数字、不要写表里没有的数。再列 5–8 条事实，每条格式：事实 ——（来源，日期）[n]，
 n 是上面材料列表里的编号。只写材料里有的。
 
+## 2A. 框架诊断
+用上方「分析框架」逐条判断当前所处状态：每个关键变量照抄硬数据数值与日期，说明它在框架里意味着什么
+（例如 r−g 的符号、政策相对泰勒规则偏紧/偏松、美元微笑处在哪一端）。缺数据的变量写「材料不足」。
+
+## 2B. 市场定价与我们的分歧
+先写市场已定价什么（只能读自硬数据表，如 2 年期相对政策利率、利差、波动率水平）；
+再写本备忘录与市场的分歧在哪、依据是哪几条材料 [n]。这是本备忘录的核心洞察，不能空写；
+确无分歧就写「与市场一致」并说明为什么仍值得跟踪。最后用 3–5 环写出传导链：A → B → C，每环带 [n] 或硬数据。
+
 ## 3. 关键不确定性
-3–5 个变量。每个写：变量名、当前区间、判断依据、为什么它重要。
+3–5 个变量。每个写：变量名、当前区间、判断依据、为什么它重要，以及它落在哪个区间对应哪个情景。
 
 ## 4. 情景
 3 个互斥情景，给出概率（整数，合计 100）与每个情景下的关键观察点。
+每个情景写明由哪条传导机制驱动；概率要由 §3 关键变量的取值区间推出，写出推导（如「DGS10 维持 4.6–5.0% 的概率约六成 → 情景 A 45%」），禁止无依据地给 40/45/55。
 每个情景的关键观察点必须锚定到材料编号 [n] 或硬数据表里的具体数值，不能空写。
 
 ## 5. 选项评估
@@ -289,6 +301,24 @@ def clean_forecasts(raw, now):
     return out
 
 
+def clean_thesis(raw):
+    """A2：推导链机读版。只留字符串字段与合规的 chain/drivers；不合格返回 None。"""
+    if not isinstance(raw, dict):
+        return None
+    out = {k: str(raw[k]).strip()[:400] for k in ("state", "priced", "view", "edge")
+           if isinstance(raw.get(k), str) and raw[k].strip()}
+    chain = [str(c).strip()[:200] for c in (raw.get("chain") or []) if isinstance(c, str) and c.strip()]
+    if chain:
+        out["chain"] = chain[:6]
+    drivers = []
+    for d in raw.get("drivers") or []:
+        if isinstance(d, dict) and d.get("variable"):
+            drivers.append({k: str(d.get(k) or "")[:120] for k in ("variable", "series", "range", "scenario")})
+    if drivers:
+        out["drivers"] = drivers[:6]
+    return out or None
+
+
 def _parse_memo_date(value):
     """把 review_date 解析成 date；缺失或不合法返回 None（不抛异常）。"""
     try:
@@ -354,6 +384,7 @@ def run_question(q, out_dir, now):
         meta["review_date"] = want.isoformat()
         review_fixed = (raw_review, meta["review_date"])
     meta["forecasts"] = clean_forecasts(meta.get("forecasts"), now)
+    meta["thesis"] = clean_thesis(meta.get("thesis"))
     meta.update({
         "question": question,
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
