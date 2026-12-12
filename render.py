@@ -2330,6 +2330,26 @@ def build():
     # 10+3 宏观研究板块：机构产出 + 区域宏观信号 + 相关判断
     amro = build_amro(decision_entries)
 
+    # G5 全球主线视图：判断 · 结算 · 材料按 pillar 聚合；失败不阻断建站
+    pillar_card = ""
+    try:
+        import pillars_view
+        try:
+            _p_items = _load_items()
+        except Exception:
+            _p_items = []
+        _pg = pillars_view.group(decision_entries, score_rows, _p_items,
+                                 pillars_view.question_pillars())
+        write("pillars.html", page("全球宏观主线", "判断 · 结算 · 材料",
+                                   pillars_view.body(_pg), "pillars", big=False,
+                                   urlpath="/pillars.html"))
+        pillar_card = (
+            '<div class="track-card"><a href="%s">'
+            '<p class="kicker" style="margin:0 0 6px">全球宏观主线</p>'
+            "<p>%s</p></a></div>" % (href("/pillars.html"), pillars_view.summary_line(_pg)))
+    except Exception:
+        pillar_card = ""
+
     # 全站检索索引（纯静态：search.json + 浏览器端过滤）
     search_entries = []
     for path in digests:
@@ -2386,7 +2406,7 @@ def build():
             '<p class="note" style="margin:6px 0 0;color:var(--ink-3);text-indent:0">'
             "每条备忘录都在复核日对答案，预测准不准，看这一页。</p></a></div>"
             % (href("/track-record.html"), reviewed_n, pending_n, mean_brier))
-        body_html = track_card + body_html
+        body_html = track_card + pillar_card + body_html
         archive = []
         for d, _m in digest_entries[1:31]:
             archive.append('<li><a href="%s">%s</a></li>'
