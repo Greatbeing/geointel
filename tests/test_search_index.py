@@ -31,6 +31,17 @@ class IndexTest(unittest.TestCase):
         self.assertNotIn("http://x", idx[0]["x"])
         self.assertIn("链接", idx[0]["x"])
 
+    def test_clean_title_and_source(self):
+        self.assertEqual(si.clean_title("Oil falls 6% - Axios"), ("Oil falls 6%", "Axios"))
+        idx = si.build_index([{"title": "Fed holds rates - Reuters", "kicker": "k",
+                               "url": "https://news.google.com/rss/articles/abc", "date": "2026-12-12",
+                               "text": "body"}])
+        self.assertEqual(idx[0]["t"], "Fed holds rates")
+        self.assertEqual(idx[0]["s"], "Reuters")
+        idx2 = si.build_index([{"title": "简报", "kicker": "k", "url": "/geointel/digest/x.html",
+                                "date": "2026-12-12", "text": "body"}])
+        self.assertEqual(idx2[0]["s"], "")
+
     def test_write_search_outputs(self):
         import render
         with tempfile.TemporaryDirectory() as d:
@@ -43,6 +54,8 @@ class IndexTest(unittest.TestCase):
                 page = f.read()
             self.assertIn("search.json", page)
             self.assertNotIn("__CSS__", page)
+            for marker in ("sr-item", "sr-chip", "sr-more", "<mark>", "drawChips"):
+                self.assertIn(marker, page)
 
 
 if __name__ == "__main__":
