@@ -22,6 +22,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 import forecast
+import frameworks
 import llm
 import memo
 import render
@@ -246,17 +247,17 @@ def delta_block(prev):
         % (fname, lines))
 
 
-def build_prompt(question, horizon, days, items, prev=None):
-    """拼一条备忘录的完整提示词：问题 + 情报材料 + 最新硬数据表 + 上期对照。"""
+def build_prompt(question, horizon, days, items, prev=None, pillar=None):
+    """拼一条备忘录的完整提示词：问题 + 情报材料 + 最新硬数据表 + 主线框架 + 上期对照。"""
     prompt = TEMPLATE.format(question=question, horizon=horizon, days=days,
                              n=len(items), material=material(items),
                              market_table=market_table(),
                              calibration=_calibration_block())
     marker = "**输出顺序硬要求**"
     if marker in prompt:
-        prompt = prompt.replace(marker, delta_block(prev) + marker, 1)
+        prompt = prompt.replace(marker, frameworks.block(pillar) + delta_block(prev) + marker, 1)
     else:
-        prompt = delta_block(prev) + prompt
+        prompt = frameworks.block(pillar) + delta_block(prev) + prompt
     return prompt
 
 
@@ -330,7 +331,7 @@ def run_question(q, out_dir, now):
         return slug, False, "no intel available; run collect first"
 
     prev = previous_memo(out_dir, slug, now.strftime("%Y-%m-%d"))
-    prompt = build_prompt(question, horizon, days, items, prev=prev)
+    prompt = build_prompt(question, horizon, days, items, prev=prev, pillar=q.get("pillar"))
     # JSON 块已被挪到模板最前：即使正文被截断，结构数据也一定先落盘。
     # 仍留两档重试兜底：先 32k，拿不到 JSON 再 64k（给 reasoning 更多预算）。
     meta = {}
