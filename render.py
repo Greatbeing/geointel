@@ -2209,6 +2209,8 @@ def build():
             under.append("置信度 %s" % conf)
         if name in scores:
             under.append("结构分 %s/100" % scores[name])
+        if isinstance((extra.get("analysis") or {}).get("score"), (int, float)):
+            under.append("分析分 %s/100" % extra["analysis"]["score"])
         if extra.get("review_date"):
             under.append("复盘 %s" % extra["review_date"])
         if meta.get("horizon_days"):
