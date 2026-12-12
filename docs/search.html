@@ -412,10 +412,15 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .sr-meta{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3)}
 .sr-kick{border:1px solid var(--rule-2);padding:1px 8px;color:var(--ink-2);letter-spacing:.06em}
 .sr-src{margin-left:auto;letter-spacing:.03em}
-.sr-title{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.45;margin:7px 0 6px}
-.sr-title a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
-.sr-title a:hover{color:var(--accent);border-bottom-color:var(--accent)}
-.sr-snip{color:var(--ink-2);font-size:14px;line-height:1.75;margin:0}
+/* 用 .body 前缀提高优先级：站点的 .body h3（等宽/大写/字距）与 .body p（首行缩进2em）
+   优先级更高，不加前缀会被压住——这正是结果标题挤成小号等宽字、摘要每段缩进的原因 */
+.body .sr-title{font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.45;margin:7px 0 6px;text-transform:none;letter-spacing:normal}
+.body .sr-title a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.body .sr-title a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.body .sr-title.en a{font-family:Georgia,"Times New Roman","Songti SC",serif;letter-spacing:.005em}
+.body .sr-snip{color:var(--ink-2);font-size:14px;line-height:1.75;margin:0;text-indent:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sr-item{padding:18px 8px;margin:0 -8px}
+.sr-item:hover{background:var(--paper-2)}
 .sr-item mark{background:transparent;color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent)}
 .sr-more{display:block;margin:22px auto 0;font:inherit;font-size:14px;padding:9px 26px;border:1px solid var(--rule-2);background:transparent;color:var(--ink-2);cursor:pointer}
 .sr-more:hover{color:var(--accent);border-color:var(--accent)}
@@ -458,8 +463,10 @@ function score(e,terms){let sc=0;const t=e.t.toLowerCase(),x=e.x.toLowerCase();
   return sc;}
 function item(e,terms){
   const src=e.s?'<span class="sr-src">'+esc(e.s)+'</span>':'';
+  const letters=e.t.match(/[A-Za-z]/g)||[], cjk=e.t.match(/[一-鿿]/g)||[];
+  const en=letters.length>cjk.length?' en':'';
   return '<article class="sr-item"><div class="sr-meta"><span class="sr-kick">'+esc(e.k||'条目')+'</span><time>'+esc(cnDate(e.d))+'</time>'+src+'</div>'
-    +'<h3 class="sr-title"><a href="'+esc(e.u)+'">'+hi(e.t,terms)+'</a></h3>'
+    +'<h3 class="sr-title'+en+'"><a href="'+esc(e.u)+'">'+hi(e.t,terms)+'</a></h3>'
     +'<p class="sr-snip">'+snippet(e.x,terms)+'</p></article>';
 }
 function run(){
