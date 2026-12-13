@@ -1,0 +1,400 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2730%27 cy=%2734%27 r=%2722%27 fill=%27none%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Cpath d=%27M8 34H52%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Crect x=%2740%27 y=%276%27 width=%2714%27 height=%2714%27 fill=%27%239b2c1f%27/%3E%3C/svg%3E"><title>未来 90 天美联储是否再加息：联邦基金利率（DFF）相对泰勒规则与 2 年期美债隐含路径的偏离会如何收敛 · geointel</title><meta name="description" content="未来 90 天美联储是否再加息：联邦基金利率（DFF）相对泰勒规则与 2 年期美债隐含路径的偏离会如何收敛——决策备忘录"><meta property="og:title" content="未来 90 天美联储是否再加息：联邦基金利率（DFF）相对泰勒规则与 2 年期美债隐含路径的偏离会如何收敛 · geointel"><meta property="og:description" content="未来 90 天美联储是否再加息：联邦基金利率（DFF）相对泰勒规则与 2 年期美债隐含路径的偏离会如何收敛——决策备忘录"><meta property="og:type" content="website"><style>main h2{margin:1.6em 0 .55em;padding-bottom:.35em;border-bottom:1px solid var(--line,#e5e5e5)}main h3{margin:1.1em 0 .35em}main p{line-height:1.55;margin:.4em 0}main li{line-height:1.5;margin:.2em 0}ul.items{list-style:none;padding:0;margin:.4em 0}ul.items>li{padding:.15em .75em;border-left:2px solid var(--line,#e2e2e2);margin:.3em 0}.src{display:inline-block;font-size:.85em;opacity:.65;margin-left:.2em}.signal{border:1px solid var(--line,#ddd);border-left:3px solid var(--accent,#b5651d);border-radius:6px;padding:.5em .9em;margin:.7em 0}.sig-row{margin:.3em 0}.sig-label{font-size:.82em;font-weight:600;opacity:.7;margin-bottom:.05em}.sig-val p{margin:0}.sig-val ul{margin:.2em 0 0 1.2em;padding:0}.sig-val li{margin:.15em 0}
+:root{
+  --paper:#f6f3ec; --paper-2:#efebe1; --ink:#1d1d1b; --ink-2:#4f4b44;
+  --ink-3:#86806f; --rule:#e2dccf; --rule-2:#c9c2b4; --accent:#9b2c1f;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",STSong,SimSun,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#151513; --paper-2:#1d1d1a; --ink:#e8e4dc; --ink-2:#b3ada2;
+    --ink-3:#7e786e; --rule:#2e2b26; --rule-2:#433f38; --accent:#d0705a;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:400 17px/1.9 var(--sans); letter-spacing:.012em;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+::selection{background:var(--accent); color:var(--paper)}
+
+.top{
+  position:sticky; top:0; z-index:5;
+  max-width:1120px; margin:0 auto; padding:20px 24px 14px;
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  background:var(--paper); border-bottom:1px solid var(--rule);
+}
+.top .brand{
+  display:flex; line-height:0; color:var(--ink); text-decoration:none;
+}
+.top .brand svg{display:block; height:30px; width:auto}
+.top nav{display:flex; gap:13px; flex-wrap:wrap}
+.top nav a{
+  font-size:13.5px; color:var(--ink-3); text-decoration:none;
+  transition:color .16s ease;
+}
+.top nav a:hover{color:var(--ink)}
+.top nav a[aria-current]{color:var(--ink)}
+
+.wrap{max-width:1120px; margin:0 auto; padding:0 24px 100px}
+
+.kicker{font-size:12.5px; color:var(--ink-3); letter-spacing:.1em; margin:46px 0 12px}
+h1.dateline{
+  font-family:var(--serif); font-weight:400; font-feature-settings:"palt" 1;
+  font-size:clamp(27px,4.4vw,36px); line-height:1.34; letter-spacing:.02em;
+  margin:0 0 10px; color:var(--ink);
+}
+h1.dateline.q{font-size:clamp(24px,3.6vw,31px); line-height:1.5}
+.under{font-size:13px; color:var(--ink-3); margin:0 0 8px}
+.under span+span::before{content:" · "; color:var(--rule-2)}
+.tagline{
+  font-family:var(--serif); font-size:14.5px; letter-spacing:.22em;
+  color:var(--ink-2); margin:16px 0 0; text-indent:0;
+}.tagline-sub{font-size:.86em;letter-spacing:.16em;opacity:.72;margin-top:.35em}
+.masthead{border-bottom:1.5px solid var(--ink); padding-bottom:26px; margin-bottom:4px}
+
+.body{padding-top:30px}
+.body h2{
+  font-size:18.5px; line-height:1.55; font-weight:600; letter-spacing:.02em;
+  margin:46px 0 12px; padding-top:20px; color:var(--ink);
+  border-top:1px solid var(--rule);
+}
+.body h2:first-child{margin-top:0; padding-top:0; border-top:0}
+.body h3{
+  font-size:15.5px; font-weight:600; letter-spacing:.03em; color:var(--ink-2);
+  margin:26px 0 6px;
+}
+.body p{margin:0 0 .6em; text-indent:2em; text-align:justify; text-justify:inter-ideograph}
+.body p.lede{text-indent:0; font-size:16.5px; color:var(--ink-2); margin-bottom:1.1em}
+.body ul,.body ol{margin:0 0 1.1em; padding-left:1.5em}
+.body li{margin:0 0 .4em; text-align:left}
+.body .src{font-size:.84em; color:var(--ink-3); letter-spacing:0}
+.body li::marker{color:var(--ink-3); font-family:var(--mono); font-size:12.5px}
+.body ul li::marker{content:"— "}
+.body strong{font-weight:600; color:var(--ink)}
+.body em{font-style:normal; border-bottom:1px dashed var(--rule-2)}
+.body hr{border:0; height:1px; background:var(--rule); margin:40px 0}
+.body a{
+  color:inherit; text-decoration:none; border-bottom:1px solid var(--rule-2);
+  transition:color .16s ease,border-color .16s ease; word-break:break-word;
+}
+.body a:hover{color:var(--accent); border-color:var(--accent)}
+.body blockquote{
+  margin:24px 0; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+  color:var(--ink-2);
+}
+.body blockquote p{text-indent:0}
+.body blockquote p:last-child{margin-bottom:0}
+.body pre{
+  margin:22px 0; padding:16px 18px; overflow:auto;
+  background:var(--paper-2); border:1px solid var(--rule);
+  font-family:var(--mono); font-size:13px; line-height:1.7;
+}
+.body code{font-family:var(--mono); font-size:.88em; background:var(--paper-2); padding:1px 4px}
+.body pre code{background:none; padding:0}
+
+/* 表格 */
+.body table{
+  width:100%; border-collapse:collapse; margin:24px 0;
+  font-size:14px; line-height:1.72; font-variant-numeric:tabular-nums;
+}
+.body th{
+  text-align:left; font-weight:600; font-size:12px; color:var(--ink-3);
+  padding:0 14px 8px 0; border-bottom:1px solid var(--ink); white-space:nowrap;
+}
+.body td{padding:11px 14px 11px 0; border-bottom:1px solid var(--rule); vertical-align:top}
+.body td:last-child,.body th:last-child{padding-right:0}
+
+/* 概率列：数字 + 一条发丝量度线 */
+.body td.pct-cell{font-family:var(--mono); font-size:14.5px; white-space:nowrap; min-width:66px}
+.body td.pct-cell .pct-bar{display:block; height:2px; margin-top:8px; background:var(--rule); position:relative}
+.body td.pct-cell .pct-bar::after{
+  content:""; position:absolute; left:0; top:0; bottom:0;
+  width:calc(var(--p) * 1%); background:var(--accent); opacity:.65;
+}
+
+/* 首段当导语：不缩进、略大、颜色更实 */
+.body h2:first-child + p{
+  text-indent:0; font-size:18px; line-height:1.85; color:var(--ink);
+  margin-bottom:1.15em;
+}
+
+/* 索引列表 */
+.index-list{list-style:none; margin:0; padding:0}
+.index-list li{
+  display:grid; grid-template-columns:96px minmax(0,1fr); gap:0 22px;
+  padding:16px 0; border-bottom:1px solid var(--rule); margin:0;
+}
+.index-list .when{
+  font-family:var(--mono); font-size:11.5px; color:var(--ink-3);
+  padding-top:5px; font-variant-numeric:tabular-nums; letter-spacing:.04em;
+}
+.index-list .what{font-size:16.5px; line-height:1.6; margin:0; text-indent:0}
+.index-list .what a{border-bottom-color:transparent}
+.index-list .what a:hover{border-bottom-color:var(--accent)}
+.index-list .note{
+  margin:5px 0 0; font-size:13px; line-height:1.6; color:var(--ink-3); text-indent:0;
+}
+.index-list .note b{font-weight:400; color:var(--ink-2)}
+
+.plain-list{list-style:none; margin:0; padding:0}
+.plain-list li{padding:13px 0; border-bottom:1px solid var(--rule); margin:0; font-size:16px}
+.plain-list a{color:var(--ink-2)}
+.plain-list a:hover{color:var(--accent); border-color:var(--accent)}
+
+.section-head{
+  font-size:13px; color:var(--ink-3); letter-spacing:.08em;
+  margin:56px 0 4px; padding-bottom:10px; border-bottom:1px solid var(--rule-2);
+}
+
+/* 告警 */
+.alert-item{font-size:13px; color:var(--ink-3); margin:0 0 6px; text-indent:0}
+.alert-item a{color:var(--ink-2)}
+
+/* 首页战绩卡：显著但不喧宾夺主——边框 + 底色 + 可点整块 */
+.track-card{
+  margin:26px 0 34px; border:1px solid var(--rule-2); background:var(--paper-2);
+}
+.track-card a{
+  display:block; padding:20px 22px; text-decoration:none; color:var(--ink);
+}
+.track-card a p{margin:0; text-indent:0; font-variant-numeric:tabular-nums}
+.track-card:hover{border-color:var(--accent)}
+.track-card:hover a p.kicker{color:var(--accent)}
+
+/* 备忘录材料出处清单：比索引更紧凑，编号用等宽小字 */
+.mat-list li{display:block; padding:7px 0; border-bottom:1px solid var(--rule);
+ margin:0; font-size:13.5px; line-height:1.6; text-indent:0}
+.mat-list .mat-n{font-family:var(--mono); font-size:12px; color:var(--ink-3);
+ margin-right:6px; font-variant-numeric:tabular-nums}
+.mat-list a{color:var(--ink-2); border-bottom-color:transparent}
+.mat-list a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+/* 材料出处默认折叠：正文读完再展开查出处，不把材料清单顶到第 9 节前面截断正文 */
+details.mat-details{margin:56px 0 0; border-top:1px solid var(--rule-2)}
+details.mat-details>summary{font-family:var(--mono); font-size:11.5px; letter-spacing:.24em;
+ color:var(--ink-3); text-transform:uppercase; padding:14px 0; cursor:pointer}
+details.mat-details[open]>summary{border-bottom:1px solid var(--ink)}
+.memo-nav{display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:56px 0 0;
+ padding-top:18px; border-top:1px solid var(--rule-2); font-size:13.5px; line-height:1.6}
+.memo-nav a{display:block; color:var(--ink-2)}
+.memo-nav .prev{text-align:left}.memo-nav .next{text-align:right}
+.memo-nav .label{display:block; font-size:11.5px; letter-spacing:.18em; color:var(--ink-3); margin-bottom:4px}
+@media (max-width:600px){.memo-nav{grid-template-columns:1fr}.memo-nav .next{text-align:left}}
+
+.colophon{
+  margin-top:80px; padding-top:18px; border-top:1px solid var(--rule);
+  font-size:12.5px; color:var(--ink-3); display:flex; flex-wrap:wrap; gap:4px 16px;
+}
+.colophon span+span::before{content:"· "; color:var(--rule-2)}
+.colophon .slogan{
+  font-family:var(--serif); font-size:13.5px; letter-spacing:.16em; color:var(--ink-2);
+}
+
+@media (max-width:600px){
+  body{font-size:16.5px; line-height:1.88}
+  .top{padding:20px 20px 14px; flex-direction:column; align-items:flex-start; gap:10px}
+  .top nav{gap:18px}
+  .wrap{padding:0 20px 72px}
+  .kicker{margin-top:34px}
+  .body p{text-align:left}
+  .body table{font-size:13px}
+  .body th{white-space:normal}
+  .body td,.body th{padding-right:10px}
+  .index-list li{grid-template-columns:minmax(0,1fr); gap:3px}
+  .index-list .when{padding-top:0}
+}
+
+@media (max-width:420px){
+  .body table{font-size:12.5px}
+  .body td,.body th{padding-right:8px}
+  .body td.pct-cell{min-width:52px; font-size:13px}
+}
+
+@media print{
+  :root{--paper:#fff; --ink:#000; --ink-2:#333; --ink-3:#666; --rule:#ccc; --rule-2:#999; --accent:#000}
+  .top nav{display:none}
+  .top{border-bottom:none; padding:0}
+  .wrap{max-width:none; padding:0}
+  .body h2{break-after:avoid}
+  .body li,.body p{orphans:2; widows:2}
+  a{text-decoration:none}
+}
+/* ---- 编辑式打磨 ---- */
+.top{max-width:1120px; padding:22px 24px 16px; border-bottom:0;
+  border-bottom:1px solid var(--rule); background:var(--paper);
+  backdrop-filter:saturate(1.2) blur(8px)}
+.top nav a{font-size:13px; letter-spacing:.06em; position:relative; padding:2px 0}
+.top nav a[aria-current]::after{content:""; position:absolute; left:0; right:0; bottom:-17px;
+  height:2px; background:var(--accent)}
+.wrap{max-width:1120px}
+.kicker{font-family:var(--mono); font-size:11.5px; letter-spacing:.24em; text-transform:uppercase; margin-top:56px}
+h1.dateline{font-size:clamp(32px,5.4vw,48px); font-weight:600; letter-spacing:.01em; margin-bottom:14px}
+.masthead{border-bottom:0; padding-bottom:30px; position:relative}
+.masthead::after{content:""; position:absolute; left:0; right:0; bottom:0; height:5px;
+  border-top:1.5px solid var(--ink); border-bottom:.5px solid var(--ink)}
+.tagline{color:var(--ink-2); letter-spacing:.06em; font-weight:400; font-size:17px}
+.body h2{font-family:var(--serif); font-size:23px; font-weight:600; letter-spacing:.04em;
+  margin:64px 0 18px; padding-top:0; border-top:0; display:flex; align-items:center; gap:14px}
+.body h2::after{content:""; flex:1; height:1px; background:var(--rule-2)}
+.body h3{font-family:var(--mono); font-size:11.5px; font-weight:400; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--accent); margin:30px 0 8px}
+.body ol{counter-reset:item; list-style:none; padding-left:0}
+.body ol>li{counter-increment:item; position:relative; padding:12px 0 12px 44px;
+  margin:0; border-bottom:1px solid var(--rule); line-height:1.8}
+.body ol>li:last-child{border-bottom:0}
+.body ol>li::before{content:counter(item,decimal-leading-zero); position:absolute; left:0; top:15px;
+  font-family:var(--mono); font-size:12px; color:var(--accent); letter-spacing:.05em}
+.body .src{font-size:12px; color:var(--ink-3); margin-left:4px}
+.track-card{border:0; background:transparent;
+  border-bottom:1px solid var(--rule-2); margin:8px 0 10px}
+.track-card a{padding:22px 0}
+.track-card a p:not(.kicker){font-family:var(--serif); font-size:20px}
+.track-card a p.kicker{margin:0 0 8px}
+.track-card a p:last-child{font-size:14px; color:var(--ink-3); font-family:var(--sans); margin-top:6px}
+.section-head{font-family:var(--mono); text-transform:uppercase; font-size:11.5px;
+  letter-spacing:.24em; color:var(--ink-3); margin-top:80px; border-bottom:1.5px solid var(--ink)}
+.plain-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:0 24px}
+.plain-list li{font-size:14.5px; padding:11px 0; font-variant-numeric:tabular-nums}
+.index-list .what{font-family:var(--serif); font-size:18px; line-height:1.55}
+/* 英文标题走拉丁衬线：CJK 衬线字体（Source Han/Noto Serif SC）会把撇号 ’ 和词间
+   空格渲染成全角，英文标题看上去字距被拉散。 */
+.index-list .what[lang="en"]{font-family:Georgia,"Times New Roman","Songti SC",serif; letter-spacing:.005em; text-align:left}
+.index-list .note[lang="en"]{font-family:var(--sans); letter-spacing:0}
+.index-list li{padding:20px 0}
+.colophon{border-top:1.5px solid var(--ink); margin-top:96px}
+@media (max-width:600px){
+  .top nav a[aria-current]::after{bottom:-4px}
+  .body ol>li{padding-left:34px}
+  .body h2{font-size:20px; margin-top:48px}
+}
+.top nav a,.top nav a:visited{color:var(--ink-3)}
+.top nav a[aria-current],.top nav a:hover{color:var(--ink)}
+.tagline{font-family:var(--sans)!important; font-weight:400!important}
+.body ol.index-list>li{padding:20px 0; counter-increment:none}
+.body ol.index-list>li::before{content:none}
+@media (max-width:600px){.top nav{flex-wrap:nowrap; overflow-x:auto; gap:16px; width:100%; scrollbar-width:none}.top nav a{white-space:nowrap}}.body .index-list{padding-left:0!important; margin-left:0!important}
+.body .index-list>li{padding-left:0!important}
+/* 顶栏 9 项（含 EN）在 760px 容器里单行放不下会折成两行：桌面收紧间距，
+   中等窗口（≤768px）改为不换行、横向滚动，与移动端同一兜底。 */
+@media (max-width:768px){
+  .top nav{flex-wrap:nowrap; overflow-x:auto; gap:12px; scrollbar-width:none}
+  .top nav a{white-space:nowrap}
+  .top .brand svg{height:26px}
+}
+@media print{.masthead::after,.body h2::after{display:none}}
+
+/* 宏观研究台：判断卡 + 概率条，纯 CSS，不依赖 JS */
+.judge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin:18px 0 8px}
+.judge-card{border:1px solid var(--rule-2);padding:16px 18px;margin:0}
+.judge-card h3{font-family:var(--serif);font-size:16px;line-height:1.5;margin:0 0 6px}
+.judge-card h3 a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.judge-card h3 a:hover{border-bottom-color:var(--accent)}
+.judge-card .when{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.judge-card .card-lead{font-size:13px;color:var(--ink-2);margin:8px 0 0;line-height:1.5}
+.sc-row{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:8px;align-items:center;
+ margin:5px 0;font-size:12px;color:var(--ink-2)}
+.sc-bar{display:block;height:5px;background:var(--paper-2);border-radius:3px;overflow:hidden}
+.sc-bar i{display:block;height:100%;background:var(--accent);opacity:.8}
+.sc-p{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.ev-sum{font-size:13px;color:var(--ink-3);line-height:1.55;margin:4px 0 0;text-indent:0}
+/* 口径：三条并排读，不再是挤在一起的一整段 */
+ul.caliber{list-style:none;margin:6px 0 0;padding:0}
+ul.caliber li{position:relative;padding:9px 0 9px 0;border-bottom:1px solid var(--rule);
+ margin:0;font-size:13.5px;line-height:1.75;text-indent:0}
+ul.caliber li:last-child{border-bottom:0}
+ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--ink);
+ font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+/* 报告正文条目行距放宽，避免密集段落糊成一片 */
+.body ul li{margin:0 0 .55em; line-height:1.75}
+.macro-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.macro-table-wrap table{width:100%;min-width:900px;margin:0;font-size:13px;border-collapse:collapse}
+.macro-table-wrap th{white-space:normal;min-width:90px;text-align:left;padding:10px 12px;
+ border-bottom:2px solid var(--rule-2);font-weight:600;vertical-align:bottom}
+.macro-table-wrap th small{display:block;margin-top:3px;color:var(--ink-3);font-weight:400;font-size:11px}
+.macro-table-wrap td{font-variant-numeric:tabular-nums;padding:9px 12px;border-bottom:1px solid var(--rule)}
+.macro-table-wrap td small{display:block;color:var(--ink-3);font-size:10.5px}
+.macro-table-wrap tbody tr:hover{background:rgba(29,29,27,.04)}
+.macro-num td{white-space:nowrap;text-align:right}
+.macro-num td:last-child{text-align:center}
+.macro-num tbody tr:nth-child(odd){background:rgba(29,29,27,.02)}
+/* 表头对齐方式与数据一致，避免表头与列内容错位 */
+.macro-num th{text-align:right}
+.macro-num th:first-child{text-align:left}
+.macro-num th:last-child{text-align:center}
+.macro-coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 18px;list-style:none;padding:0;margin:12px 0}
+.macro-coverage li{padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.macro-coverage small{display:block;color:var(--ink-3);font-size:12px}
+.macro-report-brief{border-left:2px solid var(--accent);padding:2px 0 2px 16px;margin:14px 0}
+.macro-report-brief h2{margin:0 0 8px!important;font-size:17px!important}
+.macro-report-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
+.macro-table-wrap tr.risk-high th,.macro-table-wrap tr.risk-high td{color:var(--accent)}
+.macro-table-wrap tr.risk-high td:first-child{font-weight:600}
+.macro-source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0 18px}
+.macro-source-card{min-width:0;border:1px solid var(--rule);border-radius:10px;padding:14px;background:var(--paper)}
+.macro-source-card h3{font-family:var(--serif);font-size:15px;line-height:1.45;margin:0 0 7px}
+.macro-source-card h3 a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+.macro-source-card h3 small{font-family:var(--mono);font-size:10px;color:var(--ink-3);font-weight:400;overflow-wrap:anywhere}
+.macro-source-def{font-size:12.5px;line-height:1.6;color:var(--ink-2);margin:0 0 11px}
+.macro-source-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:0}
+.macro-source-meta>div{min-width:0}
+.macro-source-meta .wide{grid-column:1/-1}
+.macro-source-meta dt{font-size:10.5px;color:var(--ink-3);margin:0 0 2px}
+.macro-source-meta dd{font-size:12px;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.macro-source-badge{display:inline-block;border:1px solid var(--rule);border-radius:20px;padding:2px 7px;font-size:10.5px;color:var(--ink-2)}
+.macro-source-badge.warn{border-color:var(--accent);color:var(--accent)}
+.macro-source-status{font-size:11.5px;line-height:1.5;color:var(--ink-2);margin:10px 0 0}
+.macro-source-status strong{color:var(--accent)}
+.macro-source-links{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;margin:10px 0 0}
+.macro-source-links a{color:var(--ink-2)}
+.macro-source-missing{font-size:11px;color:var(--ink-3);margin:6px 0 0}
+.macro-refresh-note{border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:12px 0;color:var(--ink-2);font-size:12px;line-height:1.6}
+
+/* ==== 判断账本层（ledger_view） ==== */
+.lv-strip{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:0;align-items:stretch;
+ margin:30px 0 8px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule-2);
+ text-decoration:none!important;color:var(--ink)!important}
+.lv-strip>div{padding:14px 18px;border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:2px}
+.lv-strip-h{writing-mode:vertical-rl;font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;
+ color:var(--accent);padding:14px 10px 14px 0}
+.lv-strip .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--ink-3)}
+.lv-strip .v{font-family:var(--serif);font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.lv-strip .s{font-size:12.5px;color:var(--ink-3);line-height:1.5}
+.lv-strip:hover .v{color:var(--accent)}
+.lv-wrap{overflow-x:auto;margin:14px 0}
+.body table.lv-table{margin:0;font-size:13.5px}
+.lv-table td{vertical-align:middle}
+.lv-table th.num,.lv-table td.num{text-align:right;font-family:var(--mono);font-size:13px;white-space:nowrap}
+.lv-table td small{display:block;font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+.lv-q{font-family:var(--serif);font-size:15px}
+.lv-prob{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px}
+.lv-prob b{font-weight:400;min-width:3.2em;text-align:right}
+.lv-prob i{display:inline-block;width:72px;height:3px;background:var(--rule)}
+.lv-prob u{display:block;height:100%;background:var(--accent);text-decoration:none}
+.lean-yes{color:#2f6b3a}.lean-no{color:var(--ink-3)}
+@media (prefers-color-scheme: dark){.lean-yes{color:#7fbf8a}}
+.lv-tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+ padding:1px 8px;border:1px solid var(--rule-2);color:var(--ink-2)}
+.lv-tag.hit{border-color:#2f6b3a;color:#2f6b3a}.lv-tag.miss{border-color:var(--accent);color:var(--accent)}
+.lv-tag.wait{border-style:dashed}
+.lv-legend,.lv-empty{font-size:12.5px!important;color:var(--ink-3)!important;text-indent:0!important}
+.lv-thesis{margin:6px 0 40px;padding:22px 24px;background:var(--paper-2);border-left:3px solid var(--accent)}
+.lv-th-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;color:var(--accent);margin:0 0 10px!important;text-indent:0!important}
+.lv-thesis dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px 18px}
+.lv-thesis dl>div{display:contents}
+.lv-thesis dt{font-size:12.5px;color:var(--ink-3);padding-top:3px}
+.lv-thesis dd{margin:0;font-family:var(--serif);font-size:16px;line-height:1.7}
+.lv-thesis .edge dd{color:var(--accent);font-weight:600}
+.body ol.lv-chain{display:flex;flex-wrap:wrap;gap:6px 0;margin:18px 0 6px;padding:0}
+.body ol.lv-chain>li{padding:6px 14px 6px 0;border:0;font-size:13.5px;line-height:1.5}
+.body ol.lv-chain>li::before{position:static;margin-right:6px}
+.body ol.lv-chain>li+li{padding-left:18px;background:linear-gradient(var(--rule-2),var(--rule-2)) left center/12px 1px no-repeat}
+.lv-drivers{margin-top:14px!important}
+.foot-links a{color:var(--ink-3);border-bottom:0}
+@media (max-width:700px){.lv-strip{grid-template-columns:1fr}.lv-strip-h{writing-mode:horizontal-tb;padding:10px 0 0}
+ .lv-strip>div{border-left:0;border-top:1px solid var(--rule);padding:12px 0}
+ .lv-thesis dl{grid-template-columns:1fr}.lv-thesis{padding:18px}}
+@media print{.lv-strip{display:none}.lv-thesis{background:none}}
+</style></head><body><div class="top"><a class="brand" href="/geointel/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-250.00 -162.00 998.00 236.00" role="img" aria-label="geointel"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="-150" cy="-50" r="70"/><path d="M -220 -50 H -80"/></g><rect x="-112" y="-122" width="26" height="26" style="fill:var(--accent,#9b2c1f)"/><g fill="none" stroke="currentColor" stroke-width="16.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 100.00 -50.00 A 50.00 50.00 0 0 1 0.00 -50.00 A 50.00 50.00 0 0 1 100.00 -50.00 M 100.00 -50.00 V 30 A 32.00 32.00 0 0 1 68.00 62.00"/><path d="M 126.00 -50.00 H 226.00 A 50.00 50.00 0 1 0 211.36 -14.64"/><path d="M 352.00 -50.00 A 50.00 50.00 0 0 1 252.00 -50.00 A 50.00 50.00 0 0 1 352.00 -50.00"/><path d="M 388.00 0.00 V -100"/><path d="M 418.00 0.00 V -50.00 A 50.00 50.00 0 0 1 518.00 -50.00 V 0"/><path d="M 556.00 0.00 V -145 M 542.00 -100.00 H 574.00"/><path d="M 614.00 -50.00 H 714.00 A 50.00 50.00 0 1 0 699.36 -14.64"/><path d="M 740.00 0.00 V -152.00"/></g><g fill="currentColor" stroke="none"><rect x="379.00" y="-142.00" width="18.0" height="18.0"/></g></svg></a><nav><a href="/geointel/index.html">简报</a><a href="/geointel/macro.html">区域宏观研究</a><a href="/geointel/pillars.html">主线</a><a href="/geointel/decisions.html" aria-current="page">决策备忘录</a><a href="/geointel/track-record.html">战绩</a><a href="/geointel/search.html">检索</a><a class="lang-switch" href="/geointel/en/">EN</a></nav></div><div class="wrap"><header class="masthead"><p class="kicker">决策备忘录</p><h1 class="dateline q">未来 90 天美联储是否再加息：联邦基金利率（DFF）相对泰勒规则与 2 年期美债隐含路径的偏离会如何收敛</h1><p class="under"><span>置信度 中</span><span>结构分 90/100</span><span>分析分 88/100</span><span>复盘 2027-03-10</span><span>视界 90 天</span></p></header><div class="body"><section class="lv-thesis"><p class="lv-th-h">推导</p><dl><div class=""><dt>框架诊断</dt><dd>DFF 4.14% 低于泰勒规则隐含利率（估计 4.75-5.00%）与 2 年期收益率 4.78%，政策利率滞后于曲线与规则 60-85bp</dd></div><div class=""><dt>市场已定价</dt><dd>2 年期-政策利差 64bp 定价年内约 2.5 次加息；1 月会议隐含加息概率约 65-70%（估计）</dd></div><div class=""><dt>我们的判断</dt><dd>通胀粘性与 Warsh 鹰派倾向使 DFF 向上收敛为大概率；市场低估了「更高更久」对短端的锚定作用</dd></div><div class="edge"><dt>与市场的分歧</dt><dd>市场将 64bp 利差视为定价 2-3 次加息，本备忘录判断其中 30-40bp 为期限溢价，真实加息预期仅 1-1.5 次；若通胀不降，期限溢价将转化为实质加息，DFF 需升至 4.6% 以上才能收敛</dd></div></dl><ol class="lv-chain"><li>核心通胀环比 ≥ 0.25% 持续 [4,11,16] → 泰勒规则缺口维持 &gt; 50bp [框架] → Warsh/FOMC 维持鹰派点阵 [5,6,14,36] → 1 月加息 25bp 兑现 [23] → DFF 升至 4.39% 缩窄与 2 年期偏离 [硬数据]</li><li>若 1 月 CPI/PCE 降温 [材料不足] → 2 年期收益率回落至 4.5% 下方 [硬数据] → 期限溢价压缩而非加息实现收敛 → 情景 B 成立</li></ol><table class="lv-table lv-drivers"><thead><tr><th>驱动变量</th><th>取值区间</th><th>对应情景</th></tr></thead><tbody><tr><td>核心 PCE 同比<small>PCEPILFE</small></td><td>2.7-3.0%</td><td>A</td></tr><tr><td>核心 PCE 同比<small>PCEPILFE</small></td><td>&lt; 2.5%</td><td>B</td></tr><tr><td>2 年期收益率<small>DGS2</small></td><td>≥ 5.00%</td><td>A/C</td></tr><tr><td>2 年期收益率<small>DGS2</small></td><td>≤ 4.50%</td><td>B</td></tr><tr><td>美元指数<small>DTWEXBGS</small></td><td>≥ 128</td><td>C/D</td></tr></tbody></table></section><h2>子预测（自动结算）</h2><div class="lv-wrap"><table class="lv-table"><thead><tr><th>命题</th><th>概率</th><th class="num">当前</th><th class="num">距阈值</th><th class="num">结算日</th><th>状态</th></tr></thead><tbody><tr><td class="lv-q">美债 2 年收益率 ≥ 4.85%<small><a href="/geointel/decisions/2026-12-13-global-policy-rates-90d.html">2026-12-13</a></small></td><td><span class="lv-prob"><b>65%</b><i><u style="width:65%"></u></i></span></td><td class="num"><span class="lean-no">4.78%</span><small>12-10</small></td><td class="num">-0.07</td><td class="num">2026-12-17</td><td><span class="lv-tag wait">4 天后</span></td></tr><tr><td class="lv-q">VIX 波动率 ≤ 20.0<small><a href="/geointel/decisions/2026-12-13-global-policy-rates-90d.html">2026-12-13</a></small></td><td><span class="lv-prob"><b>50%</b><i><u style="width:50%"></u></i></span></td><td class="num"><span class="lean-no">26.2</span><small>12-10</small></td><td class="num">+6.23</td><td class="num">2026-12-17</td><td><span class="lv-tag wait">4 天后</span></td></tr><tr><td class="lv-q">美债 2 年收益率 ≥ 4.90%<small><a href="/geointel/decisions/2026-12-13-global-policy-rates-90d.html">2026-12-13</a></small></td><td><span class="lv-prob"><b>60%</b><i><u style="width:60%"></u></i></span></td><td class="num"><span class="lean-no">4.78%</span><small>12-10</small></td><td class="num">-0.12</td><td class="num">2027-01-09</td><td><span class="lv-tag wait">27 天后</span></td></tr><tr><td class="lv-q">美联邦基金利率 ≥ 4.39%<small><a href="/geointel/decisions/2026-12-13-global-policy-rates-90d.html">2026-12-13</a></small></td><td><span class="lv-prob"><b>60%</b><i><u style="width:60%"></u></i></span></td><td class="num"><span class="lean-no">4.14%</span><small>12-10</small></td><td class="num">-0.25</td><td class="num">2027-03-10</td><td><span class="lv-tag wait">87 天后</span></td></tr><tr><td class="lv-q">美元/人民币 ≥ 6.80<small><a href="/geointel/decisions/2026-12-13-global-policy-rates-90d.html">2026-12-13</a></small></td><td><span class="lv-prob"><b>55%</b><i><u style="width:55%"></u></i></span></td><td class="num"><span class="lean-no">6.68</span><small>12-11</small></td><td class="num">-0.12</td><td class="num">2027-03-10</td><td><span class="lv-tag wait">87 天后</span></td></tr></tbody></table></div><p class="note lv-legend">当前读数绿色表示「若今天结算即成真」，灰色表示不成真；结算取结算日当天或之前最近一条观测，由系统自动完成，不经人手。</p><h2>1. 问题与边界</h2><ul class="items"><li><strong>决策主体</strong>：省级主权外贷/转贷项目管理机构（借款执行与外债风险管理层面）。</li><li><strong>核心决策</strong>：在未来 90 天（2026-12-10 至 2027-03-10）内，如何安排存量外债提款节奏、新增项目定价基准、货币<a class="kb-link" href="/geointel/kb/t-pricing-hedge.html">对冲</a>比例及预算风险准备金拨备，以应对美联储政策<a class="kb-link" href="/geointel/kb/t-macro-interest-rate.html">利率</a>（DFF）相对泰勒规则隐含利率与 2 年期美债收益率（DGS2）的偏离收敛方向。</li><li><strong>不包含</strong>：国内<a class="kb-link" href="/geointel/kb/t-macro-monetary-policy.html">货币政策</a>调整、<a class="kb-link" href="/geointel/kb/t-markets-exchange-rate.html">汇率</a>制度改革、央行层面<a class="kb-link" href="/geointel/kb/t-markets-liquidity.html">流动性</a>操作。</li><li><strong>最晚决定期限</strong>：2027-01-15（1 月 FOMC 会议前两周），需在此时敲定 1 季度提款与对冲计划。</li></ul><h2>2. 已知事实</h2><h3>硬数据快照（仅列与本题相关行）</h3><table><thead><tr><th>指标</th><th>最新值</th><th>日期</th><th>来源</th></tr></thead><tbody><tr><td>美<a class="kb-link" href="/geointel/kb/t-macro-federal-funds-rate.html">联邦基金利率</a> (DFF)</td><td>4.14%</td><td>2026-12-10</td><td>FRED</td></tr><tr><td>美债 2 年收益率 (DGS2)</td><td>4.78%</td><td>2026-12-10</td><td>FRED</td></tr><tr><td>美债 10 年收益率 (DGS10)</td><td>4.93%</td><td>2026-12-10</td><td>FRED</td></tr><tr><td>美债 2–10 年利差</td><td>+0.15pp</td><td>2026-12-10</td><td>FRED-derived</td></tr><tr><td>美元广义指数 (DTWEXBGS)</td><td>124.6</td><td>2026-12-04</td><td>FRED</td></tr><tr><td>美元/人民币 (USDCNY)</td><td>6.68</td><td>2026-12-11</td><td>ECB</td></tr><tr><td>核心 CPI 指数 (CPILFESL)</td><td>340.7</td><td>2026-11-01</td><td>FRED</td></tr><tr><td>核心 PCE 指数 (PCEPILFE)</td><td>131.3</td><td>2026-10-01</td><td>FRED</td></tr></tbody></table><h3>关键事实（材料编号对应上方情报列表）</h3><ol><li><strong>美联储 12 月 9 日加息 25bp，联邦基金利率目标区间升至 4.25%-4.50%（中值 4.375%），为 2026 年第 2 次加息</strong> ——（Federal Reserve FOMC Statement，2026-12-09）[8]</li><li><strong>最新经济预测摘要（SEP）显示 2027 年中值点阵暗示多次加息，官员预计 2027 年联邦基金利率中值 4.6%-4.9% 区间</strong> ——（Federal Reserve Projections，2026-12-09）[9]</li><li><strong>市场普遍预期 12 月加息已落地，现关注 2027 年 1 月会议是否再加息；SOFR 远期定价 1 月加息概率显著</strong> ——（Crypto Briefing，2026-12-02）[23]</li><li><strong>10 月核心通胀加速，美联储官员承认通胀「没有好转」，虚拟保证 12 月加息</strong> ——（MarketWatch，2026-11-25）[4,16]</li><li><strong>10 月 FOMC 纪要显示官员预期进一步加息，并担忧 AI 资本开支对通胀的上行压力</strong> ——（CNBC，2026-11-18）[11]</li><li><strong>Warsh 主席在新闻发布会上重申「通胀仍太高」，拒绝特朗普降压，华尔街经济学家对后续加息次数分歧（1 次 vs 2-3 次）</strong> ——（MarketWatch，2026-12-10；Financial Times，2026-12-09）[2,14]</li><li><strong><a class="kb-link" href="/geointel/kb/国际货币基金组织-imf.html">IMF</a> 完全支持美联储紧缩路径，称其「有利于全球经济」</strong> ——（IMF/Devdiscourse/TradingView，2026-12-10）[26,27,28,39]</li><li><strong>特朗普助手 Natalie Harp 致邮联储理事施压降息，Warsh 表示不受政治干扰</strong> ——（The Guardian/CNBC/Straits Times，2026-12-09/10）[3,17,37]</li></ol><h2>2A. 框架诊断</h2><table><thead><tr><th>关键变量</th><th>当前数值/状态</th><th>框架含义</th></tr></thead><tbody><tr><td><strong>政策利率 (DFF)</strong></td><td>4.14%<span class="src">（2026-12-10）</span></td><td>刚完成 25bp 加息，仍低于 2 年期收益率 64bp，处于「追赶」状态</td></tr><tr><td><strong>核心通胀 (同比)</strong></td><td>材料不足（仅有指数值 340.7/131.3，无同比）</td><td>无法精确计算泰勒规则缺口；但多源材料 [4,11,16] 一致指向「粘性/加速」，推断同比仍显著高于 2% 目标</td></tr><tr><td><strong>产出缺口/<a class="kb-link" href="/geointel/kb/t-macro-unemployment.html">失业</a>率</strong></td><td>材料不足<span class="src">（无 UNRATE 最新值）</span></td><td>[16] 提及「经济扩张」，推断产出缺口为正，泰勒规则项为正</td></tr><tr><td><strong>泰勒规则隐含利率</strong></td><td>估计 4.75%-5.00%（估计）</td><td>中性利率 2.5% + 核心通胀 ~3.0% + 0.5×(3-2) + 0.5×(正缺口) ≈ 4.75%+；DFF 低于规则 60-85bp</td></tr><tr><td><strong>2 年期隐含路径 (DGS2-DFF)</strong></td><td>+64bp（4.78%-4.14%）</td><td>定价年内约 2.5 次加息；扣除期限溢价（估计 30-40bp），实质加息预期约 1-1.5 次</td></tr><tr><td><strong>实际利率 (10Y 名义-通胀预期)</strong></td><td>材料不足<span class="src">（缺 T10YIE/DFII10）</span></td><td>无法直接判断政策实际松紧</td></tr><tr><td><strong>美元微笑位置</strong></td><td>美元指数 124.6（2026-12-04），处于「强美元」右侧</td><td>美联储相对鹰派 + 全球增长分化 → 美元支撑外债偿付压力上升</td></tr></tbody></table><h2>2B. 市场定价与我们的分歧</h2><p><strong>市场已定价（读自硬数据表）</strong>：</p><ul><li>DGS2 4.78% vs DFF 4.14%，利差 64bp，隐含 2027 年上半年约 2-3 次加息。</li><li>2-10 年利差仅 +15bp，曲线极度扁平，市场预期终端利率接近、随后快速降息。</li><li>美元指数 124.6，USDCNY 6.68，汇率尚未完全反映利差扩大。</li></ul><ul class="items"><li><strong>本备忘录核心分歧</strong>：</li><li>市场将 64bp 利差视为「加息预期」，我们判断其中 <strong>30-40bp 为期限溢价</strong>（术语溢价因量化紧缩、债务供给、不确定性抬升），真实加息预期仅 1-1.5 次。若核心通胀不降，期限溢价不会消退，反而会通过「更高更久」叙事转化为实质加息，迫使 DFF 升至 <strong>4.6% 以上</strong> 才能与泰勒规则与曲线收敛。</li><li><strong>依据</strong>：[4,11,16] 通胀粘性；[2,14] Warsh 鹰派倾向与点阵上移；[23] 远期定价 1 月加息；[8,9] 刚加息即发布鹰派 SEP。</li></ul><p><strong>传导链（3 环）</strong>：</p><ol><li>核心通胀环比 ≥ 0.25% 持续 [4,11,16] → 泰勒规则缺口维持 &gt; 50bp [框架]</li><li>Warsh/FOMC 维持鹰派点阵与「更高更久」指引 [5,6,14,36] → 1 月加息 25bp 兑现 [23]</li><li>DFF 升至 4.39% 缩窄与 2 年期偏离 [硬数据] → 若通胀不降，3 月再加息概率上升，DFF 向 4.6%+ 收敛</li></ol><h2>3. 关键不确定性</h2><table><thead><tr><th>变量名</th><th>当前区间/状态</th><th>判断依据</th><th>重要性</th><th>区间对应情景</th></tr></thead><tbody><tr><td><strong>核心 PCE 同比 (12/1 月公布值)</strong></td><td>2.7%-3.0%（估计）</td><td>[4,11,16] 通胀粘性；AI 资本开支上行压力 [11]</td><td>决定泰勒规则缺口与 FOMC 反应函数权重</td><td>≥2.8% → A/C；&lt;2.5% → B</td></tr><tr><td><strong>2 年期收益率 (DGS2)</strong></td><td>4.78%</td><td>硬数据表；远期定价 [23]</td><td>直接反映市场隐含路径，锚定短端定价</td><td>≥5.00% → A/C；≤4.50% → B</td></tr><tr><td><strong>Warsh/票委 1 月前公开讲话基调</strong></td><td>鹰派占优</td><td>[2,14,36] 分歧但主席强硬；[3,17] 政治施压未奏效</td><td>预期管理锚定，若转鸽则市场重新定价</td><td>维持鹰派 → A；明确转鸽 → B</td></tr><tr><td><strong>美元指数 (DTWEXBGS) / USDCNY</strong></td><td>124.6 / 6.68</td><td>硬数据表；[33] 日元贬值显示美元强势</td><td>传导至外债偿付成本、跨境融资宏观审慎参数</td><td>DTWEXBGS≥128 且 USDCNY≥7.0 → C/D 触发应急预案</td></tr><tr><td><strong>金融稳定指标 (<a class="kb-link" href="/geointel/kb/t-pricing-vix.html">VIX</a>、信用利差、银行股)</strong></td><td>VIX 材料不足；USHY 材料不足</td><td>[19,22,31] 股市韧性但债市警惕</td><td>若金融条件过度收紧迫使 FOMC 暂停</td><td>金融事故 → D；有序收紧 → A/B</td></tr></tbody></table><h2>4. 情景（互斥，概率合计 100%）</h2><table><thead><tr><th>情景</th><th>概率</th><th>驱动传导机制</th><th>关键观察点（锚定材料/硬数据）</th></tr></thead><tbody><tr><td><strong>A: 1 月加息 25bp，随后维持鹰派指引——DFF 追赶泰勒规则与 2 年期隐含路径</strong></td><td class="pct-cell">60%<span class="pct-bar" style="--p:60"></span></td><td><strong>央行反应函数主导</strong>：通胀粘性 [4,11,16] → 泰勒规则缺口为正 [框架] → Warsh 鹰派反应函数赋予通胀高权重 [14,36] → 点阵上移兑现 [9] → 短端利率上行、美元走强 [传导机制]</td><td>1) 1 月 CPI/PCE 同比 ≥ 2.8% [材料不足，待发布] 2) DGS2 维持 ≥ 4.90% [硬数据序列] 3) Warsh 讲话含「restrictive」「further tightening」[2,14]</td></tr><tr><td><strong>B: 1 月暂停，转为「数据依赖」——2 年期收益率回落向 DFF 收敛</strong></td><td class="pct-cell">30%<span class="pct-bar" style="--p:30"></span></td><td><strong>预期管理/金融稳定主导</strong>：通胀超预期降温 [材料不足] → 实质利率过高风险 → FOMC 强调「滞后效应」「金融稳定」[11] → 点阵下移/暂停 → 期限溢价压缩、2 年期回落 [传导机制]</td><td>1) 核心 PCE 环比 ≤ 0.15% [材料不足] 2) DGS2 回落至 ≤ 4.50% [硬数据] 3) 票委出现「pause」「skip」关键词 [t3 触发词]</td></tr><tr><td><strong>C: 1 月加息 50bp 或临会加息——通胀再加速迫使激进收敛</strong></td><td class="pct-cell">5%<span class="pct-bar" style="--p:5"></span></td><td><strong><a class="kb-link" href="/geointel/kb/t-statistics-nonlinearity.html">非线性</a>通胀冲击</strong>：能源/地缘/供给冲击 [30] → 核心通胀环比 ≥ 0.4% → 泰勒规则缺口 &gt; 100bp → Volcker 式反应 [历史可比 1994/2022]</td><td>1) CPI/PCE 月度数据大幅超预期 [材料不足] 2) DGS2 飙升 ≥ 5.25% [硬数据] 3) 紧急会议传闻 [无材料]</td></tr><tr><td><strong>D: 政治冲击导致意外降息/暂停——特朗普施压奏效或金融事故</strong></td><td class="pct-cell">5%<span class="pct-bar" style="--p:5"></span></td><td><strong>政治干预/金融不稳定</strong>：白宫持续施压 [3,17,37] + 系统性风险事件（银行/影子银行/主权债） → 央行独立性受损或被迫转向</td><td>1) Warsh 被解职/公开冲突升级 [无材料] 2) VIX 飙升 &gt; 40、USHY 激增 [材料不足] 3) DFF <a class="kb-link" href="/geointel/kb/t-derivatives-futures.html">期货</a>定价降息 [无硬数据]</td></tr></tbody></table><ul class="items"><li><strong>概率推导说明</strong>：</li><li>核心通胀 ≥ 2.8% 概率约 65%（基于 [4,11,16] 粘性描述）→ 情景 A/C 合计 65%。</li><li>Warsh 鹰派倾向明确 [14,36]，政治施压无效 [15,36]，IMF 背书 [26-28,39] → 情景 D &lt; 5%。</li><li>金融事故无前兆 [19,22,31] → 情景 C 低概率。</li><li>剩余概率分配给 B（通胀意外降温），约 30%。</li></ul><h2>5. 选项评估（决策主体：省级外贷管理机构）</h2><table><thead><tr><th>选项</th><th>预期收益（估计）</th><th>最坏情况（估计）</th><th>可逆性</th><th>执行成本（估计）</th></tr></thead><tbody><tr><td><strong>1. 激进对冲/锁息：新增项目全额锁定 SOFR+利差，存量提前提款锁定 4.14% 基准，对冲比例提至 85-95%</strong>（推荐，对应情景 A/C）</td><td>规避 90 天内利率上行 25-50bp 带来的利息成本增加（估计）节省 50-120 万美元/亿美金债务</td><td>若情景 B 实现（利率下行 20bp），机会成本（估计）损失 20-40 万美元/亿美金</td><td>低（对冲合约通常不可撤销或撤销成本高）</td><td>对冲费用（估计）15-30bp/年，约 15-30 万美元/亿美金/年 [无材料，行业惯例]</td></tr><tr><td><strong>2. 动态分批提款/分档对冲：按 40%/30%/30% 分三批提款，对冲比例 60-70%，保留灵活性</strong>（对应情景 B 为主）</td><td>平衡成本与风险，预期成本介于选项 1 与 3 之间（估计）</td><td>若情景 A 实现，后两批提款成本上升（估计）额外 30-60 万美元/亿美金</td><td>高（可随时调整后续批次节奏与对冲比例）</td><td>管理协调成本（估计）5-10 万美元/项目，对冲费用 10-20bp/年</td></tr><tr><td><strong>3. 维持原计划/低对冲：按原时间表提款，对冲比例 ≤ 40%，赌利率见顶回落</strong>（对应情景 B/D）</td><td>若情景 B 实现，节省对冲费用（估计）15-30 万美元/亿美金/年</td><td>若情景 A/C 实现，利息成本暴增（估计）100-200 万美元/亿美金/90 天；汇率损失另计</td><td>中（可事后补对冲，但成本更高）</td><td>低（无额外对冲费），但隐含风险资本占用（估计）需额外风险准备金 50-100 万美元/亿美金</td></tr><tr><td><strong>4. 不做决定（延后 30 天再定）</strong>：暂停新增审批，存量正常滚动</td><td>避免错误锁息，获得 1 月 CPI/FOMC 信息</td><td>错过 12 月底/1 月初低位提款窗口，若情景 A 实现损失同选项 3</td><td>高</td><td>机会成本（估计）10-20 万美元/亿美金（因延期提款导致项目推进滞后）</td></tr></tbody></table><h2>6. 建议与触发条件</h2><p><strong>明确推荐：选项 1（激进对冲/锁息）为主线，辅以选项 2 的分批提款节奏作为操作细节</strong>——即：新增项目定价基准锁定当前 SOFR+利差；存量外债在 2027-01-15 前分两批（12 月底 50%、1 月中 50%）提款完毕；对冲比例立即提升至 85%，若触发 t3（鸽派转向）再降至 60%。</p><p><strong>触发条件（与 JSON 一致，分类标注）</strong>：</p><table><thead><tr><th>类型</th><th>条件描述</th><th>可观测指标/关键词</th><th>阈值</th><th>触发后动作</th></tr></thead><tbody><tr><td><strong>value</strong></td><td>2 年期收益率持续走高，确认鹰派定价</td><td>DGS2 (系列)</td><td>≥ 5.00% 连续 3 日</td><td>上调对冲比例至 95%，暂停非必要新增外债审批，启动预算风险准备金拨备（估计 50-100 万美元/亿美金）</td></tr><tr><td><strong>count</strong></td><td>核心通胀数据强化加息预期</td><td>关键词组：[core PCE/core CPI] + [sticky/reaccelerate/hot] + [MoM/YoY/0.25%/2.8%]</td><td>命中 ≥ 3 组<span class="src">（排除 headline/energy/food/base effect）</span></td><td>同 value 触发动作，并上报财政部申请专项外债额度缓冲</td></tr><tr><td><strong>count</strong></td><td>票委讲话转鸽，暗示暂停</td><td>关键词组：[Warsh/Fed Chair/governor] + [pause/skip/data dependent] + [inflation controlled/financial stability]</td><td>命中 ≥ 2 组<span class="src">（排除 hawkish/hike/higher for longer）</span></td><td>对冲比例下调至 60-70%，恢复分批提款节奏，释放部分风险准备金</td></tr><tr><td><strong>value</strong></td><td>美元/汇率冲击跨境融资宏观审慎红线</td><td>DTWEXBGS (系列) + USDCNY (系列)</td><td>DTWEXBGS ≥ 128.0 连续 5 日 <strong>且</strong> USDCNY ≥ 7.00</td><td>冻结新增外债额度，要求存量项目补充<a class="kb-link" href="/geointel/kb/t-markets-margin.html">保证金</a>（估计 3-5% 本金），上报财政部申请专项额度</td></tr></tbody></table><h2>7. 反面证据与证伪条件</h2><p>若出现以下任一证据，本备忘录核心判断（情景 A 为主线）应被推翻：</p><ol><li><strong>核心 PCE 同比连续两月 ≤ 2.3%</strong>（官方 BEA 数据），且 Warsh 明确表态「通胀已受控、政策限制性充分」[t3 关键词命中] → 情景 B 概率 &gt; 60%。</li><li><strong>DGS2 连续 5 个交易日 ≤ 4.40%</strong>，2-10 年利差转负（倒挂 &gt; 20bp），且 VIX &lt; 15 → 市场定价「降息/急剧宽松」，情景 D 概率上升。</li><li><strong>白宫正式提名替换 Warsh 或国会启动听证调查联储独立性</strong>，同时美元指数跌破 120 → 政治冲击情景 D 成为主线。</li><li><strong>美国 1 月非农就业 &lt; 5 万 + 失业率升 &gt; 0.3pp</strong>，触发 Sahm Rule → 衰退预期主导，FOMC 被迫转向。</li></ol><h2>8. 复盘日期</h2><ul class="items"><li><strong>2027-03-10</strong>（生成日 2026-12-10 + 90 天，允许 ±3 天）。</li><li>届时需回答两个问题：</li></ul><ol><li>DFF 是否已升至 ≥ 4.39%（即 1 月是否加息）？实际路径与情景 A/B/C/D 哪个最吻合？</li><li>2 年期收益率与 DFF 的利差是收敛至 &lt; 30bp（加息兑现）、扩大至 &gt; 80bp（定价更多加息），还是利差反转为负（定价降息）？</li></ol><h2>9. 历史周期代价对照</h2><table><thead><tr><th>历史 Episode</th><th>发生过程与代价</th><th>对当前决策的启示</th></tr></thead><tbody><tr><td><strong>2022 年激进加息周期</strong><span class="src">（2022-03 至 2023-07，累计 +525bp）</span></td><td>通胀峰值 9.1% 迫使美联储从 0.25% 加至 5.5%，2 年期收益率曾倒挂 10 年期 &gt; 50bp，全球美元债务违约率从 1.2% 升至 3.5%（估计），新兴市场外债偿付成本年均增加 150-200bp（估计）。持续 16 个月，代价由高<a class="kb-link" href="/geointel/kb/t-pricing-leverage.html">杠杆</a>企业、主权借款国承担。</td><td><strong>教训</strong>：曲线倒挂深度与持续时间预示硬着陆风险。当前 2-10 年利差仅 +15bp，远未达 2022 年极值，但 DFF 与泰勒规则缺口相似（约 70-80bp），说明「追赶」空间尚存。建议提前锁息而非赌降息。</td></tr><tr><td><strong>1994 年美联储意外加息</strong><span class="src">（1994-02 至 1995-02，累计 +300bp）</span></td><td>格林斯潘预防性加息，墨西哥比索危机、橙县破产、全球<a class="kb-link" href="/geointel/kb/t-markets-bond-market.html">债券市场</a>损失约 1.5 万亿美元（估计）。加息初期市场定价不足，短端利率快速重定价，长端跟随上行。</td><td><strong>教训</strong>：央行「预防性」加息往往超出市场预期，短端重定价最剧烈。当前 Warsh 明确鹰派指引 [14,36] 类似 1994 年前瞻性沟通，但市场已定价 64bp 利差，冲击或小于 1994 年。仍需防范「加息幅度&gt;预期」的尾部风险（情景 C）。</td></tr><tr><td><strong>2013 年缩减恐慌</strong></td><td>伯南克暗示缩减 <a class="kb-link" href="/geointel/kb/t-macro-qe.html">QE</a>，10 年期收益率 5 月-9 月飙升 130bp，新兴市场资本外流、货币贬值（印尼/印度/巴西/土耳其/南非「脆弱五国」）。代价由经常账户赤字国承担。</td><td><strong>教训</strong>：预期管理失控导致长端利率无序上行。当前美联储已明确「更高更久」[5,6,14]，前瞻指引较充分，但若通胀数据意外上行，前瞻指引会失效，触发类似 2013 年式的无序重定价。</td></tr></tbody></table><p><strong>材料不足</strong>：无法从现有材料中提取 2022/1994/2013 期的确切违约率、利差变动幅度、持续天数等精确数字，上述数值均标注（估计），仅供定性参考。</p><p class="note">—— 正文完 ——</p><details class="mat-details"><summary>材料出处（40 条）</summary><ul class="index-list mat-list"><li><span class="mat-n">[1]</span> <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE5LWEFUdTNpdWNIenBycXVzLTVkeTNYSmpaQ1BpRWxXTF9GT1o4X2VZM3FUMVFuUlBtcUJhdXlma2JfaDJwWlhIRkFGNzlUaGduVWo5MGc0d2dxdmFURHE1N0xsUXBMNHZXVVB3Njk3LVR0M3hfbmc?oc=5" rel="nofollow">Federal Reserve Raises Rates Another 25 Basis Points; China&#x27;s Central Bank Doesn&#x27;t Follow, Pivots to Interest Rate Corridor Reform - BigGo Finance</a> <span class="src">（谷歌新闻·中国人民银行，2026-12-10）</span></li><li><span class="mat-n">[2]</span> <a href="https://www.marketwatch.com/story/one-more-rate-hike-two-or-three-wall-street-economists-split-after-kevin-warshs-fed-press-conference-516939e6?mod=mw_rss_topstories" rel="nofollow">One more rate hike, two or three? Wall Street economists split after Kevin Warsh’s Fed press conference.</a> <span class="src">（MarketWatch，2026-12-10）</span></li><li><span class="mat-n">[3]</span> <a href="https://www.theguardian.com/business/2026/dec/09/trump-aide-emailed-fed-officials-interest-rates-natalie-harp" rel="nofollow">Trump aide ‘emailed Fed officials urging them to cut interest rates’</a> <span class="src">（卫报·国际，2026-12-09）</span></li><li><span class="mat-n">[4]</span> <a href="https://www.marketwatch.com/story/inflation-gets-worse-now-the-fed-no-choice-but-to-raise-u-s-interest-rates-8b0c2c1f?mod=mw_rss_topstories" rel="nofollow">通胀恶化。现在 Fed 别无选择，只能加息。</a> <span class="src">（MarketWatch，2026-11-25）</span></li><li><span class="mat-n">[5]</span> <a href="https://www.scmp.com/news/world/united-states-canada/article/3377490/us-federal-reserve-raises-rates-quarter-percentage-point-sees-multiple-hikes-2027" rel="nofollow">美国联邦储备委员会加息 25 个基点，预计 2027 年将多次加息</a> <span class="src">（南华早报，2026-12-09）</span></li><li><span class="mat-n">[6]</span> <a href="https://www.bbc.co.uk/news/articles/cxlylp5lg25vo?at_medium=RSS&amp;at_campaign=rss" rel="nofollow">Federal Reserve hikes US interest rate and signals further rises likely in 2027</a> <span class="src">（BBC 国际，2026-12-09）</span></li><li><span class="mat-n">[7]</span> <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTFBSMWwtaVUyNEFiVmZGbE9kSUc3MGk3MkJ5dW9QbGN3RDB0V2NwZmUtOEFtd0l1OU1kcHMwNW9XcHVac21rQU15alhhREZaRHBwSkxV?oc=5" rel="nofollow">How Will China&#x27;s Monetary Policy Respond to the Fed&#x27;s Interest Rate Hike? - eu.36kr.com</a> <span class="src">（谷歌新闻·中国人民银行，2026-12-10）</span></li><li><span class="mat-n">[8]</span> <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm" rel="nofollow">美联储发布 FOMC 声明</a> <span class="src">（美联储，2026-12-09）</span></li><li><span class="mat-n">[9]</span> <a href="https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm" rel="nofollow">Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting</a> <span class="src">（美联储，2026-12-09）</span></li><li><span class="mat-n">[10]</span> <a href="https://www.scmp.com/business/banking-finance/article/3377497/hong-kong-follows-us-federal-reserve-second-base-rate-increase-year" rel="nofollow">Hong Kong follows US Federal Reserve with second base rate increase this year</a> <span class="src">（南华早报，2026-12-09）</span></li><li><span class="mat-n">[11]</span> <a href="https://www.cnbc.com/2026/11/18/fed-minutes-october-2026.html" rel="nofollow">美联储官员预期进一步加息，担忧 AI 对通胀的影响，会议纪要显示</a> <span class="src">（CNBC，2026-11-18）</span></li><li><span class="mat-n">[12]</span> <a href="https://www.cnbc.com/2026/12/07/fed-december-interest-rate-hike-borrowers.html" rel="nofollow">The Fed is likely to raise interest rates on Dec. 9 — here&#x27;s what that means for borrowers</a> <span class="src">（CNBC，2026-12-07）</span></li><li><span class="mat-n">[13]</span> <a href="https://www.cnbc.com/2026/11/13/treasury-yields-fed-rates.html" rel="nofollow">Treasury yields rise as traders strengthen Fed rate hike bets</a> <span class="src">（CNBC，2026-11-13）</span></li><li><span class="mat-n">[14]</span> <a href="https://www.ft.com/content/15c39cff-b87a-4f08-8e9f-67baf2901f96?syn-25a6b1a6=1" rel="nofollow">Fed 无视特朗普加息并发布“鹰派”预测</a> <span class="src">（金融时报，2026-12-09）</span></li><li><span class="mat-n">[15]</span> <a href="https://www.straitstimes.com/world/united-states/trump-says-warsh-doesnt-want-to-take-on-fed-board-on-rates" rel="nofollow">Trump says Warsh doesn’t want to take on Fed Board on rates</a> <span class="src">（海峡时报·国际，2026-12-10）</span></li><li><span class="mat-n">[16]</span> <a href="https://www.marketwatch.com/story/the-fed-says-inflation-hasnt-gotten-any-better-ahead-of-its-key-december-vote-to-raise-rates-65024d33?mod=mw_rss_topstories" rel="nofollow">美联储称通胀未见好转，关键12月加息投票在即</a> <span class="src">（MarketWatch，2026-11-25）</span></li><li><span class="mat-n">[17]</span> <a href="https://www.cnbc.com/2026/12/08/trump-natalie-harp-fed-interest-rates.html" rel="nofollow">特朗普助手Natalie Harp致邮美联储理事要求降息</a> <span class="src">（CNBC，2026-12-09）</span></li><li><span class="mat-n">[18]</span> <a href="https://www.cnbc.com/2026/12/07/fed-rate-hike-december-2026-outlook.html" rel="nofollow">The Fed&#x27;s looming interest rate increase is the easy part. What comes next will be harder</a> <span class="src">（CNBC，2026-12-07）</span></li><li><span class="mat-n">[19]</span> <a href="https://www.cnbc.com/2026/12/08/bonds-federal-reserve-kevin-warsh-rates.html" rel="nofollow">“拿走你的 5%”：为何市场可能在美联储下一次加息前继续涌入债券</a> <span class="src">（CNBC，2026-12-08）</span></li><li><span class="mat-n">[20]</span> <a href="https://www.cnbc.com/2026/12/09/weekly-mortgage-demand-stalls-ahead-of-fed-interest-rate-decision.html" rel="nofollow">Weekly mortgage demand stalls ahead of Fed interest rate decision</a> <span class="src">（CNBC，2026-12-09）</span></li><li><span class="mat-n">[21]</span> <a href="https://news.google.com/rss/articles/CBMie0FVX3lxTE0tOHYteWdMVzBnQi1fRmJLTXg3eHFZdlFDc1U0VUlkZ085djVUQUJmMzZqYlprT3dzVjgyMHF1bWZyTTA0bGdYQnhGdFRhd3hDYTBWVDdwcGVsVjJUdWVqbEtQbXEyZi1GRkYwN3lHdkN4cmhwTUEtOUY5RQ?oc=5" rel="nofollow">Remarks after the US Fed FOMC Meeting - Hong Kong Monetary Authority</a> <span class="src">（中国香港·官方（金融管理局/统计处/财政及库务局/财政预算案），2026-12-10）</span></li><li><span class="mat-n">[22]</span> <a href="https://www.marketwatch.com/story/why-the-bull-market-is-likely-to-survive-the-feds-latest-interest-rate-hike-38b44967?mod=mw_rss_topstories" rel="nofollow">Why the bull market is likely to survive the Fed’s latest interest-rate hike</a> <span class="src">（MarketWatch，2026-12-10）</span></li><li><span class="mat-n">[23]</span> <a href="https://news.google.com/rss/articles/CBMihgFBVV95cUxOVndTTTVNZkhDb01WdHRJRU1hbGZkdGtUOU1ZbjZuTGpfNFh5bGZvUWRxZ0hWdUF3ZUllRURjUl92U2JJWmYyandLbzdBTm1aSWtOYjFwNmYtZVNXUjRicnpEQzVqMkphQXdCcG5YcDFMVUQxVmtkZjlaeUxLUW1LUkRwRjAwdw?oc=5" rel="nofollow">SOFR 下跌，市场关注 2027 年 1 月美联储加息 - Crypto Briefing</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-02）</span></li><li><span class="mat-n">[24]</span> <a href="https://www.federalreserve.gov/newsevents/pressreleases/other20261120b.htm" rel="nofollow">美联储宣布大学联储挑战赛获奖者</a> <span class="src">（美联储，2026-11-20）</span></li><li><span class="mat-n">[25]</span> <a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxOczRBdUtERWR2eDFSLWRia3hEUHU1QVVmTUlSLXE1djBwQkxwZlFXVXMwdU5PRS1FY0pvX3FIMUkyT0FqQS1YWlZISzhkaE4zOXlGOUtGM1JFUEVRakFkNzU4OTFlTnlobFhRdkoxZ21DRW9SbDVMV3JrbVNEeW5nS0JvVjg5MzV4V2JfMkxNYzVoVTJFOTBUaTRqaGpEWERDUWRCUWcweVlQYldrWURr?oc=5" rel="nofollow">中国人民币走弱，因美元在 Fed 加息押注下上涨 - marketscreener.com</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-04）</span></li><li><span class="mat-n">[26]</span> <a href="https://news.google.com/rss/articles/CBMi1gFBVV95cUxQT29Ba3c2Mk9jNm54SGxlQk1WNnJzS1pVN3JPOFJWY0NKWkJoUExfMERRV2l6MEx3VnQ1ZzNtZFdteGZ2eTBZZ3pkNm1rUWRNNXMzXzFvelZLVGRCb2dtbVpPal9meWhOSF9RRHNJZXdhLWd6T3RwaDhoOHBCWFdXRVZ1c1owRThVN0JJZ1ZtNGxjY3hyMm1CYjlhcGdkN1F4Mm1lanRnbGpqYk9YNUZsdzVMcEdWVlZwQUlyNUZYQWdoWlNwWGl3d3M3SGtxVnRzcUFrdmJR0gHbAUFVX3lxTE0tcGNFLU9ZbUMtaWJKMzhDaF9LY2RheWwtR0wtdXhPUlJhVEJfUVg1bHRHZ0w0S24tMWlEdVpNN19wdDFYekw0SFJ5R0NMVEhfXzd3LW8xLWhraC1GTV9RV2ZZcVRTWWdfZ2Jybi1RRDJzWUFiQzVTc3F2TnFNNUVFa2dESWVWLWlOVmkyd1VsUzJaTXNBWXJXc1lRbWI0Y2szTnMyZHZWQjBSSmltQ2xkZXFxdkdFOGp0eUVJV2tudmk5RzVSOVpBazRvcmZBSHJxeEJNOGk3SjFlTQ?oc=5" rel="nofollow">IMF says Fed appropriately in tightening cycle, supports focus on price stability - Devdiscourse</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-10）</span></li><li><span class="mat-n">[27]</span> <a href="https://news.google.com/rss/articles/CBMi5AFBVV95cUxOeGJtY1VJeVpON1QzOExqNDlMYVo0UmNSa3pWd09fcWNHaURDMDlwSldiczlEOUotRjRJaUx3Q21pOUpFOGtsanNkaHJacnRIM0dxQXhKem5ibFdSdHotRDc3R1FRekczdHBHN0N6Q1d5eTFBZGpPTG1CWU9wcklwVFdnZVpmVG5wdHdxZUd1YmxhenJONHNFZkRtM05HNFN3QVRFS3g4OFIwNDh4X2pzaTNoTGw2TDh0V0E1dUt0TG5sNVFzZXMxa0FsRWtLV2I2RzgzbUUxZUdiQlZLRjEwS2VqX08?oc=5" rel="nofollow">IMF says Fed appropriately in tightening cycle, supports focus on price stability - TradingView</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-10）</span></li><li><span class="mat-n">[28]</span> <a href="https://news.google.com/rss/articles/CBMizgFBVV95cUxNdXZkcmN1ekZfVnVpMm5tbGlzU1piY2YyVEtuZ3hDYk1SRlVfdkV3NnNXTlFWTU5wRWZtektzTENCeFNLVVNLd3ZLNDRpYjZrS01WMEkycnRyeHhDYnlSWHR5alRMbmx5SkxjcGFJeEhoTFdSYVlaam01dV9RUkt6ajdoOGppR1FZc0pjOEFHaDN4NEJqeUFzMGVtWEQ0TTE0dXI4bTEzbGVMUzBnRmJVU3dERV9LVllrZEVieXFPSDFNS3NnakRWcS1uck9kUQ?oc=5" rel="nofollow">IMF says Fed appropriately in tightening cycle, supports focus on price stability - marketscreener.com</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-10）</span></li><li><span class="mat-n">[29]</span> <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE51RWRWMFB3cXpBV0RkalptTGxhaWlHVko5cXQ3Nmx2QUhzODBQcm1ORkdTeHhrSlhndE4zOFBpbDkxLTlvUjZSV3A2U1M2SGVpaENhTkFFLXNrWVJMVmFZbnBCeFBQMzJ6Smp0SlFvanljYWZMQ3c?oc=5" rel="nofollow">Jim Cramer Warns the Fed&#x27;s Expected Rate Hike Won&#x27;t Fix US Inflation - BeInCrypto</a> <span class="src">（谷歌新闻·贸易，2026-12-09）</span></li><li><span class="mat-n">[30]</span> <a href="https://news.google.com/rss/articles/CBMiygFBVV95cUxPSDZGRlJPd3FENDIyc2tkWjZqMzNXbVV4eTN0WEVrY0Y5cGhVSkJhUzF6Um1FZ01pTC1yN0kxRUFnUklELXpOQ0xpVXNSRmZRbzhlOUg1VENNa2pBc0dRU21rU3dMdmtSZUttNmgwSzFsUXUySVhTLTlVSllDY3piaTZ0YnBFXzFVR1k2OEVhYTdVWUx4VWpKZUExVWtTRHZPWlZubXlFM3F1dnZ2OFV1NkpMQWRva25rZzNTNkM0V1R6X1M4YWl4WTFB?oc=5" rel="nofollow">Gold stays below $3,600 as Fed rate hike bets and geopolitical risks support USD - FXStreet</a> <span class="src">（谷歌新闻·地缘政治，2026-11-26）</span></li><li><span class="mat-n">[31]</span> <a href="https://www.marketwatch.com/story/what-the-swarm-of-interest-rate-hikes-gathering-on-the-horizon-means-for-the-stock-market-right-now-27d9ca68?mod=mw_rss_topstories" rel="nofollow">即将到来的加息潮对当前股市意味着什么</a> <span class="src">（MarketWatch，2026-12-04）</span></li><li><span class="mat-n">[32]</span> <a href="https://news.google.com/rss/articles/CBMiywFBVV95cUxOMHNFaXh0S0JlOFJXZkVGbnIxeDd4T2pJMmpocnhjLW9hcU5ELVBrWWtLMV93WlY5TjFITmxHSTh1THdCT0c4anFNUGsxMVBNOFkzaHh3MTdjWGdLcm1hcS11N3Jmb2U3QlBROUQtc2ZkaGtLMGVlWDBwdUsydF92ZTNGbldMeHFhYVdGVjVsSmxxcTNUTUFrSkUxQnRqUGplN3B2Y0xEN1VqaUw1c1ZxNUVhNUZkMDFvU2dwTGpubkkwSE9KaVhSMU5JNA?oc=5" rel="nofollow">Wall St Week Ahead Fed interest rate outlook set to test US stocks&#x27; fragile rebound - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-06）</span></li><li><span class="mat-n">[33]</span> <a href="https://asia.nikkei.com/business/markets/currencies/yen-hits-4-month-low-against-dollar-after-fed-rate-hike" rel="nofollow">日元兑美元跌至四个月低点，因美联储加息</a> <span class="src">（日经亚洲，2026-12-10）</span></li><li><span class="mat-n">[34]</span> <a href="https://www.cnbc.com/2026/12/09/fed-december-rate-decision-loans-savings.html" rel="nofollow">美联储加息：这对你的信用卡、抵押贷款、汽车贷款和储蓄意味着什么</a> <span class="src">（CNBC，2026-12-09）</span></li><li><span class="mat-n">[35]</span> <a href="https://www.ft.com/content/3890f725-66dd-4613-8a60-d9e3ea38d25a?syn-25a6b1a6=1" rel="nofollow">鹰派美联储准备在股市动荡中加息</a> <span class="src">（金融时报，2026-11-26）</span></li><li><span class="mat-n">[36]</span> <a href="https://www.cnbc.com/2026/12/09/kevin-warsh-isnt-riding-to-wall-streets-rescue-or-doing-trump-any-favors.html" rel="nofollow">Peterson: Kevin Warsh isn&#x27;t riding to Wall Street&#x27;s rescue — or doing Trump any favors</a> <span class="src">（CNBC，2026-12-09）</span></li><li><span class="mat-n">[37]</span> <a href="https://www.straitstimes.com/world/united-states/trump-demands-rate-cut-in-reported-e-mail-appeal-to-fed-governors" rel="nofollow">Trump demands rate cut in reported e-mail appeal to Fed governors</a> <span class="src">（海峡时报·国际，2026-12-09）</span></li><li><span class="mat-n">[38]</span> <a href="https://www.ft.com/content/c53ae58c-64b9-4d90-8a0b-d338e80f4614?syn-25a6b1a6=1" rel="nofollow">利率前景迷雾重重</a> <span class="src">（金融时报，2026-11-17）</span></li><li><span class="mat-n">[39]</span> <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE5wUDl0d0xvWEIzUVNzb3IwWXpKQzhrQVRtMlVoSGRHZmlla0U2Sjc5OXNiTlZ5azVtSkVjZDhEaGhJOVo5aXhSSHUzcVNuY09OdUJBRW83VndCaHdxQTFEUWhYcDVLQzh0NmwxeXNvNHZsbXFra3c?oc=5" rel="nofollow">IMF Fully Backs Fed&#x27;s Rate-Hike Path, Calls It &quot;Desirable for the Global Economy&quot; - BigGo Finance</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-10）</span></li><li><span class="mat-n">[40]</span> <a href="https://www.marketwatch.com/story/want-to-earn-5-on-shorter-term-treasurys-again-watch-for-this-shift-d6ff42f2?mod=mw_rss_topstories" rel="nofollow">想再次在短期国债上获得5%收益？关注这一转变。</a> <span class="src">（MarketWatch，2026-11-17）</span></li></ul></details></div><footer class="colophon"><span class="slogan">判断留痕，到期对账。</span><span>只基于抓取材料</span><span class="foot-links"><a href="/geointel/methodology.html">方法论</a> · <a href="/geointel/alerts.html">触发告警</a> · <a href="/geointel/calibration.html">概率校准</a> · <a href="/geointel/kb.html">知识库</a></span><span>12 月 13 日 01:21 UTC 更新</span></footer></div></body></html>
