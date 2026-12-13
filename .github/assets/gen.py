@@ -33,8 +33,8 @@ def find_font(*names):
 
 
 SERIF = find_font("NotoSerifSC-VF.ttf", "NotoSerifSC[wght].ttf", "NotoSerifCJK-VF.ttf.ttc")
-GEO = find_font("georgia.ttf", "Georgia.ttf")
-MONO = find_font("consola.ttf", "Consolas.ttf")
+GEO = find_font("georgia.ttf", "Georgia.ttf", "SourceSerif4-Regular.ttf", "NotoSerif-Regular.ttf", "DejaVuSerif.ttf")
+MONO = find_font("consola.ttf", "Consolas.ttf", "JetBrainsMono-Regular.ttf", "NotoSansMono-Regular.ttf", "DejaVuSansMono.ttf")
 
 PAL = {
     "light": {"bg": (246, 243, 236), "ink": (29, 29, 27), "ink2": (79, 75, 68),
