@@ -491,10 +491,29 @@ def latest_days(out_dir):
     return latest
 
 
+def write_rotation_state(path, out_dir, qs, latest, today_slug=None, detail=""):
+    """轮转模式的状态文件：每个问题的最新备忘录日期 + 本次轮到谁。
+
+    旧版只有 run_questions 写 state.json，每日轮转从不更新，文件会永远停在
+    第一次全量运行的那天（线上曾停在 2026-11-21），读者会误以为系统没在跑。
+    """
+    rows = []
+    for q in qs:
+        slug = q.get("slug") or hashlib.sha1(q["question"].encode()).hexdigest()[:6]
+        rows.append({"slug": slug, "question": q["question"],
+                     "latest_memo": latest.get(slug) or "",
+                     "generated_today": slug == today_slug, "detail": detail if slug == today_slug else ""})
+    try:
+        with open(path + ".state.json", "w", encoding="utf-8") as _f:
+            json.dump(rows, _f, ensure_ascii=False, indent=1)
+    except OSError:
+        pass
+
+
 def run_rotate(path):
     """每日轮转：只生成「最久没更新」的一个问题。
 
-    五个问题分摊到每天，站点每天都有新备忘录，单次只占一个模型的生成时间。
+    问题集里的题分摊到每天，站点每天都有新备忘录，单次只占一个模型的生成时间。
     """
     with open(path, encoding="utf-8") as _f:
         qs = json.load(_f)
@@ -514,6 +533,7 @@ def run_rotate(path):
     q = min(qs, key=age)
     slug, ok, detail = run_question(q, out_dir, datetime.now(timezone.utc))
     print(f"  {slug}: {detail}", flush=True)
+    write_rotation_state(path, out_dir, qs, latest_days(out_dir), today_slug=slug, detail=detail)
     if not ok:
         return 2
     render.build()
