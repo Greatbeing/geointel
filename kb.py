@@ -14,7 +14,6 @@
   python3 kb.py reviewed <slug>                    # 人工复核通过
 """
 import argparse
-import glob
 import html
 import json
 import os

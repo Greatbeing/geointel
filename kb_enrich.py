@@ -6,7 +6,6 @@
 """
 import argparse, json, os, re, sys
 
-import store
 import kb_refs
 
 DRAFTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "kb_enrich_drafts.jsonl")

@@ -11,8 +11,7 @@ import glob
 import html
 import json
 import os
-import re
-from datetime import date, timedelta
+from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DECISIONS = os.path.join(HERE, "out", "decisions")
