@@ -265,11 +265,22 @@ def check_grounding(data, body, materials_text="", market_values=None):
                 v = float(m.group(0).replace(",", ""))
             except ValueError:
                 continue
-            tail = sec[m.end():m.end() + 6]
+            tail = sec[m.end():m.end() + 8]
             if 1900 <= v <= 2099 and float(v).is_integer():
                 continue  # 年份是日期的一部分
             if v < 10 and not re.match(r"\s*(%|bp|pp|万|亿)", tail):
                 continue  # 小整数多半是计数；但 3.5% 这种量级必须查
+            # 带量词的计数不是论据数字（「加息 1.2 次」「维持 2–3 个月」），不要求材料出处
+            if re.match(r"\s*(次|个|条|倍|项|家|轮)", tail):
+                continue
+            # 区间左端点（4.75-5.00%）：只查右端点
+            if re.match(r"\s*(%|bp|pp)?\s*[-–~至到]\s*\d", tail):
+                continue
+            # 模板要求无出处的数字标「（估计）」：标在前或在后（同一分句内）都算已声明
+            head = sec[max(0, m.start() - 6):m.start()]
+            after = re.split(r"[，,；;。\n]", sec[m.end():m.end() + 30])[0]
+            if "估计" in head or "估计" in after:
+                continue
             checked += 1
             if not any(abs(v - a) <= 0.051 for a in allowed):
                 flagged.append(v)
