@@ -4,7 +4,6 @@ Writes docs/search.json: [{t: title, k: kicker, u: url, d: date, x: text, s: sou
 and a docs/search.html page that filters it in the browser. No server,
 no third-party JS. Rebuilt by render.py on every run.
 """
-import html
 import json
 import os
 import re

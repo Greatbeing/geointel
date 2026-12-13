@@ -15,7 +15,7 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import date as _date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

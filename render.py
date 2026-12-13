@@ -1113,8 +1113,8 @@ def materials_section(extra):
         bits = [b for b in (src, day) if b]
         note = "，".join(bits)
         if link:
-            inner = '<a href="%s" rel="nofollow">%s</a>' % (html.escape(link, quote=True),
-                                                             html.escape(title or link))
+            inner = '<a href="%s" rel="nofollow"%s>%s</a>' % (html.escape(link, quote=True),
+                                                               title_attr, html.escape(title or link))
         else:
             inner = html.escape(title or "（无标题）")
         items.append(

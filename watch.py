@@ -436,7 +436,6 @@ def eval_value_trigger(t):
         return "manual", "未绑定 market_series，需人工读数"
     if t.get("measure") == "yoy":
         # 月度物价指数：按同比增速判定（阈值单位是 %）
-        import math
         try:
             yoy = monthly_yoy(series)
         except Exception as e:  # noqa: BLE001
