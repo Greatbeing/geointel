@@ -1,13 +1,223 @@
 {
  "date": "2026-12-13",
- "generated_at": "2026-12-13T01:14:45Z",
+ "generated_at": "2026-12-13T05:46:30Z",
  "items": [
+  {
+   "title": "Well-behaved chatbots may support children, but cannot replace humans",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/opinion/well-behaved-chatbots-may-support-children-but-cannot-replace-humans",
+   "published": "2026-12-13T04:42:50Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan, Ecuador move toward trade talks as Tokyo expands South American ties",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/economy/trade/japan-ecuador-move-toward-trade-talks-as-tokyo-expands-south-american-ties",
+   "published": "2026-12-13T04:42:50Z",
+   "category": "world"
+  },
+  {
+   "title": "Historic buildings get a makeover on Bangkok's riverfront",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/life-arts/life/historic-buildings-get-a-makeover-on-bangkok-s-riverfront",
+   "published": "2026-12-13T04:42:50Z",
+   "category": "world"
+  },
+  {
+   "title": "BOJ and Japan banks race to catch up on tokenized deposits",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/finance/boj-and-japan-banks-race-to-catch-up-on-tokenized-deposits",
+   "published": "2026-12-13T04:42:50Z",
+   "category": "world"
+  },
+  {
+   "title": "Mazda touts climate push with toy car made from captured carbon",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/automobiles/mazda-touts-climate-push-with-toy-car-made-from-captured-carbon",
+   "published": "2026-12-13T04:42:50Z",
+   "category": "world"
+  },
+  {
+   "title": "Yotel seeks further growth in Asia with its small but stylish rooms",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/travel-leisure/yotel-seeks-further-growth-in-asia-with-its-small-but-stylish-rooms",
+   "published": "2026-12-13T04:42:50Z",
+   "category": "world"
+  },
+  {
+   "title": "Footloose in Chennai: A tour of my hometown",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/life-arts/life/destinations/footloose-in-chennai-a-tour-of-my-hometown",
+   "published": "2026-12-13T04:42:50Z",
+   "category": "world"
+  },
+  {
+   "title": "Pakistan seeks Africa-style zero-tariff with China; experts skeptical",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/politics/international-relations/pakistan-seeks-africa-style-zero-tariff-with-china-experts-skeptical",
+   "published": "2026-12-13T04:42:50Z",
+   "category": "world"
+  },
+  {
+   "title": "Esports Hotels with 10,000+ Yuan Hardware Configurations but Only 100-200 Yuan Nightly Rates: Can They Still Be Saved? - 36氪",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9Ma2NkNXZIeXEzbUltblB1dVNFeUNUNFl1VG51TVFRUXY1YjZmVnkwWExzZ0t2QmF5T2hFUEhKTkF2eFVKSk9uLVJDeGV5RUlNZTRB?oc=5",
+   "published": "2026-12-13T03:50:54Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Vance declares end of globalism as he hones populist pitch",
+   "source": "ft",
+   "link": "https://www.ft.com/content/ef91c505-17dc-4c0a-8553-7d03a43ea5d3?syn-25a6b1a6=1",
+   "published": "2026-12-12T23:24:37Z",
+   "category": "finance"
+  },
+  {
+   "title": "Canada and India sign deal to cut or lower 95% of tariffs",
+   "source": "ft",
+   "link": "https://www.ft.com/content/70e1687d-5dcb-4671-a2ed-1d74edb8ee49?syn-25a6b1a6=1",
+   "published": "2026-12-12T23:21:34Z",
+   "category": "finance"
+  },
+  {
+   "title": "ADB, AIIB review progress of Cambodia’s water management projects - Khmer Times",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNVl96QlRlUnVTZkFGeEUwUEFoQ3ozbTlHWGNEeWhRRGhQakZHaUlKeDhxWXJoZ1A5Znd4RXZPbUdYRFhYU1E0R3Z3YUl4TGROc09haFRwOTdJQ0lDbjljc0htNGhVak83Y2JUMWpiNHFlUWlwM2FBOHltRklFektucGJmb1BKOWR5M0hmS1lQLXctcVFHUVFjT250b19tdzY2Tnc0bFBn?oc=5",
+   "published": "2026-12-12T23:14:25Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Huawei expects revenue above 1 trillion yuan, says Ascend AI chip shipments top one million - Crypto Briefing",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBvYzNBXzBqaXlCQmRobC0xdERJSFB5cGZWVzZmbTQ3dVJpZy1ncndrVlhzUnBMc0JYM0pCckk0T3hWN3ZGaTZITUpGa2R3VjJWNjdQRDhUVzBiZEZ6R3RPVTJUYndOa3QwZDFFQ3BaNy1ERFRNaDJYSFpuVDE?oc=5",
+   "published": "2026-12-13T01:35:16Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Women and AI in European workplaces - OECD",
+   "source": "gn-oecd",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOaHAtd3FuZkExaFlnQnVlRGRJZFFueTZTd0VDMEtKZU1ud3FpMWVKb3BJSTZPd0ZFRU51RVJiYUtmVTZDTjFlamhMR244SjhrVVdtZ21oNzR4TE5ya0c5aUdTMnZnYzRCV2ZxVkYzcUlaLVZQaXJMemszNjNHTWhEanJxQ2o3SkVRN2R3MUp2Y1pELWM?oc=5",
+   "published": "2026-12-13T01:28:15Z",
+   "category": "ifi"
+  },
+  {
+   "title": "OECD Reviews of National Statistical Systems: Bulgaria 2026 - OECD",
+   "source": "gn-oecd",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNSEpRYkhQbkFOb09lMGR2SlM4QjFKLXdqX21uZlVuUXNWTks3RmluSkpNRVhWdWJrQnVmd0VJYXVRMW1GaGRBOVBwNXVqNGh5MkZKMUdTb29YRjl4UlFFUDZ0Rkc2ZnpsSm84UmZIX2tOUGhfT3V5cnBxd0RwTkxtWkNsaldTbUJ4SUFGLVlzVGZVRW93bUxPT2NuS3l0OTNQbUtVdHlOWkQ4c0hTWnlkZ1JB?oc=5",
+   "published": "2026-12-13T01:22:35Z",
+   "category": "ifi"
+  },
+  {
+   "title": "IMF unlocks $1.2b tranche for Pakistan - The Express Tribune",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBrd0N2SWxrY1FHOGNLSHdpR0p4SDBlOE5rek1zNENQYWxBZFBuNHN2b25rQUtVSmw3U3k2V3ZBdWhaOTZqNThZQ0x2VDNFS3I1bXdiMkFMSWtWTHRNLXRCLWpXZXpFRFZLTVdZaDBTdmRBbzhUTnhBNDN4dVA4Z9IBhgFBVV95cUxPd2tGdW1ibGJKRGJrMDZtaHJtUnhDZ194bjlnbUM2M3BUUlVBSkVCT0lWa2xaNVF2bktBY0hXUjBfMmZjRzVESUYzQUREejU5NjNUMno5UzZ6aWZCRDg1VGtJMEFxS0ZYdjgwanB4QkdhcmlEOHFjSVNOSmVVQXhWM2E0VWpzQQ?oc=5",
+   "published": "2026-12-13T01:20:30Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "NABARD, AIIB Sign USD 200 Million Loan Agreement to Boost Green Infrastructure in India - Indian Masterminds",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPU1d2dWR4T0ZhSWNSTFlRcXk5QldUQWhndWNkNDJKbHo3TmQtWklHemFNN0NUZHQyejlDWWktUDliSWExSG03UFZ0Ym1xMlVvSkZLNXJpdUpnYm5kSldhZEU0TF9UbVZLRlJ4V0hvc256LTVpc29CSXJpUm9kSnlnOXFlSTVZdzVrOWdYNXRYTGNWb2RZc000ajVGNUdEVGM?oc=5",
+   "published": "2026-12-12T21:41:49Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Twin giant pandas Huan Lili, Yuan Dudu to leave for China from France - China Daily Global Edition",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPbGFZQXJDSmljMS1yQlI3OHp0ODlramhsYkhKUEpFLXVJSGRmUWJkZVdYWmJLajh1SUxTY0tYX1FGWnJOWXZ2VG5LM212T18tV0x1MDVtaWV2N0JNOVE4ZW1VQ3lWM0JQZG1fQ0ZyMkJESUIxYXBFSjZYQTBHOVN5dm1B?oc=5",
+   "published": "2026-12-13T01:10:21Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "IMF Releases $2.3B to Egypt as Reforms Accelerate - Briefs Finance",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxPQi0tUkF1dGJRY1BKcUNVdFJzLVdMTV80OWtxbkR5TElsMEx0aHBNazNpaFhCaHhjLV9wY2tOX2tUa1RDc0VWQ3hURlZvTjdMZU81YWZhbU9UU252QzZVVzlIdFRsVFMxUU5mSU5OYVkzcm52ajBzcjN6RF96dWx4TUQtN2wyc2R6ZS1pV2xzd0V5dw?oc=5",
+   "published": "2026-12-13T00:46:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Dave Keuning’s wife jumps from window with baby to escape armed robbers at US home",
+   "source": "scmp",
+   "link": "https://www.scmp.com/news/world/united-states-canada/article/3377866/dave-keunings-wife-jumps-window-baby-escape-armed-robbers-us-home",
+   "published": "2026-12-13T04:31:49Z",
+   "category": "world"
+  },
+  {
+   "title": "Republicans stave off Democratic challenges in two Louisiana congressional runoffs",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/us-news/2026/dec/13/louisiana-house-midterm-runoff-elections",
+   "published": "2026-12-13T04:22:09Z",
+   "category": "world"
+  },
+  {
+   "title": "Haiti evacuates thousands from city near capital as forces battle gangs",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/news/2026/12/13/haiti-evacuates-thousands-from-city-near-capital-as-forces-battle-gangs?traffic_source=rss",
+   "published": "2026-12-13T04:18:59Z",
+   "category": "world"
+  },
+  {
+   "title": "‘Finally, a real parmi’: 12-year adventure that took Australian around the world without flying",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/australia-news/2026/dec/13/finally-a-real-parmi-12-year-adventure-that-took-australian-around-the-world-without-flying",
+   "published": "2026-12-13T04:11:27Z",
+   "category": "world"
+  },
+  {
+   "title": "How many victims? Most Hong Kong firms that report data breaches won’t tell",
+   "source": "scmp",
+   "link": "https://www.scmp.com/news/hong-kong/society/article/3377851/how-many-victims-most-hong-kong-firms-report-data-breaches-wont-tell",
+   "published": "2026-12-13T04:00:15Z",
+   "category": "world"
+  },
+  {
+   "title": "Guns over Gaza? Why India’s political elite need Israel",
+   "source": "scmp",
+   "link": "https://www.scmp.com/week-asia/politics/article/3377781/guns-over-gaza-why-indias-political-elite-need-israel",
+   "published": "2026-12-13T04:00:12Z",
+   "category": "world"
+  },
+  {
+   "title": "IMF Approves $1.2B Disbursement to Pakistan - Briefs Finance",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPS25nbk96R1pzTkFGWU4wT0tkRmZZLXlvU0tZekRPNzYwaU4xVlpIWXpGSTVXeDU1RW90bnlDbGtPUDJvbHViV2FsaE50YWFkRnRscHdkc1B3SVB4bnYycTNxanpEaFlEV1hxVk14bUZ5LUt3NVNSaURnREVQTUpEcQ?oc=5",
+   "published": "2026-12-12T23:46:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "IMF Releases $2.3B to Egypt After Final Review - Briefs Finance",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNRnpqSk5xVkx2REUzMlM2eVpyaG54NThfOGNkOTAyS3FJcDl1cEE2SExjWFRGNnIxZThPNWp2MGxkRXZ0LVJEUkJvc3dUUnV1S19TZUt0dDFHZG1FYVcyblZNeTA4dE9VSEZkS3Q0cU10TmthQkFXbVY0UHFTRlNyX0JVUE51SlQtQWpUVlFuTHpuQQ?oc=5",
+   "published": "2026-12-12T22:16:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "IMF fails to fix structural flaws - The Express Tribune",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5NSnV1UmRPVkdiVGpoYnV2VF95ZFpIQnM0RkpNR2FrSllWejl5eHFlSkItWm5maV9BZkx3bEk4ZWZ5bVFReE9pQnFNZFpXYm1sVkNVS1NSNWZWeVJhbU5GT3NqcnZvWFphTk1Ua3hpUEpQWEgwRG5xQ3V30gGCAUFVX3lxTE10UEd0Z0lxZkhlMnA0emE5aVBGSmtTcUlQTVFjXzRZa25jTVJsYXg0WGpFM0p2Vjl3NnZHSHdmRnVDdjYzazRXMjAyUnZ6ZmlTY3ctSnJRU01TSGxPMFBKckhOWHJkU2laWXE3UGxoQXpGSzBqelFyNXlxUThiNVQxeHc?oc=5",
+   "published": "2026-12-12T22:04:13Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Of IMF risks and reviews - The Express Tribune",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1NZlYxdTVRbVFrTkRMbVJJUklBUWJEUk13ajQxSEozYl9PN3poRHJwVjcxT1lqcXFZVGpkN1pTVFJ3UlNFZTZqcl9IbzRKeS11bGRHX01CUHZHaGFJR0VIR1BsOVMtNkxQVFhyaVhR0gF2QVVfeXFMTThkOXloU2hONTFnVl90M0lCS1hzZHp2eHBGQ1dFU0xYMklmaTZkVy1oUVl2ek5OOEhZXzdWTWlUOEttaVJiTWZGYkZnNVZ0M09TOWh3NWZUQXR4SmI3S3dRQTlHS0tsajVSWjhLMjN6T2VCTFhJUQ?oc=5",
+   "published": "2026-12-12T20:33:07Z",
+   "category": "macro_policy"
+  },
   {
    "title": "Trump accuses Zelenskyy of obstructing peace efforts in tense call",
    "source": "ft",
    "link": "https://www.ft.com/content/2c8f0854-29f2-4970-a6c3-2870a58c8722?syn-25a6b1a6=1",
    "published": "2026-12-12T17:11:14Z",
    "category": "finance"
+  },
+  {
+   "title": "IMF clears $1.2b for Pakistan, urges reforms - The Nation (Pakistan )",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOV0RvU2l5N0l5V1VsRUFjS2xvVW5Ta2J5MUp1bUxFMU5kWnlvU3dpMUs1SXAzMXEyVWZ2LW1tamNMWmJhUFVSeTNTeFNpdlg4V2twckdMck1iQjBHRjI4VUJENnhKYkpUZXVGeTMzZ25hZFA2d0lyUTlBV2pZTW53R1ZoZWVwUzZZRzI4?oc=5",
+   "published": "2026-12-12T20:15:00Z",
+   "category": "macro_policy"
   },
   {
    "title": "11 dead and over 1,000 injured in Serbian arms factory explosions",
@@ -17,11 +227,81 @@
    "category": "finance"
   },
   {
-   "title": "7-Eleven Japan woos 1mn Vietnamese, Nepalese residents with new food lineup",
-   "source": "nikkei-asia",
-   "link": "https://asia.nikkei.com/business/retail/7-eleven-japan-woos-1mn-vietnamese-nepalese-residents-with-new-food-lineup",
-   "published": "2026-12-12T18:44:41Z",
-   "category": "world"
+   "title": "India, Canada End Trade Talks to Cut Tariffs, Carney Says - RTV News",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBySi1VNlJnQVFFTVktWkFhR0xQbDNwY1k4WHpJWWhkRjJWbGZqeVZOXzVRMk96Sm9OR3A5WUlqUFVKS090YUVaR0RRQk9ZQlVCS2l0QTNtcFo5cl9zRi1v?oc=5",
+   "published": "2026-12-13T03:49:14Z",
+   "category": "trade"
+  },
+  {
+   "title": "IMF Concludes 11-Day Mission to Kenya as Fiscal Reforms and Public Debt Take Centre Stage - The Voice of Africa",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPOS1BX3dBTGthQjJrZElYZlN4VU9GNTA4Q0RTOGdHdW9MMTFEN2hzbzVmcXN3RXR0Y3o1VWdwS1p2cVJqakxUYWVkeU1oSkJzTmZ2OTVrVTExV1p2RnVQVHpQVm44d3JFcURDZTZ1MzBjMGI3MEdieDJOR1JFQm9zWjdmeEE0WU9YRmZMZ3hEVU14dzhvY0FidDIycU9fZmFFVUxLTzgzQ0hMX2xNTTlLZkFudWcxLVFweVdUOW9sUXdQYmpKWVVwdlpB?oc=5",
+   "published": "2026-12-12T19:20:02Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Middle East war: 5 things UAE residents need to know today - Gulf News",
+   "source": "gn-mideast",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPQmI4RU90WkF3YTNZTmxybHJwZG53TUQ1OGZzZjRDaUFmZkhubG5NeHlmMTJjRElWb2ZCR041N05CdWZPclpyRkdSdkNiOXU4TjJYVmdPN2RUckVYM19DWkstQ2RnZnNUU3Y2azNhd3dscVN4dFl0WmY3R2VGdnQxbWNob3lIMjJzbjMwaUxNTjM3YkpXazJjYUVKV2LSAawBQVVfeXFMT1VFbGp3Ql9Dak9MSFA1ZnJMYThmbUZscGFuejh1ekVKZnFPZkUxVlFDOUg5Tm42cWFxWmpUcW1pV0tnU2gxRWp1WU9QclV6QU9tY1M5aVgzYUlENmFVRHByUTYyakllMWJ0cDFhaFlHcXpIU0VGLTg2QVRoQnMxY0MxRlg4VE92ZVFSejhFTEp2WXR1MW5pajdtYkxieGNHeVdKUEhhd1oycmZrZQ?oc=5",
+   "published": "2026-12-13T03:41:25Z",
+   "category": "security"
+  },
+  {
+   "title": "ECB set to close tumultuous year with third rate hike - Free Malaysia Today",
+   "source": "gn-eurozone",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPRy13NnZtcnk2dmI2eTN6SF82elZtWEJQWW82MjZFOEkxUm1fTFBIY2MxbS1SY1VrSEVMX052RXpqd2RoZThncmFmYzlwYVEtb2hJQ0d5M2JjMXc0X21MVW1VbUJmVEJ4SGdXU1RPc1VGcWRnaVdYejFfUEpvdXgwcGVMeEhVNlptdjlZSkhPQU15RGZCZlQxdldkVGRuQ1BEU0ZYdDMwVV9aZGJZS3BwSXhKUUhBbXc?oc=5",
+   "published": "2026-12-13T03:37:49Z",
+   "category": "finance"
+  },
+  {
+   "title": "Canada and India will cut or eliminate most bilateral tariffs, Carney says - BBC",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9CdzJjSTZNSzcyQTlvWTgydzhOZ2k0c21KamhvSzFHSkoxcW5VTlEyYW1kbG1EZS1DY2IzQ0xlS1A0YXdwN1pSOVRwcVFvbnZzUlNGNzFVOEZ1OWs?oc=5",
+   "published": "2026-12-13T03:36:30Z",
+   "category": "trade"
+  },
+  {
+   "title": "Middle East conflict: IRGC warns US after downing another drone, Houthis claim Saudi attacks - Gulf News",
+   "source": "gn-mideast",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQbk45MGxtX2hKeU8yTjkwNDltZGNjbzVqMVZyeWZjNzJwSjkzNWg1M3FOazJrTzJDY25SUTA4ckZIYUhuYlc1c0tJN1dyLWZteGJaU05lY3BlbEo3M1JPZlJWUy1tX0JpT1NhVS1yZEF2cWpIWVRnR3dSNmdEWk9nYnNucVR4R3FfaDdxRWVrM25sdXVfcFhiV3c2Z2lQSE1nY0tCbmpKQ0ZGUE5UdFRaMFhJVUZOeExycFJhYldjTjhVVENkS3RkWFpsNmpleFE?oc=5",
+   "published": "2026-12-13T03:36:22Z",
+   "category": "security"
+  },
+  {
+   "title": "Trade deal close, but Trump tariffs have widened India-US trust deficit: Experts - India Today",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOMjhEUWFGcUJmNUZIeXVibGtsemo0RTNfekhUWE9GZHpCbXc5QkF5a1d5NThuV2tWaEpua1JCT2NROE1KclY5Z2UyQVlKdUo3Z2t6c1JFV2JlRTlldmZCVmdXRXEyalBJcnA0bU02Q20weHE5VGhvM3BzU1BZd0VSM1VaNHV3dDZxdmp1Y25mWWl1RUF5RURkSEZ0RWNoWlBoNjZyemQtRDkwWXY4eko1UHY3bW5HZ0JNZmVrTkpMMTZyQ1JaaUHSAcsBQVVfeXFMTkZsa08zbmtnY1N5ekFxZGxWcVBVRHZ1Q3RMMHNFbTRxN0VDT3N3dE5zTmlzMDlSVVhMVG5FVVhlNnhyR0V3RUEtckh0bW1lMU10cy1id0pFUS02ZFpKbG5CeXBubjBualpSQkF3NlFtVmQtY1hwd2stSW1IbDB5eWpDcDRRcGduZVMzel82QnJFWERuUlplNEdQSkJTeVJLR1NvSFE3WWpIV21jTFAtWWxONEpWVW1VZkRKYnRQOENkZDUxeWRBSlRZLUE?oc=5",
+   "published": "2026-12-13T03:20:08Z",
+   "category": "trade"
+  },
+  {
+   "title": "Vincent Rajkumar: IMF Scientific Advisory Board Member Reflects on the Value of International Collaboration - Oncodaily",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1ybEhKdmZTbTdqNURLTWs0NGtlNFlkckloMGl3bTlPZ0hhRl9pOFNHQk84TDIwUzVQZF9HMFpwWFRrRDg0NzRFVVRlMk9mQ3NyYTczdzFhUk4wdElvTVRfRkln?oc=5",
+   "published": "2026-12-12T18:48:55Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "David Sacks Warns Of 'Very High Chance' Of US-China Trade War In 2027 — 'People Are Sleeping' - Benzinga",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQLUlfMW1vNlZIcW5BZTUxVG1SU3Q0S3hzUGEtWUtad3NkZXpwYWpUZlRYTWt4c1VPdUtjMDdLZVJPbmNTMkdMR3FKd1RzaWVFckt6V2N5UFlDa0p5RXJJbEs3cTJGYm1PbGZtRjVUREVxZFZiWjl5b1U4aHU2RUYtXy1oSFpqLVJONFNIR0xKcTF6NXRPa0tQN2NnOFBCLVJnOFRQYlhpLTYzTFN4N092Tg?oc=5",
+   "published": "2026-12-13T03:02:13Z",
+   "category": "trade"
+  },
+  {
+   "title": "From global trade to ordinary people: Costly Middle East conflict takes heavy toll on all - The Star",
+   "source": "gn-mideast",
+   "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOUUdpZUhKcG40RDhudVd1b01MSEx1RURKRVpVWUtQYl9SbDQ4aHhBbDNVQlVVZUdDaXFReERlUldZS0p2d2RtMU5kTmc5UlljVTloSVZxanZrMmNsTnFXQllZRFp3bGVCMmdtdWFjcF9iUGdtcmJndVRJYVlvMmFUUWdMcmVIOVRlTllmSVlUbkw5c29EU3JQNjhvdTRRYnBjNkc0S3Uxd0ZwX20weVFsUnQ2UFoybnFIS3FfRHdGS21qZlh1UnBQVEQ5REQxQktwbUNUWUJFalM2TEpTdDN1N29XWnViUQ?oc=5",
+   "published": "2026-12-13T02:54:00Z",
+   "category": "security"
+  },
+  {
+   "title": "What's in the Canada-India trade deal? Tariffs cut on over 95% of trade, with dairy and poultry left out - Nacionale",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOM2UzZmFUb1FfZGlFemd2SjlXTC1UcEFzWHhPY3pUdnVRZFdJZnZEQmp1cFNySExNeVZ1dEp1cmptYkExVlpBNmZZUl9YYnZCMFZaUlJtdjBfZ0I1REdOSjRTNHhaZTdiNWZrd2xLOERZb1JUT2k5eVdQVkNJTjQyaGE2bERDZEVtUExmMm0xcVd4bTNtUDNvc1hlRHZoajdWT1FWUURLVG5fRmJyQXVQUTduU1AwSlU?oc=5",
+   "published": "2026-12-13T02:49:14Z",
+   "category": "trade"
   },
   {
    "title": "Pakistan pledges investment, productivity push after $1.2 billion IMF approval - Arab News PK",
@@ -31,11 +311,81 @@
    "category": "macro_policy"
   },
   {
+   "title": "Canada, India agree to slash or eliminate most tariffs: Carney - Gulf News",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQc3BqOG1CUUphR1NNR3hneXlEY2c3UlVhRGNkNl9RMWhobEllandJcHdkTGRqbDZDNVFZaHVxOU1NaU9KRGhDS0FYSkNpTDFySExpZ01ZSi1NUkRNdnVLNzhpY3NtUjhtOWFUaUVPWDB1ZTdqT0s2azJ1dXVqT1pxMmRLMmM5VFV4N05yYXY1RUhLZmR3aGNDS2d3N1IyNHNKRjd1MEV4SFprSFZfcjk40gHEAUFVX3lxTE9tQ28xajgzN25OOXBIb01xeUU0dFdHQk01T1dvMGZDcFE0c0JnSDJacXlUcV82RElSZkJxUDN3aThNSTJueTdHVURNNkFVZUxyeVp6SW5GWEhLdnJZRW1hOGh3WXJiWW9lN0EwSVduVG1lN1dNdTBXMkZNblg3b1lzbkpaQ2x4U2lmMFZHcjJucHpuaVBmM3Q4Z21jLTVtMlBPZEVab1hSS0JBeG9xa3k5eXA0Z3FGTGVYY0RhcDBTanM5ZU0?oc=5",
+   "published": "2026-12-13T02:28:40Z",
+   "category": "trade"
+  },
+  {
+   "title": "Canada and India agree to slash or eliminate most tariffs - Le Monde.fr",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOSGVQVWhBXzZURzgtb0dNYm1UQllvUVExZ2IzSmM4bHNhMTlZNFVXRHk2YmVseG1VMm9QTDFrOHgxaXNtY2JGeWNoMERSNW9QOEpfdEN1OVUxZGo0cHFqUEpzOUhOZzBKaXJaMWVxQVc1VlNJUFROZ0Jjb094RnF1Wml6V2ZWcWt0NmNIOUxlY2VWMWdtekxnM3lYUUtqc2JZMmE5VE14ZmVoZVBRdHU2c1NucDVuanVNUXFIMy1NWjlZOHpQVldodERKcw?oc=5",
+   "published": "2026-12-13T02:21:16Z",
+   "category": "trade"
+  },
+  {
+   "title": "Canada, U.S. unlikely to sign trade deal at G20: sources - Global News",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQS3p2X0wwVnlYcm82bnVuUVZFUWVCSU9WOVJDazRsc0ZUTlRlLXVjX2VBdXVkdjh0MXpxSHR6ZEhjaVBrMmhNOUU3bm1pUnRoRFY5WGhsQ0pINXB5ZDk0MzlhcEJrTGVfYTNKQzItZ1dPYTJRcjlOV2tqUWV3X0VYbw?oc=5",
+   "published": "2026-12-13T02:19:18Z",
+   "category": "trade"
+  },
+  {
+   "title": "US tariffs leave Indian exporters exposed, market cushioned - Multibagg AI",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPeVc3cnlXaXNXbzhqanJiYXdpMTFyQ0tEQlY4M05fZ3dMNTNzclhSaS03TlBUYW1idF9WbDBJVEw4R05yeWFlb2IxMldJM1lSSHg4UGJyY2tkSkJwM1lEYUl3bXBsMFJUSTR6U3hpVWVscF9QNDZYVkVPYmtjUUFISmw0MUM?oc=5",
+   "published": "2026-12-13T02:00:39Z",
+   "category": "trade"
+  },
+  {
+   "title": "When will China’s 19-seat electric plane enter commercial service? - South China Morning Post",
+   "source": "gn-china-econ",
+   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPTjVKc2JrQ3dxdGJnWi1TRmtETFRFT1ZCQV9IOExrbC05RjJMRUNjSVN0TjB0cXFLRGdGLTBhYmxBZUcxTFRPYzVHX0NvRzI0aUFJbWJ3TXhOQmNiTThCU3FQNGsyclVsN2hZUUFlalhDaEdTQTgzRVFDUC12R08tWXAzTXVTOFIzWkkzQ3lXaU4xbE1zaU5CZXdiVkdPbzNTc3RoRVFncUxzTFU4T1RId1ZfaTRPcTBFV2pJd1k1ZDUtNFhpR0h1SHcwTlU5d9IBzgFBVV95cUxQSFNEd29QTlVUZ2V3RUREa29IdjA3QmFLOS02S18tcUlSRE9fSU5qVW94TFgtN2ZEaWZ4bkxoMmNmUG9RQlhDTFQwU2Y2NndjT25zZzUtVEVpSEllanlqSW4ySUV2RXJLNElvN1pwcnhGQ0g2bjhJWkV6V2o5TENoRVhGUlVBa1dLQmlXUkZXbENPbnNkV0dQdGk2d1ZMZElpVmg0NmhsVy1Oc1Rxcm5GQmxDM1JPdkl3Z3BrdThCOURZTmhwc20yNmIxM2hoUQ?oc=5",
+   "published": "2026-12-13T02:00:07Z",
+   "category": "finance"
+  },
+  {
+   "title": "Brazil may break G20 consensus in Miami and line up with China, Canada on US tariffs - The Star",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPZmhoUnNWWUJPbXpYNlRmbkNIT2t0eFk4UEhURmtaNzh3NGhMa0xEa3RjVDhFQXVpTC04S296S0xCUE1SMmJva0xoTHg5Qi1sMVFBa1lhTlM3UnFYS0QyNTRxOE5GdXNBcEY5OUtNM1NWZ0hYOG9CdEw3S1BzU0Y4QTVZd0VQdDVCOFdhVjB2OUZsRU00YW1nTHpad0tOYXhTRDZVT05FeWRFSTR5TjFfdzhNQTU4MXk0Q2NDd1VpU29pU3JxRjJjSktucVhBdTFZaVlTb3BqS191VWt0UHdR?oc=5",
+   "published": "2026-12-13T01:55:00Z",
+   "category": "trade"
+  },
+  {
+   "title": "India, Canada conclude trade deal talks, Ottawa to cut tariffs on 98% lines - Business Standard",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNaHFvSWRCVkdBdElaeGFkUjRoWVFGSDFtYjNaeXNhY0dwYkpvcGwtb21lNF9Bd2ZVX0ROcFM2U1lpQnZxOVQwczFVMGs0cEpKSHUyVDFYT1lkTUpGWXVJWHZ1QnZqdXF5cmtJWEFRaVR4dkNmSWY4Z2h1NmVzWEVqamdNTjRxRWZqbFFsVVdOSFJOU2ZKQTZyQlpvd3Q4dmRlNHB2VlR0bzE4Y0dZRTRxMnZZSllMRHk3Nm1WS1J6czU2b3N1THpHZ1JBMUx0eVBweVHSAdcBQVVfeXFMT21zQlJCMk90R184WVpmNjlWcVJJcWJ0UThtYl9VeldGTzVFOFl0ZGlKci0xUVd4M0xQdm0yZzcwQmp2bW5RcGs2TjFnWlg2Zmc5YmpWMWZraVpwNWF2aUFHdXROdzVRQjFFNVpLQWllX1BzeUFIMW1WUm10Q0NNZGdhNThYRFdHSU9keHJ6aDJFMlI4NmRZbTRaSEViWUFiZFJJZllpaEdlZEpSRlo5eXdqV3pVMi1UQnRUNEIwcmFFRVl4SHNqclBLNVlNUVJiSk94VFFZQlE?oc=5",
+   "published": "2026-12-13T01:51:15Z",
+   "category": "trade"
+  },
+  {
    "title": "IMF Warns Ukraine Against New International Borrowing As Debt Risks Deepen - Arise News",
    "source": "gn-imf-debt",
    "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPTVpuNnZfSWMyZlNoMWc0aXg5MmRYdktTN2YxaXQyeGE4U1d5WlpYaV81YUZKUS1rUUlBNXozZmlnXy1EQVV0WElucW5nU1dYangzZWt1Z0JFQTEwdEdvaXhpZi1EQ3BsaTBHbXY4VHVhRmNkN29UQk90NXFvSmNZR3lRMVZuSmdlRU5SMmVVdGRNZDlPc014QVJLS3I?oc=5",
    "published": "2026-12-12T17:33:56Z",
    "category": "macro_policy"
+  },
+  {
+   "title": "Canada, India conclude free trade talks to cut tariffs on over 95% of trade - Anadolu Ajansı",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOV3ZPUHd0VTk2MEVwUUNsRWpWYWFMbFJkbDZQd01wQ1JoTjhNdmZrY1k5eWlpUk90ZF9jRGs2bEVaZ3FXbGZERmh3eUZVV1pDTWN6WFFrVWhjdzFtemNoUUtPbWRROHExdTZfWkhpNGV0ZUZCaDNub2FBMVczal9VZG9wYVRSTWczVmZxdzI5QkJaLWpYYjktdmxyS2xrOXk4dU45b1VDQ0JEa3JPYUhiSDlEamFwdw?oc=5",
+   "published": "2026-12-13T01:29:16Z",
+   "category": "trade"
+  },
+  {
+   "title": "Democrats Prepare Proposals to Revoke Some Trump Tariffs and Limit Presidential Authority: 8 outlets compared - NewsCord",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxQNWhoZ1VWUzk1NGpiTUNldV9DZzVMXzAwTGRUV0hUa0FrYTk0bnJMZmNhbHNIeHdSTzI4VDEzdEVRN202ekRLUWFGVmhTZWpBR1E3bVpMSi1Wb3dvQnB5SzZpaFllRFRYTWQ1TmNKa3pUSHh4OExJcklMUUsxeWktTzFHRFh2UndPWUJsQ2F2V2tHYkx5Y3ZsanA3UDFwOGZfMGlEaF9oUjdpd2pmRFFVd3ZTcHhuNzI4Vm5PbmR6U1FSeC1MMU5KejdvNnN0OHdJejUwTUotaGhLazdBTkhPYjhhcmJpaTU5QUVpRV96OURxZE9pQk1idWhn?oc=5",
+   "published": "2026-12-13T01:18:08Z",
+   "category": "trade"
+  },
+  {
+   "title": "Canada clinches India trade deal with farm tariff concessions, investment pledges - Reuters",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQdVhaWl9oQkpiVzB5VUJlUGtkRzktaV9DdXFYNm5jNXVhX3MtQk5JdXc2Z2ZsblBNaC1nbS0yVFM2Wm5RQUdsLTZXTnFxWktLbWNwRzBDaWxSMEdLZGJ6TlRzek16ald3Q3R1X1lMSjNuVDF1V0VTUGpILVBkcEVrdVZRWmlyT0MzcFY5Q2pOODd6cDN4YThYRHRQQjdsR0gxNTNtbjNCeUlwSTg?oc=5",
+   "published": "2026-12-13T01:17:25Z",
+   "category": "trade"
   },
   {
    "title": "Iran expands attacks to throttle Gulf oil exports",
@@ -52,18 +402,32 @@
    "category": "finance"
   },
   {
+   "title": "China unemployment: A top student applies for 500 jobs but lands none - BBC",
+   "source": "gn-china-econ",
+   "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1EbjdKVXlYaXh2TjVleWd0b3R3UHdVWGQwbVl3WWZnVm9uZTkySFZGN1gtUnFJalhDc0FBV2VPV0pBeDl2Y21ma0NtSUxWWnc4c0NNVlAzeDlFU0E?oc=5",
+   "published": "2026-12-12T22:59:55Z",
+   "category": "finance"
+  },
+  {
+   "title": "Oil prices slump 6% to lowest since August on easing Iran war concerns - Business Standard",
+   "source": "gn-commod",
+   "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOcVVJU09hYmgxSUdtckVZc3RmRUtkZHZ0b0tydzFtaDB1Uzd2aVZCRElpNGg2bVI3MmljWlZ1X09lNTRaMjhybEtRLXZrSHpFVUtKckgxc3NxWTRubFBDN2ppcUd0ZDdJV3hJTnlIVHJ2OUV3YTJIZ0tUOUszY3dyRl9PU0k3bzdTZ2ZaRFE1YlkxUnU0b1RRS3FXLUdIaG5LVG1KTk1DYkJVdG1ELVpYOXdONzhDU29WbHJWY2xCbGI5NGJxXzhPYjdtZlE2X0laT1NCSnBobzJfb1XSAeABQVVfeXFMTVpWUkdzUGVpQjJOWkN3NVNwVEUzUTFVdk5YNHQxMnlCdThMbTl0NW9UVlh5ZWpYT0FsSnNIU3RJNncxLUhMX0lRZF9HYVB6VVZtekZwYVNDQ0FUSEwyMHI0V0tGakxFb21JcmwxWlJ5WnA4cTVpandwYnhNY3RZdm95T0JBWnlYTzI4eFkyLWxxMHZTMktwbE9GWEhIOS1mSmlENW9waGFVT2RPTXNKUWxlRzZPUjhUd3U4ck5Jb3NTbmQ2c3dSUEJ4SjhhTzVaVlVJdXhqMHotVUhZVzE5a0w?oc=5",
+   "published": "2026-12-13T03:48:06Z",
+   "category": "finance"
+  },
+  {
+   "title": "NABARD, AIIB Sign $200 Mn Climate Finance Deal - BW Businessworld",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOeFQtMVF6aElIckdxTkR2N3FIX0U3SUdhUDVabnZRLWhzVVkweWx4LXoyTlo2c2ZhQnlxS2t2VkRNbHF5al84Um02ZEEwOW9SbTlHM09SRnpLWkdRMEtNQkVqaHpnN3dOczRMSXJqY1JQdmpUejF2RlA4OTVRN1RSZURxNFVIYml3aWRMblJBS29YQQ?oc=5",
+   "published": "2026-12-12T12:08:08Z",
+   "category": "ifi"
+  },
+  {
    "title": "Ministry of Finance completes training course on cybersecurity, data science, and AI - Bộ Tài chính",
    "source": "gn-vn-official",
    "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxNZHItMWxOMnE2eF84QjRpLWZ1Z3NjclBRSmJQTDZ1clpsRUpxVGUwTXJfcGhYRDMzNW4zUFRNNkpGM2NHcVpPNi1sTktsc1BvZTRLYTVZbjhXdTVaUm5PemNKQ0RycXplYUg0Q0I0ZExBbkZMaTNSWVdzZFFVUWthaWktYTgzYXlYOHhKSmV1dFZBN0J0d1hiRFBkNFdRdWFkTUgxbzhweTZtZEJFMjg4aWV1Yk44UkVTbFNXY1o1WWdsT0FMcDdIQlNfbmZnb2gzTzJqag?oc=5",
    "published": "2026-12-12T09:36:36Z",
    "category": "official"
-  },
-  {
-   "title": "Belgian government resigns after failure to agree cost-cutting budget",
-   "source": "guardian-world",
-   "link": "https://www.theguardian.com/world/2026/dec/12/belgium-government-resigns-failure-agree-cost-cutting-budget",
-   "published": "2026-12-12T18:38:29Z",
-   "category": "world"
   },
   {
    "title": "NABARD, AIIB Partner to Fund Renewable Energy and Sustainable Transport Projects - KNN India",
@@ -73,18 +437,11 @@
    "category": "ifi"
   },
   {
-   "title": "UK Atomic Energy Authority hit by ‘cybersecurity incident’",
-   "source": "aljazeera",
-   "link": "https://www.aljazeera.com/news/2026/12/12/uk-atomic-energy-authority-hit-by-cybersecurity-incident?traffic_source=rss",
-   "published": "2026-12-12T18:12:54Z",
-   "category": "world"
-  },
-  {
-   "title": "Serbia explosion survivors describe waking to screams and blasts rocking homes",
-   "source": "bbc-world",
-   "link": "https://www.bbc.co.uk/news/articles/crjeqjz25z27o?at_medium=RSS&at_campaign=rss",
-   "published": "2026-12-12T18:04:30Z",
-   "category": "world"
+   "title": "Riding waves of uncertainty: Malaysia's palm oil, rubber industries stay resilient in 2026 - KLSE Screener",
+   "source": "gn-commod",
+   "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOMndMT0JJVmtjZ3ZxaFlKMzlxT2ludmNkS0g0bEtDemVPY0FKUmVCbENSbU9xUXV1YkNwTUFvczVtM2R5b29tb0N1OE5vbE5xanJCaHUyT1VNN1o2c2VJSDZjQjg0REtxUzBLVlRpV2VYV3VlVmFDYkxiblNqNWgwMnJacERyMWR3c05QNEVpSTNlWVZjZU9Hb1k4LUZtYVFwUDNXY0RrSjFVWDBEeHh2LTgzYkh6MEt3RGZrZkxZdkJrX0liQThIQlE3czdwdV9jMFJEbA?oc=5",
+   "published": "2026-12-13T02:21:37Z",
+   "category": "finance"
   },
   {
    "title": "Meloni scuppers extension of EU carbon trading system",
@@ -94,18 +451,11 @@
    "category": "finance"
   },
   {
-   "title": "'Almost apocalyptic scenes': BBC reporter at the scene of Serbian blast",
-   "source": "bbc-world",
-   "link": "https://www.bbc.co.uk/news/videos/cwj3k6vd008jo?at_medium=RSS&at_campaign=rss",
-   "published": "2026-12-12T17:59:21Z",
-   "category": "world"
-  },
-  {
-   "title": "Judge keeps 15-year-old girl in custody over fatal NYC subway attack",
-   "source": "aljazeera",
-   "link": "https://www.aljazeera.com/news/2026/12/12/judge-keeps-15-year-old-girl-in-custody-over-fatal-nyc-subway-attack?traffic_source=rss",
-   "published": "2026-12-12T17:56:52Z",
-   "category": "world"
+   "title": "Europe’s economic slowdown raises concerns for Thai exporters - Borneo Bulletin",
+   "source": "gn-eurozone",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPM0hwR1JVcURLRkw0aFJJaWJrOEJVODQ2U1JsRFJoYWlhQjFuZ2thRTdrSlVLZXJMNHdqQTIzblpVWUdmX3c1OTYwdE16bDJDZnJPYU5MZWJyS1FjcHlUV3ZoUVA2cGxkVExWT2ZGVk51QTB4aFZORFRaRFM1TWJWcHF4T1J5SEhTNmYzR2lXZHpndGQtblE?oc=5",
+   "published": "2026-12-12T21:05:44Z",
+   "category": "finance"
   },
   {
    "title": "US consumers stockpile goods and cancel flights in response to tech mayhem",
@@ -115,158 +465,11 @@
    "category": "finance"
   },
   {
-   "title": "Eurogroup president cites IMF estimate that Middle East war cost euro area 0.5 percentage points of growth in 2026 - Informat.ro",
-   "source": "gn-imf-debt",
-   "link": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxNNXp2NTRzRThIZ1FJYVMzWDZyYlNtclViZVg2NzZwUzlKWVRsWXllcWRCZnctU3B5T3dHeVhBb1I1ZDlnNEluRl9DNWFxUS1rM0ZlaXp4SkE4MldpWVhUWkp3UTFKcUJoRDBBV1FHYWRNTWZxSHo2NThyakNsRzc4U3ZMN285MUhDWHByY0xSblYxckg0cGt2aHAzMWtmeFFmSllsMVJ3SEFDeW9CRGJZRWotQmVNTGJxUS10WnRRdE9BQUo2X2lycGtpUXBhTTMyUW9OZ0l0MDNaNnItOFlB?oc=5",
-   "published": "2026-12-12T14:04:31Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "Belgium's prime minister resigns after failed budget negotiations",
-   "source": "bbc-world",
-   "link": "https://www.bbc.co.uk/news/articles/c9772g3v4ng6o?at_medium=RSS&at_campaign=rss",
-   "published": "2026-12-12T17:15:24Z",
-   "category": "world"
-  },
-  {
-   "title": "Court denies request of Boston Marathon bomber to retroactively remove two jurors from case",
-   "source": "guardian-world",
-   "link": "https://www.theguardian.com/us-news/2026/dec/12/boston-marathon-bomber-jurors",
-   "published": "2026-12-12T17:09:59Z",
-   "category": "world"
-  },
-  {
-   "title": "Iran shuts down schools, offices as energy shortage bites",
-   "source": "aljazeera",
-   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/12/iran-shuts-down-schools-offices-as-energy-shortage-bites?traffic_source=rss",
-   "published": "2026-12-12T17:02:40Z",
-   "category": "world"
-  },
-  {
-   "title": "Par for the course: Burnham swings into Miami to discuss priorities at G20",
-   "source": "guardian-world",
-   "link": "https://www.theguardian.com/politics/2026/dec/12/andy-burnham-g20-donald-trump-ai",
-   "published": "2026-12-12T17:00:40Z",
-   "category": "world"
-  },
-  {
-   "title": "UK seeks Trump backing for major debt deal for poorer countries",
-   "source": "guardian-world",
-   "link": "https://www.theguardian.com/world/2026/dec/12/uk-seeks-trump-backing-for-major-debt-deal-for-poorer-countries",
-   "published": "2026-12-12T17:00:39Z",
-   "category": "world"
-  },
-  {
-   "title": "Ben McKenzie: Inside the multibillion-dollar crypto gamble",
-   "source": "aljazeera",
-   "link": "https://www.aljazeera.com/video/upfront/2026/12/12/ben-mckenzie-inside-the-multibillion-dollar-crypto-gamble?traffic_source=rss",
-   "published": "2026-12-12T17:00:00Z",
-   "category": "world"
-  },
-  {
-   "title": "Myanmar nationals returned from Malaysia despite risks of persecution",
-   "source": "aljazeera",
-   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/12/myanmar-nationals-returned-from-malaysia-despite-risks-of-persecution?traffic_source=rss",
-   "published": "2026-12-12T16:58:54Z",
-   "category": "world"
-  },
-  {
-   "title": "Lynk & Co launches flagship 900L 7-seat plug-in hybrid SUV in China starting at $43,200 - CnEVPost",
-   "source": "gn-fx-rates",
-   "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5rQ3FYS2tPMGRjMHhvam9ZSV93R0lXTlJoNEw1Y01XeVBHN3g4UXdpREl1cWtPNmtMUEVFQVM2ZS00dnRSRmV0Um1NMFBVWlg1ZURPQUVHUEZkcDhZM2lqRGZjX25CcGVqR3Bzc2w4MG1BTUU?oc=5",
-   "published": "2026-12-12T13:11:13Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "Gaza baby saved by C-section after Israeli airstrike kills mother",
-   "source": "guardian-world",
-   "link": "https://www.theguardian.com/world/2026/dec/12/gaza-baby-saved-by-c-section-after-israeli-airstrike-kills-mother",
-   "published": "2026-12-12T16:35:24Z",
-   "category": "world"
-  },
-  {
-   "title": "World’s first ISO standard for fiat digital currency published - Macau Business",
-   "source": "gn-fx-rates",
-   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOcnI2WExxUHZhOGFaRzhPVExUNGhNVTZxWnh1MEZBR3dPRnBkbUNlTllQYlRyaExGcjZUVHJhaTdMMFNxcThRN2Zaa1pTaVg3N0djQ0RudHVjeWY2bTJBTEx2YUo4cWUyREZKMUk3UEtQWUZUVVZmQzR6ZlhoQzJsRlJtVF8wQmk4cVdNd292c2FHdw?oc=5",
-   "published": "2026-12-12T12:50:59Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "Brazil raises $674mn in first panda bond, but cheap yuan debt costs more than it looks - IntelliNews",
-   "source": "gn-fx-rates",
-   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOakUwSW5WQnZBbFdSTzdObHJpNlVWU2djR3BqY0xJRlVSMVpBQVN6TU00MXc5MDJXTURuYmtaUjQwRjhXaEdYNG0yOWtVcHhwZjR1RldObUk2Ri1SaVdzbWJ3R3YzWUNsU3Y4MWNSSWNtaWNHZ2otVXExUlJDanZCdTQ2S2w4TEZOLXBBVkNkT3BXcms4Ujk5Q3R1Z01admxuOElrMTY3cnZ6WFFKU3pFRG5wSQ?oc=5",
-   "published": "2026-12-12T12:13:45Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "IMF unlocks $2.3bn for Egypt after completing final loan reviews - IntelliNews",
-   "source": "gn-imf-debt",
-   "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQSUViUlhFdlp6QkZPYjJWZXBGS1d3cG9WWDRQcmNDNUg5S1hmWm1kTlhwWjA0amdoaUZZbzVMUnpRendWREluX2k5X2lONTNRVTYyX284N3AtckNESm9zU1piZzBuaVVSdzFuM0I2RXhCZnZUUDVRVmpnUHhtcWlTclU0TG5IQkI3QXdrU0J3T3pYLWEteTNF?oc=5",
-   "published": "2026-12-12T12:05:17Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "Financing Energy Efficiency - IEA - International Energy Agency",
-   "source": "gn-iea",
-   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPaGVXMmVIeDJKbXBVMFpHTWROWlR6QWNpdWlIc1hJUjVjaXl0M3pQSnJwM3lKbDFicG9GU3I4aEZ5UE5QSWVzU3I2QUZjeVpnZGhUOFlNTG4wQW50MGExbm13d2g3SklvMXVFZ2NhVFBpSW9IT3VsNHR0T09WSDg1cDNkaW82cFlQdTYwYTVWRTlEdWxPQzJJNWQtbjBWZ0haeE5tSHh3?oc=5",
-   "published": "2026-12-12T11:53:21Z",
-   "category": "finance"
-  },
-  {
-   "title": "China's AI Talent Market Splits Into a 'K-Shape': Core Seats Command Million-Yuan Pay While Periphery Headcount Shrinks - BigGo Finance",
-   "source": "gn-fx-rates",
-   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1xc1JNNnRnZzQwZzdNdVZoVVN4N3pGN0VIa0RUT1RNOGx3cl9WUlNOWFFvRXB2RUdRNDRXTXhUeUNwSnZwRzFNTElXNmwxVmVIYUNQMV96dHhGcUlqeFhNcDZSSlZHbjVtUWNNVHpZaEo2ZWdnQXc?oc=5",
-   "published": "2026-12-12T11:05:00Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "Ukraine is effectively insolvent without donor support – IMF - IntelliNews",
-   "source": "gn-imf-debt",
-   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQN1JOQnRlSmxWeDdUQ3pZa2c1bXVTQnBiNGxQRmx4RC1hTTRPeTlrTGhKdUVTUVN6Y2IycUgwLThoVW5oYUFBSDBVSjVnYzlNLUE5TkQwOU1VcnhPbER2ZndER0pSUTlWbTQ2RkxNa2oteVRldk5OdlFwWVFleHlrSzdFdDU2azJuYmltQ2NFZnk?oc=5",
-   "published": "2026-12-12T11:03:36Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "China Economy: Shanghai tops Time Out's 2026 ranking of the world's 20 best shopping cities - CGTN",
-   "source": "gn-china-econ",
-   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTFBxSXZHNmlScWFSRWJTeVFaZExZaTV2aV81eFEyQWRxclBrLXFOTzZmYjE5S2ctMzhPMDktcGtsN3V4akdtelFXam10ZVBBZzEtYUxKMWE4RDJPUko2TUZLX3BXSWNVZkpWdFp4WjYwdVFjR1cxLWl4SQ?oc=5",
-   "published": "2026-12-12T18:33:45Z",
-   "category": "finance"
-  },
-  {
-   "title": "Youibot Passes Hong Kong Stock Exchange Hearing, Posts Cumulative Loss of Nearly 1 Billion Yuan Over Three and a Half Years - BigGo Finance",
-   "source": "gn-fx-rates",
-   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE00MmpndHI5YXNCcHBhN2RCTVA2NEhMLVkxVEgxRlJtcWpfanQ5SE9PLWdwa0xPUy1rWExzR3BlVC1oYWlYamNjSHIxTWNtUG1nUjRkemJqSGtCZ19lVXYyUWJ0d2VRdjF6SHkycmxOck1EYUUwZnc?oc=5",
-   "published": "2026-12-12T10:55:00Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "Bank of Communications Schroders names Yuan Qingwei chairman, Zhang Qinhua to take over as general manager - BigGo Finance",
-   "source": "gn-fx-rates",
-   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9QYVVudGllVGZXcGVyQV9EbXA0VDRrVTZva1NfeFNJYWNiMHVPNV9QVUtHY1cxeE1fZDd4ZHZRdTRBZXZrQVR2UVJqT1N4NnFOVnR0bFV3cUtseVZqbG9MZTlLTm4tMlNZc2hSR1JRMkNpUkNsU2c?oc=5",
-   "published": "2026-12-12T10:55:00Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "Secretary-General of ASEAN to participate in the Grand Opening Ceremony of the ASEAN-Hong Kong Economic and Trade Centre in Hong Kong, China",
-   "source": "asean-secretariat",
-   "link": "https://asean.org/secretary-general-of-asean-to-participate-in-the-grand-opening-ceremony-of-the-asean-hong-kong-economic-and-trade-centre-in-hong-kong-china",
-   "published": "2026-12-12T07:57:00Z",
-   "category": "asean3"
-  },
-  {
-   "title": "IMF Approves $2.3 Billion More for Egypt as Economy Stabilizes - News and Statistics - IndexBox",
-   "source": "gn-imf-debt",
-   "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQUDFNT2ppcHJzN1Uzd3hNVnc5YUNzUnZPSHNuV3ZYZ0pTOXdsQndvQ1FPT1FIR0o0cngwWUZ4bUYtblBjcHo4NUs4eHVqWE1hR3NEMV93X18yZUVyU1k2UWJhUEdBa2EtTGM4Z3NUV2RtM29vSm5ab1BCTG9Fa3Roc1lLbE1jWVBFRlE?oc=5",
-   "published": "2026-12-12T10:41:18Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "US calls Mexico’s manufacturing practices unreasonable, but defers new tariffs By Reuters - Investing.com",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQVENTZDF5QS1jbmthc3dRTFR3c0t2cGt4eU91RlJfTDVXcmVLWXM3RkUwbG5lZmZXUnQ4OVVVbmZvWFhXdjZzMkpFM0I2WEVtMl9WTjNPM0F3MEdnMFV5MXFlR1E2U0tIYjFTQ2tETXNMXzEydFNqWi1mMnRyQ3RhVVFzTVJTc3V1Y3Q3WGt5Rkt5NUNLY0lacFpZMkpETEE2TXlCVzVmSGNwVWV4dFBmMjMwTGs4MVdSWVJjdzFXNDFLRUlsSEt2QlR1cElvSXBCOFBsWnVWVmVCTFdTN3c?oc=5",
-   "published": "2026-12-12T18:05:45Z",
-   "category": "trade"
+   "title": ",,8[q.6q Q@n1 - Bộ Tài chính",
+   "source": "gn-vn-official",
+   "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxNQjFFVldrS2JuUEpmWWstQlpJZDgySVpKUHBVWG9hRFB0T3czbTgzY1pPWVk3UXFaRFpiU2YzN2hEQ0ppM3BZWURlRDFfM3NVWWhaMmRvQ3B2Rk1HS0tnb01fTzAyMmVXa0tzckVWQk9NWnVUNlNkN3l3OHhzeG13b2RPOExUV0lCYV9nNHVvdE5ESWpkVXZldElCZzc4ZE1QS3dNSFhobHNSV3lmTzB1Ty1fVFZIckVpS3ZpZi0zaHM2TEF1a20xLWgzamVPdlQxaUVzSFI0aUZzamhBLWVkLWM5ZkEwQTU2UFhHYmFXX3FrTUEwTm1DbS1n?oc=5",
+   "published": "2026-12-12T08:20:45Z",
+   "category": "official"
   },
   {
    "title": "Asean community finds common ground under PH leadership - Inquirer.net",
@@ -276,18 +479,11 @@
    "category": "security"
   },
   {
-   "title": "US calls Mexico's manufacturing practices unreasonable, but defers new tariffs - The Lufkin Daily News",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMihwJBVV95cUxNMmdnWUdLS0FaRDI0Rk9EUlJEV0FiLXdVYkItM3FhNWNGS3U2aUxIVWJhWjljWXg4SVpoSUk2ODdmTDI2aE5UYXdBOEZHTzEtUEpFbE11UTdkUEZaamZRZEltbWNXbkJIcXducmtScXRUNFRSeXNzaExpb1VCR01IcnkyV3lQWEgzQ2c1RmhmYWVPWnYxQmZzOXI1SjhMWG9wUVpLUklwbmpSUHMwZlVLQ09CQnduMzhjdF9YYTA1eE4yWEZsTWhnV0FFMEtjeXlrLW1LVUdIYkZWY2RhUkg4dTBoOEtZWktCUTktcXIydFRRQmZpLVl6UkZfTllQbXlMWklTckVCUQ?oc=5",
-   "published": "2026-12-12T17:55:15Z",
-   "category": "trade"
-  },
-  {
-   "title": "IMF approves new $2.3 billion financing for Egypt — The National - UA.NEWS",
-   "source": "gn-imf-debt",
-   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNczFRZ0dFbWd2azgwM2VsS0ZmSmtKQU5lb2ZLTlNISll2aXU5NTRzLVlPXy1rdTZYcVdYWDZtQUxlS0pQeXN1NWhJcEhhMWdUazFSOHBZM0p3VUM4YVpfSGt4aUZfRDNqaXo3ekRvZ1ZQWkQ5dVp5MTFrRWl5aE1wazBXZDFuYUoyWm41ZVg5NTNxNkZMQXJiQldNcU9wd2VJUXFB?oc=5",
-   "published": "2026-12-12T10:29:58Z",
-   "category": "macro_policy"
+   "title": "Secretary-General of ASEAN to participate in the Grand Opening Ceremony of the ASEAN-Hong Kong Economic and Trade Centre in Hong Kong, China",
+   "source": "asean-secretariat",
+   "link": "https://asean.org/secretary-general-of-asean-to-participate-in-the-grand-opening-ceremony-of-the-asean-hong-kong-economic-and-trade-centre-in-hong-kong-china",
+   "published": "2026-12-12T07:57:00Z",
+   "category": "asean3"
   },
   {
    "title": "NABARD, AIIB sign $200 million loan pact to fund India's green transition - ET EnergyWorld",
@@ -295,202 +491,6 @@
    "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNQ2JRZGYwYV84Q2t3dkhXMWROQXN1OHBLWjJ3bUtUcTU4UHJtX1VUZ21xYm1iLVU0UWJzWkFVa3VEUlR3cHRNZmFTYnhGYWFRV1ZxV3Eyak1EWnpVNWxDMDEzV3ZKdmZFa0tlQ0xWOXI3NDZIYXRSeV9veWFZMlRoVTB3RDRlNVEySERxZmdNS1lDMVZIQVhPbTV6UzFOeWxNVXFZbTVYSldWbk9mSzJMRGNBcG0wcllodXQ0dTd2dGZNMG84dHc1aWtUSWtwSlXSAdQBQVVfeXFMUElxdk9RY1JCbFJramlrVEtIdlpYTWY3ZTBhVlRCdUtlRDVrazFYZk93bzFKbzdTOFlob0tlRmhmN0trQzh2YXpmX1kwVndydjZzazY1ekhjRmM2SHYwMjE0ei1FUVR5TVpHX1hGM2lDb09VVjNzaHluVG9iRy1lR2xyNmFwcFZVbkJSVkxQSUZ3eUhITzNEeURTWTlxd2c4bEtrZ0RQZy1XTUstbGw1WmJpNm9nYVREU1J5UmlxV214cHFhSFNtelNLX0FUZEVpYll1eEM?oc=5",
    "published": "2026-12-12T07:39:25Z",
    "category": "ifi"
-  },
-  {
-   "title": "Egypt unlocks another $2.3 billion IMF loan after 'restoring' economic stability - The National",
-   "source": "gn-imf-debt",
-   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOZkRHQlg3SjlPR1BFQ2ZPLWxfdDVFbFlaNG5OZm93RV9mN21scVZwTzNJREowSjF1TDduRVh1Q20yaEhVU01jNkZDc2h5TFUxNE9tOHBTMUI0NmYwRzNhOUkwSXplT3dmQ0lIcE8xRG9VN18wOGE3bl94OUpsY09JUkpDMW41SDQzckgwdU1NTnFJMDJXQlBGUXdTMHZmVEdHRDd6Rm1sdWVGX0Y3dXpKTE1HV3RDVFNMaGpYcGtIYWZrYkdUR3pocg?oc=5",
-   "published": "2026-12-12T10:18:45Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "Modi arrives in Ottawa as Trump’s trade war draws Canada and India closer - Black Hills Pioneer",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOYUlxLTdWNUdCN1d0Q1JhQmtEMl9BV21PM1dvcDZweE9xTXZlZWdXMFJxZUdpc3dGbllBYWs1R19US1Q4RWpHcHlybE9Zb3Z1OU40cldOS0dlSnZjaGQwTlZ2amFOLThTZFpHd2cybU9GbDFMZy1xVXBGUm1HU0lveUNkMGZiUWZMQjJJc0pmdXFZeXhscHVFbDBhX1R5c2Izd29sNE5RQ2dUZVVXcXFwbUFYQzBQWDdGVHdwaVoyU0hRcUZjVGZZaUx5eHh6c050ajNROW4yRXA4NGliYWVBd1Q2MVJVU3NoaVhfVzdsamg0MGtSOFE?oc=5",
-   "published": "2026-12-12T17:00:24Z",
-   "category": "trade"
-  },
-  {
-   "title": "Modi arrives in Ottawa as Trump’s trade war draws Canada and India closer - Eagle-Tribune",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxNZGNaT1kxeGxNQ3V3dEdUalVyclphM0MyS1E4cF9XaC1DWkZBOWswQWk5MmJ2bk9uYzNyVnFwMVp5V2Y4VDhWRWJWSWFCRTAydWZobWFJNENDXzVXU2NvMXpRNnBlOXFWbjRQRktPLS1xYnA4WldUYkVSaS02S2V3M2NsOUJwYU0yVnB0S1VieEtmQmNtMEFlWTg5cENxaTZwOXdkalQ5c1E0ZUstdFFFSGdnc1lNRkoxalAwQXN1OFBTbVhNRTNXSUdFVzhtZ1pBTUF2aENzUEhBMG94X2llZkR0UGxNaEh3V2xKSHhvMi0?oc=5",
-   "published": "2026-12-12T17:00:24Z",
-   "category": "trade"
-  },
-  {
-   "title": "Modi arrives in Ottawa as Trump’s trade war draws Canada and India closer - Herald Bulletin",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMiggJBVV95cUxNUi1MaE9WaUJ4NlVZb01YV240RWxycm1sT3RuaGsyM29rTy1sRy1iQXJ2U1RkLWF1ejYtQVdqTDVNTjBfTGhGN1I0bGR1cWJPRDVKUExMNDZ4V1dsemtFVlZJRFVuXzhwcjJVdU9WTFl4RWMxYWRSUEdOX2kyT21LSF83TWNBaTNHcllHaG5BUDg1V05PME9WV3Q1TENkTnhaRExvZkpLVXZRVFdYdmNGQ1AwYkdVQkJmdDRZcm9SZ29CNEdXNnE1ZnhhV0tZeVdCeGVhNWFKSVlucWFwekVfVVdfLWk2M0J3cUZEc2pGdk9lTDgtOGNXNUlRZjBHSWNQNmc?oc=5",
-   "published": "2026-12-12T17:00:24Z",
-   "category": "trade"
-  },
-  {
-   "title": "Modi arrives in Ottawa as Trump’s trade war draws Canada and India closer - WTOP News",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPbkFyTGdzcDRUbi13UUFvaUlfZTZETzVzVUE2TklqWEZYeGdmSWpNbFcxWW5TeVpGQ2E1YlpkaWpwa1Y1NWV6ZmRiNnA3UXl3dUR3MFhSU0xkcWRsdDF1Q1RwUVF5OWl3R21iMU5UR25DQUpZa2NuV0ZnMmxJUXNzaEJyR1FGUnVCY01VbmNDTXhVak82N3NNNWp0cjNpeVN1UGJ1X0RRSk5rcFowWVVueFN6SzlKV0pWcmJJb19SUllnSUp6?oc=5",
-   "published": "2026-12-12T17:00:24Z",
-   "category": "trade"
-  },
-  {
-   "title": "China strengthens capital market stabilization framework - CGTN",
-   "source": "gn-china-macro",
-   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNRFAxbjVLSHhuRjd5ODNDTkZ4ODRuS05Na2NrLWZiNjh0NHo0a2ExdDVsYzA3TjcyXzJNUEwzSXRwV1ZhaWpqUTJQY1FON2dNbWNjY2J5eWVGeWVhUE1RYTZlZjk1SUZCQjAtTllSRWhBVjl5OHJ6ckhKdWNYUXJucXYwb2loejR4NF8zVDVMbVpoQkx2dkZNS2JRSDJDX0R0R0dTeEVCdmVTZUZUekJhX3pJUQ?oc=5",
-   "published": "2026-12-12T12:47:34Z",
-   "category": "finance"
-  },
-  {
-   "title": "NABARD and AIIB Inks USD 200 Million Loan Agreement to Power India's Green Transition - Press Information Bureau",
-   "source": "gn-aiib-ndb",
-   "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4tQXRRcy01aWNLcW9VN2toTk1Lc1otc2FLOFFoaDFjRS1EVjE5cG52TU5ZQ1ZpZE1OYXhLY2R3bXp2VXhzOTdDd3RDNTdOUkYwUk5GY013UUJPTXlsZGdzeUl1R0RaUkJP?oc=5",
-   "published": "2026-12-12T06:27:00Z",
-   "category": "ifi"
-  },
-  {
-   "title": "Strike on Yemen Prison Kills More Than 50, Houthi Health Ministry Says - The New York Times",
-   "source": "gn-mideast",
-   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPQVdWYjA4c0xCS1dsUWhYM3pKQmpqQXMzallSQW9jaktLeHZrVlQ1ZU1ZWVZYT0NXYk5sZmk2dmJoQlBrSkl6VXVqQnZNRUdFY1BqR2s5UkQ0MFFnc1lndHRMTGFrbjNqYVNYNjNXcjk5TGxPcDBmNW52dDJudEU1MW1aSm9tNnB1bVM4Y2x0Rk4?oc=5",
-   "published": "2026-12-12T16:03:04Z",
-   "category": "security"
-  },
-  {
-   "title": "Inside Israel’s diplomatic reset: Eisenkot government looks to rebuild US ties, reshape Middle East alliances - Fox News",
-   "source": "gn-mideast",
-   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNV19tUm84ZTdkdVd5Y01USGhoSWtpemg5a0p3ZDhUbmNBak1xZ2k3SjFjQnJxQ3JvUXZCWm5uNTRyVUhVNFdtenYyOXVPQXd6Y1JaWllhYlJROFVzMTdfUlh4bjY4SlV4R21zVXc4eWlCcnlmOS05V2s0WXZZOW8tWm80LUpPOGpGQW1tUm85aGl4WEpqVDNVa2I1eHowcW40NjNyRGN0ZVNETVYyQnNfckZSQ09zT25QUkc2amFlc003cl9pSHhNT3B1azBzd9IB0wFBVV95cUxPOWFkUlYydlBhWjRITW05Y0RFUjUwQmxfS3RkSlJNWnhmbWhsRmNsczgxbGtJSnQyMUFNLTQ4UF9DSWNmMjhmUHQ3V3dHclI5NzRydFVOMUJzSGNsVFNXT0w1YTNjUjdHNjdPZXptYWlUMUpRaW9qRzV1UmtnR25WdUFPX0tNa1RlNHM3N2tmeGtaLWJ3VlpWcmJyblhvR3ZXcVlzZWFPTWxqUGIxV3AxcVNObExvMmwzSG1Qa25TU2pwcmp5bkNGMTJQZlNZdENHUUtN?oc=5",
-   "published": "2026-12-12T15:00:33Z",
-   "category": "security"
-  },
-  {
-   "title": "How to tell whether AI is safe",
-   "source": "ft",
-   "link": "https://www.ft.com/content/a237e137-e9b6-44a8-be74-fbe781fbfb52",
-   "published": "2026-12-12T05:00:37Z",
-   "category": "finance"
-  },
-  {
-   "title": "Early Anthropic backer accuses AI labs of putting profits over safety",
-   "source": "ft",
-   "link": "https://www.ft.com/content/d7447077-db41-4790-8a3f-ba792c1fad45?syn-25a6b1a6=1",
-   "published": "2026-12-12T05:00:27Z",
-   "category": "finance"
-  },
-  {
-   "title": "Britain’s fatal laughter",
-   "source": "ft",
-   "link": "https://www.ft.com/content/4a06e3c7-79f0-40f9-8673-9f658cc257f6?syn-25a6b1a6=1",
-   "published": "2026-12-12T05:00:27Z",
-   "category": "finance"
-  },
-  {
-   "title": "The booming business of being alone",
-   "source": "ft",
-   "link": "https://www.ft.com/content/7ec65521-8790-4b50-a947-acb6ddda0803?syn-25a6b1a6=1",
-   "published": "2026-12-12T05:00:09Z",
-   "category": "finance"
-  },
-  {
-   "title": "Medicaid work-rule ‘grace period’ allows millions to keep health insurance for now",
-   "source": "marketwatch",
-   "link": "https://www.marketwatch.com/story/medicaid-work-rule-grace-period-allows-millions-to-keep-health-insurance-for-now-bb24b5e4?mod=mw_rss_topstories",
-   "published": "2026-12-12T18:28:00Z",
-   "category": "finance"
-  },
-  {
-   "title": "WTO sees resilient goods trade as AI demand offsets Middle East conflict - The Star",
-   "source": "gn-mideast",
-   "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPM2k0SnJSMlNyd2lISktTWUFRUzBSMVNRS3h5Wkc1MGpNZWdxYUhBTS1nOW4yYjRBUU1hSGFMeVJxWlRSY3g1WWhmdTh4M2pDWnJSaEpmU1o4V1pBTjAtZDQzT1NyVzdaY0U4ZmpjNE01cGpHcV9ibnhIa21ROEJOQW9CcjBvTmJCdVVBZjV0d2tSVFltczFqQ1NEOGU4R1RrMHMzZWN5SmtxZ2w1ZnVMRzl6OEFVTHN6QUVLNnBYa01QU0NHZjgtSG5CMlZuRkVD?oc=5",
-   "published": "2026-12-12T12:12:00Z",
-   "category": "security"
-  },
-  {
-   "title": "Modi arrives in Ottawa as Trump’s trade war draws Canada and India closer - The Seattle Times",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNZ1EzS3hWcjMyVVpESWFrVG5mR0hJamllN3Bvd3dESDUwOFRKYjE4VG13cmk1c0s2cmVHUnNmR3lpRlJhdm5vYWFneFRnWktfVGNTSHRPbjlCR3cxdlFDYnR6UWZvNmJMZndFY3g0M2NjRkkzQ3NWbTlRTm1KS3BMVDhXdTNnY2JKNVNBNVZfN3RxdVRBN2JxN21ROHRrZU9EZWhWSUNHVURZNTFRcGc2eWtseTB3aW44LTBMM0c2NVUyeDVmMzlZM0ZVNWYwQQ?oc=5",
-   "published": "2026-12-12T12:11:04Z",
-   "category": "trade"
-  },
-  {
-   "title": "LILLEY UNLEASHED The threat of Trump’s tariffs - Yahoo News Canada",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNc1NZYVVDUFVUckZfM2FKUHA1UldBeThUbWNHOHlLWHRRWkNIRWl4cXpWLWEzRVlzNkdvbXJfc2NuWHV1emZ1Y1VESnQ3N1FncE1wSXF4MWxCei1kcngtOFo3Ym1RVzVfS01qTXFIYWdUVzdRd3NfM19mdVBWYUtyWlZlVHI?oc=5",
-   "published": "2026-12-12T12:00:00Z",
-   "category": "trade"
-  },
-  {
-   "title": "NABARD, AIIB sign USD 200 million loan for green infrastructure - Construction World",
-   "source": "gn-aiib-ndb",
-   "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPRXFqbWh6aWtaZWNJRDE5UktFNnhPVHlGNW5aNUg4MVMwZVhuMjlpemFaWmw5ZUItakF5OXVUQTBHalpxSjRMRmxPZ3RvSDYxOTVNMk84NlN0YVFrM2E4Zk5xTHNWX0dFSXNUSUpTNzVPM204RmFHUHYxY2FIVFVMd01JUU1yazlDVk8tZWJlaEhOY0pWaFBlRUJjVEw3NFZWMWtKZmV4QjlJVVllSXJsTlhKd0IxUzVQRHhuRHhjNlJ3SFo2Y0J0YzA1Um9VOE96ckFCRUVXWjVySlJVSENZcUJndUVoQk0?oc=5",
-   "published": "2026-12-12T03:09:04Z",
-   "category": "ifi"
-  },
-  {
-   "title": "Kenya National Day",
-   "source": "state-gov",
-   "link": "https://www.state.gov/releases/office-of-the-spokesman/2026/12/kenya-national-day-2",
-   "published": "2026-12-12T05:01:00Z",
-   "category": "policy"
-  },
-  {
-   "title": "Middle East conflict pushes staple food shipping costs up 17 per cent in 2026 - The Eastleigh Voice",
-   "source": "gn-mideast",
-   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOOVJkYVQzakF1WTNQMndLVVlBeUJiS2hwSjFUbFU2SzB2cnRHalJZbXZ3dnRkYjlfTy0tRGlVVlFDUW83d1d5NHNDWV9Qb0VaMnYzVGUyM0NtNzF0U0M2eDNLcC1XRWlCRTg5U0Jld1JpVEg5a3N2YkYxUjk3UU84VEEzMFRMMWVLUFlaTXNzX3hqdXA5QVoyU1RubHotSjJMVUp3RWxpa3NQUFBDT00zRHBLbTlFMFlHcWN5cTlaVQ?oc=5",
-   "published": "2026-12-12T10:49:39Z",
-   "category": "security"
-  },
-  {
-   "title": "IMF approves $1.2 billion for Pakistan, boosting finances amid Middle East conflict risks - ThePrint",
-   "source": "gn-mideast",
-   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNUVNsejdPbU83TmRLRDdyYjU0c09NREJkaER3WElnX0xhWWdvS0czVTlCc3FQM2MxOVU5U0pmMlg0NjF0NUNfN1UzeDJsY1F4WV85ZFRkbE5KNF9oRk1QQnVleEQ3bkV6eVc4LTFtYmluU196SllzcFRzenc5R1ppYWtTQXRTZW5mTFhQNFJSamIxZFRxbWUzN0YyTXI2YkJfTHdkcWt3ckh6X0h4aTVSbGplcXFjUkg0Y3JCX2M2TdIBxAFBVV95cUxNb3dDVERiMUtFdkFndk5DODNldXVBWTVmbTRCcTJ5bjJ6OHRvd3d5MmpmSFNZdUZwN25TUVhmekJrWHJmcFRBTHBNNFZuaTBxc0p1bzkxYUpuNTUyZGx1d1I4bjFPRjJ5eUJSeHBfWHJIb28yLVVveUxRSXptQjJUX09IbHZsXzVFcWZnOFQ4UURFakQ0Yl9ub0dHYnIwejUtNVNJWGZwVUMtTEx0akZoWHA3UHhRZ1pUb09uZUVrbGlsRmhf?oc=5",
-   "published": "2026-12-12T10:35:16Z",
-   "category": "security"
-  },
-  {
-   "title": "Markey vows to target Trump tariffs on oversight panel - Gloucester Daily Times",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQUEpTVXpiaVpBQ2ZEX3VGVzNRekJjdmtMVXBESFpMc0JQeVdodUR4dWtfNnJtNktwV3NobXVqb1hEdlA3UlRwa0Z0S2dmb1p4dEh1QlNQX0p1TGNWeHp1NDdxTTk5UEdUMkJlOVVWZkhJWmtGdnhyMFp3YTFuMHN4OFIxdnBKeEVMcnAyQzZlbnB0VUUyVDJCZ2tyRzNieE9Hb28walM1OE9tOWo3MHR6bU1xZmo3MUF4RFR1QzlRQVlSQ2RoWFpPVVhFN2thV1pBMmQyWFJDMmNaR1pkcDNETVZ0bFQ?oc=5",
-   "published": "2026-12-12T10:00:00Z",
-   "category": "trade"
-  },
-  {
-   "title": "Markey vows to target Trump on tariffs - Eagle-Tribune",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOdFdHMFdvVWZ5THh3dEhDZVh1YWpEZERfSmJycWZjc1F3VXRmdVN5WUJPYlE3amhWNE5HTEc1VEtPNTdqeDdWdzRuYnhmVzNGOXJDbWQ4RTBRY0lTZGxEUWlWSkVFTmlpVXpLd01tcm9yS2RUT0RKY3BzVF9tN3NDOWplUGVmZlo4WlBqeXY5Ql9CVjJkWEdnaUE1S0ZRVHFfV2k1eU9IajBrMHI5OUNTcTQ5RXl2M3pTTk9JY1ZLZGQ2aW9BVFNHbQ?oc=5",
-   "published": "2026-12-12T10:00:00Z",
-   "category": "trade"
-  },
-  {
-   "title": "Netanyahu ousted as Eisenkot becomes Prime Minister of Israel amid deepening Middle East crisis - World Socialist Web Site",
-   "source": "gn-mideast",
-   "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE8zcTZVbWJKTWNRd1E3OUJudHNtLURoSlVyQWh6YlFjSlBuZWhiNnJucl9aWm4xU29WX2txZDM1VUdJYmZwcFlTTFZMOHlNdFlON0w1UWM0bWZwdnFMNDQ4eWJPcVQ4RVJ3?oc=5",
-   "published": "2026-12-12T09:40:15Z",
-   "category": "security"
-  },
-  {
-   "title": "Is Modi turning Trump’s trade war into trade deals? India & Canada reset ties - Al Arabiya English",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNM3dDMDJjS1JnMzZvUmc0SDJDQmhQX0FUcFlNcnpjNldZdDI0UjRqRkhtRFk3TkZRWGVObGR6ZDdGUXU3c3JuN201UElRYjdsbGhsZTgyQ0hYSjZ3WnptMld0U0xjeFM1bHZ3ZTQ2eU5rMGw2RGh2V1ZhZTRBWU9QU3RGdVVIazVtWkNvY2dwOU1uelRtQ3JZTi1MQVJCTFZUQkg2S085a1BKUjhILXFYYkViMW1Nbk1lZWpUbWdpLWp4dUR2NV9Pb3JIUGF1SkpNdURn0gHYAUFVX3lxTFBJVDU4aDZkRUhDS2NiN3NzRjFwN2JLODdCbUY1WTRtQ2lhWmRRLUc2aU1yNjd4TlZadE1pZFNjbXZQZGlXUWI5MmwxVXkyVEU0QjcySUZ6NmxhUDMwYUxzNnBEY3Rlalh2Y3owbl9xdlgxajVCQV9tT1VsQ0ZFUlNDWHBCZUY0NHRWY3ZGM1BnSldZQ2VRWTROenlwUDhpLUNyUjRmb1lfek51cUhDcnlBUHZUQmtmZTBmRTVIV0o5UkRVY2Q1Wi1nZmktYmdmWWNHWWdkMGkyUg?oc=5",
-   "published": "2026-12-12T09:38:00Z",
-   "category": "trade"
-  },
-  {
-   "title": "Houthis cut Taiz communications: What’s happening in Yemen’s besieged city? - Al Jazeera",
-   "source": "gn-mideast",
-   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPOUxfOFhLVlduT3BTMDhDNWNDX3hwaVliam9CR2FyWUZkZ3YwT1FtbHppRnpPVzdZUFJtdHFyd0IxU0cxeldlc0dFLXIyY2dpOGZjTDhTRDJ2aUxoSmFZZFUwU3RPQ2JscTRSM3lZSlRrRGloenloMkVTbks1QV9ENk9QM1pnbG1PbVpNbExZa21CNW1wVzRxSVZ3REllVS1UbHRKakpKSDN4T3BqNjNyQWlZSdIBuAFBVV95cUxNdGZHQnRhd0p1Zm5Sal9ac2l1ZDZFS25lMlpjSUg3ZDc0ZVFlQ2ZvU21pQ2d3SlQ1bUt3QldxRGFweTNsdHpGLTJqMllFbzJXMjV3VUhsWnR3ZFVCM3VOWU5rZWtZX2pNLVVBMkJ0MGFkUVhBbXF4UzZlTUhBaXF4cEstYk9GMWVtNUlkd0JVbktuc2VyUWhKZzMyam9nU1hXLTlHUVd4Z21hWXZEQW9PVmRNVVJaRHN5?oc=5",
-   "published": "2026-12-12T09:16:21Z",
-   "category": "security"
-  },
-  {
-   "title": "MART Sets Oil Product Transportation Tariffs for 2027 - REFORM.news",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQaGhXekhkYkhuYWtLZVJZOEROcmpSSzF1bnFDd0FzbGZzQWVXQzVqeG4wRzc2ZzROc2IwT0VPTjd2TlZqUXVtQnUtMUtwcXkwYWNtakFEWk5yZnJUcjZIb3YyWVB0NkZ1aUMxRENpM2VZN2pZMUpwOEhXNFVJcnRZam5EY9IBiAFBVV95cUxOTE1OYjZtU21QS2J1eFRwbHI1ZVdKWlBZQUM5dVBidlVBOGF0WFVZb0VlZnJQZkRTZ0Q0bHdlNzRvVW1RRFhvZXpneXdYb2VhZEp4QXRad2ZEWDBCRi1ZTmtoeElCUXBadFZIUGI0NDJjZDV5NDlwOE0tTnhvN3d5cE8zOGh0Xzdf?oc=5",
-   "published": "2026-12-12T09:03:09Z",
-   "category": "trade"
-  },
-  {
-   "title": "Modi arrives in Ottawa as Trump’s trade war draws Canada and India closer - Temple Daily Telegram",
-   "source": "gn-trade",
-   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNa2dROEx0bTlfcXdPMi1fdDVyZ21pcVI3NTlEeUhEUzR4YUxzdWd6WGxJYXNnMERqaDN4NWY3bUFVc2lBaXZtamh2b2N0YjNlQ2pwZEFCeDRGOURoa1RuTHVjZGJTTXpfdG5iV3F5U0FIeUdTNGNPR2Z4czR1dlBiMFBCSmtUVTRRTFk2aFFibmtKek9SM2c?oc=5",
-   "published": "2026-12-12T09:00:00Z",
-   "category": "trade"
   }
  ]
 }

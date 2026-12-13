@@ -1,26 +1,72 @@
 [
  {
   "slug": "ifi-rates-fx-90d",
-  "question": "未来 90 天美联储、欧央行、日央行利率路径与美元/欧元/日元对人民币汇率变动对国际金融组织外币贷款成本及利率货币转换窗口的影响",
-  "ok": true,
-  "detail": "written: 2026-11-21-ifi-rates-fx-90d.md  scenarios=3 triggers=5"
+  "question": "未来 90 天美元兑人民币与美元广义指数的方向：美元相对利差（DFF−ECBDFR、DGS2）能否继续支撑美元，USDCNY 是否突破 7.0，对国际金融组织外币贷款的币种与利率转换时点意味着什么",
+  "latest_memo": "2026-12-12",
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "mdb-lending-policy-90d",
-  "question": "未来 90 天世界银行、亚行、亚投行贷款重点投向（气候融资与绿色基建）及采购/环社框架（ESF）规则演变趋势",
-  "ok": true,
-  "detail": "written: 2026-11-21-mdb-lending-policy-90d.md  scenarios=3 triggers=4"
+  "question": "未来 90 天世界银行、亚行、亚投行的气候与政策性贷款是否加速，以及 ESF/采购规则调整会否实质改变主权借款国的融资成本与准入条件",
+  "latest_memo": "2026-12-09",
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "sovereign-fiscal-external-90d",
-  "question": "未来 90 天全球利率中枢、主权信用评级与跨境资本流动变化对主权及地方财政外部融资约束的影响",
-  "ok": true,
-  "detail": "written: 2026-11-21-sovereign-fiscal-external-90d.md  scenarios=3 triggers=5"
+  "question": "未来 90 天全球实际利率（DFII10）与美元走势会否使主要新兴市场的 r−g 转正，哪些主权的总融资需求与评级最先承压",
+  "latest_memo": "2026-12-10",
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "macro-tightening-cycle-90d",
-  "question": "未来 90 天全球金融条件收紧或分化情景下的外币债务与汇率风险（对照历史紧缩周期代价）与应对",
-  "ok": true,
-  "detail": "written: 2026-11-21-macro-tightening-cycle-90d.md  scenarios=3 triggers=5"
+  "question": "未来 90 天全球金融条件是收紧还是放松：美国高收益利差（USHY）与 VIX 能否维持低位，美元外币债务的再融资窗口是否收窄",
+  "latest_memo": "2026-12-11",
+  "generated_today": false,
+  "detail": ""
+ },
+ {
+  "slug": "global-policy-rates-90d",
+  "question": "未来 90 天美联储是否再加息：联邦基金利率（DFF）相对泰勒规则与 2 年期美债隐含路径的偏离会如何收敛",
+  "latest_memo": "2026-12-13",
+  "generated_today": false,
+  "detail": ""
+ },
+ {
+  "slug": "global-yield-curve-90d",
+  "question": "未来 90 天 10 年期美债收益率（DGS10）是否突破 5%：上行主要来自期限溢价（TP10）还是实际利率（DFII10），2s10s 是陡峭化还是平坦化",
+  "latest_memo": "2026-12-13",
+  "generated_today": true,
+  "detail": "written: 2026-12-13-global-yield-curve-90d.md  scenarios=3 triggers=5 forecasts=5  grounding: 11 个数字在材料里找不到出处（前 3 个：0.5, 1.4, 1.5）  structural=100/100"
+ },
+ {
+  "slug": "global-growth-inflation-90d",
+  "question": "未来 90 天美国通胀预期是否脱锚：10 年盈亏平衡通胀（T10YIE）与核心 PCE 同比的走向，以及失业率变化对衰退概率的含义",
+  "latest_memo": "",
+  "generated_today": false,
+  "detail": ""
+ },
+ {
+  "slug": "oil-gas-commodities-90d",
+  "question": "未来 90 天布伦特原油是否跌破 60 美元：地缘风险溢价回吐与 OPEC+ 供给政策哪一个主导，对全球通胀的传导有多大",
+  "latest_memo": "",
+  "generated_today": false,
+  "detail": ""
+ },
+ {
+  "slug": "credit-financial-conditions-90d",
+  "question": "未来 90 天美国高收益债利差（USHY）是否走阔到 4pp 以上：利率高位下的再融资压力会否引发违约周期",
+  "latest_memo": "",
+  "generated_today": false,
+  "detail": ""
+ },
+ {
+  "slug": "tariffs-trade-geopolitics-90d",
+  "question": "未来 90 天美国关税与出口管制是否升级：中美贸易摩擦与地缘冲突通过人民币汇率、油价和供应链转移对亚洲经济体的冲击",
+  "latest_memo": "",
+  "generated_today": false,
+  "detail": ""
  }
 ]

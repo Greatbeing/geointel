@@ -1,0 +1,598 @@
+{
+ "scenarios": [
+  {
+   "name": "熊陡峭化·期限溢价主导·突破5%",
+   "prob": 45
+  },
+  {
+   "name": "熊平坦化·实际利率主导·触及5%",
+   "prob": 30
+  },
+  {
+   "name": "区间震荡/牛陡峭化·未破5%",
+   "prob": 25
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "10年期美债收益率连续3个交易日≥5.00%",
+   "keywords": [
+    "DGS10",
+    "5%",
+    "yield"
+   ],
+   "keyword_groups": [
+    [
+     "DGS10",
+     "10-year",
+     "ten-year"
+    ],
+    [
+     "above",
+     "breach",
+     "break",
+     "≥",
+     ">= 5"
+    ]
+   ],
+   "exclude_keywords": [
+    "forecast",
+    "estimate",
+    "projection"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "将对冲比例从50%提升至80%，锁定美元融资成本",
+   "series": "",
+   "op": "",
+   "window": 1
+  },
+  {
+   "id": "t2",
+   "description": "2s10s利差扩大至≥30bp并维持5个交易日",
+   "keywords": [
+    "2s10s",
+    "steepen",
+    "spread"
+   ],
+   "keyword_groups": [
+    [
+     "2s10s",
+     "2-10",
+     "curve"
+    ],
+    [
+     "steepen",
+     "widen",
+     "bear steepen"
+    ],
+    [
+     "30bp",
+     "30 basis",
+     "0.30%"
+    ]
+   ],
+   "exclude_keywords": [
+    "bull steepen",
+    "invert"
+   ],
+   "threshold": 5,
+   "type": "count",
+   "action": "延长新发债久期，优先发行10年期以上美元债",
+   "series": "",
+   "op": "",
+   "window": 1
+  },
+  {
+   "id": "t3",
+   "description": "Kim-Wright期限溢价(TP10)升至≥1.20%",
+   "keywords": [
+    "term premium",
+    "TP10",
+    "Kim-Wright"
+   ],
+   "keyword_groups": [
+    [
+     "term premium",
+     "TP10",
+     "Kim-Wright"
+    ],
+    [
+     "rise",
+     "increase",
+     "≥1.2",
+     "1.20%"
+    ]
+   ],
+   "exclude_keywords": [
+    "fall",
+    "decline",
+    "drop"
+   ],
+   "threshold": 2,
+   "type": "count",
+   "action": "增加利率互换支付固定端头寸，锁定长端资金成本",
+   "series": "",
+   "op": "",
+   "window": 1
+  },
+  {
+   "id": "t4",
+   "description": "10年期实际利率(DFII10)连续2日≥3.10%",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 0,
+   "type": "value",
+   "action": "评估提前偿还高成本外债窗口，准备人民币计价替代方案",
+   "series": "DFII10",
+   "op": ">=",
+   "window": 2
+  },
+  {
+   "id": "t5",
+   "description": "核心PCE通胀年率回落至<2.5%且美联储点阵图显示2027年不再加息",
+   "keywords": [
+    "core PCE",
+    "inflation",
+    "dot plot",
+    "pause",
+    "cut"
+   ],
+   "keyword_groups": [
+    [
+     "core PCE",
+     "PCEPILFE"
+    ],
+    [
+     "below",
+     "<2.5",
+     "decline"
+    ],
+    [
+     "dot plot",
+     "projection",
+     "no hike",
+     "pause"
+    ]
+   ],
+   "exclude_keywords": [
+    "hike",
+    "increase",
+    "higher"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "降低对冲比例至30%，允许部分浮动利率敞口",
+   "series": "",
+   "op": "",
+   "window": 1
+  }
+ ],
+ "confidence": "medium",
+ "review_date": "2027-03-10",
+ "thesis": {
+  "state": "10年美债收益率4.93%，距5%仅7bp；实际利率2.80%，期限溢价0.90%，2s10s利差+15bp微陡。美联储12月加息25bp至4.38%，点阵图暗示2027年再加息，但11月非农意外减少6k，市场在鹰派预期与衰退担忧间摇摆。",
+  "priced": "市场定价终端利率约4.75-5.00%，2年期4.78%已高于政策利率64bp，10年期盈亏平衡通胀2.09%低于核心PCE通胀，实际利率2.80%处历史高位，期限溢价0.90%仍低于2023年峰值。",
+  "view": "核心判断：未来90天10年期收益率突破5%概率约55%，上行动力以期限溢价为主（财政供给、QT、外资减持），实际利率贡献次之；2s10s将呈熊陡峭化，利差扩大至30-50bp。",
+  "edge": "与市场分歧：市场隐含期限溢价上升空间不足（远期利差隐含TP约1.0%），本备忘录预期财政赤字扩大与美联储QT同步将推升TP10至1.2-1.4%；另市场对2027年加息定价不足，但衰退风险被低估。",
+  "chain": [
+   "财政赤字扩大/国债供给增加 → 期限溢价上升 → 长端熊陡 [6,11,13]",
+   "美联储鹰派加息预期落地 → 实际利率维持高位 → 10年收益率支撑 [11,13,26]",
+   "就业边际恶化 → 衰退预期升温 → 曲线牛陡风险对冲 [7,36]"
+  ],
+  "drivers": [
+   {
+    "variable": "TP10",
+    "series": "TP10",
+    "range": "1.10-1.40%",
+    "scenario": "熊陡/突破5%"
+   },
+   {
+    "variable": "DFII10",
+    "series": "DFII10",
+    "range": "2.80-3.10%",
+    "scenario": "熊平/突破5%"
+   },
+   {
+    "variable": "US210",
+    "series": "US210",
+    "range": "0.30-0.50%",
+    "scenario": "熊陡"
+   },
+   {
+    "variable": "DGS10",
+    "series": "DGS10",
+    "range": "5.00-5.25%",
+    "scenario": "突破5%"
+   }
+  ]
+ },
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2026-12-17 10年美债收益率 ≥ 5.00%",
+   "prob": 25.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 5.0,
+    "date": "2026-12-17"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-09 10年美债收益率 ≥ 5.00%",
+   "prob": 45.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 5.0,
+    "date": "2027-01-09"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-03-10 10年美债收益率 ≥ 5.00%",
+   "prob": 55.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 5.0,
+    "date": "2027-03-10"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-01-09 2s10s利差 ≥ 30bp",
+   "prob": 35.0,
+   "resolution": {
+    "series": "US210",
+    "op": ">=",
+    "value": 0.3,
+    "date": "2027-01-09"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-01-09 10年实际利率 ≥ 3.00%",
+   "prob": 30.0,
+   "resolution": {
+    "series": "DFII10",
+    "op": ">=",
+    "value": 3.0,
+    "date": "2027-01-09"
+   }
+  }
+ ],
+ "question": "未来 90 天 10 年期美债收益率（DGS10）是否突破 5%：上行主要来自期限溢价（TP10）还是实际利率（DFII10），2s10s 是陡峭化还是平坦化",
+ "generated_at": "2026-12-13T05:38:35Z",
+ "horizon_days": 90,
+ "items_used": 40,
+ "previous_memo": null,
+ "previous_scenarios": null,
+ "sources": [
+  "aljazeera",
+  "bbc-world",
+  "bis-speeches",
+  "cnbc",
+  "ft",
+  "gn-china-econ",
+  "gn-commod",
+  "gn-energy",
+  "gn-fx-rates",
+  "gn-imf-debt",
+  "gn-mideast",
+  "gn-pboc",
+  "gn-reuters-macro",
+  "guardian-world",
+  "marketwatch",
+  "nikkei-asia",
+  "scmp",
+  "straits-times"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "Federal Reserve Raises Rates Another 25 Basis Points; China's Central Bank Doesn't Follow, Pivots to Interest Rate Corridor Reform - BigGo Finance",
+   "source": "gn-pboc",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5LWEFUdTNpdWNIenBycXVzLTVkeTNYSmpaQ1BpRWxXTF9GT1o4X2VZM3FUMVFuUlBtcUJhdXlma2JfaDJwWlhIRkFGNzlUaGduVWo5MGc0d2dxdmFURHE1N0xsUXBMNHZXVVB3Njk3LVR0M3hfbmc?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "South Korea’s central bank hikes interest rates amid AI chip boom",
+   "source": "aljazeera",
+   "published": "2026-11-26",
+   "link": "https://www.aljazeera.com/economy/2026/11/26/south-koreas-central-bank-hikes-interest-rates-raises-gdp-growth-forecast?traffic_source=rss"
+  },
+  {
+   "n": 3,
+   "title": "The 10-year Treasury yield is falling fast in December as investors flip between relief and fear",
+   "source": "marketwatch",
+   "published": "2026-12-11",
+   "link": "https://www.marketwatch.com/story/the-10-year-treasury-yield-is-falling-fast-in-december-as-investors-flip-between-relief-and-fear-c25de9fb?mod=mw_rss_topstories"
+  },
+  {
+   "n": 4,
+   "title": "Oracle's five-year CDS widens to new peak, bond yield hits record high - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNbzdNcFBMNno0ZmI5OU5lWXNKNm5ZeTRMZjFfbWRsM2h0UWpFeW9wZ25kUzlFdmwyTzU0Y0hFQUZTLUpaY0dGNFNocWtQcmVBNXNIMVhtanJYcDlEa0VvdHI5WEJXeVVBRXp1UXBiVnZDQlZiX2twUXNfMzRJeDV0dEs5Ti1iM2dxZEtDbkVBbTBFTXJXZndRVmJlN05tT1AtZmJDc2tRUTM2YXlkU0pr?oc=5"
+  },
+  {
+   "n": 5,
+   "title": "AI strife spurs risk-off mode as China government bond yield drops to record low - South China Morning Post",
+   "source": "gn-china-econ",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNZEI3MTJnVW5oREJlbEhRdDhkTjFEU0hqYnBXTG80ak9mWFgtLUhIQTlwdXZyakNWMGJycVFKSVAtM3lzdGZEUi1MNEZ2LUlYYlp3NTVXWndoNzNiQU01RjFwcndZWVpMRFFqN3pkd0MzYTZOYWNaS0stVW9zUzZQOEVlN2JWRWZoU3VnX0Myd3YxYTlZQjlGc2tGclpVQS1tTldvQTBKU2dDbE9oM2hhM3JwekRUTkVLNS1qUjY1UDZ5QWVRLURWbEhONGNFdw?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "The bond yield that rules the world",
+   "source": "ft",
+   "published": "2026-12-07",
+   "link": "https://www.ft.com/content/1d222396-7af9-45f5-a2b7-92e50b906f67?syn-25a6b1a6=1"
+  },
+  {
+   "n": 7,
+   "title": "10-year Treasury yield slides after unexpected November decline in jobs",
+   "source": "cnbc",
+   "published": "2026-12-04",
+   "link": "https://www.cnbc.com/2026/12/04/treasury-yields-bonds-fed.html"
+  },
+  {
+   "n": 8,
+   "title": "Trump aide ‘emailed Fed officials urging them to cut interest rates’",
+   "source": "guardian-world",
+   "published": "2026-12-09",
+   "link": "https://www.theguardian.com/business/2026/dec/09/trump-aide-emailed-fed-officials-interest-rates-natalie-harp"
+  },
+  {
+   "n": 9,
+   "title": "Inflation gets worse. Now the Fed has no choice but to raise U.S. interest rates.",
+   "source": "marketwatch",
+   "published": "2026-11-25",
+   "link": "https://www.marketwatch.com/story/inflation-gets-worse-now-the-fed-no-choice-but-to-raise-u-s-interest-rates-8b0c2c1f?mod=mw_rss_topstories"
+  },
+  {
+   "n": 10,
+   "title": "A rapid interest rate rise seems inevitable – and households are expected to pick up the tab",
+   "source": "guardian-world",
+   "published": "2026-11-14",
+   "link": "https://www.theguardian.com/business/2026/nov/14/interest-rate-rise-phillip-inman-inflation-economy"
+  },
+  {
+   "n": 11,
+   "title": "Fed defies Trump with interest rate rise and ‘hawkish’ projections",
+   "source": "ft",
+   "published": "2026-12-09",
+   "link": "https://www.ft.com/content/15c39cff-b87a-4f08-8e9f-67baf2901f96?syn-25a6b1a6=1"
+  },
+  {
+   "n": 12,
+   "title": "The euro yield curve - 2026 versus 2019",
+   "source": "bis-speeches",
+   "published": "2026-12-10",
+   "link": "https://www.bis.org/speeches/20261210-euro-yield-curve-2026-versus-2019"
+  },
+  {
+   "n": 13,
+   "title": "US Federal Reserve raises rates by quarter percentage point, sees multiple hikes in 2027",
+   "source": "scmp",
+   "published": "2026-12-09",
+   "link": "https://www.scmp.com/news/world/united-states-canada/article/3377490/us-federal-reserve-raises-rates-quarter-percentage-point-sees-multiple-hikes-2027"
+  },
+  {
+   "n": 14,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - Fana News -",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPc3BtaVFGS19JTzF4VmdzbXJtcXNnRTBpdHFtdFJqRkM3WWlqbWdzTmJGS3g0QVY1UjBpRlc3eVNOMDlBOFJiYW9wSFBqbjllMVFfb0hBZEw3SUNZSm1Vb3U0eVpIbDZETGRZTFotRm1TNWZfOWtEVTdCQ1ZxSXNUbVFKaUxPLXpaTFEtQTlKempSSXlRVU1TVmlBNm1wU204VVByaUJFckV5bjZ4RnJJ?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "US dollar hits record high as markets watch global central bank rates - IDNFinancials",
+   "source": "gn-fx-rates",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNbUVUNklFc2xrb1didFRkZVJHU1dTVjlzdElHU3RkQnVZblhYV2JCX1NhT2txeEhBUmJTRjhBamlDbEJ6U1NVSDkydUl0YWZkUS1mRXE4azE3bXRWMzJvY1BVbHNMY3hMbWhOSjB1S2hnR0UxVE9LSlQxUEt0Vk1Ua1p1VE5VWVhJczJoZ250bk9PZFZjYkw3eXgxV2NyMWNmU0cwNlNXX1NkcFdBQzBv?oc=5"
+  },
+  {
+   "n": 16,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - وكالة الانباء الاردنية",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOSy1BeDZxd0NuUzExNW5TZlliOXYtUUplQUhRLWFZUnJMYlI4UDkteW01UW15YjZkOS0xM043ckd3UVg5Q1VEZ2p6bFRnc2oxVlV5eUEtdGhXWWQ4bEJVaWpjRWFEZ3NNSzk1M3Z1ZDYtdmNsbVZJbTh0TjUxcDltVFRIekpReFl0VjVQMTBwbXJYQUR0MjRZajJrMVA4VDhIci1F?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "China, EU officials discuss exchange rates as central bank chief Pan urges cooperation - Reuters",
+   "source": "gn-pboc",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNUWNYVlZ3cS13LVJjUDh4bHJiNHB1NGNvR1pTREJFTUJqU245dEsxV1JSMTlVdmE4Yk1KUVhfVDJlYVhUeVU0ZGhlc2FfejgwN2RFVUUxX3dMeVdwMldlSDA1RDFmRTkySjFQVVJQV0QxVW9jRkpjb2doa0V0TUkwQUgyXzJrbnhPQVhnU2RLdUtJZ2NtTTREY0x2cERBeTVJVGNRZXZpUUJ4YmtNVzNIVy03VHEySnhTdkhBNDZmNEQ?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "Peru's central bank raises rates after 14 months as inflation reaches 5.25% - Latin Times",
+   "source": "gn-mideast",
+   "published": "2026-11-14",
+   "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBFTWhDSG5uaDRHYU5VRmh3YlRWRTlNZzIxVW81M0dKc3dMQ1Y2dzVHNTk1b1hqdFRGdFVXME1vZ09ZbTI2bXIwZjdYaHpRUzdnYllKQmFoM09XMm9IMERHUG05WHMyVTc4TGk1a2tHT210Ujh6V3ZjTGthZHRqZw?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "China, EU officials discuss exchange rates as central bank chief Pan urges cooperation - The Standard (HK)",
+   "source": "gn-fx-rates",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxOMFo1Y2VDa0Jzc1BQRDZFb2piaDE5cFJyek5qQjdzWjRTalpDZm85Y09PaGhCQjNvX2xkOFlHOEptTXdYSE4yeWxjRzRnZTRuVXIxcVdLd0ZybFhVSWI0aHBrYmFYVDhJaThDNFBEQkQ3QWh2WGpMNXk2bl9jbVJqbHNNcUU0Z012Q2RkOUU1WEx1X21pQlhjeVdtUTZwZEF1N0xhemFycDFXb2l5dUE2NzZQT3lEOUUwSjZlc1lodVFJR3RZc1hhekpRLURHakE1R2RNc1hB?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "India central bank raises rates by half a percentage point as inflation bites",
+   "source": "nikkei-asia",
+   "published": "2026-12-04",
+   "link": "https://asia.nikkei.com/economy/central-banks/india-central-bank-raises-rates-by-half-a-percentage-point-as-inflation-bites"
+  },
+  {
+   "n": 21,
+   "title": "China's Central Economic Work Conference Sets 2027 Fiscal Tone as \"More Proactive and Effective\"; Central Bank May Cut Rates and RRR Across the Board - finance.biggo.com",
+   "source": "gn-pboc",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBTcks1SWNVbTlIc051Y1FoTjNWMExYUElEMXowLW5iYTVGZGcyN2NpTE1WX1B2WXJkckdPTldRelRBMGMzVXVQVHFiUDI1NHJmWVZzZWdna282STBRbEdBY3BMWlp6bDg5RXpHd2RkOVFVdHFnRGc?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "Trump wants the world’s lowest interest rates. Here’s how Switzerland is staying at zero",
+   "source": "cnbc",
+   "published": "2026-12-10",
+   "link": "https://www.cnbc.com/2026/12/10/switzerland-snb-interest-rates-zero-fed-trump.html"
+  },
+  {
+   "n": 23,
+   "title": "The Fed is likely to raise interest rates on Dec. 9 — here's what that means for borrowers",
+   "source": "cnbc",
+   "published": "2026-12-07",
+   "link": "https://www.cnbc.com/2026/12/07/fed-december-interest-rate-hike-borrowers.html"
+  },
+  {
+   "n": 24,
+   "title": "India’s central bank hikes rates by a sharper-than-expected 50 basis points as inflation risks rise",
+   "source": "cnbc",
+   "published": "2026-12-04",
+   "link": "https://www.cnbc.com/2026/12/04/rbi-india-rates-economy-inflation.html"
+  },
+  {
+   "n": 25,
+   "title": "Trump aide Natalie Harp emailed Fed board members to demand interest-rate cuts",
+   "source": "cnbc",
+   "published": "2026-12-09",
+   "link": "https://www.cnbc.com/2026/12/08/trump-natalie-harp-fed-interest-rates.html"
+  },
+  {
+   "n": 26,
+   "title": "Federal Reserve hikes US interest rate and signals further rises likely in 2027",
+   "source": "bbc-world",
+   "published": "2026-12-09",
+   "link": "https://www.bbc.co.uk/news/articles/cxlylp5lg25vo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "n": 27,
+   "title": "The Fed's looming interest rate increase is the easy part. What comes next will be harder",
+   "source": "cnbc",
+   "published": "2026-12-07",
+   "link": "https://www.cnbc.com/2026/12/07/fed-rate-hike-december-2026-outlook.html"
+  },
+  {
+   "n": 28,
+   "title": "Weekly mortgage demand stalls ahead of Fed interest rate decision",
+   "source": "cnbc",
+   "published": "2026-12-09",
+   "link": "https://www.cnbc.com/2026/12/09/weekly-mortgage-demand-stalls-ahead-of-fed-interest-rate-decision.html"
+  },
+  {
+   "n": 29,
+   "title": "China’s low interest rate comes with high stakes - Breakingviews",
+   "source": "gn-fx-rates",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOazJiUF9iTDU4Wk5jdGxyRkxsX3V4Rjl6ZlFmNGROR0VfMmZNNXJfSUJiUEw2WkFCa2JxRXpHdTJ1bUdQSGUzX3FiOGRxdTFvTGFJZ19RbzBncTZuSXZVRWtiZFRLYTAxRGQydWpSMFdyeERZRWt1WUtiUTRsZHlxLTc3SHZBYnBuSThYUXNRMGM3MTJOTHM1WFRjRF83YnMwZHBkUkJlMHZMUQ?oc=5"
+  },
+  {
+   "n": 30,
+   "title": "Seminar Series: Debt Sustainability in a Low Interest Rate World (Invitation only) - Equitable Growth",
+   "source": "gn-imf-debt",
+   "published": "2026-11-29",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOT2FzQWNRcnVuWUs5RDlfS1NqdU1KNmk4X0xrcVZONllYV2FJX3hrR2dvYUdPdEdxUm42Yk54ZUpuSHNtLU1yTFN0NXdqUFkzU3VzaW1RLTNNLU5mYndFQlJFazlQUWRwOUhINTJCbWIwc1ktci1PUmVkcnBhcnRxZWdYdmJaTGc3QkEtdjJna3gtaVVOQnZIX3VZM2pCdXFwcXNlcFRxTldaT01CTVJXbmc5aEp2SUt3cDZN?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "Gold, silver slide sharply on fears of further US interest rate hikes - Business Standard",
+   "source": "gn-commod",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPWDMxLUt3U1gxRl8wbVhqRWdSa0N3LWhqbkJtODFNd3Z4alR5WkZOd1FMbG9EdVQ2ajVQbzJNV25GTzZmMFNrZEhiR1Fld0FrSU1CX3pLM2ctaU9tV01uNno5LVBpd1M2VkhRM1RjNG1rQi1teHBaNjJaUkQyNlhQSThieHZoLUQzeXlCYXB4OWxJQ3BaTHVsTE0xbTVvczNMdXR3TjZrRlZqYkhUdGp2VDA4bHlJNEVETm5OWnBCbTE4LWU0dmp3MlZTdXFMYjFNSjctMUlsa2FfQdIB3wFBVV95cUxPeTJJLTVGWl9XUU5KUllXWHFSa0hhdmtSOFExTVgybDRuMExaNktCekFpWndETWo5eml2Wkc3SWNHVk4yZkp3OVluZmstVFZsajhKWm9BY1B6R1p5SnRPWFhZTG53NzNzcjlKa0pvaF9YR2dHdGxoblI3U2EyMUNqcjcxQjh2UGh4dGxnVkV4THhNNFRqRlhrWV9lSjJkVFRua250MjU3Xzd4TzM2SS1XZGlLTllLM19fVlZUVFpaaEJ4U01PcDdyVFY3WjM4dG5HZlQwWUg5Ul9oX3BPQS1v?oc=5"
+  },
+  {
+   "n": 32,
+   "title": "Vanguard Australian Shares High Yield ETF (ASX:VHY): Income Fund Tracks Its Dividend Yield as Energy Markets Shift - Kalkine Media",
+   "source": "gn-energy",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxQZDY0WjZZRVlMVEFYQXJjYmhLZzRpLWxaUm1NZGNSczZJaG1CeUhJcEF0R1BJQTZ2NG1yNFZocXlUSHlpRVMyVEdDaTAxTHNkY2d1cDd2X19pRjFWYXZtZUQ3MGFjQjgybEktREFjcmRkV0xsSEdEMmFOR0NGVmdwMUMzVmhFMTJ3RUg0UkFEbVNrVWRaSlpHS1JhTWFZNEJtMHU3NWRjMS1xVjhFVlcwcXpsSURTd0hDWUJfd1BaMGpQM20tREx5Z00zMDFMQnJWWmxheVNRc3gzZDBMZVdxdXpyWQ?oc=5"
+  },
+  {
+   "n": 33,
+   "title": "Canadian dollar edges lower ahead of Bank of Canada interest rate decision this week - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQWjBadW8weG95cWhiUU84d3FYZGlCaXhtell4TklnREpyVzZZWjNMZ2xld3NWZElUM3VISWRtQm4xbEZhd0tFQmw3RnVjV3BTSWlmd0NaMkFRSXlNRFM1Xzg4RlBVSEFfTGE4R2xDYzd5Q2RHbTdqYWNnQm5fYVdYd2xZaGFiQUo3MU8zb3NHN2tTOUQtbGVRRzhFSHRwMGNGYUpXVF8tSVZOTVdNbFprNmdqN2lNQ3czVjZ3OHlLbF8yN0U?oc=5"
+  },
+  {
+   "n": 34,
+   "title": "Wall St Week Ahead Fed interest rate outlook set to test US stocks' fragile rebound - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOMHNFaXh0S0JlOFJXZkVGbnIxeDd4T2pJMmpocnhjLW9hcU5ELVBrWWtLMV93WlY5TjFITmxHSTh1THdCT0c4anFNUGsxMVBNOFkzaHh3MTdjWGdLcm1hcS11N3Jmb2U3QlBROUQtc2ZkaGtLMGVlWDBwdUsydF92ZTNGbldMeHFhYVdGVjVsSmxxcTNUTUFrSkUxQnRqUGplN3B2Y0xEN1VqaUw1c1ZxNUVhNUZkMDFvU2dwTGpubkkwSE9KaVhSMU5JNA?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "South Korea upgrades growth forecast, raises benchmark rates to highest in two years",
+   "source": "cnbc",
+   "published": "2026-11-26",
+   "link": "https://www.cnbc.com/2026/11/26/bok-rate-decision-korea-gdp-inflation.html"
+  },
+  {
+   "n": 36,
+   "title": "A misty outlook for rates",
+   "source": "ft",
+   "published": "2026-11-17",
+   "link": "https://www.ft.com/content/c53ae58c-64b9-4d90-8a0b-d338e80f4614?syn-25a6b1a6=1"
+  },
+  {
+   "n": 37,
+   "title": "Hawkish Fed poised to raise rates despite stock market turmoil",
+   "source": "ft",
+   "published": "2026-11-26",
+   "link": "https://www.ft.com/content/3890f725-66dd-4613-8a60-d9e3ea38d25a?syn-25a6b1a6=1"
+  },
+  {
+   "n": 38,
+   "title": "Peterson: Kevin Warsh isn't riding to Wall Street's rescue — or doing Trump any favors",
+   "source": "cnbc",
+   "published": "2026-12-09",
+   "link": "https://www.cnbc.com/2026/12/09/kevin-warsh-isnt-riding-to-wall-streets-rescue-or-doing-trump-any-favors.html"
+  },
+  {
+   "n": 39,
+   "title": "Trump demands rate cut in reported e-mail appeal to Fed governors",
+   "source": "straits-times",
+   "published": "2026-12-09",
+   "link": "https://www.straitstimes.com/world/united-states/trump-demands-rate-cut-in-reported-e-mail-appeal-to-fed-governors"
+  },
+  {
+   "n": 40,
+   "title": "Want to earn 5% on shorter-term Treasurys again? Watch for this shift.",
+   "source": "marketwatch",
+   "published": "2026-11-17",
+   "link": "https://www.marketwatch.com/story/want-to-earn-5-on-shorter-term-treasurys-again-watch-for-this-shift-d6ff42f2?mod=mw_rss_topstories"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [
+   0.5,
+   1.4,
+   1.5,
+   1.6,
+   4.38,
+   5.8,
+   100.0,
+   150.0,
+   220.0,
+   300.0,
+   600.0
+  ],
+  "checked": 92,
+  "allowed_count": 115
+ },
+ "analysis": {
+  "score": 100,
+  "deductions": []
+ }
+}
