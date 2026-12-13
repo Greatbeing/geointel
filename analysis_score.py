@@ -42,12 +42,25 @@ def analysis_score(meta, body):
         ded.append((25, "缺市场定价与分歧"))
 
     chain = t.get("chain") or []
-    grounded = [c for c in chain if REF.search(c) or NUM.search(c)]
-    if len(chain) >= 3 and len(grounded) == len(chain):
+    # 按「→」拆环计数：模型常把多环写成一条长链（「A → B → C → D」算 3 环，不是 1 环）
+    # 环与环之间用「[引用] →」分隔；一条「原因 → 结果 [n]」本身是一环，不能见箭头就拆
+    links = []
+    for c in chain:
+        parts = re.split(r"\]\s*(?:→|->|⇒)\s*|\]\s*(?:，|,)\s*", c)
+        links.extend(p.strip() + ("]" if i < len(parts) - 1 else "") for i, p in enumerate(parts) if p.strip())
+    grounded_links = [seg for seg in links
+                      if REF.search(seg) or NUM.search(seg) or re.search(r"\[(框架|硬数据|估计)\]", seg)]
+    n_links, n_ok = len(links), len(grounded_links)
+    # 按有依据的环节占比给分：长链里个别收尾环节（「情景 B 成立」）没有引用是正常的，
+    # 一环缺失就把整项砍到 8 分过于严苛；≥3 环且 ≥80% 有依据才算达标。
+    if n_links >= 3 and n_ok / n_links >= 0.8:
         total += 20
-    elif chain:
-        total += 8
-        ded.append((12, "传导链不足 3 环或有环节无依据（%d/%d）" % (len(grounded), len(chain))))
+    elif n_links >= 3:
+        total += 12
+        ded.append((8, "传导链部分环节无依据（%d/%d）" % (n_ok, n_links)))
+    elif links:
+        total += 6
+        ded.append((14, "传导链不足 3 环（%d）" % n_links))
     else:
         ded.append((20, "缺传导链"))
 

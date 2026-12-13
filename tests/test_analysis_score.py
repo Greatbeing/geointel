@@ -16,14 +16,29 @@ DGS10 维持 4.6–5.0% 的概率约六成 → 情景 A 45%
 META = {"scenarios": [{"name": "高位维稳", "prob": 45}, {"name": "转向", "prob": 55}],
         "previous_memo": "x",
         "thesis": {"edge": "市场低估期限溢价 [3]",
-                   "chain": ["赤字 → 供给 [1]", "供给 → 期限溢价 [2]", "期限溢价 → 4.9%"],
+                   "chain": ["赤字扩大 → 国债供给增加 [1]", "供给增加 → 期限溢价上升 [2]", "期限溢价上升 → 长端收益率上行至 4.9%"],
                    "drivers": [{"variable": "DGS10", "range": "4.6–5.0", "scenario": "高位维稳"},
                                {"variable": "VIX", "range": ">25", "scenario": "转向"}]}}
+META_LONG = dict(META, thesis=dict(META["thesis"], chain=[
+    "核心通胀 ≥ 0.25% [1] → 缺口维持 [框架] → 鹰派点阵 [2] → 加息 25bp [3] → DFF 4.39% [硬数据]"]))
 
 
 class T(unittest.TestCase):
     def test_full(self):
         self.assertEqual(a.analysis_score(META, BODY), (100, []))
+
+    def test_short_chain_deducts(self):
+        m = dict(META, thesis=dict(META["thesis"], chain=["A → B [1]"]))
+        s, d = a.analysis_score(m, BODY)
+        self.assertEqual(s, 86)
+        self.assertTrue(d)
+
+    def test_long_chain_with_unmarked_tail_ok(self):
+        """9 环里 7 环有依据（收尾的「情景 B 成立」无引用）：达标，不扣分。"""
+        m = dict(META, thesis=dict(META["thesis"], chain=[
+            "通胀 ≥ 0.25% [1] → 缺口维持 [框架] → 鹰派 [2] → 加息 25bp [3] → DFF 4.39% [硬数据]",
+            "降温 → 回落 [硬数据] → 压缩 → 情景 B 成立"]))
+        self.assertEqual(a.analysis_score(m, BODY), (100, []))
 
     def test_old_memo(self):
         s, d = a.analysis_score({"scenarios": []}, "## 1. x")
