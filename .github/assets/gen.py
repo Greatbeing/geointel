@@ -12,10 +12,29 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-F_DIR = "C:/Windows/Fonts"
-SERIF = os.path.join(F_DIR, "NotoSerifSC-VF.ttf")
-GEO = os.path.join(F_DIR, "georgia.ttf")
-MONO = os.path.join(F_DIR, "consola.ttf")
+FONT_DIRS = [os.path.join(HERE, "fonts"), os.environ.get("GEOINTEL_FONT_DIR", ""),
+             "C:/Windows/Fonts", "/usr/share/fonts", "/usr/local/share/fonts",
+             os.path.expanduser("~/.fonts"), os.path.expanduser("~/.local/share/fonts"),
+             "/Library/Fonts", "/System/Library/Fonts", os.path.expanduser("~/Library/Fonts")]
+
+
+def find_font(*names):
+    """按候选文件名在仓库 fonts/、GEOINTEL_FONT_DIR 与各系统字体目录中查找（含子目录）。"""
+    want = [n.lower() for n in names]
+    for base in FONT_DIRS:
+        if not base or not os.path.isdir(base):
+            continue
+        for root, _dirs, files in os.walk(base):
+            low = {f.lower(): f for f in files}
+            for n in want:
+                if n in low:
+                    return os.path.join(root, low[n])
+    raise SystemExit("缺少字体 %s：放进 .github/assets/fonts/ 或设置 GEOINTEL_FONT_DIR" % " / ".join(names))
+
+
+SERIF = find_font("NotoSerifSC-VF.ttf", "NotoSerifSC[wght].ttf", "NotoSerifCJK-VF.ttf.ttc")
+GEO = find_font("georgia.ttf", "Georgia.ttf")
+MONO = find_font("consola.ttf", "Consolas.ttf")
 
 PAL = {
     "light": {"bg": (246, 243, 236), "ink": (29, 29, 27), "ink2": (79, 75, 68),
