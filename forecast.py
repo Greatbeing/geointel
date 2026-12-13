@@ -151,6 +151,13 @@ def settle(today=None, decisions_dir=DECISIONS_DIR, ledger_path=LEDGER_PATH,
         import store
         history_fn = lambda s: store.market_history(s, limit=400)  # noqa: E731
     rows = read_ledger(ledger_path)
+    live = {memo for memo, _g, _f in iter_forecasts(decisions_dir)}
+    # 备忘录被删除或重新生成后，文件名对应的旧结算记录不再有效：作废，避免同一命题
+    # 在台账里出现两条（一条旧的已结算、一条新备忘录的永远不会被结算）。
+    orphan = [r for r in rows if r.get("memo") not in live]
+    if orphan:
+        rows = [r for r in rows if r.get("memo") in live]
+        _write_ledger(rows, ledger_path)
     done = {(r["memo"], r["id"]) for r in rows}
     cache, new = {}, 0
     for memo, generated_at, f in iter_forecasts(decisions_dir):
