@@ -1,0 +1,15 @@
+[Unit]
+Description=geointel digest — daily intelligence brief
+After=network-online.target magpie-gateway.service
+Wants=network-online.target magpie-gateway.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/data/workspace/geointel
+Environment=HOME=/data/home
+Environment=PATH=/data/home/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=GEOINTEL_BASE=/geointel
+ExecStart=/data/workspace/geointel/run-digest.sh
+StandardOutput=append:/data/workspace/geointel/logs/digest.out
+StandardError=append:/data/workspace/geointel/logs/digest.err
+TimeoutStartSec=1800

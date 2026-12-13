@@ -1,0 +1,10 @@
+[Unit]
+Description=geointel watch — evaluate triggers (00:45 UTC)
+
+[Timer]
+OnCalendar=*-*-* 00:45:00 UTC
+Persistent=true
+Unit=geointel-watch.service
+
+[Install]
+WantedBy=timers.target
