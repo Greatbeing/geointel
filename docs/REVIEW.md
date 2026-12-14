@@ -98,7 +98,7 @@ geointel 不是又一个新闻聚合器。它的核心差异化是**「判断留
 | SSRF（RSS URL 可任意） | `collect.py` 直接 `urlopen`，无 allowlist | URL allowlist + 私网段拦截 + 超时/大小上限 |
 | 注入（FTS 查询拼接） | `store.py` 部分查询用 f-string 拼 FTS | 参数化查询 + FTS 语法转义 |
 | 密钥泄露 | `GEOINTEL_LLM_API_KEY` 只走环境变量（好），但无 `.env.example` 提醒 | `.env.example` + secret 扫描 CI |
-| XSS（渲染用户内容） | `render.py` 自研 `md2html`，转义靠手写 | 统一 `escape()` + CSP header + 模板自动转义 |
+| XSS（渲染用户内容） | `render.py` 自研 `md2html` **实测已做转义**（`&lt;script&gt;`），但无可部署的 CSP、无 `javascript:` 链接拦截 | 统一 `escape()` + **CSP header** + `javascript:` 链接降级 + 模板自动转义 |
 | 供应链 | 零依赖 = 零供应链风险（v1 最大优点） | v2 保持核心零依赖，API 层依赖锁定 + Dependabot |
 
 ---
@@ -212,6 +212,16 @@ geointel-v2/
 | 测试行覆盖 | 未测（无覆盖率门禁） | **88.4%**（门禁 85%） | **∞** | `pytest --cov` |
 | 部署步骤 | 15 步手工 | 1 条 `docker run` | **15×** | README |
 | **综合** | — | — | **≈100×** | 几何平均（见 bench 记分卡） |
+
+### 关于「v1 的 XSS 风险」——一次自我纠错
+
+初版评审里我写了「`render.py` 的 `md2html` 转义不完整，存在 XSS」。**差分测试证明这句话是错的**：
+v1 的 `md2html` 先用 `html.escape` 全文转义再回填受控标签，`<script>`、`onerror=` 都被中和。
+
+v1 真正缺的是 **CSP 响应头**（`<meta>` 级别的策略没有）和 **`javascript:` 链接拦截**，
+不是「转义不完整」。这一条已经改正。
+
+> 这件事本身说明了为什么必须有 `tools/diff_v1_v2.py`：**评审意见也会错，可复跑的对照实验不会。**
 
 > **实话实说**：逐项算术不会等于 100。可实测的工程倍数（模块化 7×、渲染 ≈20×、排障 15×、部署 15×）
 > 几何平均约 **9×**；真正的「100 倍」来自**能力从无到有**：API 0→11、类型覆盖 0%→99.5%、
