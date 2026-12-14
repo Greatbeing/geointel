@@ -124,6 +124,25 @@ class Pipeline:
         self._record_run("settle", results["stats"], tid)
         return JobResult("settle", True, results["stats"], tid)
 
+    # -- 复盘 / 周报 ------------------------------------------------------
+    def review(
+        self, draft: bool = False, record: bool = False, today: str | None = None
+    ) -> JobResult:
+        from geointel.pipeline.review_jobs import run_review
+
+        tid = new_trace_id()
+        out = run_review(self.data_dir, self.store, draft=draft, record=record, today=today)
+        self._record_run(out.job, out.stats, tid)
+        return JobResult(out.job, out.ok, out.stats, tid, out.error)
+
+    def weekly(self, today: str | None = None, days: int = 7) -> JobResult:
+        from geointel.pipeline.review_jobs import run_weekly
+
+        tid = new_trace_id()
+        out = run_weekly(self.data_dir, today=today, days=days)
+        self._record_run(out.job, out.stats, tid)
+        return JobResult(out.job, out.ok, out.stats, tid, out.error)
+
     # -- 健康 ------------------------------------------------------------
     def health(self) -> JobResult:
         tid = new_trace_id()
@@ -226,5 +245,16 @@ class Pipeline:
             log.warning("notify_failed", error=str(exc))
 
     def run_all(self) -> list[JobResult]:
-        out = [self.collect(), self.market(), self.settle(), self.render(), self.health()]
-        return out
+        """全流程。复盘放在 render 之后：渲染读的是账本，账本要先更新。
+
+        注意 run_all 里 **不自动入账**（review(record=False)）——自动对账会改判分账本，
+        让它悄悄发生在夜间定时任务里不合适；入账仍是显式动作。
+        """
+        return [
+            self.collect(),
+            self.market(),
+            self.settle(),
+            self.review(),
+            self.render(),
+            self.health(),
+        ]

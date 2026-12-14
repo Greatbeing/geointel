@@ -296,6 +296,7 @@ def run_v1_only_modules(v1_root: Path, v1_mod: Any) -> list[Result]:
 
     if str(v1_root) not in _sys.path:
         _sys.path.insert(0, str(v1_root))
+    import review as v1_review  # noqa: PLC0415 - v1 模块按需导入
     import translate as v1_tr  # noqa: PLC0415 - v1 模块按需导入
 
     """v1 的 kb.py / search_index.py 与 v2 对应实现的差分。
@@ -610,6 +611,103 @@ def run_v1_only_modules(v1_root: Path, v1_mod: Any) -> list[Result]:
                     "",
                 )
             )
+
+    # ---- 复盘计分与到期识别：公式必须与 v1 逐字一致 ----
+    from datetime import date as _v2date
+
+    from geointel.analysis.review import brier_score as v2_brier
+    from geointel.analysis.review import build_rows as v2_rows
+    from geointel.analysis.review import due_reviews as v2_due
+
+    if str(v1_root) not in _sys.path:
+        _sys.path.insert(0, str(v1_root))
+    import score as v1_score
+
+    for i, (probs_pct, idx) in enumerate(
+        [
+            ([100, 0], 0),
+            ([0, 100], 0),
+            ([55, 35, 10], 0),
+            ([55, 35, 10], 2),
+            ([55, 35, 10], None),
+            ([40, 30, 20, 10], 1),
+            ([], 0),
+        ]
+    ):
+        probs = [p / 100.0 for p in probs_pct]
+        v1_b, v1_c = v1_score.brier_score(probs, idx)
+        v2_b, v2_c = v2_brier(probs, idx)
+        same = ((v1_b is None and v2_b is None) or round(v1_b, 6) == round(v2_b, 6)) and (
+            (v1_c is None and v2_c is None) or round(v1_c, 6) == round(v2_c, 6)
+        )
+        out.append(
+            Result(
+                f"review.brier.{i}",
+                "equivalent" if same else "regression",
+                same,
+                f"{v1_b},{v1_c}",
+                f"{v2_b},{v2_c}",
+                "" if same else "计分公式漂移——重构不能改评分标准",
+            )
+        )
+
+    # 到期识别：同一批复核日，看选出哪些
+    _memo = {
+        "question": "q",
+        "memo_date": "2026-09-01",
+        "scenarios": [{"name": "a", "prob": 60}, {"name": "b", "prob": 40}],
+    }
+    v1_rows = [
+        {"memo": f"m{i}", **_memo, "review_date": rd, "outcome": oc}
+        for i, (rd, oc) in enumerate(
+            [
+                ("2026-12-01", None),
+                ("2026-12-14", None),
+                ("2026-12-18", None),
+                ("2027-06-01", None),
+                ("2026-11-01", {"brier": 0.2}),
+            ]
+        )
+    ]
+    v1_sel = [r["memo"] for r in v1_review.due_reviews(v1_rows, _v2date(2026, 12, 14))]
+    v2_sel = [
+        r.slug
+        for r in v2_due(
+            v2_rows(
+                [
+                    {
+                        "slug": f"m{i}",
+                        "question": "q",
+                        "memo_date": "2026-09-01",
+                        "review_date": rd,
+                        "scenarios": [{"name": "a", "prob": 60}, {"name": "b", "prob": 40}],
+                    }
+                    for i, (rd, oc) in enumerate(
+                        [
+                            ("2026-12-01", None),
+                            ("2026-12-14", None),
+                            ("2026-12-18", None),
+                            ("2027-06-01", None),
+                            ("2026-11-01", {"brier": 0.2}),
+                        ]
+                    )
+                ],
+                {"m4": {"brier": 0.2}},
+            ),
+            _v2date(2026, 12, 14),
+        )
+    ]
+    same_due = v1_sel == v2_sel
+    out.append(
+        Result(
+            "review.due_reviews",
+            "equivalent" if same_due else "regression",
+            same_due,
+            str(v1_sel),
+            str(v2_sel),
+            "",
+        )
+    )
 
     # ---- 索引记录形状 ----
     entry = {

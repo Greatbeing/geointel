@@ -27,6 +27,47 @@ from geointel.observability.logging import configure, get_logger
 log = get_logger("cli")
 
 
+def _send_weekly(text: str, webhook: str | None) -> int:
+    """推送周报到飞书自定义机器人。缺地址就停下并明说缺什么，不猜地址。"""
+    import os
+    import urllib.request
+
+    from geointel.analysis.weekly import build_webhook_payload
+
+    env = "GEOINTEL_WEEKLY_WEBHOOK"
+    url = webhook or os.environ.get(env)
+    if not url:
+        print(
+            f"未配置推送渠道：没有 Webhook URL。设置环境变量 {env}=<URL>，或用 --webhook <URL>。",
+            file=sys.stderr,
+        )
+        return 2
+    body = json.dumps(build_webhook_payload(text), ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method="POST",
+        headers={"Content-Type": "application/json; charset=utf-8"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as resp:  # noqa: S310 - 用户提供的地址
+            status = resp.status
+            raw = resp.read()
+    except Exception as exc:  # noqa: BLE001 - 网络问题如实报错
+        print(f"推送失败：{exc}", file=sys.stderr)
+        return 1
+    try:
+        data = json.loads(raw.decode("utf-8")) if raw else {}
+    except ValueError:
+        data = {}
+    code = data.get("code") if isinstance(data, dict) else None
+    if code is not None and code != 0:
+        print(f"推送被拒：code={code}，msg={data.get('msg')}", file=sys.stderr)
+        return 1
+    print(f"已推送，HTTP {status}。")
+    return 0
+
+
 def _pipeline(args: argparse.Namespace, store: Store | None = None):
     from geointel.pipeline.orchestrator import Pipeline
 
@@ -50,6 +91,20 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--dry-run", action="store_true")
 
     sub.add_parser("settle", help="结算子预测")
+
+    rv = sub.add_parser("review", help="到期复盘：列出该对账的备忘")
+    rv.add_argument("--draft", action="store_true", help="用 LLM 起草判断（默认不联网）")
+    rv.add_argument(
+        "--record", action="store_true", help="把有证据的起草结果登记入账（需配合 --draft）"
+    )
+    rv.add_argument("--today", help="按指定日期算（YYYY-MM-DD），默认今天")
+
+    wk = sub.add_parser("weekly", help="生成周报（纯数据，不调 LLM）")
+    wk.add_argument("--days", type=int, default=7, help="汇总过去几天，默认 7")
+    wk.add_argument("--today", help="按指定日期算（YYYY-MM-DD），默认今天")
+    wk.add_argument("--out", help="把周报写到文件")
+    wk.add_argument("--send", action="store_true", help="推送到 Webhook（默认只打印）")
+    wk.add_argument("--webhook", help="Webhook URL；不给则读 GEOINTEL_WEEKLY_WEBHOOK")
     sub.add_parser("health", help="健康检查")
 
     r = sub.add_parser("render", help="构建静态站")
@@ -80,7 +135,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--reload", action="store_true")
 
     run = sub.add_parser("run", help="跑管线")
-    run.add_argument("job", choices=["all", "collect", "market", "settle", "render", "health"])
+    run.add_argument(
+        "job",
+        choices=["all", "collect", "market", "settle", "render", "health", "review", "weekly"],
+    )
     return p
 
 
@@ -120,6 +178,21 @@ def _dispatch(args: argparse.Namespace) -> int:
     if cmd == "settle":
         print(json.dumps(_pipeline(args).settle().to_dict(), ensure_ascii=False, indent=2))
         return 0
+    if cmd == "review":
+        result = _pipeline(args).review(draft=args.draft, record=args.record, today=args.today)
+        print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
+        return 0 if result.ok else 1
+    if cmd == "weekly":
+        result = _pipeline(args).weekly(today=args.today, days=args.days)
+        text = str(result.stats.get("text") or "")
+        if args.out:
+            Path(args.out).write_text(text, encoding="utf-8")
+        if args.send:
+            code = _send_weekly(text, args.webhook)
+            return code
+        print(text)
+        return 0 if result.ok else 1
+
     if cmd == "health":
         result = _pipeline(args).health()
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))

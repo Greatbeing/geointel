@@ -19,6 +19,8 @@ python scripts/seed_demo.py      # 生成演示数据（无需网络/LLM）
 geointel settle                  # 结算子预测
 geointel render                  # 构建静态站 → docs/（离线，不调 LLM）
 geointel render --translate      # 同上，并用 LLM 翻译新的英文标题（写 data/translations.json）
+geointel review                  # 到期复盘清单（只读，不调 LLM、不写账本）
+geointel weekly                  # 周报（纯数据拼装，不调 LLM）
 geointel serve                   # 起 API + 站点 → http://127.0.0.1:8000
 ```
 
@@ -137,10 +139,10 @@ CI（`.github/workflows/ci.yml`）：Python 3.12/3.13 双版本 → lint → myp
 ### 怎么证明重构没丢东西
 
 ```bash
-python tools/diff_v1_v2.py --v1 ../geointel     # 58 项函数级等价检查（含 KB、检索、区域板块、翻译）
+python tools/diff_v1_v2.py --v1 ../geointel     # 66 项函数级等价检查（KB、检索、区域、翻译、复盘计分）
 ```
 
-当前结果：**54 项完全等价、4 项有意改进、0 项回归**。输出示例：
+当前结果：**62 项完全等价、4 项有意改进、0 项回归**。输出示例：
 
 ```
 markdown.heading         equivalent  ✓
@@ -151,6 +153,8 @@ xss.escape               equivalent  ✓   （实测 v1 的 md2html 也已转义
 kb.verify_fact.false_positive_50bp  improved  ≠   v1 子串匹配放过了错的数字，v2 拦住
 region.amro_material.regional       improved  ≠   v1 宏观词表全英文，中文标题条目进不来
 translate.verify.1                  improved  ≠   v1 只校验译文长度，4.1% 被译成 4% 也照收
+review.brier.2                      equivalent  ✓   （计分公式不能因重构而变）
+review.due_reviews                  equivalent  ✓
 ```
 
 差分工具会拿 v1 的对应实现跑同一批输入：Markdown、中文日期、Brier 格式化、日期解析、

@@ -43,3 +43,19 @@ def build_region_material(items: list[Item], memos: list[dict[str, Any]]) -> Any
         from geointel.analysis.region import RegionalMaterial
 
         return RegionalMaterial()
+
+
+def load_review_rows(data_dir: Path) -> tuple[list[Any], Any]:
+    """备忘 + 复盘账本 → 对账行。任何一步失败退回空列表，不让整站挂掉。"""
+    try:
+        from geointel.analysis.review import build_rows, load_outcomes, next_review
+        from geointel.core.utils import utcnow
+        from geointel.pipeline.review_jobs import load_memo_dicts
+
+        rows = build_rows(
+            load_memo_dicts(data_dir), load_outcomes(data_dir / "review_outcomes.json")
+        )
+        return rows, next_review(rows, utcnow().date())
+    except Exception as exc:  # noqa: BLE001 - 复盘页失败不应阻断整站
+        log.warning("review_rows_failed", error=str(exc)[:200])
+        return [], None

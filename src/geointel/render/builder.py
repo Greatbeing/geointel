@@ -21,8 +21,12 @@ from geointel.core.models import Item
 from geointel.core.store import Store
 from geointel.core.utils import dump_json, escape, load_json, utcnow
 from geointel.observability.logging import get_logger
-from geointel.render import kb_pages, pages, region_pages
-from geointel.render.enrich import build_region_material, load_translations
+from geointel.render import kb_pages, pages, region_pages, review_pages
+from geointel.render.enrich import (
+    build_region_material,
+    load_review_rows,
+    load_translations,
+)
 from geointel.render.markdown import render as md_render
 from geointel.render.templates import render_page
 
@@ -227,6 +231,15 @@ class SiteBuilder:
                 current="about.html",
             ),
         }
+
+        # ---- 复盘战绩（备忘层面的到期对账）----
+        review_rows, next_up = load_review_rows(data_dir)
+        pages_to_write["review.html"] = render_page(
+            "复盘战绩",
+            "备忘到期就对答案：主情景命中率、Brier、待对账清单。",
+            review_pages.review_page(review_rows, next_up),
+            current="review.html",
+        )
 
         # ---- 10+3 区域板块（v1 amro_material 规则迁移）----
         region_material = build_region_material(items, memos)

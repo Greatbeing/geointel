@@ -353,6 +353,174 @@
       "note": ""
     },
     {
+      "name": "translate._mostly_cjk.0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "translate._mostly_cjk.1",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "True",
+      "v2": "True",
+      "note": ""
+    },
+    {
+      "name": "translate._mostly_cjk.2",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "translate._mostly_cjk.3",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "translate._mostly_cjk.4",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "translate._parse_list.0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "['甲', '乙']",
+      "v2": "['甲', '乙']",
+      "note": ""
+    },
+    {
+      "name": "translate._parse_list.1",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "['甲']",
+      "v2": "['甲']",
+      "note": ""
+    },
+    {
+      "name": "translate._parse_list.2",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "[]",
+      "v2": "[]",
+      "note": ""
+    },
+    {
+      "name": "translate._parse_list.3",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "[]",
+      "v2": "[]",
+      "note": ""
+    },
+    {
+      "name": "translate._parse_list.4",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "['ok']",
+      "v2": "['ok']",
+      "note": ""
+    },
+    {
+      "name": "translate.verify.0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "True",
+      "v2": "True",
+      "note": ""
+    },
+    {
+      "name": "translate.verify.1",
+      "verdict": "improved",
+      "same": true,
+      "v1": "v1 接受",
+      "v2": "v2 拒绝",
+      "note": "v1 只校验长度，数字被改写也照收；v2 要求原题数字逐字出现在译文里"
+    },
+    {
+      "name": "translate.verify.2",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "True",
+      "v2": "True",
+      "note": ""
+    },
+    {
+      "name": "review.brier.0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.0,100.0",
+      "v2": "0.0,100.0",
+      "note": ""
+    },
+    {
+      "name": "review.brier.1",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "1.0,50.0",
+      "v2": "1.0,50.0",
+      "note": ""
+    },
+    {
+      "name": "review.brier.2",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.11166666666666665,94.41666666666667",
+      "v2": "0.11166666666666665,94.41666666666667",
+      "note": ""
+    },
+    {
+      "name": "review.brier.3",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.4116666666666667,79.41666666666667",
+      "v2": "0.4116666666666667,79.41666666666667",
+      "note": ""
+    },
+    {
+      "name": "review.brier.4",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.14500000000000002,92.75",
+      "v2": "0.14500000000000002,92.75",
+      "note": ""
+    },
+    {
+      "name": "review.brier.5",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.175,91.25",
+      "v2": "0.175,91.25",
+      "note": ""
+    },
+    {
+      "name": "review.brier.6",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "None,None",
+      "v2": "None,None",
+      "note": ""
+    },
+    {
+      "name": "review.due_reviews",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "['m0', 'm1']",
+      "v2": "['m0', 'm1']",
+      "note": ""
+    },
+    {
       "name": "search.build_index.shape",
       "verdict": "equivalent",
       "same": true,
@@ -362,8 +530,8 @@
     }
   ],
   "counts": {
-    "equivalent": 42,
-    "improved": 3
+    "equivalent": 62,
+    "improved": 4
   },
   "regressions": []
 }

@@ -508,3 +508,122 @@ class TestBuilderPassesTranslations:
         b.SiteBuilder(settings=Settings()).build(out)
         assert seen["home"] == {"X": "某译"}
         assert seen["region"] == {"X": "某译"}
+
+
+class TestReviewPage:
+    """复盘页：战绩卡、已对账、待对账、自检四个分区，以及"不充战绩"的空态。"""
+
+    def _rows(self, outcomes=None):
+        from geointel.analysis.review import build_rows
+
+        memos = [
+            {
+                "slug": "a",
+                "question": "会不会再降一次？",
+                "memo_date": "2026-09-01",
+                "review_date": "2026-12-01",
+                "scenarios": [{"name": "是", "prob": 55}, {"name": "否", "prob": 45}],
+            },
+            {
+                "slug": "b",
+                "question": "赤字会不会恶化？",
+                "memo_date": "2026-12-14",
+                "review_date": "2027-03-14",
+                "scenarios": [{"name": "会", "prob": 50}, {"name": "不会", "prob": 50}],
+            },
+        ]
+        return build_rows(memos, outcomes or {})
+
+    def test_empty_state_honest(self):
+        from geointel.render.review_pages import review_page
+
+        html = review_page([])
+        assert "还没有备忘需要复盘" in html
+
+    def test_no_formal_review_no_fake_record(self):
+        from geointel.render.review_pages import review_page
+
+        html = review_page(self._rows())
+        # 一份都没对账：不能出现"0 次失败"式的假战绩
+        assert "还没有正式对账" in html
+        assert "不拿「0 次失败」充战绩" in html
+
+    def test_reviewed_section_with_bad_score(self):
+        from geointel.render.review_pages import review_page
+
+        html = review_page(
+            self._rows(
+                {
+                    "a": {
+                        "occurred": "否",
+                        "top_hit": False,
+                        "brier": 0.4,
+                        "calibration": 70.0,
+                        "reason": "证据 [1]",
+                    }
+                }
+            )
+        )
+        assert "已对账" in html
+        assert "主情景未中" in html  # 难看的结论照实显示
+        assert "0.4" in html
+        assert "证据 [1]" in html
+
+    def test_early_registration_flagged(self):
+        from geointel.render.review_pages import review_page
+
+        html = review_page(
+            self._rows({"a": {"occurred": "是", "top_hit": True, "brier": 0.1, "early": True}})
+        )
+        assert "提前登记" in html
+
+    def test_pending_section(self):
+        from geointel.render.review_pages import review_page
+
+        html = review_page(self._rows())
+        assert "待对账" in html
+        assert "赤字会不会恶化" in html
+
+    def test_bad_probability_sum_flagged(self):
+        from geointel.analysis.review import build_rows
+        from geointel.render.review_pages import review_page
+
+        rows = build_rows(
+            [
+                {
+                    "slug": "x",
+                    "question": "加不满",
+                    "memo_date": "2026-12-01",
+                    "review_date": "2027-01-01",
+                    "scenarios": [{"name": "a", "prob": 50}, {"name": "b", "prob": 30}],
+                }
+            ],
+            {},
+        )
+        html = review_page(rows)
+        assert "备忘自检" in html and "合计 80%" in html
+
+    def test_question_is_escaped(self):
+        from geointel.analysis.review import build_rows
+        from geointel.render.review_pages import review_page
+
+        rows = build_rows(
+            [
+                {
+                    "slug": "x",
+                    "question": "<script>x</script>",
+                    "memo_date": "2026-12-01",
+                    "review_date": "2027-01-01",
+                    "scenarios": [],
+                }
+            ],
+            {},
+        )
+        html = review_page(rows)
+        assert "<script>x</script>" not in html
+        assert "&lt;script&gt;" in html
+
+    def test_nav_has_review_entry(self):
+        from geointel.render.templates import NAV_ITEMS
+
+        assert ("review.html", "复盘战绩") in NAV_ITEMS

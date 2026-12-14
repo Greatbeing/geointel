@@ -245,7 +245,7 @@ v1 有几个能力 v2 起初没有，现已补齐并逐个做了差分验证：
 | 触发告警清洗 | `render.py::clean_alert` 系列 | `analysis/decide.py::match_trigger` | ⚠️ 部分：关键词组/弱词/排除词已迁移，**去重与假值剔除规则未迁移** |
 | AMRO 10+3 机构板块 | `render.py::amro_material`（约 60 行规则） | `analysis/region.py` + `region_config.py` + `render/pages.py::region_page` | ✅ 已迁移，**43 项差分等价 + 1 项改进**（见下） |
 | 标题显示层翻译 | `translate.py`（112 行） | `analysis/i18n.py`（198 行）+ `render --translate` | ✅ 已迁移，**并修掉 v1 的显示层假数字**；v1 的 `/en/` 站从未实现（见下） |
-| 周报 / 复盘草稿 | `weekly_summary.py` / `review*.py` | — | ❌ 未迁移 |
+| 周报 / 复盘 | `weekly_summary.py`(230) + `review.py`(461) + `review_draft.py`(260) | `analysis/review.py` + `review_draft.py` + `weekly.py` + `pipeline/review_jobs.py` + `render/review_pages.py` | ✅ 已迁移，**4 项改进**（见下） |
 | 财报日历 | `render.py::calendar` 相关 | `render/pages.py::calendar_page` | ⚠️ 骨架已迁移，数据源未接 |
 
 ### AMRO 10+3 板块的迁移细节
@@ -292,8 +292,38 @@ v2 的处理是把**真问题**解决掉：中文页面上原本英文标题原�
 同时也修掉了自己的一个误杀：`Q1` → 「一季度」是正确翻译，但把 `Q1` 里的 `1` 当成
 "必须出现的数字"会误判。规则改为忽略紧跟在字母后的数字（`Q1`/`H2`/`FY27`）。
 
-**结论**：判断链路（采集→备忘→结算→校准）、知识库、区域板块、标题翻译已完整迁移；
-剩下 1 项是周报/复盘草稿，不影响「判断留痕、到期对账」这条主线。
+### 复盘闭环：v1 的 951 行拆成四层
+
+v1 把「拼周报 + 发飞书 + 复盘计分 + 起草判断」摊在 3 个文件 951 行里，
+`weekly_summary.py` 甚至同时含 HTTP 调用。v2 按职责切开：
+
+| 层 | 文件 | 职责 |
+|---|---|---|
+| 纯逻辑 | `analysis/review.py`（284） | Brier 计分、到期识别、账本读写、自检 |
+| 起草 | `analysis/review_draft.py`（162） | 模型表态，代码否决 |
+| 文本 | `analysis/weekly.py`（208） | 周报排版 + 推送 payload，**不调 LLM** |
+| 作业 | `pipeline/review_jobs.py`（156） | 串起来，产出 dict |
+| 页面 | `render/review_pages.py`（133） | 复盘战绩页 |
+
+计分公式与到期判定做了差分：`review.brier.*` 7 例 + `review.due_reviews` 全部等价。
+
+**四处有意改进**（都写在测试里）：
+
+1. **缺值不再回落到「今天」。** v1 用 `score._parse_date`，它解析失败会返回 `None`
+   但 `weekly_summary.new_memos` 之外的地方并未防护；v2 的 `as_date` 严格按
+   `%Y-%m-%d` 解析，`as_date("garbage")` 返回 `None` 而不是"今天"——否则一条录错的
+   备忘会立刻出现在逾期列表里。
+2. **逾期置顶。** v1 把「已逾期未复盘」排在「即将复盘」后面，最该被追的问题排在第三段。
+3. **概率合计自检。** 一份情景概率加起来 80% 的备忘，主情景"命中"是虚的。v1 无此检查。
+4. **自动入账需要证据 + 置信度。** 模型给 `unclear` 或 `low` 时**不写账本**，
+   留给人看。实测：一份给的判断有证据（入账，Brier 0.2317），另一份编了个不存在的
+   情景名 → 归一化 `unclear` → 拒绝入账。
+
+**默认只读**：`geointel review` 不调模型不写账本；`--draft` 才起草，`--record` 才入账。
+`run all` 里也只做只读复盘——自动对账会改判分账本，不该悄悄发生在夜间定时任务里。
+
+**结论**：判断链路（采集→备忘→结算→校准→复盘）、知识库、区域板块、标题翻译、周报
+已全部迁移。`docs/REVIEW.md` §7.5 的迁移矩阵现在没有 ❌。
 
 ## 8. v2 目录与关键文件
 

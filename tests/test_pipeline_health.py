@@ -184,7 +184,14 @@ class TestPipeline:
 
     def test_run_all(self, settings: Settings, store: Store):
         results = self._pipe(settings, store).run_all()
-        assert [r.job for r in results] == ["collect", "market", "settle", "render", "health"]
+        assert [r.job for r in results] == [
+            "collect",
+            "market",
+            "settle",
+            "review",
+            "render",
+            "health",
+        ]
 
 
 class TestCLI:
@@ -240,3 +247,60 @@ class TestCLI:
     def test_main_unknown_failure_returns_1(self, monkeypatch, tmp_path):
         monkeypatch.setenv("GEOINTEL_DB", "/nonexistent/dir/x.db")
         assert main(["health"]) == 1
+
+
+class TestReviewWeeklyCli:
+    """review / weekly 子命令：默认只读，缺推送地址时明确报错而不是静默成功。"""
+
+    def test_main_weekly_prints_text(self, monkeypatch, tmp_path, capsys):
+        monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "w.db"))
+        monkeypatch.setenv("GEOINTEL_DATA_DIR", str(tmp_path / "data"))
+        assert main(["weekly", "--today", "2026-12-14"]) == 0
+        assert "每周汇总" in capsys.readouterr().out
+
+    def test_main_weekly_writes_file(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "w2.db"))
+        monkeypatch.setenv("GEOINTEL_DATA_DIR", str(tmp_path / "data2"))
+        target = tmp_path / "weekly.md"
+        assert main(["weekly", "--today", "2026-12-14", "--out", str(target)]) == 0
+        assert target.exists() and "每周汇总" in target.read_text(encoding="utf-8")
+
+    def test_main_weekly_send_without_url_fails_loudly(self, monkeypatch, tmp_path, capsys):
+        monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "w3.db"))
+        monkeypatch.setenv("GEOINTEL_DATA_DIR", str(tmp_path / "data3"))
+        monkeypatch.delenv("GEOINTEL_WEEKLY_WEBHOOK", raising=False)
+        assert main(["weekly", "--today", "2026-12-14", "--send"]) == 2
+        err = capsys.readouterr().err
+        assert "未配置推送渠道" in err and "GEOINTEL_WEEKLY_WEBHOOK" in err
+
+    def test_main_review_readonly(self, monkeypatch, tmp_path, capsys):
+        monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "r.db"))
+        monkeypatch.setenv("GEOINTEL_DATA_DIR", str(tmp_path / "rdata"))
+        assert main(["review", "--today", "2026-12-14"]) == 0
+        assert '"job": "review"' in capsys.readouterr().out
+
+    def test_review_picks_up_due_memo_without_recording(self, monkeypatch, tmp_path, capsys):
+        import json as _json
+
+        data = tmp_path / "rdata2"
+        data.mkdir()
+        (data / "memo-due.json").write_text(
+            _json.dumps(
+                {
+                    "slug": "due",
+                    "question": "到期了吗？",
+                    "memo_date": "2026-09-01",
+                    "review_date": "2026-12-01",
+                    "scenarios": [{"name": "是", "prob": 60}, {"name": "否", "prob": 40}],
+                },
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+        monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "r2.db"))
+        monkeypatch.setenv("GEOINTEL_DATA_DIR", str(data))
+        assert main(["review", "--today", "2026-12-14"]) == 0
+        out = capsys.readouterr().out
+        assert '"slug": "due"' in out
+        # 默认不写账本：--record 需要配合 --draft
+        assert not (data / "review_outcomes.json").exists()
