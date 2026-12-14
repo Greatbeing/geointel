@@ -29,6 +29,26 @@ fi
 
 cd "$(git rev-parse --show-toplevel)"
 
+# 开 PR 的前提：head 与 base 有共同祖先。v2 原本是独立仓库，必须先跑
+# scripts/graft_onto_v1.sh 把历史接上去，否则 GitHub 会返回 422。
+if ! git fetch --quiet "https://github.com/${OWNER_REPO}.git" "${BASE}:refs/remotes/pr-base/${BASE}" 2>/dev/null; then
+  echo "拉不到 ${OWNER_REPO}:${BASE}（检查仓库名或网络）" >&2
+  exit 1
+fi
+base_head=$(git rev-parse "refs/remotes/pr-base/${BASE}")
+if ! GIT_NO_REPLACE_OBJECTS=1 git merge-base --is-ancestor "$base_head" HEAD 2>/dev/null; then
+  cat >&2 <<MSG
+本分支与 ${BASE} 没有共同 git 历史，建 PR 会被拒（422 No commits between）。
+
+先跑：
+    bash scripts/graft_onto_v1.sh
+
+它会重写父提交（不动任何文件内容），把 v2 接到 ${BASE} 的 HEAD 上。
+MSG
+  exit 3
+fi
+echo "==> 历史已接通（base $(git rev-parse --short "$base_head")，区间 $(GIT_NO_REPLACE_OBJECTS=1 git rev-list --count "$base_head"..HEAD) 个提交）"
+
 echo "==> 远端：$OWNER_REPO"
 echo "==> 分支：$BRANCH → $BASE"
 

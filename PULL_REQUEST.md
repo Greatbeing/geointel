@@ -96,23 +96,29 @@ python tools/diff_v1_v2.py --v1 ../geointel   # 62 等价 / 4 改进 / 0 回归
 
 ## 6. 合并前要注意
 
-- **v2 与 v1 没有共同 git 历史**（v2 是全新仓库，根提交是项目骨架）。
+- **本分支的历史已接在 v1 的 HEAD（`f528dcb`）之上。** v2 原本是独立仓库、无共同
+  历史，GitHub 建 PR 会直接 422；现在 v2 的根提交以 v1 HEAD 为父提交，PR 区间正好是
+  26 个提交，可以正常 review 与合并。
 
-  这一点会直接决定 PR 能不能建：GitHub 要求 `head` 与 `base` 之间存在 merge base，
-  否则建 PR 会返回 422 `No commits between ...`。
+  重写只改了父指针：**所有提交的 tree 完全不变**（实测 `281258b1 → 281258b1`），
+  文件内容一个字节都没动。代价是 26 个提交的 SHA 变了，原分支保留为
+  `feat/v2-rewrite-prebackport`。
 
-  三种处理方式，按推荐顺序：
+- **两边的同名文件是替换关系，不是并行新增。** 差异规模：
 
-  1. **独立仓库（最省事）**：把 v2 推到 `Greatbeing/geointel-v2`，作为新仓库的首个分支。
-     v1 保持原样可随时回滚，两个仓库并存一段时间再决定谁转正。
-  2. **同仓库新分支（要 graft 历史）**：`git replace --graft <v2根提交> f528dcb`，
-     让 v2 看起来长在 v1 的 HEAD 上，再推分支即可正常开 PR。
-     注意 graft 只是本地视图，克隆方默认看不到，除非推 `refs/replace/*`。
-  3. **直接覆盖 main**：`git push --force origin feat/v2-rewrite:main`。
-     历史最干净，但**不可回滚**，除非之前打了 tag。
+  ```
+  216 files changed, 15329 insertions(+), 20018 deletions(-)
+  ```
 
-  我没有替你选——这取决于你希望 v1 留多久。
-- 两个仓库都叫 `geointel`。合并后请确认 `.gitignore` 里 `data/*.db`、`docs/*.html`
-  仍是忽略状态（v2 已配好，产物不提交）。
-- 生产切换建议灰度：先 `geointel render --out docs-v2` 与现有站点逐页对比，再切流量。
-  数据库不用迁移——v2 只加表不改表（`PRAGMA user_version`）。
+  v1 的 32 个平铺脚本（`render.py`、`kb.py`、`decide.py`…）会被删除，对应能力
+  移到 `src/geointel/` 下的 53 个模块。合并前建议先看一眼 `git diff --stat`。
+
+- **`data/` 与 `docs/` 的产物不入库。** 两边都已配好 `.gitignore`，但合并后现有
+  `docs/*.html` 会变成未跟踪文件。若线上站点是从仓库 `docs/` 直接发布的，需要
+  确认发布流程改为跑 `geointel render`。
+
+- **生产切换建议灰度**：先 `geointel render --out docs-v2` 与现有站点逐页对比，
+  再切流量。数据库不用迁移——v2 只加表不改表（`PRAGMA user_version`），
+  可以直接指向现有 `data/intel.db`。
+
+- **回滚**：`git revert -m 1 <merge-commit>`，或保留的 `v1-final` tag。
