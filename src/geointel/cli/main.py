@@ -117,6 +117,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="用 LLM 翻译新的英文标题（写入 data/translations.json；默认不联网）",
     )
 
+    ts = sub.add_parser("triggers", help="触发器扫描：材料对已有判断的覆盖与触发情况")
+    ts.add_argument("--days", type=int, default=200, help="回看天数")
+    ts.add_argument("--limit", type=int, default=5000)
+    ts.add_argument("--top", type=int, default=15, help="列出前 N 个逼近阈值的触发器")
+    ts.add_argument("--json", action="store_true", help="机器可读输出")
+
     pub = sub.add_parser("publish", help="发布：生成物走 artifacts 分支，代码走当前分支")
     pub.add_argument("-m", "--message", default="update", help="提交信息")
     pub.add_argument("--dry-run", action="store_true", help="只检查有没有变更，不提交不推送")
@@ -209,6 +215,46 @@ def _dispatch(args: argparse.Namespace) -> int:
         )
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
         return 0 if result.ok else 3
+    if cmd == "triggers":
+        from geointel.analysis.trigger_scan import load_triggers, scan, summary
+
+        settings: Settings = args.settings
+        store = Store(settings.resolved_db())
+        items = store.recent(days=args.days, limit=args.limit)
+        trigs = load_triggers(settings.resolved_out() / "decisions")
+        hits = scan(trigs, items)
+        rep = summary(hits, len(items))
+
+        if args.json:
+            print(json.dumps(rep, ensure_ascii=False, indent=2))
+            return 0
+
+        print("触发器扫描")
+        print("=" * 52)
+        print(f"回看 {args.days} 天，材料 {rep['items']} 条")
+        unscannable_n = len(rep["unscannable"])
+        n_all, n_scan = rep["triggers"], rep["scannable"]
+        print(f"触发器 {n_all} 个（可自动扫 {n_scan}，value 型 {unscannable_n}）")
+        print(f"越过阈值 {rep['fired']} 个")
+        rate = rep["consumption_rate"] * 100
+        print(f"材料消费率 {rate:.1f}%（{rep['consumed_items']}/{rep['items']}）")
+        print(f"命中放大中位数 {rep['median_inflation']}×（原始命中/有效命中，越大说明关键词越泛）")
+        print()
+        fired = [h for h in hits if h.fired]
+        if fired:
+            print(f"已触发的判断（前 {args.top} 个）")
+            print("-" * 52)
+            for h in sorted(fired, key=lambda x: -x.count)[: args.top]:
+                print(f"  {h.count:3d}/{h.threshold:<3d} {h.trigger.memo}:{h.trigger.id}")
+                print(f"        {h.trigger.description[:60]}")
+        near = [h for h in hits if h.trigger.scannable and not h.fired and h.count > 0]
+        if near:
+            print()
+            print("逼近阈值（值得盯）")
+            print("-" * 52)
+            for h in sorted(near, key=lambda x: -(x.count / max(x.threshold, 1)))[: args.top]:
+                print(f"  {h.count:3d}/{h.threshold:<3d} {h.trigger.memo}:{h.trigger.id}")
+        return 0
     if cmd == "publish":
         from geointel.release.publish import publish
 
