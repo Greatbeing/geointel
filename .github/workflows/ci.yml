@@ -29,6 +29,14 @@ jobs:
         run: mypy src --ignore-missing-imports || true   # 渐进式：先收集信号再收紧
       - name: Test
         run: pytest --cov=geointel --cov-report=xml --cov-report=term
+      - name: v1 行为等价门禁（有基线仓库时）
+        run: |
+          if [ -f ../geointel/render.py ]; then
+            python tools/diff_v1_v2.py --v1 ../geointel --json /tmp/diff.json
+          else
+            echo "::notice::未提供 v1 基线仓库，跳过差分门禁。"
+            echo "CI 中可先 git clone --depth 1 <v1-repo> ../geointel 再跑本步骤。"
+          fi
       - name: Zero-dependency smoke test
         run: |
           # 核心必须在不装任何额外依赖的环境下可用（v1 哲学）

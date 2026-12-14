@@ -133,6 +133,29 @@ CI（`.github/workflows/ci.yml`）：Python 3.12/3.13 双版本 → lint → myp
 3. **灰度切换**：先 `collect`（只写库）→ 再 `render` → 最后 `decide`（写 memo）。
 4. **回滚**：`systemctl start geointel-v1`，数据库无需回滚。
 
+### 怎么证明重构没丢东西
+
+```bash
+python tools/diff_v1_v2.py --v1 ../geointel     # 20 项函数级等价检查
+```
+
+当前结果：**19 项完全等价、1 项有意改进、0 项回归**。输出示例：
+
+```
+markdown.heading         equivalent  ✓
+cn_date.2026-12-14       equivalent  ✓
+fmt_brier.0.1834         equivalent  ✓
+href.base_prefix         improved    ≠   v1 硬编码 /geointel 前缀；v2 用相对路径
+xss.escape               equivalent  ✓   （实测 v1 的 md2html 也已转义，不夸大差异）
+```
+
+差分工具会拿 v1 的 `render.py` 与 v2 的对应实现跑同一批输入（Markdown、中文日期、
+Brier 格式化、日期解析、转义、slug）。任何一项判定为 `regression` 时进程返回非零，
+可直接接进 CI（`.github/workflows/ci.yml` 已配置）。
+
+发现的两个真实缺口已补齐：`cn_date()`（v1 有、v2 漏了）与 `relative_day()`（v2 新增，
+首页材料列表显示「今天 / 3 天前」）。
+
 ---
 
 ## 免责
