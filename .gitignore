@@ -2,6 +2,8 @@ data/
 logs/
 docs/
 out/
+# 测试 fixtures 里也有一层 out/（模拟 render 的输入目录），必须入库
+!tests/fixtures/sitegen/out/
 scores.jsonl
 scores.jsonl.lock
 forecasts.jsonl
