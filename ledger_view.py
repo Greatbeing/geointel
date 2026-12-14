@@ -10,6 +10,7 @@
 import glob
 import html
 import json
+import log
 import os
 from datetime import date
 
@@ -64,8 +65,8 @@ def read_ledger(path=LEDGER):
                     out[(r["memo"], r["id"])] = r
                 except (ValueError, KeyError, TypeError):
                     continue
-    except OSError:
-        pass
+    except OSError as exc:
+        log.debug("ledger.ledger_unreadable", error=str(exc))
     return out
 
 

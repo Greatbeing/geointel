@@ -22,6 +22,7 @@ import xml.etree.ElementTree as ET
 from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import log  # noqa: E402
 import store  # noqa: E402
 
 UA = {"User-Agent": "curl/7.81.0"}
@@ -133,7 +134,9 @@ def parse_ecb_xml(text):
             try:
                 rates[el.attrib["currency"]] = float(el.attrib["rate"])
             except ValueError:
-                pass
+                log.warn("market.rate_unparseable",
+                         currency=el.attrib.get("currency"),
+                         rate=el.attrib.get("rate"))
     return date_s, rates
 
 

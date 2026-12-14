@@ -24,6 +24,7 @@ from datetime import datetime, timedelta, timezone
 import forecast
 import frameworks
 import llm
+import log
 import memo
 import render
 import score as scoring
@@ -506,8 +507,10 @@ def write_rotation_state(path, out_dir, qs, latest, today_slug=None, detail=""):
     try:
         with open(path + ".state.json", "w", encoding="utf-8") as _f:
             json.dump(rows, _f, ensure_ascii=False, indent=1)
-    except OSError:
-        pass
+    except OSError as exc:
+        # 静默写失败 = 轮转状态丢失，下次会误判「今天已生成」，必须留痕
+        log.error("decide.rotation_state_write_failed",
+                  path=path + ".state.json", error=str(exc))
 
 
 def run_rotate(path):

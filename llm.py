@@ -15,8 +15,11 @@ RuntimeError（附两边的失败原因）。
 """
 import json
 import os
+import time
 import urllib.error
 import urllib.request
+
+import log
 
 GATEWAY = "http://127.0.0.1:3425"
 # 2026-12-14 网关模型池改名（236 个模型，auto/* 与 group/* 为主）：
@@ -31,6 +34,60 @@ MODELS = [
 ]
 DEFAULT_TIMEOUT = 420
 MAX_TOKENS_CAP = 64000
+
+# 三道上限，避免「网关挂了就打满 5 模型 × 420s」：
+# 总预算 = 一次 chat() 跨所有候选模型最多花多久；
+# 熔断   = 某模型连续失败 N 次后冷却 M 秒，期间直接跳过；
+# 抖动   = 模型间退避，避免同时重试造成尖峰。
+TOTAL_BUDGET = float(os.environ.get("GEOINTEL_LLM_BUDGET", "600") or 600)
+CIRCUIT_FAILS = max(1, int(os.environ.get("GEOINTEL_LLM_CIRCUIT_FAILS", "2") or 2))
+CIRCUIT_COOLDOWN = float(os.environ.get("GEOINTEL_LLM_CIRCUIT_COOLDOWN", "300") or 300)
+RETRY_JITTER = float(os.environ.get("GEOINTEL_LLM_JITTER", "0.25") or 0)
+
+# model -> [连续失败次数, 熔断截止时刻(monotonic)]；进程内共享。
+_CIRCUIT: dict = {}
+
+_sleep = time.sleep
+_now = time.monotonic
+
+
+def reset_circuit():
+    """清空熔断状态（测试用）。"""
+    _CIRCUIT.clear()
+
+
+def circuit_state():
+    """当前熔断快照（测试与排障用）：{model: {"fails": n, "open": bool}}。"""
+    return {m: {"fails": v[0], "open": v[1] > 0 and _now() < v[1]}
+            for m, v in _CIRCUIT.items()}
+
+
+def _circuit_open(model):
+    state = _CIRCUIT.get(model)
+    if not state:
+        return False
+    fails, until = state
+    if fails < CIRCUIT_FAILS:
+        return False
+    if _now() >= until:
+        # 冷却结束：放行一次（半开），失败会立刻重新打开
+        _CIRCUIT.pop(model, None)
+        return False
+    return True
+
+
+def _record_fail(model):
+    fails = _CIRCUIT.get(model, [0, 0.0])[0] + 1
+    until = _now() + CIRCUIT_COOLDOWN if fails >= CIRCUIT_FAILS else 0.0
+    _CIRCUIT[model] = [fails, until]
+    if until:
+        log.warn("llm.circuit_open", model=model, fails=fails,
+                 cooldown_s=CIRCUIT_COOLDOWN)
+
+
+def _record_ok(model):
+    if _CIRCUIT.pop(model, None) is not None:
+        log.info("llm.circuit_closed", model=model)
 
 FALLBACK_ENV = {
     "base_url": "GEOINTEL_LLM_BASE_URL",
@@ -75,31 +132,63 @@ def _once(model, messages, max_tokens, timeout, base_url=None, api_key=None):
                   "temperature": 0.3}, timeout)
 
 
-def _chat_local(model, messages, max_tokens, timeout):
-    """原有逻辑：本地网关上的多模型轮转 + 预算翻倍重试。"""
+def _chat_local(model, messages, max_tokens, timeout, budget_seconds=None):
+    """本地网关多模型轮转 + 预算翻倍重试，外加熔断与总预算。
+
+    - 熔断：某模型连续失败 CIRCUIT_FAILS 次 → 冷却 CIRCUIT_COOLDOWN 秒，期间跳过；
+    - 总预算：一次调用跨所有模型最多 TOTAL_BUDGET 秒；
+    - 有效超时：单次请求超时收敛到「剩余预算」，避免最后一次请求超支。
+    """
     errors = []
-    for m in ([model] if model else MODELS):
+    deadline = _now() + float(budget_seconds if budget_seconds is not None else TOTAL_BUDGET)
+    models = [model] if model else list(MODELS)
+    for index, m in enumerate(models):
+        if _circuit_open(m):
+            errors.append("%s: circuit open (skipped)" % m)
+            log.warn("llm.skip_circuit_open", model=m, cooldown_s=CIRCUIT_COOLDOWN)
+            continue
+        remaining = deadline - _now()
+        if remaining <= 0:
+            errors.append("total budget %.0fs exhausted before %s" % (TOTAL_BUDGET, m))
+            log.error("llm.budget_exhausted", model=m, budget_s=TOTAL_BUDGET,
+                      models_tried=index)
+            break
+        eff_timeout = max(1.0, min(float(timeout), remaining))
         budget = max_tokens
         for _attempt in range(2):
+            started = _now()
             try:
-                text, finish, used, detail = _once(m, messages, budget, timeout)
+                text, finish, used, detail = _once(m, messages, budget, eff_timeout)
             except Exception as e:  # noqa: BLE001 - 记录后换下一个模型
                 extra = ""
                 if isinstance(e, urllib.error.HTTPError):
                     try:
                         extra = e.read(240).decode("utf-8", "replace")
                     except Exception:
-                        pass
+                        log.debug("llm.http_error_body_unreadable", model=m)
+                _record_fail(m)
                 errors.append(f"{m}@{budget}: {type(e).__name__} {extra[:160]}")
+                log.warn("llm.model_failed", model=m, budget=budget,
+                         timeout_s=round(eff_timeout, 1),
+                         elapsed_s=round(_now() - started, 2),
+                         error=type(e).__name__, detail=extra[:160])
                 break
             if text:
+                _record_ok(m)
+                log.debug("llm.model_ok", model=m, budget=budget,
+                          completion_tokens=used,
+                          elapsed_s=round(_now() - started, 2))
                 return text
             reasoning = detail.get("reasoning_tokens")
             errors.append(f"{m}@{budget}: empty finish={finish} used={used} reasoning={reasoning}")
+            log.warn("llm.empty_response", model=m, budget=budget, finish=finish,
+                     completion_tokens=used, reasoning_tokens=reasoning)
             if finish == "length" and budget < MAX_TOKENS_CAP:
                 budget = min(budget * 2, MAX_TOKENS_CAP)
                 continue
             break
+        if index < len(models) - 1 and RETRY_JITTER > 0:
+            _sleep(RETRY_JITTER * (index + 1))
     raise RuntimeError("local gateway models exhausted; " + " | ".join(errors[-6:]))
 
 
@@ -118,7 +207,7 @@ def _chat_fallback(cfg, messages, max_tokens, timeout):
                 try:
                     extra = e.read(240).decode("utf-8", "replace")
                 except Exception:
-                    pass
+                    log.debug("llm.http_error_body_unreadable", path="fallback")
             errors.append(f"{cfg['model']}@{budget}: {type(e).__name__} {extra[:160]}")
             raise RuntimeError("fallback endpoint failed; " + " | ".join(errors)) from e
         if text:
@@ -138,17 +227,28 @@ def chat(prompt, system=None, model=None, timeout=DEFAULT_TIMEOUT, max_tokens=16
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
 
+    started = _now()
     local_err = None
     try:
-        return _chat_local(model, messages, max_tokens, timeout)
+        text = _chat_local(model, messages, max_tokens, timeout)
+        log.debug("llm.chat_ok", path="local", chars=len(text),
+                  elapsed_s=round(_now() - started, 2))
+        return text
     except Exception as e:  # noqa: BLE001 — 主网关挂了，试备用端点
         local_err = e
+        log.warn("llm.local_failed", elapsed_s=round(_now() - started, 2),
+                 error=str(e)[:300])
 
     cfg = fallback_config()
     if cfg is None:
         raise local_err
     try:
-        return _chat_fallback(cfg, messages, max_tokens, timeout)
+        text = _chat_fallback(cfg, messages, max_tokens, timeout)
+        log.debug("llm.chat_ok", path="fallback", chars=len(text),
+                  elapsed_s=round(_now() - started, 2))
+        return text
     except Exception as fb_err:  # noqa: BLE001
+        log.error("llm.all_endpoints_failed", elapsed_s=round(_now() - started, 2),
+                  local=str(local_err)[:200], fallback=str(fb_err)[:200])
         raise RuntimeError(
             "all endpoints failed; local: %s | fallback: %s" % (local_err, fb_err))

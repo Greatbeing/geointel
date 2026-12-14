@@ -19,6 +19,7 @@
 """
 import argparse
 import json
+import log
 import os
 import re
 import subprocess
@@ -258,7 +259,7 @@ def closure_state(scores=SCORES, today=None):
         try:
             days = (date.fromisoformat(nxt[:10]) - today).days
         except ValueError:
-            pass
+            log.debug("bench.review_date_unparseable", value=nxt)
     return {"total": len(rows), "reviewed": len(reviewed), "pending": len(pending),
             "next_due": nxt, "days_to_next": days}
 

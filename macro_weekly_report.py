@@ -23,6 +23,7 @@ OUT_DIR = os.path.join(HERE, "out", "macro-weekly")
 DATA_PATH = os.path.join(HERE, "out", "macro", "indicators.json")
 sys.path.insert(0, HERE)
 import llm  # noqa: E402
+import log  # noqa: E402
 import render  # noqa: E402
 import store  # noqa: E402
 
@@ -325,7 +326,7 @@ def _write_atomic(path, content):
         try:
             os.unlink(temp)
         except FileNotFoundError:
-            pass
+            log.debug("weekly.temp_already_removed", path=temp)
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Generate evidence-grounded 10+3 weekly macro report")

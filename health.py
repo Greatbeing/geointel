@@ -13,6 +13,7 @@ Webhook：--webhook，或环境变量 GEOINTEL_HEALTH_WEBHOOK，没有则回退 
 """
 import argparse
 import json
+import log
 import os
 import sys
 from datetime import date, datetime, timezone
@@ -51,8 +52,8 @@ def record(job, rc, note="", health_dir=None, now=None):
     try:
         with open(path, encoding="utf-8") as f:
             prev = json.load(f)
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError) as exc:
+        log.debug("health.previous_run_unreadable", path=path, error=str(exc))
     row = {
         "job": job,
         "rc": int(rc),
@@ -119,8 +120,8 @@ def diff_state(problems, state_path=None):
     try:
         with open(state_path, encoding="utf-8") as f:
             old = json.load(f).get("active", {})
-    except (OSError, ValueError):
-        pass
+    except (OSError, ValueError) as exc:
+        log.debug("health.state_unreadable", path=state_path, error=str(exc))
     new = {k: v for k, v in problems.items() if k not in old}
     fixed = {k: v for k, v in old.items() if k not in problems}
     os.makedirs(os.path.dirname(state_path), exist_ok=True)

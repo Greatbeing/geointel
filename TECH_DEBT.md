@@ -10,11 +10,12 @@
 > | 根目录 `.py` | 31 个 / 9,792 行 | `Get-ChildItem *.py` |
 > | 最大单文件 | `render.py` 2,240 行 | 行数统计 |
 > | `sys.path.insert` | 9 处 | grep |
-> | `print()` 调用 | 114 处；`import logging` 0 处 | grep |
+> | 静默 `except: pass` | **0 处**（原有 9 处，已全部改为分级日志） | grep |
+> | `print()` / `log.*()` 调用 | 114 / 20 | grep |
 > | `run-*.sh` / systemd unit | 7 / 14 | 文件计数 |
-> | 单元测试 | 449 个（4 skip） | `unittest discover` |
-> | 行覆盖率 | **74.0%**（门禁 70%） | `coverage report` |
-> | mypy（宽松模式） | **0 错误 / 88 文件** | `mypy .` |
+> | 单元测试 | 460 个（4 skip） | `unittest discover` |
+> | 行覆盖率 | **74.6%**（门禁 70%） | `coverage report` |
+> | mypy（宽松模式） | **0 错误 / 90 文件** | `mypy .` |
 >
 > 已在本轮修复：ruff 增加 SIM115（未关闭句柄）、CI 覆盖率门禁、mypy 硬闸门、
 > `out/` 不再吞掉测试 fixture。
@@ -49,30 +50,39 @@
 
 ---
 
-## P1 — 可观测性：114 处 `print`，0 处 logging
+## P1 — 可观测性：`print` 未迁移（已建日志层，迁移进行中）
 
-**证据**：`print()` 114 处，`import logging` 0 处，`trace_id` 0 处。
+**已做**：新增 `log.py`（零依赖、`run_id`、plain/JSON、**只写 stderr**），
+当前 20 处调用点接入；9 处静默 `except: pass` 全部改为分级日志。
 
-**影响**：线上出问题只能人肉 grep 日志。任务失败时无法把「采集 → 摘要 → 判断 →
-渲染」串成一条链路。`health.py` 只看任务退出码，不看信源健康率。
+**剩余**：114 处 `print()` 仍在。注意这里不能无脑替换——CLI 的 stdout 是
+「命令结果」而不是日志（`collect.py` 的失败汇总块、`deliver.py` 的 memo 正文
+都被调用方与测试按格式解析）。所以迁移是逐点判断：**结果输出留 stdout，
+进度/诊断走 `log`**。
 
-**建议**：引入标准库 `logging`（零依赖），加 JSON formatter + 每次任务一个
-`run_id`，让每条日志带上它。这一步成本低、收益高，优先做。
+**建议**：按脚本分批迁移，先做 `collect`/`digest`/`decide`/`watch` 四个高频任务；
+每批都要有测试证明 stdout 结果格式未变。
 
 ---
 
-## P1 — LLM 调用无熔断、超时过长
+## P1 — LLM 调用：熔断与预算已加，成本追踪未做
 
-**证据**：`llm.py` `DEFAULT_TIMEOUT = 420`（秒）；`MODELS` 为候选列表，
-失败后换模型重试；无熔断器（`circuit` 0 处）、无指数退避抖动、无死信队列
-（`dead_letter` 0 处）、无 token/成本追踪。
+**已做**（`llm.py`）：
+- 熔断：某模型连续失败 `CIRCUIT_FAILS`（默认 2）次后冷却 `CIRCUIT_COOLDOWN`
+  （默认 300s），期间直接跳过；冷却结束半开放行一次。
+- 总预算：一次 `chat()` 跨所有候选模型最多 `TOTAL_BUDGET`（默认 600s）——
+  原来最坏是 5 模型 × 2 次 × 420s = 4200s。
+- 有效超时收敛到「剩余预算」，避免最后一次请求超支。
+- 模型间抖动退避；每个失败点带 `model/budget/timeout/elapsed/error` 结构化日志。
+- 全部可用 `GEOINTEL_LLM_*` 环境变量调整，默认值零配置可用。
 
-**影响**：网关挂掉时，一轮任务可能 5 个模型 × 420 秒串行打满。
-`decide`/`watch` 会整轮作废，且无法回答「这个月花了多少 token、哪个模型最准」。
+**剩余**：
+- 结构化输出失败仍会整轮作废，没有「修复重试」（PR #68 实测 92% 可救回）。
+- 无 token/成本追踪：回答不了「这个月花了多少 token、哪个模型最准」。
+- 无死信队列。
 
-**建议**：① 超时降到 90–120s；② 连续 N 次失败进熔断，冷却期内直接跳过；
-③ 结构化输出失败先做一次「修复重试」（PR #68 实测 92% 可救回），再放弃；
-④ 记录 token 用量到账本。
+**建议**：下一步先做 token 记账（`_once` 已返回 `completion_tokens`，只需写进账本），
+再做结构化修复重试。
 
 ---
 
@@ -141,3 +151,10 @@ Markdown 链接只放行 `http/https/mailto`。
 - ✅ CI 增加 mypy 硬闸门（宽松模式，实测 0 错误）
 - ✅ `.gitignore` 的 `out/` 不再吞掉 `tests/fixtures/sitegen/out/`
 - ✅ `test_page_scope.py` 补上 `out/decisions` 缺失时的跳过保护
+- ✅ **P1 可观测性**：新增 `log.py`（零依赖、run_id、plain/JSON、写 stderr 不污染
+  CLI stdout），9 处静默 `except: pass` 全部改为分级日志——`decide.py` 的轮转状态
+  写失败升为 `error`（静默失败会导致重复/漏发），`market_collect.py` 的汇率解析
+  失败升为 `warn`（该币种会静默消失），其余 7 处为预期降级，记 `debug`。
+- ✅ **P1 LLM 熔断**：连续失败 N 次熔断 + 冷却后半开放行；单次 `chat()` 跨模型
+  总预算 600s（原最坏 5 模型 × 420s = 4200s）；单次请求超时收敛到剩余预算；
+  模型间加抖动退避。全部可用环境变量调整（`GEOINTEL_LLM_*`）。
