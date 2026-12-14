@@ -178,6 +178,27 @@ Markdown 清洗、标题清洗、索引形状（来自 `kb.py` / `search_index.p
 
 ---
 
+## 推送与开 PR
+
+v2 与 v1 没有共同 git 历史，选哪种方式取决于你想让 v1 留多久：
+
+```bash
+# A. 推到独立仓库（最省事，v1 原样保留可随时回滚）
+export GITHUB_TOKEN=ghp_xxx
+bash scripts/push_pr.sh            # OWNER_REPO=Greatbeing/geointel-v2
+
+# B. 同一仓库开 PR（先把历史 graft 到 v1 的 HEAD 上）
+bash scripts/graft_onto_v1.sh
+bash scripts/push_pr.sh            # 默认 Greatbeing/geointel
+
+# C. 直接覆盖 main（历史最干净，但不可回滚——先打 tag）
+git tag v1-final && git push origin v1-final
+git push --force origin feat/v2-rewrite:main
+```
+
+Token 只从 `GITHUB_TOKEN` 环境变量读，不接受命令行参数（避免落进 shell 历史和进程列表）。
+PR 正文在 `PULL_REQUEST.md`，脚本会把它作为 PR 描述提交。
+
 ## 免责
 
 本站所有内容为分析练习，不构成投资建议。数据以原始来源为准。
