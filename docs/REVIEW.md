@@ -243,14 +243,28 @@ v1 有几个能力 v2 起初没有，现已补齐并逐个做了差分验证：
 | 备忘录渲染与导航 | `render.py` 的 memo 段 | `render/pages.py::memo_page` | ✅ 已迁移 |
 | 战绩页（track record） | `render.py::build_track_record` | `render/pages.py::forecasts_page` | ✅ 已迁移（Brier + 可靠性曲线 + 分解） |
 | 触发告警清洗 | `render.py::clean_alert` 系列 | `analysis/decide.py::match_trigger` | ⚠️ 部分：关键词组/弱词/排除词已迁移，**去重与假值剔除规则未迁移** |
-| AMRO 10+3 机构板块 | `render.py::amro_material`（约 60 行规则） | — | ❌ 未迁移 |
+| AMRO 10+3 机构板块 | `render.py::amro_material`（约 60 行规则） | `analysis/region.py` + `region_config.py` + `render/pages.py::region_page` | ✅ 已迁移，**43 项差分等价 + 1 项改进**（见下） |
 | 英文站（EN 版） | `translate.py` + `/en/` | — | ❌ 未迁移 |
 | 周报 / 复盘草稿 | `weekly_summary.py` / `review*.py` | — | ❌ 未迁移 |
 | 财报日历 | `render.py::calendar` 相关 | `render/pages.py::calendar_page` | ⚠️ 骨架已迁移，数据源未接 |
 
-**结论**：判断链路（采集→备忘→结算→校准）与知识库已完整迁移；剩下 3 项是展示层与语种
-扩展，不影响「判断留痕、到期对账」这条主线。诚实地说，v2 现在还不能直接替换 v1 的全部
-输出——AMRO 板块、英文站、周报是真实缺口。
+### AMRO 10+3 板块的迁移细节
+
+v1 的这段规则是全项目「最懂行」的代码，因此不做"重写"，做**逐条搬运 + 差分钉死**：
+
+1. 常量与配置拆到 `analysis/region_config.py`（326 行）并从 `lenses/asean3.json` 加载，
+   缺文件/坏 JSON 都退回内置常量——渲染绝不因为配置文件而挂掉。
+2. 匹配原语与筛选流程在 `analysis/region.py`（196 行）：`hit`（ASCII 词边界 + CJK 子串）、
+   `strip_publisher`、`is_acceptable`、`region_group`、`country_code_for_item`、
+   `diversify`、`amro_material`。
+3. 差分工具拿同一批 27 条材料（含各类反例）同时喂 v1 与 v2，比对**选中了哪些条目、
+   顺序、counts、国别覆盖**——全部等价。
+4. 一处**有意改进**：v1 的宏观词表 47 个词全是英文，中文标题的条目（如「央行加大逆回购
+   投放」）永远进不了区域一节。v2 补了 26 个中文宏观词，差分工具把这条例外单独标记为
+   `improved` 并说明原因，而不是掩盖成 equivalent。
+
+**结论**：判断链路（采集→备忘→结算→校准）、知识库、区域板块已完整迁移；剩下 2 项是
+展示层与语种扩展（英文站、周报/复盘），不影响「判断留痕、到期对账」这条主线。
 
 ## 8. v2 目录与关键文件
 

@@ -96,6 +96,18 @@ class SiteBuilder:
     _search_stats: dict[str, Any] = field(default_factory=dict)
 
     @staticmethod
+    def _region_material(items: list[Item], memos: list[dict[str, Any]]) -> Any:
+        try:
+            from geointel.analysis.region import amro_material
+
+            return amro_material(items, memos)
+        except Exception as exc:  # noqa: BLE001 - 板块失败不应阻断整站
+            log.warning("region_material_failed", error=str(exc)[:200])
+            from geointel.analysis.region import RegionalMaterial
+
+            return RegionalMaterial()
+
+    @staticmethod
     def _load_kb(store: Store) -> list[Any]:
         try:
             from geointel.analysis.kb_store import KnowledgeBase
@@ -221,6 +233,15 @@ class SiteBuilder:
                 current="about.html",
             ),
         }
+
+        # ---- 10+3 区域板块（v1 amro_material 规则迁移）----
+        region_material = self._region_material(items, memos)
+        pages_to_write["region.html"] = render_page(
+            "10+3 区域",
+            "东盟十国 + 中日韩：机构研究与区域宏观信号。",
+            pages.region_page(region_material),
+            current="region.html",
+        )
 
         # ---- 知识库（v1 独有能力迁移）----
         kb_entries = self._load_kb(store)

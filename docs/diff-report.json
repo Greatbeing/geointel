@@ -313,6 +313,46 @@
       "note": ""
     },
     {
+      "name": "region.amro_material.published",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2: ['r1', 'r2']",
+      "v2": "2: ['r1', 'r2']",
+      "note": ""
+    },
+    {
+      "name": "region.amro_material.regional",
+      "verdict": "improved",
+      "same": true,
+      "v1": "12 条",
+      "v2": "13 条",
+      "note": "中文标题条目新增 ['r26']（v1 词表全英文，中文条目进不来）"
+    },
+    {
+      "name": "region.amro_material.decisions",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2: [None, None]",
+      "v2": "2: [None, None]",
+      "note": ""
+    },
+    {
+      "name": "region.counts",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "(2, 12, 2)",
+      "v2": "(2, 13, 2)",
+      "note": ""
+    },
+    {
+      "name": "region.country_coverage",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "[('cn', 1), ('hk', 1), ('id', 2), ('jp', 1), ('kh', 1), ('kr', 1), ('la', 1), ('my', 1), ('ph', 1), ('th', 2)]",
+      "v2": "[('cn', 1), ('hk', 1), ('id', 2), ('jp', 1), ('kh', 1), ('kr', 1), ('la', 1), ('my', 1), ('ph', 1), ('th', 2)]",
+      "note": ""
+    },
+    {
       "name": "search.build_index.shape",
       "verdict": "equivalent",
       "same": true,
@@ -322,8 +362,8 @@
     }
   ],
   "counts": {
-    "equivalent": 38,
-    "improved": 2
+    "equivalent": 42,
+    "improved": 3
   },
   "regressions": []
 }

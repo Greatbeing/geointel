@@ -38,7 +38,54 @@ DEMO_ITEMS = [
     ("Philippines inflation accelerates to 4.1% on food prices", "BSP", "ph", "asean3"),
     ("Thailand household debt tops 90% of GDP", "Bangkok Post", "th", "asean3"),
     ("IMF warns on sovereign refinancing costs in frontier markets", "IMF", "global", "ifi"),
+    # AMRO 自有产出（category=amro）：不过研究词门槛，直接进 10+3 板块前半
+    ("AMRO Regional Economic Outlook: growth steady at 4.3% in 2027", "AMRO", "asean3", "amro"),
+    ("AMRO assesses CMIM regional liquidity backstop capacity", "AMRO", "asean3", "amro"),
 ]
+
+AMRO_MEMO = {
+    "slug": "asean-fiscal-90d",
+    "question": "未来 90 天东盟主要经济体的财政赤字与债务路径是否会因美元融资成本与出口放缓而恶化？",
+    "memo_date": "2026-12-14",
+    "review_date": "2027-03-14",
+    "horizon_days": 90,
+    "confidence": "medium",
+    "pillar": "fiscal_sovereign",
+    "scenarios": [
+        {"name": "赤字小幅扩大但融资无忧（区域本币债需求稳）", "prob": 50},
+        {"name": "赤字显著扩大且外币融资成本抬升", "prob": 35},
+        {"name": "财政整固提前（出口超预期）", "prob": 15},
+    ],
+    "triggers": [
+        {
+            "id": "t-debt",
+            "description": "泰国或马来西亚家庭/政府债务占 GDP 比重再升 2 个百分点",
+            "keywords": ["household debt", "deficit"],
+            "action": "上调恶化情景概率",
+        },
+    ],
+    "forecasts": [
+        {
+            "question": "2027-03-01 前马来西亚财政赤字占 GDP 不低于 3.5%",
+            "prob": 60,
+            "resolution": {"series": "MY_DEFICIT", "op": ">=", "value": 3.5, "date": "2027-03-01"},
+        },
+    ],
+    "invalidation": "若东盟整体出口同比连续两月回升且本币债收益率下行 30bp 以上，则恶化判断失效。",
+    "items_used": 8,
+    "body": """## 机制
+
+区域财政空间取决于三条链：**出口收入 → 税收 → 赤字**，**美元利率 → 外币债成本 → 偿付负担**，**本币债需求 → 期限溢价 → 滚动风险**。
+
+## 判断
+
+给 **35%** 的「赤字显著扩大且外币融资成本抬升」情景：美元仍在限制性区间，出口放缓已经体现在泰国与马来西亚的制造业 PMI 上 [2]。区域本币债需求是本轮最大的缓冲，因此主情景仍是赤字小幅扩大但不失控。
+
+## 可证伪条件
+
+若 AMRO 的区域监测报告连续两期上调区域内需假设，则本判断需要重估。
+""",
+}
 
 MEMO = {
     "slug": "fed-path-90d",
@@ -156,10 +203,11 @@ def main() -> int:
 
     data = settings.resolved_data()
     data.mkdir(parents=True, exist_ok=True)
-    (data / f"memo-{MEMO['slug']}.json").write_text(
-        json.dumps(MEMO, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    (data / f"memo-{MEMO['slug']}.md").write_text(MEMO["body"], encoding="utf-8")
+    for memo in (MEMO, AMRO_MEMO):
+        (data / f"memo-{memo['slug']}.json").write_text(
+            json.dumps(memo, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        (data / f"memo-{memo['slug']}.md").write_text(memo["body"], encoding="utf-8")
     (data / "calendar.json").write_text(
         json.dumps(
             [
@@ -174,7 +222,7 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    print(f"seeded: {new} items, {len(points)} market points, 1 memo")
+    print(f"seeded: {new} items, {len(points)} market points, 2 memos")
     return 0
 
 

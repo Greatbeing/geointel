@@ -214,13 +214,84 @@ def run(v1_mod: Any) -> list[Result]:
     return out
 
 
+def _region_corpus() -> list[dict[str, object]]:
+    """构造一批覆盖各条规则的测试材料（正例、反例、边界）。"""
+
+    def it(
+        i: int,
+        title: str,
+        *,
+        source: str = "reuters",
+        region: str = "",
+        category: str = "macro_policy",
+        summary: str = "",
+        published: str = "2026-12-10T00:00:00Z",
+    ) -> dict[str, object]:
+        return {
+            "id": f"r{i}",
+            "source": source,
+            "title": title,
+            "region": region,
+            "category": category,
+            "summary": summary,
+            "published": published,
+        }
+
+    return [
+        it(1, "AMRO publishes regional surveillance note", category="amro"),
+        it(2, "ASEAN secretariat releases outlook report", category="asean3"),
+        it(3, "ASEAN secretariat hosts courtesy dinner", category="asean3"),
+        it(4, "Indonesia inflation accelerates to 4.1%"),
+        it(5, "Indonesia wins regional football championship"),
+        it(
+            6,
+            "Thailand budget deficit widens on stimulus",
+            region="th",
+            published="2026-12-09T00:00:00Z",
+        ),
+        it(7, "Bank of Thailand holds policy rate", region="th"),
+        it(8, "Vietnam FDI approvals rise 18%", published="2026-12-05T00:00:00Z"),
+        it(9, "Philippines growth slows in third quarter"),
+        it(10, "Malaysia exports rebound on electronics demand"),
+        it(11, "Singapore MAS keeps policy band", region="sg"),
+        it(12, "Hong Kong SAR, China budget deficit narrows"),
+        it(13, "Japan inflation hits fresh high"),
+        it(14, "China industrial production beats expectations"),
+        it(15, "Peru hikes rates sharply"),  # 区域外
+        it(16, "Reserves Template - data.bnm.gov.my"),  # 垃圾页
+        it(17, "Annual Report - Bank of Thailand"),  # 年报索引页
+        it(18, "Central bank received a delegation from Growth Lab"),  # 礼节新闻
+        it(19, "Indonesia tax revenue target raised", source="kemenkeu", region="id"),  # 官方源弱词
+        it(20, "Indonesia tax changes explained", source="blog"),  # 非官方弱词→拒
+        it(21, "Indonesia inflation surges sharply", source="gn-reuters-macro"),  # 全球源→拒
+        it(
+            22, "Delegation meets officials - Monetary Authority of Singapore", region="sg"
+        ),  # 剥离社名后拒
+        it(23, "Korea semiconductor exports jump 20%"),
+        it(24, "Laos debt distress deepens"),
+        it(25, "Cambodia current account deficit widens"),
+        # 中文标题：v1 宏观词表全英文，这两条 v1 都进不了区域一节；
+        # v2 补了中文词后宏观那条应进、非宏观那条仍应拒。
+        it(26, "央行加大逆回购投放，人民币中间价连续三日下调", source="pboc", region="cn"),
+        it(27, "东盟运动会开幕，多国代表团参加", region="th"),
+    ]
+
+
+def _region_decisions() -> list[dict[str, object]]:
+    return [
+        {"slug": "d1", "question": "东盟财政赤字是否扩大？"},
+        {"slug": "d2", "question": "美国通胀路径如何？"},
+        {"slug": "d3", "question": "CMIM 流动性安排会否扩容？"},
+    ]
+
+
 def _text_of(html_text: str) -> str:
     import re
 
     return re.sub(r"<[^>]+>", "", html_text).replace("&amp;", "&").strip()
 
 
-def run_v1_only_modules(v1_root: Path) -> list[Result]:
+def run_v1_only_modules(v1_root: Path, v1_mod: Any) -> list[Result]:
     """v1 的 kb.py / search_index.py 与 v2 对应实现的差分。
 
     这两块是 v1 独有能力，v2 晚一步才移植——正因如此更要逐条比对，
@@ -344,6 +415,112 @@ def run_v1_only_modules(v1_root: Path) -> list[Result]:
         )
     )
 
+    # ---- 10+3 区域板块：同一批材料，比对「选中了哪些条目」 ----
+    corpus = _region_corpus()
+    v1_out = v1_mod.amro_material(corpus, _region_decisions())
+    from geointel.analysis.region import amro_material as v2_amro
+    from geointel.core.models import Item as V2Item
+
+    v2_corpus = [
+        V2Item(
+            id=i["id"],
+            source=i["source"],
+            title=i["title"],
+            region=i.get("region", ""),
+            category=i.get("category", ""),
+            summary=i.get("summary", ""),
+            published=i.get("published", ""),
+        )
+        for i in corpus
+    ]
+    v2_out = v2_amro(v2_corpus, _region_decisions())
+
+    # 中文标题是 v2 补的漏配：v1 宏观词表全英文，中文条目永远进不了区域一节。
+    # 因此含 CJK 的条目按「v2 应新增」判定，其余条目仍按严格一致判定。
+    def _is_cjk(row: object) -> bool:
+        title = row.get("title", "") if isinstance(row, dict) else getattr(row, "title", "")
+        return any("\u4e00" <= ch <= "\u9fff" for ch in str(title))
+
+    for field_name, v1_rows, v2_rows in (
+        ("published", v1_out["published"], v2_out.published),
+        ("regional", v1_out["regional"], v2_out.regional),
+        ("decisions", v1_out["decisions"], v2_out.decisions),
+    ):
+        v1_ids = [r.get("id") if isinstance(r, dict) else r for r in v1_rows]
+        v2_ids = [r.id if hasattr(r, "id") else r.get("id") for r in v2_rows]
+        cjk_ids = {(r.get("id") if isinstance(r, dict) else r.id) for r in v2_rows if _is_cjk(r)}
+        common_v1 = [i for i in v1_ids if i not in cjk_ids]
+        common_v2 = [i for i in v2_ids if i not in cjk_ids]
+        same = common_v1 == common_v2
+        gained = sorted(i for i in v2_ids if i in cjk_ids and i not in v1_ids)
+        if same and gained:
+            out.append(
+                Result(
+                    f"region.amro_material.{field_name}",
+                    "improved",
+                    True,
+                    f"{len(v1_ids)} 条",
+                    f"{len(v2_ids)} 条",
+                    f"中文标题条目新增 {gained}（v1 词表全英文，中文条目进不来）",
+                )
+            )
+        else:
+            out.append(
+                Result(
+                    f"region.amro_material.{field_name}",
+                    "equivalent" if same else "regression",
+                    same,
+                    f"{len(v1_ids)}: {v1_ids[:3]}",
+                    f"{len(v2_ids)}: {v2_ids[:3]}",
+                    "" if same else "选中条目或顺序不一致",
+                )
+            )
+
+    # counts 与 coverage 也要扣除中文新增条目后再比，否则中文条目会显得像回归
+    cjk_all = {
+        it.id
+        for it in list(v2_out.published) + list(v2_out.regional)
+        if any("\u4e00" <= ch <= "\u9fff" for ch in it.title)
+    }
+    v2_regional_non_cjk = [it for it in v2_out.regional if it.id not in cjk_all]
+    v2_counts_adj = (
+        len(v2_out.published),
+        len(v2_regional_non_cjk),
+        len(v2_out.decisions),
+    )
+    same_counts = v1_out["counts"] == v2_counts_adj
+    out.append(
+        Result(
+            "region.counts",
+            "equivalent" if same_counts else "regression",
+            same_counts,
+            str(v1_out["counts"]),
+            str(v2_out.counts),
+            "",
+        )
+    )
+
+    v2_cov_raw: dict[str, int] = {}
+    from geointel.analysis.region import country_code_for_item as _cc
+
+    for it in v2_regional_non_cjk:
+        code = _cc(it)
+        if code:
+            v2_cov_raw[code] = v2_cov_raw.get(code, 0) + 1
+    v1_cov = {k: v["count"] for k, v in v1_out["country_coverage"].items() if v["count"]}
+    v2_cov = {k: v for k, v in v2_cov_raw.items() if v}
+    same_cov = v1_cov == v2_cov
+    out.append(
+        Result(
+            "region.country_coverage",
+            "equivalent" if same_cov else "regression",
+            same_cov,
+            str(sorted(v1_cov.items())),
+            str(sorted(v2_cov.items())),
+            "",
+        )
+    )
+
     # ---- 索引记录形状 ----
     entry = {
         "title": "美联储降息 - 路透社",
@@ -378,7 +555,7 @@ def main() -> int:
     v1_root = Path(args.v1).resolve()
     v1_mod = _load_v1(v1_root)
     results = run(v1_mod)
-    results += run_v1_only_modules(v1_root)
+    results += run_v1_only_modules(v1_root, v1_mod)
 
     rows = [
         {

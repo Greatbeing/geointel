@@ -362,3 +362,53 @@ class TestSiteBuilder:
         report = SiteBuilder(settings, seeded_store).build()
         d = report.to_dict()
         assert {"pages", "written", "skipped", "dead_links", "duration_ms"} <= set(d)
+
+
+class TestRegionPage:
+    """10+3 页面：三个分区、空态、导航入口。"""
+
+    def _material(self):
+        from geointel.analysis.region import amro_material
+        from geointel.core.models import Item
+
+        items = [
+            Item(
+                id="a1",
+                source="AMRO",
+                title="AMRO Regional Economic Outlook 2027",
+                region="asean3",
+                category="amro",
+                summary="growth steady",
+                published="2026-12-10T00:00:00Z",
+            ),
+            Item(
+                id="a2",
+                source="BSP",
+                title="Philippines inflation accelerates to 4.1%",
+                region="ph",
+                category="macro_policy",
+                summary="food prices",
+                published="2026-12-09T00:00:00Z",
+            ),
+        ]
+        return amro_material(items, [{"slug": "x", "question": "东盟财政赤字会否扩大？"}])
+
+    def test_three_sections_render(self):
+        from geointel.render.pages import region_page
+
+        html = region_page(self._material())
+        assert "机构研究" in html and "区域宏观信号" in html
+        assert "相关判断" in html and "覆盖情况" in html
+        assert "AMRO Regional Economic Outlook" in html
+
+    def test_empty_state(self):
+        from geointel.analysis.region import RegionalMaterial
+        from geointel.render.pages import region_page
+
+        html = region_page(RegionalMaterial())
+        assert "没有命中" in html
+
+    def test_nav_has_region_entry(self):
+        from geointel.render.templates import NAV_ITEMS
+
+        assert ("region.html", "10+3 区域") in NAV_ITEMS
