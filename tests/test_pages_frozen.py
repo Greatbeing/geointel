@@ -33,10 +33,16 @@ def _snapshot_data() -> Path:
     return SNAPSHOT
 
 
-def _render(tmp_path: Path) -> dict[str, str]:
-    """用固定快照渲染一次完整站点，不碰仓库里的 docs/。"""
+def _render(tmp_path: Path) -> tuple[dict[str, str], set[str]]:
+    """用固定快照渲染一次完整站点，不碰仓库里的 docs/。
+
+    返回 (真实页面哈希, 站点里全部 HTML 文件名)。别名跳转页不算真实页面——
+    它们的内容由 tests/test_redirect_aliases.py 按契约断言，而不是按哈希锁住
+    （跳转页将来加一个样式就会变，不该触发“页面变了”的警报）。
+    """
     from geointel.core.config import Settings
     from geointel.core.store import Store
+    from geointel.render.aliases import LEGACY_ALIASES
     from geointel.render.builder import SiteBuilder
 
     data = tmp_path / "data"
@@ -50,10 +56,15 @@ def _render(tmp_path: Path) -> dict[str, str]:
     out.mkdir()
     builder = SiteBuilder(settings, store=Store(settings.resolved_db()))
     builder.build(out_dir=out)
-    return {
+
+    aliases = {name for name in LEGACY_ALIASES if "/" not in name}
+    all_pages = {p.relative_to(out).as_posix() for p in out.rglob("*.html")}
+    hashes = {
         p.name: hashlib.sha256(_normalize(p.read_text(encoding="utf-8")).encode()).hexdigest()
         for p in sorted(out.glob("*.html"))
+        if p.name not in aliases
     }
+    return hashes, all_pages
 
 
 # 页脚的「12 月 14 日 02:00 UTC 更新」每次构建都不同，属于噪声，归一化后再比。
@@ -65,7 +76,7 @@ def _normalize(html: str) -> str:
 
 
 def test_pages_unchanged(tmp_path):
-    actual = _render(tmp_path)
+    actual, _on_disk = _render(tmp_path)
 
     if os.environ.get("UPDATE_PAGE_BASELINE") == "1" or not BASELINE.exists():
         BASELINE.write_text(json.dumps(actual, indent=1, sort_keys=True) + "\n", encoding="utf-8")
@@ -84,3 +95,12 @@ def test_pages_unchanged(tmp_path):
     if removed:
         problems.append(f"消失的页面: {removed}")
     assert not problems, "页面输出发生变化（用户要求页面保持不变）：" + "；".join(problems)
+
+
+def test_legacy_urls_exist_on_disk(tmp_path):
+    """v1 的旧地址必须真的坐在构建产物里——哈希基线不覆盖别名页，这里补上。"""
+    from geointel.render.aliases import LEGACY_ALIASES
+
+    _hashes, on_disk = _render(tmp_path)
+    missing = sorted(u for u in LEGACY_ALIASES if u not in on_disk)
+    assert not missing, f"旧地址的跳转页没有生成: {missing}"

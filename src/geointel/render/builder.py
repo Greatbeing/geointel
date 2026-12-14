@@ -22,6 +22,7 @@ from geointel.core.store import Store
 from geointel.core.utils import cn_date, dump_json, escape, load_json, utcnow
 from geointel.observability.logging import get_logger
 from geointel.render import kb_pages, methodology, pages, region_pages, review_pages
+from geointel.render.aliases import write_aliases
 from geointel.render.enrich import (
     build_region_material,
     load_review_rows,
@@ -42,6 +43,8 @@ class BuildReport:
     duration_ms: int = 0
     dead_links: list[str] = field(default_factory=list)
     search: dict[str, Any] = field(default_factory=dict)
+    # 旧地址跳转页（见 render/aliases.py）：它们不是真实页面，不计入 pages
+    aliases: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -50,6 +53,7 @@ class BuildReport:
             "skipped": self.skipped,
             "errors": self.errors,
             "dead_links": self.dead_links,
+            "aliases": len(self.aliases),
             "duration_ms": self.duration_ms,
         }
 
@@ -334,6 +338,9 @@ class SiteBuilder:
             report.written += 1
 
         dump_json(manifest_path, manifest)
+        # v1 的旧地址（calibration/decisions/track-record/…）必须继续可达，
+        # 否则合并当天就有 6 个已发布地址变 404。别名页在真实页面写完之后生成。
+        report.aliases = write_aliases(out)
         report.dead_links = check_links(out)
         report.search = dict(self._search_stats)
         report.duration_ms = int((time.monotonic() - start) * 1000)
