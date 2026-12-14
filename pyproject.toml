@@ -65,6 +65,8 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["PLR2004", "S108", "PT018", "ARG001", "ARG002", "ARG005"]
 "src/geointel/render/templates.py" = ["E501"]  # CSS 声明按可读性排版
+"scripts/*" = ["E402", "E501"]   # 脚本需先 sys.path.insert 再 import；演示正文按段落不折行
+"tools/*" = ["E402"]
 
 [tool.mypy]
 python_version = "3.12"

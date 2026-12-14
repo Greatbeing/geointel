@@ -2,11 +2,12 @@
 
 用法：PYTHONPATH=src python3 scripts/seed_demo.py
 """
+
 from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -16,7 +17,12 @@ from geointel.core.models import Item, MarketPoint
 from geointel.core.store import Store, canonical_id
 
 DEMO_ITEMS = [
-    ("Fed signals slower pace of cuts as core PCE stays sticky", "Federal Reserve", "us", "official"),
+    (
+        "Fed signals slower pace of cuts as core PCE stays sticky",
+        "Federal Reserve",
+        "us",
+        "official",
+    ),
     ("ECB holds deposit rate at 2.0%, flags downside growth risks", "ECB", "eu", "official"),
     ("10-year Treasury yield rises to 4.32% as term premium rebuilds", "Reuters", "us", "finance"),
     ("人民币中间价连续三日下调，央行加大逆回购投放", "PBOC", "cn", "official"),
@@ -48,18 +54,35 @@ MEMO = {
         {"name": "转鹰甚至讨论加息（通胀反弹）", "prob": 10},
     ],
     "triggers": [
-        {"id": "t-cpi", "description": "核心 PCE 环比折年低于 2.5% 连续两月",
-         "keywords": ["core pce"], "action": "上调降息概率"},
-        {"id": "t-jobless", "description": "初请失业金四周均值升破 26 万",
-         "keywords": ["jobless claims"], "action": "上调降息概率"},
+        {
+            "id": "t-cpi",
+            "description": "核心 PCE 环比折年低于 2.5% 连续两月",
+            "keywords": ["core pce"],
+            "action": "上调降息概率",
+        },
+        {
+            "id": "t-jobless",
+            "description": "初请失业金四周均值升破 26 万",
+            "keywords": ["jobless claims"],
+            "action": "上调降息概率",
+        },
     ],
     "forecasts": [
-        {"question": "2027-03-01 前 10 年期美债收益率不低于 4.0%", "prob": 65,
-         "resolution": {"series": "DGS10", "op": ">=", "value": 4.0, "date": "2027-03-01"}},
-        {"question": "联邦基金有效利率在 2027-03-01 前低于 3.75%", "prob": 55,
-         "resolution": {"series": "DFF", "op": "<", "value": 3.75, "date": "2027-03-01"}},
-        {"question": "美元广义指数在 2027-03-01 高于 120", "prob": 40,
-         "resolution": {"series": "DTWEXBGS", "op": ">", "value": 120, "date": "2027-03-01"}},
+        {
+            "question": "2027-03-01 前 10 年期美债收益率不低于 4.0%",
+            "prob": 65,
+            "resolution": {"series": "DGS10", "op": ">=", "value": 4.0, "date": "2027-03-01"},
+        },
+        {
+            "question": "联邦基金有效利率在 2027-03-01 前低于 3.75%",
+            "prob": 55,
+            "resolution": {"series": "DFF", "op": "<", "value": 3.75, "date": "2027-03-01"},
+        },
+        {
+            "question": "美元广义指数在 2027-03-01 高于 120",
+            "prob": 40,
+            "resolution": {"series": "DTWEXBGS", "op": ">", "value": 120, "date": "2027-03-01"},
+        },
     ],
     "invalidation": "若核心 PCE 同比连续两月高于 3.2%，或失业率回落至 3.8% 以下，则降息路径判断失效。",
     "items_used": 12,
@@ -98,20 +121,27 @@ MEMO = {
 def main() -> int:
     settings = Settings()
     store = Store(settings.resolved_db())
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     items = []
     for i, (title, source, region, category) in enumerate(DEMO_ITEMS):
         pub = (now - timedelta(hours=3 * i)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        items.append(Item(
-            id=canonical_id(f"https://demo.geointel.local/{i}"),
-            source=source, title=title, region=region, category=category,
-            link=f"https://demo.geointel.local/{i}",
-            summary=(f"{title}。这是演示用摘要，用于验证渲染与检索链路，"
-                     f"包含数字 4.32% 与机制说明。"),
-            published=pub, fetched=now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            weight=1.0 if category != "official" else 1.5,
-        ))
+        items.append(
+            Item(
+                id=canonical_id(f"https://demo.geointel.local/{i}"),
+                source=source,
+                title=title,
+                region=region,
+                category=category,
+                link=f"https://demo.geointel.local/{i}",
+                summary=(
+                    f"{title}。这是演示用摘要，用于验证渲染与检索链路，包含数字 4.32% 与机制说明。"
+                ),
+                published=pub,
+                fetched=now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                weight=1.0 if category != "official" else 1.5,
+            )
+        )
     new = store.upsert_items(items)
 
     # 市场序列：给结算用（DGS10 最近值 4.32）
@@ -127,14 +157,22 @@ def main() -> int:
     data = settings.resolved_data()
     data.mkdir(parents=True, exist_ok=True)
     (data / f"memo-{MEMO['slug']}.json").write_text(
-        json.dumps(MEMO, ensure_ascii=False, indent=2), encoding="utf-8")
+        json.dumps(MEMO, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     (data / f"memo-{MEMO['slug']}.md").write_text(MEMO["body"], encoding="utf-8")
-    (data / "calendar.json").write_text(json.dumps([
-        {"date": "2026-12-18", "title": "日本央行政策会议", "region": "jp"},
-        {"date": "2026-12-19", "title": "美国核心 PCE 发布", "region": "us"},
-        {"date": "2027-01-28", "title": "FOMC 议息", "region": "us"},
-        {"date": "2027-03-14", "title": "本备忘复核日", "region": "global"},
-    ], ensure_ascii=False, indent=2), encoding="utf-8")
+    (data / "calendar.json").write_text(
+        json.dumps(
+            [
+                {"date": "2026-12-18", "title": "日本央行政策会议", "region": "jp"},
+                {"date": "2026-12-19", "title": "美国核心 PCE 发布", "region": "us"},
+                {"date": "2027-01-28", "title": "FOMC 议息", "region": "us"},
+                {"date": "2027-03-14", "title": "本备忘复核日", "region": "global"},
+            ],
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
 
     print(f"seeded: {new} items, {len(points)} market points, 1 memo")
     return 0
