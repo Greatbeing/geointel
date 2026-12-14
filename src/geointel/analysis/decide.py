@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from geointel.analysis.trigger_lint import SEVERITY_ERROR, lint_trigger
 from geointel.core.config import settings
 from geointel.core.models import Item
 from geointel.core.taxonomy import has_weak_word, is_official
@@ -58,6 +59,21 @@ DECIDE_USER_TEMPLATE = """研究问题：{question}
 请输出 JSON，字段：
 question, confidence(low|medium|high), scenarios[{{name,prob}}], triggers[],
 forecasts[], invalidation, body(markdown 正文，600-1500 字)。
+
+每条 trigger 形如：
+{{"id": "t1", "type": "count"|"value", "threshold": 3,
+  "description": "...", "keywords": ["...", "..."], "action": "..."}}
+
+triggers 的写法要求（会被自动执行，写错就永远不触发）：
+- type="count"：靠新闻关键词命中条数判定。threshold 是**条数**。
+  keywords 给 2-5 个**具体**词，且不能有单字母、不能有 "the" "cut" "billion"
+  这类到处都有的泛词。两个以上关键词同时出现才算命中。
+- type="value"：阈值是**数值**（收益率、汇率、价格、指数）。keywords 留空。
+  "UST 10Y 升破 5.25%" 这类必须写 value——写成 count 会让系统去数文章条数，
+  数出来的东西和这个数字毫无关系。
+- 拿不准就问自己：**这句话能不能只靠读新闻标题判断真假？**
+  能 → count；不能（要读行情）→ value。
+
 每条 forecast 形如：
 {{"question": "...", "prob": 65,
   "resolution": {{"series": "<序列名>", "op": ">=", "value": 100, "date": "YYYY-MM-DD"}}}}
@@ -134,13 +150,113 @@ def generate_memo(  # noqa: PLR0917
         log.error("decide_failed", question=question[:80], error=str(exc))
         return DecideResult(False, error=str(exc))
 
-    issues = normalize_scenarios(memo)
+    # 触发器语义回灌：结构层（schema）已由 complete_json 兜住，
+    # 但「数值判据标成 count」「单字母关键词」这类问题结构上完全合法，
+    # 只有懂语义的这里能发现。不修的话这些触发器入库后永远不触发，
+    # 而且不会有任何报错——静默失效比报错危险得多。
+    ctx = _PromptContext(
+        question=question,
+        horizon=horizon,
+        review_date=review_date,
+        materials=usable,
+        series=series or [],
+    )
+    dict_memo = _repair_triggers(memo, client, ctx)
+    if dict_memo is not None:
+        memo = dict_memo
+        issues = normalize_scenarios(memo)
+        issues.append("triggers_repaired_after_lint")
+    else:
+        issues = normalize_scenarios(memo)
     if weak:
         issues.append(f"{len(weak)}_weak_material_excluded_from_evidence")
     memo["items_used"] = len(usable)
     memo["question"] = memo.get("question") or question
     memo.setdefault("horizon_days", horizon)
     return DecideResult(True, memo=memo, issues=issues)
+
+
+def _trigger_feedback(findings: list[Any]) -> str:
+    """把体检结果变成模型看得懂的反馈。"""
+    lines = [f"- [{f.code}] {f.trigger_id}: {f.message}" for f in findings]
+    return (
+        "你的 triggers 未通过写法检查（这些触发器会被自动执行，写错就永远不触发）：\n"
+        + "\n".join(lines)
+        + "\n\n请修正上述问题后重新输出**完整** JSON。要求：\n"
+        '- 含数值阈值（收益率/汇率/价格/指数）的触发器，type 必须是 "value"，keywords 留空\n'
+        "- count 型至少给 2 个具体关键词，不要单字母、不要 the/cut/billion 这类泛词\n"
+        "- 字段 id/description/type/threshold/keywords 齐全"
+    )
+
+
+@dataclass
+class _PromptContext:
+    """重生成需要的一切上下文。收成一个对象是因为 8 个位置参数
+    在调用点根本看不出谁是谁——而且我第一版就是这么写错的。"""
+
+    question: str
+    horizon: int
+    review_date: str
+    materials: list[Item]
+    series: list[str]
+
+
+def _repair_triggers(
+    memo: dict[str, Any],
+    client: LLMClient,
+    ctx: _PromptContext,
+    max_rounds: int = 1,
+) -> dict[str, Any] | None:
+    """体检→回灌→重生成，最多 max_rounds 轮。
+
+    返回修好的 memo；没有错误、修不好、或第二轮没进步时返回 None（保留原稿）。
+
+    三个刻意的选择：
+    1. **只在有 error 时重生成**。warning（如「命中放大 20×」）不触发——
+       为了品味问题多花一次 LLM 调用不值，而且容易把好触发器越改越糟。
+    2. **修不好就用原稿**。一份 triggers 写得不够好但正文完整的备忘，
+       远比因为 triggers 被丢弃的一无所有有价值。
+    3. **第二轮不进步就停**。模型在同一个问题上反复来回时，再试只是烧钱。
+    """
+    memo_trigs = memo.get("triggers") or []
+    findings = [f for t in memo_trigs for f in lint_trigger(t) if f.severity == SEVERITY_ERROR]
+    if not findings:
+        return None
+
+    codes = sorted({f.code for f in findings})
+    log.warning("triggers_lint_failed", count=len(findings), codes=codes)
+    baseline = len(findings)
+
+    for _round in range(max_rounds):
+        user = DECIDE_USER_TEMPLATE.format(
+            question=ctx.question,
+            horizon=ctx.horizon,
+            review_date=ctx.review_date or "—",
+            n=len(ctx.materials),
+            materials=_format_materials(ctx.materials),
+            series=", ".join(ctx.series) or "（无）",
+        )
+        try:
+            repaired = client.complete_json(
+                DECIDE_SYSTEM, user + "\n\n" + _trigger_feedback(findings), MEMO_SCHEMA
+            )
+        except Exception as exc:  # 回灌失败不该让整篇备忘丢失
+            log.warning("trigger_repair_failed", error=str(exc))
+            return None
+
+        new_findings = [
+            f
+            for t in (repaired.get("triggers") or [])
+            for f in lint_trigger(t)
+            if f.severity == SEVERITY_ERROR
+        ]
+        if len(new_findings) < baseline:
+            log.info("triggers_repaired", before=baseline, after=len(new_findings))
+            return repaired
+        # 没有进步：停止，别烧 token
+        log.warning("trigger_repair_no_progress", before=baseline, after=len(new_findings))
+        return None
+    return None
 
 
 # ---------------------------------------------------------------- watch

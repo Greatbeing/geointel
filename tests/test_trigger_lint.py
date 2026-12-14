@@ -104,6 +104,57 @@ class TestKeywordQuality:
         assert "count-without-keywords" in codes(t)
 
 
+class TestValueTypeKeywordRules:
+    def test_short_keyword_in_value_type_is_not_an_error(self):
+        """value 型的 keywords 不参与匹配，只是给人读的注释。
+
+        订正脚本把 28 个数值判据改成 value 后，'5%' 'B' '60' 这类词
+        被报成「太短，几乎必然误命中」——但对 value 型它们根本不参与执行。
+        对注释提执行层面的错误是误报，会淹掉真问题。
+        """
+        t = {
+            "id": "t1",
+            "description": "升破 5.25%",
+            "type": "value",
+            "threshold": 5.25,
+            "keywords": ["5%", "B", "60"],
+        }
+        assert codes(t) == set()
+
+    def test_same_keywords_are_errors_in_count_type(self):
+        """同一批词在 count 型下就是真错误——因为那里它们真的参与匹配。"""
+        t = {
+            "id": "t1",
+            "description": "AIIB announces loan",
+            "type": "count",
+            "threshold": 1,
+            "keywords": ["AIIB", "B"],
+        }
+        assert "too-short-keyword" in codes(t)
+
+
+class TestNumericJudgementIsSingleSource:
+    def test_public_predicate_matches_linter(self):
+        """订正脚本、生成端、体检用的是同一个判据。
+
+        三处各写一份，迟早出现「体检说该改、脚本没改」的分裂。
+        """
+        from geointel.analysis.trigger_lint import numeric_judgement
+
+        assert numeric_judgement("UST 10Y 收益率升破 5.25%") is True
+        assert numeric_judgement("关键词命中次数超过阈值") is False
+        assert numeric_judgement("AIIB announces new loan") is False
+
+    def test_missing_type_uses_same_inference_as_scanner(self):
+        """缺 type 时，体检和扫描器必须推断出同一个结果。
+
+        早先体检默认 count、扫描器用 suggest_kind，两边不一致——
+        问题就永远报不出来。
+        """
+        t = {"id": "t", "description": "UST 10Y 升破 5.25%", "threshold": 1, "keywords": ["a", "b"]}
+        assert "numeric-as-count" not in codes(t)  # 推断成 value，不算错
+
+
 class TestInflationEvidence:
     def test_high_inflation_is_flagged_from_measurement(self):
         """放大倍数不靠人工判断哪个词太泛，靠实测。

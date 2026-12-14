@@ -81,6 +81,15 @@ class LintReport:
         return dict(sorted(out.items(), key=lambda kv: -kv[1]))
 
 
+def numeric_judgement(description: str) -> bool:
+    """这个描述是不是**数值**判据（要读行情，不是数新闻）。
+
+    公开出来是因为订正脚本、生成端、体检查都要用同一个判据。
+    三处各写一份的话，迟早出现「体检说该改、脚本没改」的分裂。
+    """
+    return bool(_NUMERIC.search(description or "")) and not _COUNTING.search(description or "")
+
+
 def lint_trigger(t: Any) -> list[Finding]:
     """体检单个触发器。t 可以是 Trigger，也可以是备忘 JSON 里的原始 dict。
 
@@ -91,7 +100,10 @@ def lint_trigger(t: Any) -> list[Finding]:
         tid = str(t.get("id") or "?")
         desc = str(t.get("description") or "")
         kws = [str(k) for k in (t.get("keywords") or []) if str(k).strip()]
-        kind = str(t.get("type") or "count")
+        # 缺 type 时按描述推断，**和 load_triggers 用同一个判据**。
+        # 早先这里默认 count，而扫描器那边用 suggest_kind 推断——
+        # 体检测的是 count，扫描器当 value 处理，问题就永远报不出来。
+        kind = str(t.get("type") or "").strip() or suggest_kind(desc, bool(kws))
     else:
         memo = getattr(t, "memo", "")
         tid = t.id
@@ -104,8 +116,7 @@ def lint_trigger(t: Any) -> list[Finding]:
     def add(code: str, severity: str, msg: str) -> None:
         out.append(Finding(memo, tid, code, severity, msg))
 
-    # 先排除"本来就在数条数"的描述，再判是不是数值判据
-    numeric = bool(_NUMERIC.search(desc)) and not _COUNTING.search(desc)
+    numeric = numeric_judgement(desc)
 
     # V1：数值判据必须是 value 型。标成 count 会让扫描器拿关键词去数文章，
     # 数出来的东西和「收益率是否破 5.25%」毫无关系。
@@ -129,10 +140,16 @@ def lint_trigger(t: Any) -> list[Finding]:
         )
 
     # V4：单字母/过短的 ASCII 词会被词边界之外的语境命中（B 命中 "plan B"）。
-    for k in kws:
-        kl = k.strip()
-        if len(kl) <= 2 and all(ord(c) < 128 for c in kl):
-            add("too-short-keyword", SEVERITY_ERROR, f"关键词 {kl!r} 太短，几乎必然误命中")
+    #
+    # 只查 count 型。value 型的 keywords 根本不参与匹配（见 trigger_scan.scannable），
+    # 它们只是给人读的注释——对注释提执行层面的错误是误报。
+    # 订正脚本把 28 个数值判据改成 value 后，这里报了 6 个「5% 太短」「B 太短」，
+    # 全部是这种误报。
+    if kind == "count":
+        for k in kws:
+            kl = k.strip()
+            if len(kl) <= 2 and all(ord(c) < 128 for c in kl):
+                add("too-short-keyword", SEVERITY_ERROR, f"关键词 {kl!r} 太短，几乎必然误命中")
 
     return out
 
@@ -171,6 +188,6 @@ def suggest_kind(description: str, has_keywords: bool) -> str:
     这条规则和 lint_trigger 的 V1 是同一个判据，故意复用——
     检查器和建议器用两套逻辑，迟早会互相打架。
     """
-    if _NUMERIC.search(description or "") and not _COUNTING.search(description or ""):
+    if numeric_judgement(description):
         return "value"
     return "count" if has_keywords else "value"
