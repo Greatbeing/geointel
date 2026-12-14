@@ -13,6 +13,7 @@
   tr = translate_titles([it.get("title") for it in items])
 """
 import json
+import log
 import os
 import re
 
@@ -99,8 +100,8 @@ def translate_titles(titles, cache_path=CACHE_PATH, chat=None):
         if n:
             try:
                 save_cache(cache, cache_path)
-            except Exception:  # noqa: BLE001 — 缓存写失败只影响下次重译
-                pass
+            except Exception as exc:  # noqa: BLE001 — 缓存写失败只影响下次重译
+                log.warn("translate.cache_write_failed", error=str(exc)[:200])
     return cache
 
 

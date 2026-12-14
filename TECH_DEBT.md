@@ -10,12 +10,12 @@
 > | 根目录 `.py` | 31 个 / 9,792 行 | `Get-ChildItem *.py` |
 > | 最大单文件 | `render.py` 2,240 行 | 行数统计 |
 > | `sys.path.insert` | 9 处 | grep |
-> | 静默 `except: pass` | **0 处**（原有 9 处，已全部改为分级日志） | grep |
+> | 静默 `except: pass` | **1 处**（`log.py`，日志模块自身；有测试守卫） | grep |
 > | `print()` / `log.*()` 调用 | 114 / 20 | grep |
 > | `run-*.sh` / systemd unit | 7 / 14 | 文件计数 |
-> | 单元测试 | 469 个（4 skip） | `unittest discover` |
-> | 行覆盖率 | **74.5%**（门禁 70%） | `coverage report` |
-> | mypy（宽松模式） | **0 错误 / 91 文件** | `mypy .` |
+> | 单元测试 | 479 个（4 skip） | `unittest discover` |
+> | 行覆盖率 | **74.6%**（门禁 70%） | `coverage report` |
+> | mypy（宽松模式） | **0 错误 / 93 文件** | `mypy .` |
 >
 > 已在本轮修复：ruff 增加 SIM115（未关闭句柄）、CI 覆盖率门禁、mypy 硬闸门、
 > `out/` 不再吞掉测试 fixture。
@@ -81,10 +81,21 @@
 - 每日 token 预算闸门 `GEOINTEL_LLM_DAILY_TOKENS`（0=不限）。
 - 全部可用 `GEOINTEL_LLM_*` 环境变量调整，默认值零配置可用。
 
-**剩余**：
-- 结构化输出失败仍会整轮作废，没有「修复重试」（PR #68 `complete_json` 实测
-  92% 可救回）——这是下一批最该复用的一块。
-- 死信队列：表已建（`dead_letters`），尚无写入方。
+- **结构化输出修复重试**：复用 PR #68 `complete_json` 的回灌思路，
+  `llm.chat_json(check=...)` 把校验原因作为追加消息让模型只改 JSON，
+  最多 2 次；失败才抛 `StructuredOutputError`。`decide.py` 原来「从头重问 +
+  预算 32k→64k」的做法已删除——既贵又没告诉模型错在哪。
+  附带：`extract_json_block` 用括号深度扫描取代贪婪正则（输出含多个对象时
+  旧正则会整体解析失败）。
+- **死信队列**：修复重试用尽时写 `dead_letters`（原始输出 + 原因留证），
+  `python3 llm.py --days N` 会显示条数。表不再空转。
+
+**剩余**：`kb_enrich.py` / `kb_plain.py` 的 JSON 解析仍是「失败返回 None 就跳过」，
+可以接 `chat_json`；目前优先级低（知识库条目失败可重跑）。
+
+**顺带加固**：`GEOINTEL_LLM_OFFLINE=1` 时 `_post` 直接报错，CI 已开启。
+此前有 3 个测试实际在真连网关（本机有网关所以侥幸过），一旦网关不可用
+会按「5 模型 × 420s」挂到 70 分钟；现在一秒内失败并指出位置。
 
 ---
 
@@ -158,9 +169,16 @@ Markdown 链接只放行 `http/https/mailto`。
 - ✅ `.gitignore` 的 `out/` 不再吞掉 `tests/fixtures/sitegen/out/`
 - ✅ `test_page_scope.py` 补上 `out/decisions` 缺失时的跳过保护
 - ✅ **P1 可观测性**：新增 `log.py`（零依赖、run_id、plain/JSON、写 stderr 不污染
-  CLI stdout），9 处静默 `except: pass` 全部改为分级日志——`decide.py` 的轮转状态
+  CLI stdout），静默 `except: pass` 全部改为分级日志——`decide.py` 的轮转状态
   写失败升为 `error`（静默失败会导致重复/漏发），`market_collect.py` 的汇率解析
-  失败升为 `warn`（该币种会静默消失），其余 7 处为预期降级，记 `debug`。
+  失败升为 `warn`（该币种会静默消失），其余为预期降级，记 `debug`。
+
+  **一次自我纠错**：第一次声称「静默 except 已归零」是错的——当时的扫描模式
+  `except[^:]*:\s*$` 漏掉了行尾带 `# noqa` 注释的写法，实际还剩 6 处
+  （`decide` 分析分、`kb` 参考层、`render` 战绩页 2 处、`translate` 缓存写）。
+  已全部补上，并加了 `tests/test_no_silent_except.py` 守卫：除 `log.py` 外
+  出现 `except ...: pass` 直接测试失败。**扫描模式比问题窄**这类错误，
+  靠人工复查会反复发生，所以固化成测试。
 - ✅ **P1 LLM 熔断**：连续失败 N 次熔断 + 冷却后半开放行；单次 `chat()` 跨模型
   总预算 600s（原最坏 5 模型 × 420s = 4200s）；单次请求超时收敛到剩余预算；
   模型间加抖动退避。全部可用环境变量调整（`GEOINTEL_LLM_*`）。

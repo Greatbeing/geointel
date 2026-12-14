@@ -563,3 +563,31 @@ def llm_stats(days=7):
         "by_model": [{"model": m or "", "calls": c, "tokens": t, "failures": f}
                      for m, c, t, f in per_model],
     }
+
+
+# ---- 死信队列（实现取自 PR #68 的 Store.add_dead_letter）---------------------
+# 用途：修复重试也救不回来的结构化输出，把原始片段留证，别让它无声消失。
+
+def add_dead_letter(kind, payload, reason=""):
+    """记一条死信：kind 如 'llm.structured_output'，payload 为原始输出片段。"""
+    con = connect()
+    try:
+        with con:
+            con.execute(
+                "INSERT INTO dead_letters(kind,payload,reason,ts) VALUES(?,?,?,?)",
+                (str(kind or "")[:80], str(payload or "")[:4000],
+                 str(reason or "")[:500], iso(now_utc())))
+    finally:
+        con.close()
+
+
+def dead_letter_count(days=7):
+    """近 days 天的死信条数（自检与排障用）。"""
+    days = max(1, int(days))
+    con = connect()
+    try:
+        return con.execute(
+            "SELECT COUNT(*) FROM dead_letters WHERE ts >= date('now', ?)",
+            ("-%d days" % days,)).fetchone()[0] or 0
+    finally:
+        con.close()

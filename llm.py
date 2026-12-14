@@ -15,6 +15,7 @@ RuntimeError（附两边的失败原因）。
 """
 import json
 import os
+import re
 import sys
 import time
 from dataclasses import dataclass
@@ -190,7 +191,19 @@ def fallback_config():
     return {"base_url": base, "model": model, "api_key": key}
 
 
+def _offline():
+    """GEOINTEL_LLM_OFFLINE=1 时禁止任何真实 HTTP。
+
+    这是给测试用的：以前漏 mock 会真连网关，按「5 模型 × 420s」挂到 70 分钟
+    才失败；现在一秒内报出清晰错误。
+    """
+    raw = (os.environ.get("GEOINTEL_LLM_OFFLINE") or "").strip().lower()
+    return raw not in ("", "0", "off", "false", "no")
+
+
 def _post(url, headers, payload, timeout):
+    if _offline():
+        raise RuntimeError("LLM offline (GEOINTEL_LLM_OFFLINE=1): " + url)
     req = urllib.request.Request(
         url, data=json.dumps(payload).encode("utf-8"), headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -315,11 +328,16 @@ def _chat_fallback(cfg, messages, max_tokens, timeout):
 
 
 def chat(prompt, system=None, model=None, timeout=DEFAULT_TIMEOUT, max_tokens=16000):
+    """单轮文本补全：主网关多模型轮转，全挂再试备用端点。"""
     messages = []
     if system:
         messages.append({"role": "system", "content": system})
     messages.append({"role": "user", "content": prompt})
+    return _chat_messages(messages, model=model, timeout=timeout, max_tokens=max_tokens)
 
+
+def _chat_messages(messages, model=None, timeout=DEFAULT_TIMEOUT, max_tokens=16000):
+    """按 messages 补全（chat 与 chat_json 共用，修复循环需要追加消息）。"""
     started = _now()
     local_err = None
     try:
@@ -346,6 +364,123 @@ def chat(prompt, system=None, model=None, timeout=DEFAULT_TIMEOUT, max_tokens=16
         raise RuntimeError(
             "all endpoints failed; local: %s | fallback: %s" % (local_err, fb_err))
 
+
+# ---- 结构化输出：提取 + 修复重试 -------------------------------------------
+# 修复循环的思路取自 PR #68 的 LLMClient.complete_json：JSON 不合规时把
+# 校验错误回灌给模型再要一次，而不是从头把整个 prompt 重问一遍。
+
+_FENCE_RE = re.compile(r"```(?:json|JSON)?\s*(.*?)```", re.S)
+
+
+class StructuredOutputError(RuntimeError):
+    """修复重试后仍拿不到合规 JSON。"""
+
+
+def _scan_json(text):
+    r"""扫描第一个括号平衡的 {...} 或 [...] 并解析；失败返回 None。
+
+    v1 原来的正则 `\{.*\}` 是贪婪匹配，输出里出现两个对象时整体解析失败。
+    这里按深度扫描并跳过字符串内的括号，能取到第一个完整对象。
+    """
+    start = None
+    depth = 0
+    in_str = False
+    esc = False
+    for i, ch in enumerate(text):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch in "}]" and depth > 0:
+            depth -= 1
+            if depth == 0 and start is not None:
+                try:
+                    return json.loads(text[start:i + 1])
+                except ValueError:
+                    start = None
+    return None
+
+
+def extract_json_block(text):
+    """从模型回复里取第一个可解析的 JSON 对象/数组；取不到返回 None。"""
+    if not text:
+        return None
+    for match in _FENCE_RE.finditer(text):
+        data = _scan_json(match.group(1))
+        if data is not None:
+            return data
+    return _scan_json(text)
+
+
+def _dead_letter(kind, payload, reason):
+    """救不回来的输出留证；死信写失败绝不能盖掉原本的异常。"""
+    try:
+        import store
+        store.add_dead_letter(kind, payload, reason)
+    except Exception as exc:  # noqa: BLE001
+        log.debug("llm.dead_letter_write_failed", error=str(exc)[:200])
+
+
+def chat_json(prompt, system=None, check=None, model=None, timeout=DEFAULT_TIMEOUT,
+              max_tokens=16000, repair_attempts=2, kind="llm.structured_output",
+              return_raw=False):
+    """要模型输出 JSON；不合规就把错误回灌修复，最多 repair_attempts 次重试。
+
+    check(data) -> (ok, 原因)：领域判据（如「≥2 个情景且有触发条件」）。
+    不传则只要求「能解析成 JSON 对象/数组」。
+
+    重试用尽仍不合规：写死信留证原始输出，再抛 StructuredOutputError。
+    return_raw=True 时返回 (data, 模型最后一次的原文)——调用方要用正文，
+    比如 decide 拿它算接地分、分析分并写进备忘录。
+    """
+    base = []
+    if system:
+        base.append({"role": "system", "content": system})
+    base.append({"role": "user", "content": prompt})
+
+    messages = list(base)
+    last_err = ""
+    last_text = ""
+    for attempt in range(repair_attempts + 1):
+        last_text = _chat_messages(messages, model=model, timeout=timeout,
+                                   max_tokens=max_tokens)
+        data = extract_json_block(last_text)
+        if data is None:
+            last_err = "输出里没有可解析的 JSON 对象"
+        else:
+            ok, reason = True, ""
+            if check is not None:
+                ok, reason = check(data)
+            if ok:
+                if attempt:
+                    log.info("llm.structured_output_repaired", attempt=attempt)
+                return (data, last_text) if return_raw else data
+            last_err = reason or "结构不合规"
+        log.warn("llm.structured_output_invalid", attempt=attempt,
+                 error=str(last_err)[:200])
+        if attempt < repair_attempts:
+            messages = base + [
+                {"role": "assistant", "content": (last_text or "")[:4000]},
+                {"role": "user", "content":
+                    "你上面的输出没通过校验：%s\n"
+                    "请只输出修正后的 JSON 代码块（```json ... ```），"
+                    "不要任何解释、前后缀或多余对象。" % last_err},
+            ]
+    _dead_letter(kind, last_text, last_err)
+    raise StructuredOutputError(
+        "structured output failed after %d attempts: %s"
+        % (repair_attempts + 1, last_err))
+
 def _main(argv=None):
     """python3 llm.py [天数] —— 打印近 N 天的调用/token/延迟统计。"""
     import argparse
@@ -362,6 +497,13 @@ def _main(argv=None):
     for row in stats["by_model"]:
         print("  %-40s %4d 次  %8d token  失败 %d"
               % (row["model"] or "(未记录)", row["calls"], row["tokens"], row["failures"]))
+    try:
+        import store
+        dead = store.dead_letter_count(args.days)
+    except Exception:  # noqa: BLE001
+        dead = None
+    if dead:
+        print("死信（结构化输出救不回来）：%d 条 —— 见 dead_letters 表" % dead)
     return 0
 
 

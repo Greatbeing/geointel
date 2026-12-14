@@ -28,6 +28,10 @@ jobs:
       - name: Run unit tests (coverage gate)
         # 覆盖率门禁 70%（当前实测 74%），配置见 .coveragerc。
         # -W error::ResourceWarning：未关闭文件句柄在 Linux 上是失败而非警告。
+        # GEOINTEL_LLM_OFFLINE=1：禁止任何真实 LLM 调用。漏 mock 的测试会
+        # 一秒内报清晰错误，而不是按「5 模型 × 420s」挂到 70 分钟才失败。
+        env:
+          GEOINTEL_LLM_OFFLINE: "1"
         run: |
           pip install -q "coverage==7.18.0"
           python -W error::ResourceWarning -m coverage run -m unittest discover -s tests -v

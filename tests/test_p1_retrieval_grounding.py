@@ -221,7 +221,7 @@ class DeltaTest(unittest.TestCase):
                       "title": "ADB climate loan", "summary": "16 billion climate finance",
                       "link": "https://example.org/a"}]
             with mock.patch.object(decide.store, "search", return_value=items), \
-                    mock.patch.object(decide.llm, "chat", return_value=BODY), \
+                    mock.patch.object(decide.llm, "_chat_messages", return_value=BODY), \
                     mock.patch.object(decide.store, "latest_market", return_value={}), \
                     mock.patch.object(decide.scoring, "record_structural", return_value={}):
                 slug, ok, _detail = decide.run_question(

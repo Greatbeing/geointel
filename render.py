@@ -9,6 +9,7 @@
 """
 import html
 import json
+import log
 import math
 import os
 import re
@@ -406,8 +407,8 @@ _lv: Any = None
 try:
     import ledger_view as _lv  # noqa: E402
     CSS += _lv.CSS
-except Exception:  # noqa: BLE001
-    pass
+except Exception as exc:  # noqa: BLE001
+    log.debug("render.ledger_view_unavailable", error=str(exc)[:200])
 
 
 def inline(s):
@@ -2338,8 +2339,8 @@ def build():
                                      empty="首批子预测随下一份备忘录生成，7 天后开始结算。")
                 + "<h2>子预测校准</h2>" + _lv.calibration_table(_lv_rows)
                 + '<h2>情景对账</h2>' + track_body)
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as exc:  # noqa: BLE001
+            log.warn("render.track_body_failed", error=str(exc)[:200])
     write("track-record.html",
           page("预测战绩", "复盘 · Brier · 预测 vs 结果", track_body,
                "track-record", big=False, urlpath="/track-record.html"))
@@ -2443,8 +2444,8 @@ def build():
         if _lv:
             try:
                 track_card = _lv.home_strip(_lv_rows, href("/track-record.html")) + track_card
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as exc:  # noqa: BLE001
+                log.warn("render.track_card_failed", error=str(exc)[:200])
         body_html = track_card + pillar_card + body_html
         archive = []
         for d, _m in digest_entries[1:31]:

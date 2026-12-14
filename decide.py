@@ -174,16 +174,6 @@ def material(items):
     return "\n".join(lines)
 
 
-def extract_json(text):
-    m = re.search(r"```json\s*(.*?)```", text, re.S)
-    if not m:
-        return {}
-    try:
-        return json.loads(m.group(1))
-    except json.JSONDecodeError:
-        return {}
-
-
 def valid_meta(meta):
     """结构完整性：至少 2 个情景、至少 1 个触发条件，且不是「情报不足」的退化输出。"""
     scen = meta.get("scenarios") or []
@@ -365,16 +355,25 @@ def run_question(q, out_dir, now):
 
     prev = previous_memo(out_dir, slug, now.strftime("%Y-%m-%d"))
     prompt = build_prompt(question, horizon, days, items, prev=prev, pillar=q.get("pillar"))
-    # JSON 块已被挪到模板最前：即使正文被截断，结构数据也一定先落盘。
-    # 仍留两档重试兜底：先 32k，拿不到 JSON 再 64k（给 reasoning 更多预算）。
-    meta = {}
-    for budget in (32000, 64000):
-        body = llm.chat(prompt, system=SYSTEM, timeout=480, max_tokens=budget)
-        meta = extract_json(body)
-        if valid_meta(meta):
-            break
-    if not valid_meta(meta):
-        return slug, False, "LLM output incomplete (scenarios<2 or no triggers)"
+    # JSON 块已被挪到模板最前：即使正文被截断，结构数据也一定先落盘，
+    # 所以直接用 64k 预算，不需要「先 32k 再翻倍」这条兜底。
+    # 拿不到合规 JSON 时把校验原因回灌让模型改（复用 PR #68 complete_json 的思路）；
+    # 两轮修不好写死信留证，并如实返回失败，不产出残缺备忘录。
+    def _check(candidate):
+        if valid_meta(candidate):
+            return True, ""
+        scen = len(candidate.get("scenarios") or [])
+        trig = len(candidate.get("triggers") or [])
+        return False, (
+            "需要至少 2 个互斥情景（当前 %d 个）和至少 1 个触发条件（当前 %d 个），"
+            "且情景名不能是「情报不足」或「无法评估」" % (scen, trig))
+
+    try:
+        meta, body = llm.chat_json(prompt, system=SYSTEM, check=_check, timeout=480,
+                                   max_tokens=64000, repair_attempts=2,
+                                   kind="decide.meta", return_raw=True)
+    except llm.StructuredOutputError as exc:
+        return slug, False, "LLM output incomplete: %s" % exc
     # 复核日兜底：horizon 90 天的备忘录若把 review_date 写到 3 周后，
     # 情景还没被验证就失效，复盘得分失真。偏差 >7 天一律校正为生成日+horizon，
     # 并把模型原值留在 review_date_raw，便于事后核查模型是否跑偏。
@@ -419,8 +418,9 @@ def run_question(q, out_dir, now):
         import analysis_score
         _as, _ad = analysis_score.analysis_score(meta, body)
         meta["analysis"] = {"score": _as, "deductions": [{"points": p, "reason": r} for p, r in _ad]}
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as exc:  # noqa: BLE001
+        # 分析分算不出来不阻断落盘，但要留痕：否则读者会以为这份 memo 是 0 分
+        log.warn("decide.analysis_score_failed", error=str(exc)[:200])
     with open(os.path.join(out_dir, name + ".json"), "w", encoding="utf-8") as _f:
         json.dump(meta, _f,
                   ensure_ascii=False, indent=1)

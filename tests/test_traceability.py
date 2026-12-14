@@ -64,7 +64,7 @@ class TestMemoMaterialsIndex(unittest.TestCase):
         body = ("```json\n" + json.dumps(meta, ensure_ascii=False) + "\n```\n\n"
                 "# 正文\n\n## 1. 问题与边界\n最晚决策点：2027-01-01。\n")
         tmp = tempfile.mkdtemp()
-        with mock.patch.object(decide.llm, "chat", return_value=body), \
+        with mock.patch.object(decide.llm, "_chat_messages", return_value=body), \
              mock.patch.object(decide.store, "search", return_value=ITEMS), \
              mock.patch.object(decide.render, "build", return_value={}), \
              mock.patch.object(decide.scoring, "record_structural", return_value={}):

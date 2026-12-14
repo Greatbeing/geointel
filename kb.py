@@ -16,6 +16,7 @@
 import argparse
 import html
 import json
+import log
 import os
 import re
 import sys
@@ -411,8 +412,8 @@ def entry_html(e, href, item_links, titles, revs):
             parts.append("<h2>相关术语</h2><p>%s</p>" % " ".join(
                 '<a href="%s">%s</a>' % (href("/kb/%s.html" % r["slug"]),
                                          html.escape(r["title_zh"])) for r in hits[:8]))
-    except Exception:  # 参考层缺失不影响自动词条
-        pass
+    except Exception as exc:  # 参考层缺失不影响自动词条
+        log.debug("kb.ref_layer_unavailable", error=str(exc)[:200])
     rel = [r for r in e["related"] if r in titles and r != e["slug"]]
     if rel:
         parts.append("<h2>相关词条</h2><p>%s</p>" % " ".join(

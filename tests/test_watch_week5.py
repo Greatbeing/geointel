@@ -417,7 +417,7 @@ class TestReviewDateClamp(unittest.TestCase):
         items = [{"source": "t", "published": "2026-11-22T00:00:00Z",
                   "title": "t", "summary": "s", "link": "u"}]
         tmp = tempfile.mkdtemp()
-        with mock.patch.object(decide.llm, "chat", return_value=body), \
+        with mock.patch.object(decide.llm, "_chat_messages", return_value=body), \
              mock.patch.object(decide.store, "search", return_value=items), \
              mock.patch.object(decide.render, "build", return_value={}), \
              mock.patch.object(decide.scoring, "record_structural", return_value={}):
