@@ -84,11 +84,17 @@ def test_alias_declares_canonical():
     assert 'name="robots" content="noindex,follow"' in html
 
 
-def test_macro_weekly_nested_alias_up_level(tmp_path):
-    """目录里的别名要多退一层：macro-weekly/index.html 的 ../ 才是站点根。"""
+def test_macro_weekly_is_a_real_page_not_a_redirect(tmp_path):
+    """macro-weekly/index.html 是真实归档页，不能被跳转页覆盖。
+
+    曾经它是别名（指向首页），而归档渲染又往同一个路径写目录页——
+    别名先写、归档后写，谁在后面谁赢，线上归档入口就这么消失过一次。
+    现在别名表里没有它，并且 write_aliases 见到已存在的真实页面会直接报错。
+    """
     out = _build(tmp_path)
+    assert "macro-weekly/index.html" not in LEGACY_ALIASES
     html = (out / "macro-weekly" / "index.html").read_text(encoding="utf-8")
-    assert 'content="1;url=../index.html"' in html
+    assert "页面已迁移" not in html
 
 
 def test_missing_target_fails_loudly(tmp_path):
@@ -96,6 +102,18 @@ def test_missing_target_fails_loudly(tmp_path):
     out = tmp_path / "site"
     out.mkdir()
     with pytest.raises(FileNotFoundError, match="不存在的页面"):
+        write_aliases(out)
+
+
+def test_alias_never_overwrites_a_real_page(tmp_path):
+    """别名不许覆盖真实页面——一个地址只能有一个主人。"""
+    out = tmp_path / "site"
+    out.mkdir()
+    # 目标齐备，只让被测的那个别名和真实页面撞名
+    for target in LEGACY_ALIASES.values():
+        (out / target).write_text("real\n", encoding="utf-8")
+    (out / "decisions.html").write_text("real page\n", encoding="utf-8")
+    with pytest.raises(FileExistsError, match="覆盖已存在的真实页面"):
         write_aliases(out)
 
 
@@ -116,3 +134,19 @@ def test_alias_not_counted_as_real_page(tmp_path):
     report = SiteBuilder(settings, store=Store(settings.resolved_db())).build(out_dir=out)
     assert len(report.aliases) == len(LEGACY_ALIASES)
     assert not set(report.aliases) & set(report.pages)
+
+
+def test_rebuild_in_same_dir_is_idempotent(tmp_path):
+    """同一目录连建两次不能炸。
+
+    真踩过：第一次构建留下别名页，第二次构建把它当成「真实页面」拦住，
+    FileExistsError。别名页带身份标记，自己的旧产物允许覆盖。
+    """
+    out = tmp_path / "site"
+    out.mkdir()
+    for target in LEGACY_ALIASES.values():
+        (out / target).write_text("real\n", encoding="utf-8")
+    write_aliases(out)
+    first = (out / "calibration.html").read_text(encoding="utf-8")
+    write_aliases(out)  # 再来一次
+    assert (out / "calibration.html").read_text(encoding="utf-8") == first

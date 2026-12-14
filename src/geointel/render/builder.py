@@ -21,8 +21,9 @@ from geointel.core.models import Item
 from geointel.core.store import Store
 from geointel.core.utils import cn_date, dump_json, escape, load_json, utcnow
 from geointel.observability.logging import get_logger
-from geointel.render import kb_pages, methodology, pages, region_pages, review_pages
+from geointel.render import archive_pages, kb_pages, methodology, pages, region_pages, review_pages
 from geointel.render.aliases import write_aliases
+from geointel.render.archive_pages import archive_index, archive_page, load_archives
 from geointel.render.enrich import (
     build_region_material,
     load_review_rows,
@@ -324,6 +325,24 @@ class SiteBuilder:
                 current="memos.html",
                 generated=stamp,
             )
+
+        # ---- 历史归档（digest/ decisions/ macro-weekly/）----
+        # v1 就有这三块，共 84 个页面；v2 重构时漏了，直接发布会让它们 404。
+        archives = load_archives(self.settings.resolved_out())
+        for kind, entries in archives.items():
+            pages_to_write[f"{kind}/index.html"] = render_page(
+                f"{archive_pages.KINDS[kind]}归档",
+                "历史归档",
+                archive_index(kind, entries),
+                generated=stamp,
+            )
+            for page in entries:
+                pages_to_write[f"{kind}/{page.slug}.html"] = render_page(
+                    page.title,
+                    archive_pages.KINDS[kind],
+                    archive_page(page),
+                    generated=stamp,
+                )
 
         pages_to_write["feed.xml"] = _rss(items, today)
 

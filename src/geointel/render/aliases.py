@@ -19,6 +19,9 @@ from pathlib import Path
 
 from geointel.core.utils import escape
 
+# 别名页的身份标记。重建时靠它区分「上次生成跳转页」和「这里本该是真实页面」。
+ALIAS_MARKER = 'name="geointel-alias"'
+
 # 旧地址 -> 新地址。改这张表等于改对外 URL 契约，动之前先想清楚。
 LEGACY_ALIASES: dict[str, str] = {
     "calibration.html": "forecasts.html",
@@ -26,9 +29,10 @@ LEGACY_ALIASES: dict[str, str] = {
     "track-record.html": "review.html",
     "methodology.html": "about.html",
     "macro.html": "region.html",
-    # v1 的周度区块是目录（macro-weekly/index.html）。站内全用相对链接，
-    # 生成 macro-weekly/index.html 后 ../ 正好回到根，结构和新站同构。
-    "macro-weekly/index.html": "index.html",
+    # 注意：macro-weekly/index.html 曾经也在这里，指向首页。但 v2 现在有了
+    # 真正的 macro-weekly/ 归档（见 archive_pages.py），那个目录页有自己的
+    # 内容——别名会把它覆盖成跳转页，线上归档入口就此消失过一次。
+    # 一个地址只能有一个主人：真实页面优先，别名让位。
 }
 
 _TEMPLATE = """<!DOCTYPE html>
@@ -40,6 +44,7 @@ _TEMPLATE = """<!DOCTYPE html>
 <meta http-equiv="refresh" content="1;url={up}{target}">
 <link rel="canonical" href="https://greatbeing.github.io/geointel/{target}">
 <meta name="robots" content="noindex,follow">
+<meta name="geointel-alias" content="{target}">
 <style>
 html{{background:#fbfaf7;color:#1d1d1b}}
 body{{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
@@ -85,6 +90,15 @@ def write_aliases(out_dir: Path) -> list[str]:
     for old, target in sorted(LEGACY_ALIASES.items()):
         if not (out_dir / target).exists():
             raise FileNotFoundError(f"别名 {old} 指向不存在的页面 {target}")
+        # 一个地址只能有一个主人。真实页面已经生成了就别再盖跳转页——
+        # macro-weekly/index.html 正是这样被覆盖掉过一次（归档入口消失）。
+        # 但上一次构建留下的**别名页**必须允许覆盖，否则同一目录重建就跑不通了。
+        existing = out_dir / old
+        if existing.exists() and ALIAS_MARKER not in existing.read_text(encoding="utf-8"):
+            raise FileExistsError(
+                f"别名 {old} 会覆盖已存在的真实页面。"
+                "如果那是新页面，请把它从 LEGACY_ALIASES 里删掉。"
+            )
         path = out_dir / old
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render_alias(old, target), encoding="utf-8")

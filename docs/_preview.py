@@ -22,13 +22,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().__init__(*a, directory=str(ROOT), **kw)
 
     def translate_path(self, path: str) -> str:
-        # /geointel/xxx -> docs/xxx ；根路径给出一个入口链接
+        # /geointel/xxx -> docs/xxx
         clean = path.split("?")[0].split("#")[0]
-        if clean in ("/", ""):
-            return str(ROOT / "_index.html")
         if clean.startswith("/geointel"):
             clean = clean[len("/geointel") :] or "/"
         return str(ROOT / clean.lstrip("/"))
+
+    def do_GET(self) -> None:
+        # 入口页只在内存里生成：不要往 docs/ 里写文件，那是渲染产物目录，
+        # 多一个文件就会被死链检查当成站点页面（第一版就这么踩了）。
+        if self.path.split("?")[0] in ("/", ""):
+            body = INDEX.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
 
     def log_message(self, fmt, *args):  # 安静一点
         sys.stderr.write("%s\n" % (fmt % args))
@@ -53,7 +64,6 @@ a{{color:#9b2c1f}}code{{background:#eee;padding:.1em .3em}}</style></head>
 
 
 def main() -> int:
-    (ROOT / "_index.html").write_text(INDEX, encoding="utf-8")
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("0.0.0.0", PORT), Handler) as httpd:
         print(f"serving {ROOT} at http://0.0.0.0:{PORT}/geointel/", flush=True)

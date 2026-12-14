@@ -213,3 +213,48 @@ def test_artifacts_failure_makes_publish_fail(repo, tmp_path):
     report = publish(_settings(repo, tmp_path / "art"))
     assert "artifacts 克隆失败" in " ".join(report.notes)
     assert not report.ok, "生成物没发布却报告成功"
+
+
+def test_refuses_to_wipe_vanished_subdirectories(repo, tmp_path):
+    """本地渲染不全时，绝不能把线上子目录清空。
+
+    v1 的现场记录：某次对全新数据库跑 render，kb_names 为空，
+    245 个已提交的词条页被集体删除。本实现在 publish 里也会整目录同步，
+    所以同样的坑必须挡住——子目录整块消失 = 渲染不完整，拒绝发布。
+    """
+    art = tmp_path / "art"
+    ensure_artifacts_clone(_settings(repo, art))
+    (art / "docs" / "kb").mkdir()
+    (art / "docs" / "kb" / "aiib.html").write_text("<html>aiib</html>\n", encoding="utf-8")
+    _run(art, "add", "-A")
+    _run(art, "commit", "-q", "-m", "kb pages")
+
+    docs = repo / "docs"
+    docs.mkdir(exist_ok=True)
+    (docs / "index.html").write_text("<html>no kb</html>\n", encoding="utf-8")
+
+    report = publish(_settings(repo, art))
+    assert not report.ok, "渲染不完整却报告发布成功"
+    assert any("拒绝发布" in n for n in report.notes), report.notes
+    assert (art / "docs" / "kb" / "aiib.html").exists(), "线上词条页被清空了"
+
+
+def test_removes_only_actually_delisted_pages(repo, tmp_path):
+    """子目录还在，只是少了个别页面——那是真的下线，应该删。"""
+    art = tmp_path / "art"
+    ensure_artifacts_clone(_settings(repo, art))
+    (art / "docs" / "kb").mkdir()
+    for n in ("a.html", "b.html"):
+        (art / "docs" / "kb" / n).write_text("x\n", encoding="utf-8")
+    _run(art, "add", "-A")
+    _run(art, "commit", "-q", "-m", "two pages")
+
+    docs = repo / "docs"
+    (docs / "kb").mkdir(parents=True, exist_ok=True)
+    (docs / "index.html").write_text("root\n", encoding="utf-8")
+    (docs / "kb" / "a.html").write_text("a\n", encoding="utf-8")
+
+    report = publish(_settings(repo, art))
+    assert report.ok, report.notes
+    assert (art / "docs" / "kb" / "a.html").exists()
+    assert not (art / "docs" / "kb" / "b.html").exists()

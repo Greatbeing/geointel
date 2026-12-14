@@ -159,6 +159,40 @@ def ensure_artifacts_clone(settings: Settings) -> Path | None:
     return art if cloned.returncode == 0 else None
 
 
+def sync_docs(src: Path, dst: Path, notes: list[str]) -> None:
+    """把渲染产物同步到 artifacts/docs。
+
+    `src` 想删的文件，`dst` 里跟着删；但**子目录整块消失**是本地渲染不完整
+    的信号（比如数据库里没有 kb 数据），这种情况拒绝执行而不是清空线上。
+    v1 曾因此丢掉 245 个已提交的词条页。
+    """
+    dst.mkdir(parents=True, exist_ok=True)
+
+    src_subdirs = {p.name for p in src.iterdir() if p.is_dir()}
+    dst_subdirs = {p.name for p in dst.iterdir() if p.is_dir()}
+    vanished = sorted(dst_subdirs - src_subdirs)
+    if vanished:
+        raise RuntimeError(
+            "拒绝发布：本地产物里没有这些线上目录 "
+            + "、".join(vanished)
+            + "。这几乎总是渲染不完整（数据缺失），而不是整批下线。"
+            "若确实要下线，请先手工删除 artifacts 里的对应目录。"
+        )
+
+    # 逐文件覆盖
+    for f in src.rglob("*"):
+        if f.is_file():
+            target = dst / f.relative_to(src)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, target)
+
+    # 删除源里已经没有、目标里还留着的页面（真正的下线）
+    for f in sorted(dst.rglob("*"), reverse=True):
+        if f.is_file() and not (src / f.relative_to(dst)).exists():
+            f.unlink()
+            notes.append(f"artifacts 移除已下线文件：{f.relative_to(dst)}")
+
+
 def publish(settings: Settings, message: str = "update", dry_run: bool = False) -> PublishReport:
     repo = Path(settings.repo_root)
     report = PublishReport()
@@ -173,10 +207,20 @@ def publish(settings: Settings, message: str = "update", dry_run: bool = False) 
         if not src_docs.exists():
             report.notes.append(f"产物目录不存在：{src_docs}（先跑 geointel render）")
         else:
-            # 整目录替换而不是增量覆盖：留在 artifacts 里的旧页面（已下线的）
-            # 如果不删，就会一直挂在线上一份过期内容。
-            shutil.rmtree(art / "docs", ignore_errors=True)
-            shutil.copytree(src_docs, art / "docs")
+            # 同步而不是整目录替换。v1 为这件事栽过两次：
+            #   - 整目录保留：已下线的页面一直挂着一份过期内容；
+            #   - 整目录清空：本地渲染不全时，线上页面被集体删光。
+            #     render.py 里那句「kb_names 为空曾把 245 个已提交的词条页清空」
+            #     就是第二次事故的现场记录。
+            # 折中做法：按源目录逐文件覆盖，再多一条保护——**子目录整块消失**
+            # 视为本地渲染不完整，拒绝执行（宁可发不出去，也不清空线上）。
+            try:
+                sync_docs(src_docs, art / "docs", report.notes)
+            except RuntimeError as exc:
+                report.notes.append(str(exc))
+                report.ok = False
+                log.error("publish_refused", reason=str(exc))
+                return report
             for name in EXTRA_ARTIFACTS:
                 for base in (repo, repo / "data"):
                     candidate = base / name

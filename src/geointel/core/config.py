@@ -39,6 +39,7 @@ class Settings:
         default_factory=lambda: Path(_env("GEOINTEL_ARTIFACTS_DIR", "../geointel-artifacts"))
     )
     docs_dir: Path = field(default_factory=lambda: Path(_env("GEOINTEL_DOCS_DIR", "docs")))
+    out_dir: Path = field(default_factory=lambda: Path(_env("GEOINTEL_OUT", "out")))
     data_dir: Path = field(default_factory=lambda: Path(_env("GEOINTEL_DATA_DIR", "data")))
 
     # 采集
@@ -93,6 +94,15 @@ class Settings:
 
     def resolved_data(self) -> Path:
         p = self.data_dir
+        return p if p.is_absolute() else self.repo_root / p
+
+    def resolved_out(self) -> Path:
+        """v1 沿用的 `out/` 目录：管线产出的 Markdown 原文（日报/备忘/周报）。
+
+        渲染层从它读历史归档；它和 docs/（渲染产物）是两回事，
+        前者进代码分支，后者只走 artifacts。
+        """
+        p = self.out_dir
         return p if p.is_absolute() else self.repo_root / p
 
     @property
