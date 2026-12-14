@@ -1,0 +1,790 @@
+{
+  "version": 5,
+  "updated": "2026-12-14",
+  "sources": [
+    {
+      "id": "bbc-world",
+      "name": "BBC World",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "region": "global",
+      "category": "world",
+      "weight": 1.0,
+      "name_zh": "BBC 国际",
+      "kind": "rss"
+    },
+    {
+      "id": "guardian-world",
+      "name": "The Guardian World",
+      "url": "https://www.theguardian.com/world/rss",
+      "region": "global",
+      "category": "world",
+      "weight": 1.0,
+      "name_zh": "卫报·国际",
+      "kind": "rss"
+    },
+    {
+      "id": "aljazeera",
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "region": "mideast",
+      "category": "world",
+      "weight": 1.0,
+      "name_zh": "半岛电视台",
+      "kind": "rss"
+    },
+    {
+      "id": "npr-world",
+      "name": "NPR World",
+      "url": "https://feeds.npr.org/1004/rss.xml",
+      "region": "americas",
+      "category": "world",
+      "weight": 0.9,
+      "name_zh": "NPR 国际",
+      "kind": "rss"
+    },
+    {
+      "id": "dw-world",
+      "name": "DW English",
+      "url": "https://rss.dw.com/rdf/rss-en-world",
+      "region": "europe",
+      "category": "world",
+      "weight": 0.9,
+      "name_zh": "德国之声",
+      "kind": "rss"
+    },
+    {
+      "id": "scmp",
+      "name": "South China Morning Post",
+      "url": "https://www.scmp.com/rss/91/feed",
+      "region": "asia",
+      "category": "world",
+      "weight": 1.0,
+      "name_zh": "南华早报",
+      "kind": "rss"
+    },
+    {
+      "id": "nikkei-asia",
+      "name": "Nikkei Asia",
+      "url": "https://asia.nikkei.com/rss/feed/nar",
+      "region": "asia",
+      "category": "world",
+      "weight": 1.1,
+      "name_zh": "日经亚洲",
+      "kind": "rss"
+    },
+    {
+      "id": "straits-times",
+      "name": "The Straits Times World",
+      "url": "https://www.straitstimes.com/news/world/rss.xml",
+      "region": "asia",
+      "category": "world",
+      "weight": 0.9,
+      "name_zh": "海峡时报·国际",
+      "kind": "rss"
+    },
+    {
+      "id": "allafrica",
+      "name": "AllAfrica",
+      "url": "https://allafrica.com/tools/headlines/rdf/latest/headlines.rdf",
+      "region": "africa",
+      "category": "world",
+      "weight": 0.8,
+      "name_zh": "全非网",
+      "kind": "rss"
+    },
+    {
+      "id": "bruegel",
+      "name": "Bruegel",
+      "url": "https://www.bruegel.org/rss.xml",
+      "region": "europe",
+      "category": "macro_policy",
+      "weight": 1.1,
+      "name_zh": "Bruegel 智库",
+      "kind": "rss"
+    },
+    {
+      "id": "csis",
+      "name": "CSIS",
+      "url": "https://www.csis.org/rss.xml",
+      "region": "global",
+      "category": "security",
+      "weight": 1.3,
+      "name_zh": "CSIS 战略研究中心",
+      "kind": "rss"
+    },
+    {
+      "id": "state-gov",
+      "name": "US State Department",
+      "url": "https://www.state.gov/rss-feed/press-releases/feed/",
+      "region": "americas",
+      "category": "policy",
+      "weight": 1.1,
+      "name_zh": "美国国务院",
+      "kind": "rss"
+    },
+    {
+      "id": "eia",
+      "name": "EIA Today in Energy",
+      "url": "https://www.eia.gov/rss/todayinenergy.xml",
+      "region": "americas",
+      "category": "finance",
+      "weight": 1.0,
+      "name_zh": "EIA 能源资讯",
+      "kind": "rss"
+    },
+    {
+      "id": "lowy",
+      "name": "Lowy Institute",
+      "url": "https://www.lowyinstitute.org/the-interpreter/rss.xml",
+      "region": "asia",
+      "category": "policy",
+      "weight": 1.1,
+      "name_zh": "洛伊研究所",
+      "kind": "rss"
+    },
+    {
+      "id": "defense-gov",
+      "name": "US DoD",
+      "url": "https://www.defense.gov/DesktopModules/ArticleCS/RSS.ashx?ContentType=1&Site=945&max=10",
+      "region": "americas",
+      "category": "security",
+      "weight": 1.0,
+      "name_zh": "美国国防部",
+      "kind": "rss"
+    },
+    {
+      "id": "fed",
+      "name": "Federal Reserve",
+      "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+      "region": "americas",
+      "category": "finance",
+      "weight": 1.2,
+      "name_zh": "美联储",
+      "kind": "rss"
+    },
+    {
+      "id": "ecb",
+      "name": "European Central Bank",
+      "url": "https://www.ecb.europa.eu/rss/press.html",
+      "region": "europe",
+      "category": "finance",
+      "weight": 1.2,
+      "name_zh": "欧洲央行",
+      "kind": "rss"
+    },
+    {
+      "id": "bis",
+      "name": "Bank for International Settlements",
+      "url": "https://www.bis.org/doclist/all_pressrels.rss",
+      "region": "global",
+      "category": "finance",
+      "weight": 1.1,
+      "name_zh": "国际清算银行",
+      "kind": "rss"
+    },
+    {
+      "id": "ft",
+      "name": "Financial Times",
+      "url": "https://www.ft.com/rss/home",
+      "region": "global",
+      "category": "finance",
+      "weight": 1.2,
+      "name_zh": "金融时报",
+      "kind": "rss"
+    },
+    {
+      "id": "marketwatch",
+      "name": "MarketWatch",
+      "url": "https://feeds.content.dowjones.io/public/rss/mw_topstories",
+      "region": "americas",
+      "category": "finance",
+      "weight": 0.8,
+      "name_zh": "MarketWatch",
+      "kind": "rss"
+    },
+    {
+      "id": "cnbc",
+      "name": "CNBC",
+      "url": "https://www.cnbc.com/id/100003114/device/rss/rss.html",
+      "region": "americas",
+      "category": "finance",
+      "weight": 0.8,
+      "name_zh": "CNBC",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-geopolitics",
+      "name": "Google News · Geopolitics",
+      "url": "https://news.google.com/rss/search?q=geopolitics&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "world",
+      "weight": 0.8,
+      "name_zh": "谷歌新闻·地缘政治",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-chips",
+      "name": "Google News · Semiconductors",
+      "url": "https://news.google.com/rss/search?q=%22semiconductor+export+controls%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "tech",
+      "weight": 0.6,
+      "name_zh": "谷歌新闻·半导体",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-china-econ",
+      "name": "Google News · China Economy",
+      "url": "https://news.google.com/rss/search?q=%22china+economy%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "asia",
+      "category": "finance",
+      "weight": 0.9,
+      "name_zh": "谷歌新闻·中国经济",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-mideast",
+      "name": "Google News · Middle East",
+      "url": "https://news.google.com/rss/search?q=%22middle+east%22+conflict&hl=en-US&gl=US&ceid=US:en",
+      "region": "mideast",
+      "category": "security",
+      "weight": 0.9,
+      "name_zh": "谷歌新闻·中东",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-energy",
+      "name": "Google News · Energy Markets",
+      "url": "https://news.google.com/rss/search?q=%22energy+markets%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 0.8,
+      "name_zh": "谷歌新闻·能源市场",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-ai-reg",
+      "name": "Google News · AI Regulation",
+      "url": "https://news.google.com/rss/search?q=%22AI+regulation%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "policy",
+      "weight": 0.6,
+      "name_zh": "谷歌新闻·AI 监管",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-trade",
+      "name": "Google News · Trade",
+      "url": "https://news.google.com/rss/search?q=%22trade+war%22+OR+tariffs&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "trade",
+      "weight": 0.9,
+      "name_zh": "谷歌新闻·贸易",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-latam",
+      "name": "Google News · Latin America",
+      "url": "https://news.google.com/rss/search?q=%22latin+america%22+economy&hl=en-US&gl=US&ceid=US:en",
+      "region": "americas",
+      "category": "world",
+      "weight": 0.7,
+      "name_zh": "谷歌新闻·拉美",
+      "kind": "rss"
+    },
+    {
+      "id": "adb-news",
+      "name": "Asian Development Bank News",
+      "url": "https://feeds.feedburner.com/adb_news",
+      "region": "asia",
+      "category": "ifi",
+      "weight": 1.3,
+      "name_zh": "亚行新闻",
+      "kind": "rss"
+    },
+    {
+      "id": "adb-pubs",
+      "name": "Asian Development Bank Publications",
+      "url": "https://feeds.feedburner.com/adb_publications",
+      "region": "asia",
+      "category": "ifi",
+      "weight": 1.1,
+      "name_zh": "亚行出版物",
+      "kind": "rss"
+    },
+    {
+      "id": "fsb",
+      "name": "Financial Stability Board",
+      "url": "https://www.fsb.org/feed/",
+      "region": "global",
+      "category": "ifi",
+      "weight": 1.2,
+      "name_zh": "金融稳定理事会",
+      "kind": "rss"
+    },
+    {
+      "id": "wto",
+      "name": "World Trade Organization",
+      "url": "https://www.wto.org/library/rss/latest_news_e.xml",
+      "region": "global",
+      "category": "ifi",
+      "weight": 1.1,
+      "name_zh": "世界贸易组织",
+      "kind": "rss"
+    },
+    {
+      "id": "bis-speeches",
+      "name": "BIS Central Bankers' Speeches",
+      "url": "https://www.bis.org/doclist/cbspeeches.rss",
+      "region": "global",
+      "category": "macro_policy",
+      "weight": 1.2,
+      "name_zh": "BIS 央行官员讲话",
+      "kind": "rss"
+    },
+    {
+      "id": "boj",
+      "name": "Bank of Japan",
+      "url": "https://www.boj.or.jp/en/rss/whatsnew.xml",
+      "region": "asia",
+      "category": "macro_policy",
+      "weight": 1.2,
+      "name_zh": "日本央行",
+      "kind": "rss"
+    },
+    {
+      "id": "boe",
+      "name": "Bank of England",
+      "url": "https://www.bankofengland.co.uk/rss/news",
+      "region": "europe",
+      "category": "macro_policy",
+      "weight": 1.1,
+      "name_zh": "英格兰银行",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-wb-imf",
+      "name": "World Bank & IMF · Official Releases",
+      "url": "https://news.google.com/rss/search?q=site:worldbank.org+OR+site:imf.org&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "ifi",
+      "weight": 1.3,
+      "name_zh": "世行与 IMF 官方发布",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-aiib-ndb",
+      "name": "Google News · AIIB & NDB",
+      "url": "https://news.google.com/rss/search?q=(%22AIIB%22+OR+%22New+Development+Bank%22+OR+%22Asian+Infrastructure+Investment+Bank%22)&hl=en-US&gl=US&ceid=US:en",
+      "region": "asia",
+      "category": "ifi",
+      "weight": 1.2,
+      "name_zh": "谷歌新闻·亚投行与新开发银行",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-mdb-policy",
+      "name": "Google News · MDB Policy & Climate Finance",
+      "url": "https://news.google.com/rss/search?q=(%22World+Bank%22+OR+%22ADB%22+OR+%22AIIB%22)+(%22climate+finance%22+OR+%22procurement%22+OR+%22safeguards%22+OR+%22green+bond%22)&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "ifi",
+      "weight": 1.2,
+      "name_zh": "谷歌新闻·多边开发银行政策与气候融资",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-imf-debt",
+      "name": "Google News · IMF & Sovereign Debt",
+      "url": "https://news.google.com/rss/search?q=(%22IMF%22+OR+%22sovereign+debt%22+OR+%22debt+sustainability%22)&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "macro_policy",
+      "weight": 1.1,
+      "name_zh": "谷歌新闻·IMF 与主权债务",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-fx-rates",
+      "name": "Google News · Global Rates & FX",
+      "url": "https://news.google.com/rss/search?q=(%22SOFR%22+OR+%22EURIBOR%22+OR+%22PBOC%22+OR+%22yuan%22+OR+%22central+bank+rates%22)&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "macro_policy",
+      "weight": 1.1,
+      "name_zh": "谷歌新闻·全球利率与汇率",
+      "kind": "rss"
+    },
+    {
+      "id": "amro-main",
+      "name": "AMRO · Latest",
+      "url": "https://amro-asia.org/feed/",
+      "region": "asean3",
+      "category": "amro",
+      "weight": 1.5,
+      "name_zh": "AMRO·最新动态",
+      "kind": "rss"
+    },
+    {
+      "id": "amro-press",
+      "name": "AMRO · Press Releases",
+      "url": "https://amro-asia.org/category/press-releases/feed/",
+      "region": "asean3",
+      "category": "amro",
+      "weight": 1.3,
+      "name_zh": "AMRO·新闻稿",
+      "kind": "rss"
+    },
+    {
+      "id": "amro-speeches",
+      "name": "AMRO · Speeches",
+      "url": "https://amro-asia.org/category/speeches/feed/",
+      "region": "asean3",
+      "category": "amro",
+      "weight": 1.1,
+      "name_zh": "AMRO·讲话",
+      "kind": "rss"
+    },
+    {
+      "id": "amro-asean3",
+      "name": "AMRO · 10+3",
+      "url": "https://amro-asia.org/tag/asean3/feed/",
+      "region": "asean3",
+      "category": "amro",
+      "weight": 1.2,
+      "name_zh": "AMRO·10+3",
+      "kind": "rss"
+    },
+    {
+      "id": "asean-secretariat",
+      "name": "ASEAN Secretariat",
+      "url": "https://asean.org/feed/",
+      "region": "asean3",
+      "category": "asean3",
+      "weight": 1.2,
+      "name_zh": "东盟秘书处",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-id-official",
+      "name": "Indonesia · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:kemenkeu.go.id+OR+site:bi.go.id+OR+site:bps.go.id)&hl=en-US&gl=US&ceid=US:en",
+      "region": "id",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "印尼·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-th-official",
+      "name": "Thailand · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:bot.or.th+OR+site:nesdc.go.th+OR+site:mof.go.th)&hl=en-US&gl=US&ceid=US:en",
+      "region": "th",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "泰国·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-my-official",
+      "name": "Malaysia · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:bnm.gov.my+OR+site:dosm.gov.my+OR+site:mof.gov.my)&hl=en-US&gl=US&ceid=US:en",
+      "region": "my",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "马来西亚·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-sg-official",
+      "name": "Singapore · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:mas.gov.sg+OR+site:singstat.gov.sg+OR+site:mof.gov.sg)&hl=en-US&gl=US&ceid=US:en",
+      "region": "sg",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "新加坡·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-ph-official",
+      "name": "Philippines · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:bsp.gov.ph+OR+site:psa.gov.ph+OR+site:dof.gov.ph)&hl=en-US&gl=US&ceid=US:en",
+      "region": "ph",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "菲律宾·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-vn-official",
+      "name": "Vietnam · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:sbv.gov.vn+OR+site:gso.gov.vn+OR+site:mof.gov.vn)&hl=en-US&gl=US&ceid=US:en",
+      "region": "vn",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "越南·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-bn-official",
+      "name": "Brunei · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:ambd.gov.bn+OR+site:deps.gov.bn)&hl=en-US&gl=US&ceid=US:en",
+      "region": "bn",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "文莱·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-kh-official",
+      "name": "Cambodia · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:nbc.gov.kh+OR+site:mef.gov.kh)&hl=en-US&gl=US&ceid=US:en",
+      "region": "kh",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "柬埔寨·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-la-official",
+      "name": "Laos · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:bol.gov.la+OR+site:mof.gov.la)&hl=en-US&gl=US&ceid=US:en",
+      "region": "la",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "老挝·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-mm-official",
+      "name": "Myanmar · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:cbm.gov.mm+OR+site:mopf.gov.mm)&hl=en-US&gl=US&ceid=US:en",
+      "region": "mm",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "缅甸·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-cn-official",
+      "name": "Mainland China · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:pbc.gov.cn+OR+site:stats.gov.cn+OR+site:mof.gov.cn)&hl=en-US&gl=US&ceid=US:en",
+      "region": "cn",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "中国内地·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-hk-official",
+      "name": "Hong Kong SAR · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:hkma.gov.hk+OR+site:censtatd.gov.hk+OR+site:fstb.gov.hk+OR+site:budget.gov.hk)&hl=en-US&gl=US&ceid=US:en",
+      "region": "hk",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "中国香港·官方（金融管理局/统计处/财政及库务局/财政预算案）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-jp-official",
+      "name": "Japan · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:boj.or.jp+OR+site:cao.go.jp+OR+site:mof.go.jp)&hl=en-US&gl=US&ceid=US:en",
+      "region": "jp",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "日本·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-kr-official",
+      "name": "Korea · Official (central bank / statistics / finance)",
+      "url": "https://news.google.com/rss/search?q=(site:bok.or.kr+OR+site:kostat.go.kr+OR+site:mofe.go.kr)&hl=en-US&gl=US&ceid=US:en",
+      "region": "kr",
+      "category": "official",
+      "weight": 1.3,
+      "name_zh": "韩国·官方（央行/统计局/财政部）",
+      "kind": "rss"
+    },
+    {
+      "id": "pboc-policy-research",
+      "name": "PBOC Policy Research",
+      "url": "http://127.0.0.1:1200/gov/pbc/zcyj",
+      "region": "cn",
+      "category": "macro_policy",
+      "weight": 1.2,
+      "name_zh": "中国人民银行·政策研究",
+      "kind": "rss"
+    },
+    {
+      "id": "pboc-working-papers",
+      "name": "PBOC Working Papers",
+      "url": "http://127.0.0.1:1200/gov/pbc/gzlw",
+      "region": "cn",
+      "category": "macro_policy",
+      "weight": 1.1,
+      "name_zh": "中国人民银行·工作论文",
+      "kind": "rss"
+    },
+    {
+      "id": "mof-tariff-docs",
+      "name": "MOF Tariff Policy Docs",
+      "url": "http://127.0.0.1:1200/gov/mof/gss",
+      "region": "cn",
+      "category": "trade",
+      "weight": 1.0,
+      "name_zh": "财政部·关税政策文件",
+      "kind": "rss"
+    },
+    {
+      "id": "stats-latest",
+      "name": "NBS Latest Releases",
+      "url": "http://127.0.0.1:1200/gov/stats/sj/zxfb",
+      "region": "cn",
+      "category": "macro_policy",
+      "weight": 1.1,
+      "name_zh": "国家统计局·最新发布",
+      "kind": "rss"
+    },
+    {
+      "id": "fed-speeches",
+      "name": "Federal Reserve Speeches",
+      "url": "https://www.federalreserve.gov/feeds/speeches.xml",
+      "region": "americas",
+      "category": "macro_policy",
+      "weight": 1.2,
+      "name_zh": "美联储讲话",
+      "kind": "rss"
+    },
+    {
+      "id": "ecb-blog",
+      "name": "ECB Blog",
+      "url": "https://www.ecb.europa.eu/rss/blog.html",
+      "region": "europe",
+      "category": "macro_policy",
+      "weight": 1.1,
+      "name_zh": "欧央行博客",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-pboc",
+      "name": "Google News · PBoC",
+      "url": "https://news.google.com/rss/search?q=%22People%27s+Bank+of+China%22&hl=en-US&gl=US&ceid=US:en",
+      "region": "asia",
+      "category": "macro_policy",
+      "weight": 1.0,
+      "name_zh": "谷歌新闻·中国人民银行",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-iea",
+      "name": "Google News · IEA",
+      "url": "https://news.google.com/rss/search?q=site:iea.org&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 1.1,
+      "name_zh": "谷歌新闻·国际能源署",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-opec",
+      "name": "Google News · OPEC",
+      "url": "https://news.google.com/rss/search?q=OPEC+oil+output&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 0.9,
+      "name_zh": "谷歌新闻·欧佩克",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-china-macro",
+      "name": "Google News · China Macro",
+      "url": "https://news.google.com/rss/search?q=China+(GDP+OR+PMI+OR+CPI+OR+PBOC)&hl=en-US&gl=US&ceid=US:en",
+      "region": "asia",
+      "category": "finance",
+      "weight": 1.0,
+      "name_zh": "谷歌新闻·中国宏观",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-eurozone",
+      "name": "Google News · Eurozone Economy",
+      "url": "https://news.google.com/rss/search?q=eurozone+economy&hl=en-US&gl=US&ceid=US:en",
+      "region": "europe",
+      "category": "finance",
+      "weight": 0.9,
+      "name_zh": "谷歌新闻·欧元区经济",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-em",
+      "name": "Google News · Emerging Markets",
+      "url": "https://news.google.com/rss/search?q=%22emerging+markets%22+(bonds+OR+currencies)&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 0.9,
+      "name_zh": "谷歌新闻·新兴市场",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-commod",
+      "name": "Google News · Commodities",
+      "url": "https://news.google.com/rss/search?q=commodities+(oil+OR+copper+OR+gold)+prices&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 0.8,
+      "name_zh": "谷歌新闻·大宗商品",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-reuters-macro",
+      "name": "Google News · Reuters Macro",
+      "url": "https://news.google.com/rss/search?q=site:reuters.com+(inflation+OR+%22central+bank%22+OR+bond+yields)&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "finance",
+      "weight": 1.1,
+      "name_zh": "谷歌新闻·路透宏观",
+      "kind": "rss"
+    },
+    {
+      "id": "gn-oecd",
+      "name": "Google News · OECD",
+      "url": "https://news.google.com/rss/search?q=site:oecd.org+economic&hl=en-US&gl=US&ceid=US:en",
+      "region": "global",
+      "category": "ifi",
+      "weight": 1.1,
+      "name_zh": "谷歌新闻·经合组织",
+      "kind": "rss"
+    }
+  ],
+  "cite_aliases": {
+    "google news trade": "谷歌新闻·贸易",
+    "google news energy markets": "谷歌新闻·能源市场",
+    "google news geopolitics": "谷歌新闻·地缘政治",
+    "google news semiconductors": "谷歌新闻·半导体",
+    "google news china economy": "谷歌新闻·中国经济",
+    "google news middle east": "谷歌新闻·中东",
+    "google news ai regulation": "谷歌新闻·AI 监管",
+    "google news latin america": "谷歌新闻·拉美",
+    "google news climate": "谷歌新闻·气候",
+    "google news global rates & fx": "谷歌新闻·全球利率与汇率",
+    "google news imf & sovereign debt": "谷歌新闻·IMF 与主权债务",
+    "google news aiib & ndb": "谷歌新闻·亚投行与新开发银行",
+    "google news mdb policy & climate finance": "谷歌新闻·多边开发银行政策与气候融资",
+    "federal reserve": "美联储",
+    "financial times": "金融时报",
+    "nikkei asia": "日经亚洲",
+    "us state department": "美国国务院",
+    "south china morning post": "南华早报",
+    "the straits times world": "海峡时报·国际",
+    "the guardian world": "卫报·国际",
+    "bank of japan": "日本央行",
+    "european central bank": "欧洲央行",
+    "bank for international settlements": "国际清算银行",
+    "world trade organization": "世界贸易组织",
+    "asian development bank news": "亚行新闻",
+    "asian development bank publications": "亚行出版物",
+    "asean secretariat": "东盟秘书处",
+    "financial stability board": "金融稳定理事会",
+    "mit technology review": "MIT 科技评论",
+    "ars technica": "Ars Technica",
+    "hacker news": "Hacker News"
+  },
+  "note": "v2：新增 kind 字段（rss/json），其余与 v1 兼容；SSRF 白名单在 collectors/rss.py"
+}
