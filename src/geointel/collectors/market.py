@@ -55,13 +55,26 @@ def load_series(path: str) -> list[SeriesSpec]:
     return [s for s in out if s.name]
 
 
-def _http(url: str, timeout: int = 20) -> str:
+def _http(url: str, timeout: int = 20, retries: int = 3) -> str:
+    """带重试的 GET。
+
+    RSS 采集早就有重试，市场序列却没有：FRED 偶发读超时，一次抖动就让当天
+    整批序列缺失，而缺失会一路传导到子预测结算（记成「无法结算」）。
+    退避与 RSS 保持一致，避免两套节奏各自为政。
+    """
+    import time
+
     req = urllib.request.Request(url, headers={"User-Agent": "geointel/2.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.read().decode("utf-8", "replace")
-    except Exception as exc:
-        raise CollectError(url, f"market fetch failed: {exc}") from exc
+    last: Exception | None = None
+    for attempt in range(1, max(1, retries) + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode("utf-8", "replace")
+        except Exception as exc:  # noqa: BLE001 - 网络错误种类多，统一按可重试处理
+            last = exc
+            if attempt < retries:
+                time.sleep(min(8.0, 2**attempt) * 0.5)
+    raise CollectError(url, f"market fetch failed after {retries} attempts: {last}") from last
 
 
 def parse_fred_csv(text: str, series: str) -> list[MarketPoint]:

@@ -8,6 +8,8 @@
 
 from __future__ import annotations
 
+import time
+
 import pytest
 
 from geointel.collectors.rss import _entry_published, load_sources
@@ -74,3 +76,46 @@ class TestSourceNameUniqueness:
         cfg = tmp_path / "sources.json"
         cfg.write_text('[{"url":"https://example.test/feed"}]', encoding="utf-8")
         assert load_sources(str(cfg))[0].name == "example.test"
+
+
+class TestMarketRetry:
+    """市场序列拉取曾经完全没有重试：FRED 一次读超时就丢掉当天整批序列，
+    而缺失会一路传导到子预测结算（记成「无法结算」）。"""
+
+    def test_retries_then_succeeds(self, monkeypatch):
+        from geointel.collectors import market as m
+
+        calls = {"n": 0}
+
+        class FakeResp:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b"DATE,VALUE\n2026-12-01,4.2\n"
+
+        def flaky(_req, timeout=0):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise TimeoutError("read timed out")
+            return FakeResp()
+
+        monkeypatch.setattr(m.urllib.request, "urlopen", flaky)
+        monkeypatch.setattr(time, "sleep", lambda _s: None)
+        assert "DATE,VALUE" in m._http("https://example.test/x")
+        assert calls["n"] == 3
+
+    def test_gives_up_with_clear_error(self, monkeypatch):
+        from geointel.collectors import market as m
+        from geointel.core.errors import CollectError
+
+        def always_fail(_req, timeout=0):
+            raise TimeoutError("read timed out")
+
+        monkeypatch.setattr(m.urllib.request, "urlopen", always_fail)
+        monkeypatch.setattr(time, "sleep", lambda _s: None)
+        with pytest.raises(CollectError, match="3 attempts"):
+            m._http("https://example.test/x", retries=3)

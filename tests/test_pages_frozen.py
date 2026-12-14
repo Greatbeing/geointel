@@ -14,21 +14,41 @@ import hashlib
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 
 import pytest
 
 BASELINE = Path(__file__).with_name("page_baseline.json")
+SNAPSHOT = Path(__file__).with_name("fixtures") / "pages_snapshot"
+
+
+def _snapshot_data() -> Path:
+    """页面基线用的固定数据快照。
+
+    为什么不直接用 data/：每天的采集都会让首页、区域页、校准页的**内容**变化，
+    那不是我们想守的东西。基线要守的是「同样的数据，渲染结果不变」。
+    数据变化导致的页面变化是正常的、也不需要 REVIEW。
+    """
+    return SNAPSHOT
 
 
 def _render(tmp_path: Path) -> dict[str, str]:
-    """在临时目录里跑一次完整渲染，不碰仓库里的 docs/。"""
+    """用固定快照渲染一次完整站点，不碰仓库里的 docs/。"""
     from geointel.core.config import Settings
+    from geointel.core.store import Store
     from geointel.render.builder import SiteBuilder
 
+    data = tmp_path / "data"
+    data.mkdir()
+    for f in _snapshot_data().glob("*"):
+        if f.is_file():
+            shutil.copy2(f, data / f.name)
+
+    settings = Settings(data_dir=data, db_path=data / "intel.db")
     out = tmp_path / "site"
     out.mkdir()
-    builder = SiteBuilder(Settings())
+    builder = SiteBuilder(settings, store=Store(settings.resolved_db()))
     builder.build(out_dir=out)
     return {
         p.name: hashlib.sha256(_normalize(p.read_text(encoding="utf-8")).encode()).hexdigest()
