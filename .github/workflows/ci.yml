@@ -43,14 +43,17 @@ jobs:
           python -c "import geointel, geointel.core.store, geointel.render.builder; print('core ok')"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: coverage-${{ matrix.python }}, path: coverage.xml }
+        with:
+          name: coverage-${{ matrix.python }}
+          path: coverage.xml
 
   security:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.13" }
+        with:
+          python-version: "3.13"
       - run: pip install bandit pip-audit
       - run: bandit -q -r src -ll || true
       - run: pip-audit || true
