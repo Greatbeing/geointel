@@ -45,15 +45,15 @@
   "slug": "global-growth-inflation-90d",
   "question": "未来 90 天美国通胀预期是否脱锚：10 年盈亏平衡通胀（T10YIE）与核心 PCE 同比的走向，以及失业率变化对衰退概率的含义",
   "latest_memo": "2026-12-14",
-  "generated_today": true,
-  "detail": "written: 2026-12-14-global-growth-inflation-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 7 个数字在材料里找不到出处（前 3 个：0.84, 1.2, 4.3）  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "oil-gas-commodities-90d",
   "question": "未来 90 天布伦特原油是否跌破 60 美元：地缘风险溢价回吐与 OPEC+ 供给政策哪一个主导，对全球通胀的传导有多大",
-  "latest_memo": "",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-14",
+  "generated_today": true,
+  "detail": "written: 2026-12-14-oil-gas-commodities-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 5 个数字在材料里找不到出处（前 3 个：17.2, 85.0, 89.0）  structural=100/100"
  },
  {
   "slug": "credit-financial-conditions-90d",
