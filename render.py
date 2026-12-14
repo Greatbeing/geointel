@@ -13,6 +13,7 @@ import math
 import os
 import re
 from datetime import datetime, timezone
+from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
@@ -400,11 +401,13 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .macro-source-missing{font-size:11px;color:var(--ink-3);margin:6px 0 0}
 .macro-refresh-note{border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:12px 0;color:var(--ink-2);font-size:12px;line-height:1.6}
 """
-try:  # 判断账本层样式；模块缺失不影响旧页面
-    import ledger_view as _lv
+# 判断账本层（可选模块）：导入失败时保持 None，相关板块自动降级不渲染。
+_lv: Any = None
+try:
+    import ledger_view as _lv  # noqa: E402
     CSS += _lv.CSS
 except Exception:  # noqa: BLE001
-    _lv = None
+    pass
 
 
 def inline(s):

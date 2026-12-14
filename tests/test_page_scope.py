@@ -17,8 +17,12 @@ class DecisionIndexScopeTest(unittest.TestCase):
         with io.open(path, encoding="utf-8") as f:
             html = f.read()
         listed = re.findall(r'href="[^"]*/decisions/([^"]+)\.html"', html)
-        memos = [n[:-3] for n in os.listdir(os.path.join(ROOT, "out", "decisions"))
-                 if n.endswith(".md")]
+        # docs/ 与 out/ 是两个独立的忽略目录：只检查其中一个会漏。
+        # CI 里 docs 在测试之后才 checkout（站点门禁那步），本地则可能反过来。
+        memo_dir = os.path.join(ROOT, "out", "decisions")
+        if not os.path.isdir(memo_dir):
+            self.skipTest("out/decisions 未生成")
+        memos = [n[:-3] for n in os.listdir(memo_dir) if n.endswith(".md")]
         if not memos:
             self.skipTest("无备忘录")
         # 页面条目数应与备忘录文件数一致（按日期倒序全量列出）

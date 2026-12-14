@@ -1,0 +1,20 @@
+# 覆盖率门禁：当前实测 74%，门禁定 70%，留 4 点余量给重构。
+# 只统计生产代码；tests/ 与 attic/（历史归档）不计入分母。
+[run]
+source = .
+omit =
+    tests/*
+    attic/*
+    docs/*
+    out/*
+    data/*
+
+[report]
+fail_under = 70
+show_missing = True
+skip_covered = True
+precision = 1
+exclude_lines =
+    pragma: no cover
+    if __name__ == "__main__":
+    raise NotImplementedError

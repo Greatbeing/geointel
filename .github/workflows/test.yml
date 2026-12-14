@@ -22,8 +22,16 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Lint (ruff)
         run: pipx run ruff==0.15.11 check .
-      - name: Run unit tests
-        run: python -W error::ResourceWarning -m unittest discover -s tests -v
+      - name: Type check (mypy, hard gate)
+        # 宽松模式但为硬闸门：全仓 0 错误。配置见 mypy.ini。
+        run: pipx run mypy==2.4.1 .
+      - name: Run unit tests (coverage gate)
+        # 覆盖率门禁 70%（当前实测 74%），配置见 .coveragerc。
+        # -W error::ResourceWarning：未关闭文件句柄在 Linux 上是失败而非警告。
+        run: |
+          pip install -q "coverage==7.18.0"
+          python -W error::ResourceWarning -m coverage run -m unittest discover -s tests -v
+          python -m coverage report
       - name: Site consistency gate (bench.py)
         run: |
           # docs/ 已迁到 artifacts 分支（P4）；门禁检查的是已部署站点的一致性
