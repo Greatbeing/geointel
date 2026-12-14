@@ -38,15 +38,15 @@
   "slug": "global-yield-curve-90d",
   "question": "未来 90 天 10 年期美债收益率（DGS10）是否突破 5%：上行主要来自期限溢价（TP10）还是实际利率（DFII10），2s10s 是陡峭化还是平坦化",
   "latest_memo": "2026-12-13",
-  "generated_today": true,
-  "detail": "written: 2026-12-13-global-yield-curve-90d.md  scenarios=3 triggers=5 forecasts=5  grounding: 11 个数字在材料里找不到出处（前 3 个：0.5, 1.4, 1.5）  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "global-growth-inflation-90d",
   "question": "未来 90 天美国通胀预期是否脱锚：10 年盈亏平衡通胀（T10YIE）与核心 PCE 同比的走向，以及失业率变化对衰退概率的含义",
-  "latest_memo": "",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-14",
+  "generated_today": true,
+  "detail": "written: 2026-12-14-global-growth-inflation-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 7 个数字在材料里找不到出处（前 3 个：0.84, 1.2, 4.3）  structural=100/100"
  },
  {
   "slug": "oil-gas-commodities-90d",
