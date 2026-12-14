@@ -24,3 +24,8 @@ data/memo-*.json
 data/memo-*.md
 data/calendar.json
 data/forecast_results.json
+
+# 管线产出的 Markdown 原文（日报/备忘/周报）。和 docs/*.html 一样是生成物，
+# 但它是**输入**，需要跨机器保留——所以走 artifacts 分支，不进代码分支。
+# 本地留着用于渲染历史归档；发布由 geointel publish 处理。
+out/
