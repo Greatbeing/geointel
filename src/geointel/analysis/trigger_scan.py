@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from geointel.analysis.trigger_lint import suggest_kind
 from geointel.core.models import Item
 
 _JSON_FENCE = re.compile(r"```json\s*\n(.*?)```", re.S)
@@ -124,6 +125,11 @@ def load_triggers(decisions_dir: Path) -> list[Trigger]:
                 threshold = int(t.get("threshold") or 1)
             except (TypeError, ValueError):
                 threshold = 1
+            # 早先这里默认兜成 "count"，是 28 个「数值判据被标成 count」的来源。
+            # 现在按描述推断：含数值判据的是 value，系统本来就不该拿它去数文章。
+            kind = str(t.get("type") or "").strip() or suggest_kind(
+                str(t.get("description") or ""), bool(kws)
+            )
             out.append(
                 Trigger(
                     memo=md.stem,
@@ -131,7 +137,7 @@ def load_triggers(decisions_dir: Path) -> list[Trigger]:
                     description=str(t.get("description") or ""),
                     keywords=kws,
                     threshold=threshold,
-                    kind=str(t.get("type") or "count"),
+                    kind=kind,
                     action=str(t.get("action") or ""),
                 )
             )
