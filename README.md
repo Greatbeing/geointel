@@ -17,7 +17,8 @@
 pip install -e ".[dev,api]"      # 核心零依赖；api/llm 为可选 extra
 python scripts/seed_demo.py      # 生成演示数据（无需网络/LLM）
 geointel settle                  # 结算子预测
-geointel render                  # 构建静态站 → docs/
+geointel render                  # 构建静态站 → docs/（离线，不调 LLM）
+geointel render --translate      # 同上，并用 LLM 翻译新的英文标题（写 data/translations.json）
 geointel serve                   # 起 API + 站点 → http://127.0.0.1:8000
 ```
 
@@ -136,10 +137,10 @@ CI（`.github/workflows/ci.yml`）：Python 3.12/3.13 双版本 → lint → myp
 ### 怎么证明重构没丢东西
 
 ```bash
-python tools/diff_v1_v2.py --v1 ../geointel     # 45 项函数级等价检查（含 KB、检索、区域板块）
+python tools/diff_v1_v2.py --v1 ../geointel     # 58 项函数级等价检查（含 KB、检索、区域板块、翻译）
 ```
 
-当前结果：**42 项完全等价、3 项有意改进、0 项回归**。输出示例：
+当前结果：**54 项完全等价、4 项有意改进、0 项回归**。输出示例：
 
 ```
 markdown.heading         equivalent  ✓
@@ -149,6 +150,7 @@ href.base_prefix         improved    ≠   v1 硬编码 /geointel 前缀；v2 �
 xss.escape               equivalent  ✓   （实测 v1 的 md2html 也已转义，不夸大差异）
 kb.verify_fact.false_positive_50bp  improved  ≠   v1 子串匹配放过了错的数字，v2 拦住
 region.amro_material.regional       improved  ≠   v1 宏观词表全英文，中文标题条目进不来
+translate.verify.1                  improved  ≠   v1 只校验译文长度，4.1% 被译成 4% 也照收
 ```
 
 差分工具会拿 v1 的对应实现跑同一批输入：Markdown、中文日期、Brier 格式化、日期解析、
@@ -156,7 +158,7 @@ region.amro_material.regional       improved  ≠   v1 宏观词表全英文，�
 Markdown 清洗、标题清洗、索引形状（来自 `kb.py` / `search_index.py`）。任何一项判定为 `regression` 时进程返回非零，
 可直接接进 CI（`.github/workflows/ci.yml` 已配置）。
 
-**它实际抓到了 5 个问题**，全部已修：
+**它实际抓到了 6 个问题**，全部已修：
 
 | 类型 | 问题 | 修复 |
 |---|---|---|
@@ -165,6 +167,7 @@ Markdown 清洗、标题清洗、索引形状（来自 `kb.py` / `search_index.p
 | **回归** | KB 词条 slug 退化成哈希（中文标题全被 ASCII 化） | `slugify_cjk()` 保留中日韩字符，URL 可读 |
 | **缺陷** | v1 校验器用裸子串匹配数字：原文「3.50%」能放行事实「50bp」（假阳性），又把「3.5%」误杀（假阴性） | 改成**数值集合比对**，两个方向一起修 |
 | **漏配** | 区域板块的宏观词表 47 个词全是英文，中文标题的条目永远进不了「区域宏观信号」 | 补 26 个中文宏观词，差分把这条单列为 `improved` 而非掩盖 |
+| **显示层假数字** | 标题翻译只校验长度，模型把「4.1%」译成「4%」也照收 | 要求原题每个数字逐字出现在译文中，不符则退回原文 |
 
 最后一条尤其值得记：**它是我移植 v1 时照抄过来的 bug**。没有差分用例，这个假阳性会一直写在
 知识库里——知识库存在的意义就是「数字必须对得上」，结果它自己放过错的数字。

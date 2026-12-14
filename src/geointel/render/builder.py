@@ -21,7 +21,8 @@ from geointel.core.models import Item
 from geointel.core.store import Store
 from geointel.core.utils import dump_json, escape, load_json, utcnow
 from geointel.observability.logging import get_logger
-from geointel.render import kb_pages, pages
+from geointel.render import kb_pages, pages, region_pages
+from geointel.render.enrich import build_region_material, load_translations
 from geointel.render.markdown import render as md_render
 from geointel.render.templates import render_page
 
@@ -94,18 +95,9 @@ class SiteBuilder:
     version: str = "2.0.0"
 
     _search_stats: dict[str, Any] = field(default_factory=dict)
-
-    @staticmethod
-    def _region_material(items: list[Item], memos: list[dict[str, Any]]) -> Any:
-        try:
-            from geointel.analysis.region import amro_material
-
-            return amro_material(items, memos)
-        except Exception as exc:  # noqa: BLE001 - 板块失败不应阻断整站
-            log.warning("region_material_failed", error=str(exc)[:200])
-            from geointel.analysis.region import RegionalMaterial
-
-            return RegionalMaterial()
+    # 显示层翻译用的 LLM 客户端。None = 未配置，此时只用已提交的缓存，不发起调用。
+    translate_client: Any = None
+    translate_cache_path: Path | None = None
 
     @staticmethod
     def _load_kb(store: Store) -> list[Any]:
@@ -182,12 +174,14 @@ class SiteBuilder:
         manifest: dict[str, str] = {}
         report = BuildReport()
 
+        tr = load_translations(items, self.translate_client, self.translate_cache_path, data_dir)
+
         today = utcnow().strftime("%Y-%m-%d")
         pages_to_write: dict[str, str] = {
             "index.html": render_page(
                 f"{today} 简报",
                 "全球宏观与地缘情报，框架先行，判断留痕。",
-                pages.home(today, items, memos),
+                pages.home(today, items, memos, tr=tr),
                 current="index.html",
             ),
             "memos.html": render_page(
@@ -235,11 +229,11 @@ class SiteBuilder:
         }
 
         # ---- 10+3 区域板块（v1 amro_material 规则迁移）----
-        region_material = self._region_material(items, memos)
+        region_material = build_region_material(items, memos)
         pages_to_write["region.html"] = render_page(
             "10+3 区域",
             "东盟十国 + 中日韩：机构研究与区域宏观信号。",
-            pages.region_page(region_material),
+            region_pages.region_page(region_material, tr=tr),
             current="region.html",
         )
 

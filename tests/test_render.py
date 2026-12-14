@@ -394,7 +394,7 @@ class TestRegionPage:
         return amro_material(items, [{"slug": "x", "question": "东盟财政赤字会否扩大？"}])
 
     def test_three_sections_render(self):
-        from geointel.render.pages import region_page
+        from geointel.render.region_pages import region_page
 
         html = region_page(self._material())
         assert "机构研究" in html and "区域宏观信号" in html
@@ -403,7 +403,7 @@ class TestRegionPage:
 
     def test_empty_state(self):
         from geointel.analysis.region import RegionalMaterial
-        from geointel.render.pages import region_page
+        from geointel.render.region_pages import region_page
 
         html = region_page(RegionalMaterial())
         assert "没有命中" in html
@@ -412,3 +412,99 @@ class TestRegionPage:
         from geointel.render.templates import NAV_ITEMS
 
         assert ("region.html", "10+3 区域") in NAV_ITEMS
+
+
+class TestDisplayTranslation:
+    """显示层译文：有译文显示中文，原题进 title 属性（翻译不吞原文）。"""
+
+    def _item(self, **kw):
+        from geointel.core.models import Item
+
+        base = {
+            "id": "i1",
+            "source": "AMRO",
+            "title": "AMRO sees 4.3% growth in 2027",
+            "region": "asean3",
+            "category": "amro",
+            "summary": "s",
+            "published": "2026-12-10T00:00:00Z",
+            "link": "https://example.com/x",
+        }
+        base.update(kw)
+        return Item(**base)
+
+    def test_translated_title_shown_with_original_in_hover(self):
+        from geointel.render.item_list import item_list
+
+        tr = {"AMRO sees 4.3% growth in 2027": "AMRO 预计 2027 年增长 4.3%"}
+        html = item_list([self._item()], tr=tr)
+        assert "AMRO 预计 2027 年增长 4.3%" in html
+        assert 'title="AMRO sees 4.3% growth in 2027"' in html
+        assert "example.com" in html  # 原链接不被翻译影响
+
+    def test_untranslated_title_stays_original(self):
+        from geointel.render.item_list import item_list
+
+        html = item_list([self._item()], tr={})
+        assert "AMRO sees 4.3% growth in 2027" in html
+        # 没有译文就不加 hover 属性，避免出现重复的 title
+        assert 'title="AMRO sees' not in html
+
+    def test_no_tr_argument_behaves_as_before(self):
+        from geointel.render.item_list import item_list
+
+        assert "AMRO sees 4.3%" in item_list([self._item()])
+
+    def test_translation_is_escaped(self):
+        from geointel.render.item_list import item_list
+
+        tr = {"AMRO sees 4.3% growth in 2027": "<script>alert(1)</script>"}
+        html = item_list([self._item()], tr=tr)
+        assert "<script>" not in html
+        assert "&lt;script&gt;" in html
+
+    def test_builder_survives_translate_failure(self, tmp_path):
+        from geointel.render.enrich import load_translations
+
+        class Boom:
+            def complete(self, *a, **k):
+                raise RuntimeError("provider down")
+
+        assert load_translations([self._item()], Boom(), tmp_path / "t.json", tmp_path) == {}
+
+    def test_builder_offline_uses_cache_only(self, tmp_path):
+        from geointel.analysis.i18n import save_cache
+        from geointel.render.enrich import load_translations
+
+        path = tmp_path / "t.json"
+        save_cache({"AMRO sees 4.3% growth in 2027": "AMRO 预计增长 4.3%"}, path)
+        out = load_translations([self._item()], None, path, tmp_path)
+        assert out["AMRO sees 4.3% growth in 2027"] == "AMRO 预计增长 4.3%"
+
+
+class TestBuilderPassesTranslations:
+    """回归：builder 必须把译文传给每一处列表渲染，漏一处就退化。"""
+
+    def test_home_and_region_both_receive_tr(self, tmp_path, monkeypatch):
+        import geointel.render.builder as b
+
+        seen: dict[str, object] = {}
+
+        def fake_home(*a, **kw):
+            seen["home"] = kw.get("tr")
+            return "<p>home</p>"
+
+        def fake_region(*a, **kw):
+            seen["region"] = kw.get("tr")
+            return "<p>region</p>"
+
+        monkeypatch.setattr(b.pages, "home", fake_home)
+        monkeypatch.setattr(b.region_pages, "region_page", fake_region)
+        monkeypatch.setattr(b, "load_translations", lambda *a, **k: {"X": "某译"})
+        out = tmp_path / "site"
+        out.mkdir()
+        from geointel.core.config import Settings
+
+        b.SiteBuilder(settings=Settings()).build(out)
+        assert seen["home"] == {"X": "某译"}
+        assert seen["region"] == {"X": "某译"}

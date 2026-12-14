@@ -6,33 +6,21 @@ v1 render.py 的 12 个 page builder 收拢为纯函数：输入 data dict，输
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 from typing import Any
 
 from geointel.core.models import Item, Pillar
 from geointel.core.taxonomy import LENSES, PILLARS, filter_lens, pillar_of
-from geointel.core.utils import clean, cn_date, escape, pct, relative_day
+from geointel.core.utils import cn_date, escape, pct
+from geointel.render.item_list import item_list
 
 
-def _item_list(items: Iterable[Item], show_source: bool = True) -> str:
-    rows = []
-    for it in items:
-        meta = f'<span class="pill">{escape(it.source)}</span>' if show_source else ""
-        date = escape(relative_day(it.published) or (it.published or "")[:10])
-        title = escape(it.title)
-        link = (
-            f'<a class="t" href="{escape(it.link)}" rel="noopener noreferrer">{title}</a>'
-            if it.link
-            else f'<span class="t">{title}</span>'
-        )
-        summary = f'<p class="s">{escape(clean(it.summary, 220))}</p>' if it.summary else ""
-        rows.append(f'<li>{link}<p class="meta">{meta}{date}</p>{summary}</li>')
-    if not rows:
-        return '<p class="empty">今天没有值得看的材料。宁缺毋滥。</p>'
-    return '<ul class="items">' + "".join(rows) + "</ul>"
-
-
-def home(date_str: str, items: list[Item], memos: list[dict[str, Any]], lead: str = "") -> str:
+def home(
+    date_str: str,
+    items: list[Item],
+    memos: list[dict[str, Any]],
+    lead: str = "",
+    tr: dict[str, str] | None = None,
+) -> str:
     """今日简报。"""
     parts = [f"<h1>{escape(cn_date(date_str))} 简报</h1>"]
     if lead:
@@ -54,7 +42,7 @@ def home(date_str: str, items: list[Item], memos: list[dict[str, Any]], lead: st
         parts.append('<div class="grid">' + "".join(cards) + "</div>")
 
     parts.append("<h2>材料</h2>")
-    parts.append(_item_list(items))
+    parts.append(item_list(items, tr=tr))
     return "\n".join(parts)
 
 
@@ -129,7 +117,7 @@ def memo_page(memo: dict[str, Any], body_html: str, related: list[Item]) -> str:
         parts.append(f"<p>{escape(str(memo['invalidation']))}</p>")
     if related:
         parts.append("<h2>材料出处</h2>")
-        parts.append(_item_list(related))
+        parts.append(item_list(related))
     return "\n".join(parts)
 
 
@@ -224,7 +212,7 @@ def lenses_page(items: list[Item]) -> str:
             continue
         label = str(spec.get("label_zh") or lens)  # type: ignore[union-attr]
         parts.append(f"<h2>{escape(label)}</h2>")
-        parts.append(_item_list(hits[:6]))
+        parts.append(item_list(hits[:6]))
     if len(parts) == 2:
         parts.append('<p class="empty">本期没有命中透镜的材料。</p>')
     return "\n".join(parts)
@@ -287,61 +275,5 @@ def section_summary(items: list[Item], top: int = 5) -> str:
     for p in sorted(grouped, key=lambda k: -len(grouped[k]))[:top]:
         name = PILLARS.get(Pillar(p), {}).get("name_zh", p)
         parts.append(f'<h3>{escape(str(name))} <span class="badge">{len(grouped[p])}</span></h3>')
-        parts.append(_item_list(grouped[p][:3], show_source=True))
-    return "\n".join(parts)
-
-
-# ---------------------------------------------------------------- 10+3 区域
-def region_page(material: Any, lens_name: str = "10+3 区域") -> str:
-    """10+3 机构板块：机构研究 / 区域宏观信号 / 相关判断。
-
-    版式沿用 v1 的克制：只列读者需要的，材料池大小、命中数等运维数字不上页面。
-    """
-    parts = [
-        f"<h1>{escape(lens_name)}</h1>",
-        '<p class="dek">东盟十国加中国、日本、韩国。机构研究在前，区域宏观信号在后，'
-        "每个经济体最多两条——不让一个国家的新闻刷满整页。</p>",
-    ]
-    counts = material.counts
-    if sum(counts) == 0:
-        parts.append('<p class="empty">本期没有命中区域口径的材料。</p>')
-        return "\n".join(parts)
-
-    if material.published:
-        parts.append("<h2>机构研究</h2>")
-        parts.append(_item_list(material.published))
-
-    if material.regional:
-        parts.append("<h2>区域宏观信号</h2>")
-        grouped: dict[str, list[Any]] = {}
-        for it in material.regional:
-            from geointel.analysis.region import country_code_for_item, load_lens
-
-            code = country_code_for_item(it, load_lens())
-            name = load_lens().country_names_zh.get(code, "其他")
-            grouped.setdefault(name, []).append(it)
-        for name, rows in grouped.items():
-            parts.append(f'<h3>{escape(name)} <span class="badge">{len(rows)}</span></h3>')
-            parts.append(_item_list(rows))
-
-    if material.decisions:
-        parts.append("<h2>相关判断</h2>")
-        rows = "".join(
-            f'<li><a href="memo-{escape(str(d.get("slug", "")))}.html">'
-            f"{escape(str(d.get('question', '')))}</a></li>"
-            for d in material.decisions
-        )
-        parts.append(f'<ul class="items">{rows}</ul>')
-
-    coverage = {k: v["count"] for k, v in material.country_coverage.items() if v["count"]}
-    if coverage:
-        from geointel.analysis.region import load_lens
-
-        names = load_lens().country_names_zh
-        parts.append("<h2>覆盖情况</h2>")
-        cells = "".join(
-            f'<span class="pill">{escape(names.get(k, k))} {v}</span>'
-            for k, v in sorted(coverage.items(), key=lambda kv: -kv[1])
-        )
-        parts.append(f"<p>{cells}</p>")
+        parts.append(item_list(grouped[p][:3], show_source=True))
     return "\n".join(parts)

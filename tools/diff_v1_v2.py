@@ -292,6 +292,12 @@ def _text_of(html_text: str) -> str:
 
 
 def run_v1_only_modules(v1_root: Path, v1_mod: Any) -> list[Result]:
+    import sys as _sys
+
+    if str(v1_root) not in _sys.path:
+        _sys.path.insert(0, str(v1_root))
+    import translate as v1_tr  # noqa: PLC0415 - v1 模块按需导入
+
     """v1 的 kb.py / search_index.py 与 v2 对应实现的差分。
 
     这两块是 v1 独有能力，v2 晚一步才移植——正因如此更要逐条比对，
@@ -520,6 +526,90 @@ def run_v1_only_modules(v1_root: Path, v1_mod: Any) -> list[Result]:
             "",
         )
     )
+
+    # ---- 标题翻译：同一批输入，比对「要不要翻、翻译能不能用」 ----
+    from geointel.analysis.i18n import mostly_cjk as v2_cjk
+    from geointel.analysis.i18n import parse_list as v2_parse
+    from geointel.analysis.i18n import verify_translation as v2_verify
+
+    for i, sample in enumerate(
+        [
+            "Philippines inflation accelerates to 4.1% on food prices",
+            "央行加大逆回购投放",
+            "AMRO Regional Economic Outlook",
+            "2026 - 12 - 14",
+            "",
+        ]
+    ):
+        v1_same = bool(v1_tr._mostly_cjk(sample))
+        v2_same = bool(v2_cjk(sample))
+        out.append(
+            Result(
+                f"translate._mostly_cjk.{i}",
+                "equivalent" if v1_same == v2_same else "regression",
+                v1_same == v2_same,
+                str(v1_same),
+                str(v2_same),
+                "",
+            )
+        )
+
+    for i, raw in enumerate(
+        [
+            '["甲", "乙"]',
+            '好的：\n["甲"]\n完毕',
+            "no json",
+            "[not json]",
+            '["ok", 3, null]',
+        ]
+    ):
+        v1_parsed = v1_tr._parse_list(raw)
+        v2_parsed = v2_parse(raw)
+        same = v1_parsed == v2_parsed
+        out.append(
+            Result(
+                f"translate._parse_list.{i}",
+                "equivalent" if same else "regression",
+                same,
+                str(v1_parsed),
+                str(v2_parsed),
+                "",
+            )
+        )
+
+    # 数值校验是 v2 新增的防线（v1 只查长度）：这里比对"v2 是否拦住了 v1 放行的错译"
+    for i, (orig, zh) in enumerate(
+        [
+            ("Philippines inflation accelerates to 4.1%", "菲律宾通胀加速至 4.1%"),
+            ("Philippines inflation accelerates to 4.1%", "菲律宾通胀加速至 4%"),
+            ("Copper hits record high", "铜价创历史新高"),
+        ]
+    ):
+        v1_accepts = bool(zh) and len(zh) <= 200
+        v2_ok, _why = v2_verify(orig, zh)
+        if v1_accepts and not v2_ok:
+            out.append(
+                Result(
+                    f"translate.verify.{i}",
+                    "improved",
+                    True,
+                    "v1 接受",
+                    "v2 拒绝",
+                    "v1 只校验长度，数字被改写也照收；v2 要求原题数字逐字出现在译文里",
+                )
+            )
+        else:
+            same = v1_accepts == v2_ok
+            out.append(
+                Result(
+                    f"translate.verify.{i}",
+                    "equivalent" if same else "regression",
+                    same,
+                    str(v1_accepts),
+                    str(v2_ok),
+                    "",
+                )
+            )
 
     # ---- 索引记录形状 ----
     entry = {

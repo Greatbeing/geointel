@@ -56,6 +56,11 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--incremental", action="store_true", default=True)
     r.add_argument("--full", action="store_true", help="禁用增量，全量重建")
     r.add_argument("--out", help="输出目录")
+    r.add_argument(
+        "--translate",
+        action="store_true",
+        help="用 LLM 翻译新的英文标题（写入 data/translations.json；默认不联网）",
+    )
 
     b = sub.add_parser("bench", help="记分卡")
     b.add_argument("--v1-root", help="v1 仓库路径，用于计算倍数")
@@ -121,7 +126,9 @@ def _dispatch(args: argparse.Namespace) -> int:
         return 0 if result.ok else 2
     if cmd == "render":
         result = _pipeline(args).render(
-            incremental=not args.full, out_dir=Path(args.out) if args.out else None
+            incremental=not args.full,
+            out_dir=Path(args.out) if args.out else None,
+            translate=args.translate,
         )
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
         return 0 if result.ok else 3

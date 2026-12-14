@@ -140,9 +140,24 @@ class Pipeline:
         )
 
     # -- 渲染 ------------------------------------------------------------
-    def render(self, incremental: bool = True, out_dir: Path | None = None) -> JobResult:
+    def render(
+        self,
+        incremental: bool = True,
+        out_dir: Path | None = None,
+        translate: bool = False,
+    ) -> JobResult:
+        """建站。translate=True 时才构造 LLM 客户端去翻新标题——
+        默认不联网：没配 key、断网、预算耗尽都不该影响建站。
+        """
         tid = new_trace_id()
-        report = SiteBuilder(self.settings, self.store, incremental=incremental).build(out_dir)
+        client = None
+        if translate:
+            from geointel.llm.client import build_client
+
+            client = build_client(self.store)
+        report = SiteBuilder(
+            self.settings, self.store, incremental=incremental, translate_client=client
+        ).build(out_dir)
         metrics.observe("render_duration_ms", report.duration_ms)
         metrics.inc("render_pages_written", report.written)
         self._record_run("render", report.to_dict(), tid)
