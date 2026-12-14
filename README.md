@@ -1,0 +1,140 @@
+# geointel v2
+
+> 全球宏观 · 判断账本 · 到期对账 —— **先框架，后判断。**
+>
+> v1 证明了理念：只说材料里有的、先框架后判断、给概率不给形容词、到期认账、宁缺毋滥。
+> v2 把这些理念工程化：分层包结构、类型全覆盖、异步采集、LLM 熔断与结构化输出、增量渲染、HTTP API、可观测性。
+
+```
+采集 → 简报 → 研究（框架诊断） → 判断（情景概率 + 子预测） → 对账（自动结算 + Brier 校准）
+```
+
+---
+
+## 30 秒上手
+
+```bash
+pip install -e ".[dev,api]"      # 核心零依赖；api/llm 为可选 extra
+python scripts/seed_demo.py      # 生成演示数据（无需网络/LLM）
+geointel settle                  # 结算子预测
+geointel render                  # 构建静态站 → docs/
+geointel serve                   # 起 API + 站点 → http://127.0.0.1:8000
+```
+
+生产（有网络与 LLM 网关）：
+
+```bash
+geointel collect --workers 32    # 异步采集 75 个源（ETag 增量 + 重试 + 死信）
+geointel market                  # 32 条市场/宏观序列
+geointel decide --slug fed-path-90d   # 生成备忘录（schema 校验 + 自动修复）
+geointel watch                   # 扫描触发条件（可选 LLM 复核）
+geointel settle && geointel render && geointel health
+```
+
+或一条命令：`geointel run all`；容器化：`docker compose up -d`。
+
+---
+
+## 一分钟看懂 v1 → v2 的差别
+
+| | v1 | v2 |
+|---|---|---|
+| 结构 | 30+ 个脚本平铺在根目录，`sys.path.insert` | `src/geointel/` 九层包：core / collectors / llm / analysis / render / api / cli / observability / pipeline |
+| 最大单文件 | `render.py` **2,484 行**（CSS + Markdown + 12 个页面构建器） | **≤ 357 行**（`render/` 拆成模板 / Markdown / 页面 / 编排） |
+| 类型 | 0% 注解 | **99.5%** 函数有返回类型，可跑 `mypy` |
+| 入口 | 15 个 `run-*.sh` + 14 个 systemd unit | 1 个 CLI：`geointel <job>`，systemd 只需一个模板 unit |
+| 采集 | 线程池，无 ETag、无重试队列 | 异步 + 连接复用 + ETag 304 + 指数退避 + 死信 |
+| LLM | 单网关硬编码，JSON 解析失败整轮作废 | Provider 可插拔 + 熔断器 + 指数退避 + **schema 校验与自动修复** + token 成本入账 |
+| 检索 | 仅 FTS5 + 手写词表 | FTS5 + 向量检索 **RRF 混合**（可开关，默认关） |
+| 渲染 | 每次全量重建 | **内容哈希增量**（实测第二次构建 0 写入 / 27ms） |
+| 安全 | 任意 URL 直接 `urlopen` | **SSRF 白名单**（拦私网/回环/元数据 IP）+ CSP + 全量转义 + FTS 注入转义 |
+| 可观测 | `print` | 结构化 JSON 日志（trace_id）+ Prometheus `/metrics` + 状态机 `/healthz` |
+| 产品能力 | 只有静态 HTML | **11 个 REST 端点 + RSS 订阅 + CSV/JSON 导出** |
+| 门禁 | 6 条 ruff 规则 | ruff（E/F/W/I/N/UP/B/SIM/S/C4/PT/RET/ARG/PL）+ mypy 信号 + 覆盖率 85% 门禁 + bandit/pip-audit + 密钥扫描 |
+
+实测记分卡（`geointel bench --v1-root ../geointel`）：
+
+```
+指标                          v1          v2            倍数
+最大单文件行数              2484         357             7.0
+类型覆盖                     0.0       0.995   ∞ (0% → 100%)
+API 端点                       0          11      ∞ (0 → 11)
+Python 文件                   32          36              —
+代码行数                   11229        4668              —
+```
+
+完整评审（优势 / 短板 / 10 个提升杠杆 / 迁移与回滚）：[`docs/REVIEW.md`](docs/REVIEW.md)
+
+---
+
+## 架构
+
+```
+src/geointel/
+├── core/           配置(Settings) · 领域模型 · SQLite(迁移/池/FTS/向量) · 预测结算 · 评分 · 分类法 · 框架卡片
+├── collectors/     RSS/Atom 解析 · SSRF 防护 · ETag 水位 · 重试/死信 · FRED/汇率序列
+├── llm/            Provider 协议(Magpie/OpenAI 兼容) · 熔断器 · 结构化输出修复 · 成本账本
+├── analysis/       备忘录生成(decide) · 触发扫描(watch) · 记分卡(bench)
+├── render/         模板/CSS · 安全 Markdown · 页面构建器 · 增量站点编排 · 死链门禁
+├── api/            FastAPI：items/search/pillars/lenses/memos/forecasts/export/healthz/metrics
+├── cli/            统一入口，替代 15 个 shell 脚本
+├── observability/  JSON 日志 · Prometheus 指标 · 健康状态机（问题集合变化才告警）
+└── pipeline/       编排：collect → market → settle → render → health
+```
+
+依赖方向单向：`api/cli/pipeline → analysis/render → collectors/llm → core`。`core` 不 import 任何上层，也不 import 第三方包——**装不上 fastapi 也能跑采集、判断、结算、渲染**。
+
+---
+
+## 数据与配置
+
+| 文件 | 作用 |
+|---|---|
+| `sources.json` | 75 个信源（RSS/Atom，v2 新增 `kind` 字段；v1 数据原样兼容） |
+| `market_series.json` | 32 条序列（FRED 20 条 + 汇率 8 条 + 利差等），结算子预测的观测源 |
+| `questions.json` | 10 个轮换研究问题，带 pillar 标签 |
+| `pillars.json` | 8 条主线的框架卡片（机制 / 变量 / 领先指标 / 常见误区），带字段校验 |
+| `.env.example` | 所有环境变量与默认值 |
+
+关键环境变量：`GEOINTEL_LLM_GATEWAY`（默认本机 magpie `127.0.0.1:3425`）、`GEOINTEL_LLM_BASE_URL/API_KEY/MODEL`（任何 OpenAI 兼容端点）、`GEOINTEL_LLM_DAILY_TOKEN_BUDGET`、`GEOINTEL_SEMANTIC_SEARCH`、`GEOINTEL_ALERT_WEBHOOK`。
+
+---
+
+## 判断的纪律（v2 用代码强制）
+
+1. **概率必须加总为 100**——`normalize_scenarios()` 归一化并记录 issue，不静默放过。
+2. **子预测必须可结算**——`resolution` 缺 series/op/value/date 直接判为无效，不进台账。
+3. **拿不到数据不猜**——序列缺失记 `no series`，超 7 天未更新记 `stale series`，都算「无法结算」。
+4. **不许前视**——结算只取目标日当天或之后 7 天内的值（`test_no_lookahead` 守门）。
+5. **弱词不算证据**——「据悉/可能/或将」只在官方源命中时成立。
+6. **校准要分解**——Brier 拆成可靠性 / 分辨率 / 不确定性（Murphy 分解），不只看一个总分。
+
+---
+
+## 开发
+
+```bash
+make dev        # 安装 dev 依赖
+make test       # pytest + 覆盖率（当前 **262 个测试全部通过 / 88.4% 行覆盖**）
+make lint       # ruff check
+make fmt        # ruff format + fix
+make check      # lint + test
+make all        # 跑完整管线
+```
+
+CI（`.github/workflows/ci.yml`）：Python 3.12/3.13 双版本 → lint → mypy 信号 → 测试 + 覆盖率 → **零依赖冒烟测试**（核心必须在不装额外包时可用）→ 安全扫描（bandit / pip-audit / 密钥扫描）。
+
+---
+
+## 从 v1 迁移
+
+1. **同库双跑**：v2 只加表不改表（`PRAGMA user_version` 迁移），可直接指向 v1 的 `data/intel.db`。
+2. **影子验证**：`geointel render --out docs-v2`，与 v1 `docs/` 逐页 diff；死链门禁双跑。
+3. **灰度切换**：先 `collect`（只写库）→ 再 `render` → 最后 `decide`（写 memo）。
+4. **回滚**：`systemctl start geointel-v1`，数据库无需回滚。
+
+---
+
+## 免责
+
+本站所有内容为分析练习，不构成投资建议。数据以原始来源为准。

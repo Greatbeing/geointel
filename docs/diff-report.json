@@ -1,0 +1,169 @@
+{
+  "results": [
+    {
+      "name": "markdown.heading",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<h2>标题</h2>",
+      "v2": "<h2>标题</h2>",
+      "note": ""
+    },
+    {
+      "name": "markdown.bold_italic",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<p>正文 <strong>粗体</strong> 与 <em>斜体</em>。</p>",
+      "v2": "<p>正文 <strong>粗体</strong> 与 <em>斜体</em>。</p>",
+      "note": ""
+    },
+    {
+      "name": "markdown.link",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<p>见 <a href=\"https://a.com\">链接</a>。</p>",
+      "v2": "<p>见 <a href=\"https://a.com\">链接</a>。</p>",
+      "note": ""
+    },
+    {
+      "name": "markdown.list",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<ul><li>一</li><li>二</li></ul>",
+      "v2": "<ul><li>一</li><li>二</li></ul>",
+      "note": ""
+    },
+    {
+      "name": "markdown.paragraphs",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<p>第一段。</p><p>第二段。</p>",
+      "v2": "<p>第一段。</p><p>第二段。</p>",
+      "note": ""
+    },
+    {
+      "name": "markdown.inline_code",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<p>用 <code>x</code> 表示。</p>",
+      "v2": "<p>用 <code>x</code> 表示。</p>",
+      "note": ""
+    },
+    {
+      "name": "cn_date.2026-12-14",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026 年 12 月 14 日",
+      "v2": "2026 年 12 月 14 日",
+      "note": ""
+    },
+    {
+      "name": "cn_date.2025-01-01",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2025 年 1 月 1 日",
+      "v2": "2025 年 1 月 1 日",
+      "note": ""
+    },
+    {
+      "name": "cn_date.2026-06-30",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026 年 6 月 30 日",
+      "v2": "2026 年 6 月 30 日",
+      "note": ""
+    },
+    {
+      "name": "strip_ops",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "正文第一段。",
+      "v2": "v2 在采集层不入页面（结构上更彻底）",
+      "note": "v2 不渲染运维行，等价于 v1 的 strip_ops 意图"
+    },
+    {
+      "name": "fmt_brier.0.1834",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.183",
+      "v2": "0.183",
+      "note": ""
+    },
+    {
+      "name": "fmt_brier.0.0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.000",
+      "v2": "0.000",
+      "note": ""
+    },
+    {
+      "name": "fmt_brier.0.25",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.250",
+      "v2": "0.250",
+      "note": ""
+    },
+    {
+      "name": "href.base_prefix",
+      "verdict": "improved",
+      "same": false,
+      "v1": "/geointel/pillars.html",
+      "v2": "/pillars.html",
+      "note": "v1 硬编码 /geointel 前缀（GitHub Pages 项目页）；v2 用相对路径，静态站可部署到任意根，且离线可用"
+    },
+    {
+      "name": "parse_date.Tue, 10 Dec ",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026-12-10",
+      "v2": "2026-12-10",
+      "note": ""
+    },
+    {
+      "name": "parse_date.2026-12-10T0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026-12-10",
+      "v2": "2026-12-10",
+      "note": ""
+    },
+    {
+      "name": "parse_date.2026-12-10",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026-12-10",
+      "v2": "2026-12-10",
+      "note": ""
+    },
+    {
+      "name": "clean.truncate",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<=60",
+      "v2": "第一句话。第一句话。第一句话。第一句话。第一句话。第一句话。第一句话。第一句话。第一句话。第一句话。",
+      "note": "v1 的 clean 在 render 内联；v2 统一到 core.utils.clean 并在句读截断"
+    },
+    {
+      "name": "slugify",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "fed-rate-cut-2026",
+      "v2": "fed-rate-cut-2026",
+      "note": ""
+    },
+    {
+      "name": "xss.escape",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "v1_safe=True",
+      "v2": "v2_safe=True",
+      "note": "实测：v1 的 md2html 与 v2 都是先转义再上标记，两者均安全；v2 额外做了 javascript: 链接降级与 CSP"
+    }
+  ],
+  "counts": {
+    "equivalent": 19,
+    "improved": 1
+  },
+  "regressions": []
+}
