@@ -1,6 +1,6 @@
 {
  "date": "2026-12-14",
- "generated_at": "2026-12-14T00:42:24Z",
+ "generated_at": "2026-12-14T07:02:53Z",
  "items": [
   {
    "title": "P - 人民银行 - 中国人民银行",
@@ -15,13 +15,6 @@
    "link": "http://www.boj.or.jp/en/statistics/tk/tankan12a.htm",
    "published": "2026-12-13T23:50:00Z",
    "category": "macro_policy"
-  },
-  {
-   "title": "Chip-backed AI debt deals surpass $200bn",
-   "source": "ft",
-   "link": "https://www.ft.com/content/f8922b91-410c-4b73-beb6-da307d53bbb7?syn-25a6b1a6=1",
-   "published": "2026-12-13T21:00:07Z",
-   "category": "finance"
   },
   {
    "title": "Takaichi seeks to win over Trump on Japan's defense spending at G20",
@@ -73,18 +66,18 @@
    "category": "world"
   },
   {
+   "title": "Chip-backed AI debt deals surpass $200bn",
+   "source": "ft",
+   "link": "https://www.ft.com/content/f8922b91-410c-4b73-beb6-da307d53bbb7?syn-25a6b1a6=1",
+   "published": "2026-12-13T21:00:07Z",
+   "category": "finance"
+  },
+  {
    "title": "China's flagship airshow concludes with 298 billion yuan in deals - CGTN",
    "source": "gn-fx-rates",
    "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNb1NESThTQ3ZhdkVRcGJfbnE4R1FMS2xHb3BZczZ3dWx4X3ozQ2ZRSmtpZnJpVVAxVDYtOUVpSUtMQjI3R3F6VkNUeXNkQmVZUVRmY1JKbXlQSzJfekp2NGRDdFFOUnJfOVJkR3FGSTV4cmQzcG1Xb2cwcF9FLVpnOXp6QkZERTRtV2tYYkpSOG9nQU1pNE1EMEpXUE9td0FQVTJLdkNCWWwzQk1oUUJVT1ZTNzlld3BwaTBCa3ZrMA?oc=5",
    "published": "2026-12-14T00:21:23Z",
    "category": "macro_policy"
-  },
-  {
-   "title": "South Africa secures USD 1 billion loan from New Development Bank for passenger rail upgrades - PropNewsTime",
-   "source": "gn-aiib-ndb",
-   "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQQXRWalVqRXBRSmdEMDVLZkhwTXZxbXU4MUMxYlltelRSbUUwdlZyOTRxUGd6aGZLdlg2ZEVvVHh1S2Zybk5tMG0xSzhBTlRVTjNvQ0huQlBNckxFaG9GM2VRTkdLU2FkdGVvX0V4MXdvNEQtWGRRQVFqZTFyVndpQnJ3cFdZWDZzZXZUQ0dtY282dUlsX1Q2TFJ5Ynh5eFJOWkFXQ01xT0lPYlh2czlURTlkdzBiN2JqV1ZNZDRsWlFXQUItZ1Q5aTVlMmlmUklNX1dueUJaeS1HSmxQcGc?oc=5",
-   "published": "2026-12-13T19:30:13Z",
-   "category": "ifi"
   },
   {
    "title": "The US Dollar vs. China’s Yuan: Is the Global Monetary Order Changing? - Modern Diplomacy",
@@ -108,18 +101,18 @@
    "category": "policy"
   },
   {
+   "title": "South Africa secures USD 1 billion loan from New Development Bank for passenger rail upgrades - PropNewsTime",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxQQXRWalVqRXBRSmdEMDVLZkhwTXZxbXU4MUMxYlltelRSbUUwdlZyOTRxUGd6aGZLdlg2ZEVvVHh1S2Zybk5tMG0xSzhBTlRVTjNvQ0huQlBNckxFaG9GM2VRTkdLU2FkdGVvX0V4MXdvNEQtWGRRQVFqZTFyVndpQnJ3cFdZWDZzZXZUQ0dtY282dUlsX1Q2TFJ5Ynh5eFJOWkFXQ01xT0lPYlh2czlURTlkdzBiN2JqV1ZNZDRsWlFXQUItZ1Q5aTVlMmlmUklNX1dueUJaeS1HSmxQcGc?oc=5",
+   "published": "2026-12-13T19:30:13Z",
+   "category": "ifi"
+  },
+  {
    "title": "Opinion | The IMF Raids the Trump Treasury - WSJ",
    "source": "gn-imf-debt",
    "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE8yR2xxYWdQcXlMNlJoNVZJM1phT001dmh1TVI4TlZOQTBGLUNhSHJXX1N0Yl9FNnA4LWVuU200VEdLbEVpZlpOcUY5ckVNc2piNXFWcWhoTk1aZ3R0RXJlZWhodWhxYmo3S1FXdVNPNkF1ZW01OE9oaA?oc=5",
    "published": "2026-12-13T21:40:00Z",
    "category": "macro_policy"
-  },
-  {
-   "title": "Secretary Rubio’s Meeting with Kazakhstan President Tokayev",
-   "source": "state-gov",
-   "link": "https://www.state.gov/releases/office-of-the-spokesman/2026/12/secretary-rubios-meeting-with-kazakhstan-president-tokayev-2",
-   "published": "2026-12-13T20:21:26Z",
-   "category": "policy"
   },
   {
    "title": "Cathay eyes over 10% returns, to spend well beyond HK$150 billion on expansion",
@@ -148,6 +141,13 @@
    "link": "https://www.aljazeera.com/economy/2026/12/14/fears-of-an-ai-bubble-have-waned-but-not-gone-away-as-2027-nears?traffic_source=rss",
    "published": "2026-12-14T00:05:46Z",
    "category": "world"
+  },
+  {
+   "title": "Secretary Rubio’s Meeting with Kazakhstan President Tokayev",
+   "source": "state-gov",
+   "link": "https://www.state.gov/releases/office-of-the-spokesman/2026/12/secretary-rubios-meeting-with-kazakhstan-president-tokayev-2",
+   "published": "2026-12-13T20:21:26Z",
+   "category": "policy"
   },
   {
    "title": "Woolworths suffers $180m hit after cyber-attack as supermarket warns of further losses",
@@ -192,17 +192,10 @@
    "category": "finance"
   },
   {
-   "title": "US-China AI dialogue stalled ahead of Xi-Trump meeting in Miami",
-   "source": "ft",
-   "link": "https://www.ft.com/content/4c3e92a9-8373-4b33-b30b-1f974cab3d06?syn-25a6b1a6=1",
-   "published": "2026-12-13T14:00:07Z",
-   "category": "finance"
-  },
-  {
-   "title": "Italy’s leftist opposition hits impasse in boost for Meloni",
-   "source": "ft",
-   "link": "https://www.ft.com/content/a822b99e-0ac7-4852-8926-714ac086b4e0?syn-25a6b1a6=1",
-   "published": "2026-12-13T13:39:37Z",
+   "title": "India Set To Beat China In Growth Race: ADB GDP Forecast Puts Indian Economy Ahead Of China In 2027 - Livemint",
+   "source": "gn-china-macro",
+   "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQYnd6YzNtWW1oWXJ2WW9XSGZRbVRsM0lVVWMtRkRuTTNkRmx2SDZHMTNGeFdFZVVvQ0RKR09tQVFLSUFLMll2NTBBYjQ5U1Ffd2QwWDdsQ05iYU53V1B6bTNhZnotT0NBMDlrVHBMVklZakZyWmJBazk0R3lMN3JhdkxnanFpZ1ZFd3VMa0RYYmJralVPeC1PTFo4Um9kM2xubVFBNF9ENHRScGRRMnZSTVlPVi1OM05ieURRbjJ1TDJnTFZhNXRfaXhjUUhUdGktZlNxS2lGb29MU2Y2N3VmRHdEcHnSAeoBQVVfeXFMTjZ5ZkNOdjl4elUzRGhmNmtramRWNzBVT29mUGJOcWw4cHFpc2htZEp1bVRKYkxNNVRMSUJIWXpQYm16VnNpeXRzV21Pd3ZWdDRjUjVRdDdMYmoxaVlrQWEwbXhKRV80RWNpOW5KWWJZd21oRGxWNXR2UkFSMlQzazdWdnRyWTQ0NEp0Y0lyTmZzcFlQRXE4UzdjUDFfUFRudU55aXo4NjNyM1JZUnpsNlBjSVRoNVoybmluM3B3UkU0MUFfNzh4N1M5TU5hcHF3T2dTS2p5dEhDdi1XenEwN2h3RUxfeThnQU1R?oc=5",
+   "published": "2026-12-13T20:38:57Z",
    "category": "finance"
   },
   {
@@ -227,32 +220,11 @@
    "category": "macro_policy"
   },
   {
-   "title": "Serbia seeks cause of arms factory explosions as death toll rises",
+   "title": "US-China AI dialogue stalled ahead of Xi-Trump meeting in Miami",
    "source": "ft",
-   "link": "https://www.ft.com/content/5a81f058-c7b0-444c-86d3-c5d6a9ad548a?syn-25a6b1a6=1",
-   "published": "2026-12-13T13:26:28Z",
+   "link": "https://www.ft.com/content/4c3e92a9-8373-4b33-b30b-1f974cab3d06?syn-25a6b1a6=1",
+   "published": "2026-12-13T14:00:07Z",
    "category": "finance"
-  },
-  {
-   "title": "India Set To Beat China In Growth Race: ADB GDP Forecast Puts Indian Economy Ahead Of China In 2027 - Livemint",
-   "source": "gn-china-macro",
-   "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQYnd6YzNtWW1oWXJ2WW9XSGZRbVRsM0lVVWMtRkRuTTNkRmx2SDZHMTNGeFdFZVVvQ0RKR09tQVFLSUFLMll2NTBBYjQ5U1Ffd2QwWDdsQ05iYU53V1B6bTNhZnotT0NBMDlrVHBMVklZakZyWmJBazk0R3lMN3JhdkxnanFpZ1ZFd3VMa0RYYmJralVPeC1PTFo4Um9kM2xubVFBNF9ENHRScGRRMnZSTVlPVi1OM05ieURRbjJ1TDJnTFZhNXRfaXhjUUhUdGktZlNxS2lGb29MU2Y2N3VmRHdEcHnSAeoBQVVfeXFMTjZ5ZkNOdjl4elUzRGhmNmtramRWNzBVT29mUGJOcWw4cHFpc2htZEp1bVRKYkxNNVRMSUJIWXpQYm16VnNpeXRzV21Pd3ZWdDRjUjVRdDdMYmoxaVlrQWEwbXhKRV80RWNpOW5KWWJZd21oRGxWNXR2UkFSMlQzazdWdnRyWTQ0NEp0Y0lyTmZzcFlQRXE4UzdjUDFfUFRudU55aXo4NjNyM1JZUnpsNlBjSVRoNVoybmluM3B3UkU0MUFfNzh4N1M5TU5hcHF3T2dTS2p5dEhDdi1XenEwN2h3RUxfeThnQU1R?oc=5",
-   "published": "2026-12-13T20:38:57Z",
-   "category": "finance"
-  },
-  {
-   "title": "Beijing shouldn’t bet on American restraint holding",
-   "source": "lowy",
-   "link": "https://www.lowyinstitute.org/the-interpreter/beijing-shouldn-t-bet-on-american-restraint-holding",
-   "published": "2026-12-13T16:00:00Z",
-   "category": "policy"
-  },
-  {
-   "title": "China's Silicon Photonics Chip Specialist Xihe Technology to Open Subscription on Dec. 16, Forecasts 2026 Revenue Growth of Over 250% - BigGo Finance",
-   "source": "gn-fx-rates",
-   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB0MmJUYzREUzRfMGF3M0Q3Um4tbFhMSGhHUjdMU0E0MHlsUXpwRUNvV2pSWEhtdzdyai1BLVNnRXJfLTI0TVhrU0x6S1RydE9SUEZzbVdlbDN6YnFtT1VqRWI2SlJjVjA2cFpKMjRCU25uQmJxZkE?oc=5",
-   "published": "2026-12-13T15:55:00Z",
-   "category": "macro_policy"
   },
   {
    "title": "Trump puts trade, war and peace on G20 agenda - Egyptian Gazette",
@@ -269,13 +241,6 @@
    "category": "finance"
   },
   {
-   "title": "Firefly Sells Out 181,800 Yuan Special Edition In Minutes - Retail News Asia",
-   "source": "gn-fx-rates",
-   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQb251LXAzZkNLYkdBUFY4VGtzU3dIUE9iVVoyYTNkS2VwNlZDS0NPbkx1SzdjcHRiZ0FWRi16TjFTYWd6bjdGOWVBNzdadnF0UjhHUVYxREhKakZMdUMwTmUzOTRQMlV6TnFpd3I4YjJqaWRibTA3dXZlMVBFTTlFWVoza0RoaDg?oc=5",
-   "published": "2026-12-13T15:29:23Z",
-   "category": "macro_policy"
-  },
-  {
    "title": "Nigeria sustains OPEC quota compliance for 7th consecutive month - The Sun Nigeria",
    "source": "gn-opec",
    "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNOE55VVI5VnRzYjhkTjEwMkx6RjVQSDN3WERHYWdHdmhqdzVid2FUb3RMREVtTWNyZGFxUlhNVGNFMDdWblRNVmFUeVZjWXk3bEJVblAtOU5rWFRyTU1kclRaR2Vwa3dZd2tPR0FsRXphd0pXSU1XeExtTFpUbEtWWDl6YWc5bjZZRHZF?oc=5",
@@ -283,24 +248,10 @@
    "category": "finance"
   },
   {
-   "title": "Update: China's flagship airshow sees deals worth 298 billion yuan signed - Xinhua",
-   "source": "gn-fx-rates",
-   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBiMnhXRUoySUVfWmxfY0U0SFdIdzh4OXdKZFlQNXlRVlcxQlZBTmtEYmU2WndqUHVPRllWbURNeEF6SjZNSm1RN1ZfQmZuUXFPM25RandDeWF3bm9EQko1WFNqeE5MQ3JJLTlJWXJZdnp2czAzVkwyMnRCdzA?oc=5",
-   "published": "2026-12-13T15:20:15Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "A year of unintended consequences",
+   "title": "Italy’s leftist opposition hits impasse in boost for Meloni",
    "source": "ft",
-   "link": "https://www.ft.com/content/d527a12a-28cf-4497-a8c2-d95828b584ce?syn-25a6b1a6=1",
-   "published": "2026-12-13T12:00:09Z",
-   "category": "finance"
-  },
-  {
-   "title": "Exxon to approve LNG plants in $45bn push to become global gas ‘powerhouse’",
-   "source": "ft",
-   "link": "https://www.ft.com/content/e44536f2-3a66-4dc3-8a68-210b30a03fdf?syn-25a6b1a6=1",
-   "published": "2026-12-13T12:00:08Z",
+   "link": "https://www.ft.com/content/a822b99e-0ac7-4852-8926-714ac086b4e0?syn-25a6b1a6=1",
+   "published": "2026-12-13T13:39:37Z",
    "category": "finance"
   },
   {
@@ -311,6 +262,13 @@
    "category": "trade"
   },
   {
+   "title": "Serbia seeks cause of arms factory explosions as death toll rises",
+   "source": "ft",
+   "link": "https://www.ft.com/content/5a81f058-c7b0-444c-86d3-c5d6a9ad548a?syn-25a6b1a6=1",
+   "published": "2026-12-13T13:26:28Z",
+   "category": "finance"
+  },
+  {
    "title": "China's $2.69T-$5T State Support Rivals Trump Tariffs, CSIS Report Finds - News and Statistics - IndexBox",
    "source": "gn-trade",
    "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxONFhINUp1dUd1Q2s5SG9KXy1HenZUemFmeW52LUFzVzNtTl8tVk5UZTVTV2pVeXRXTm1SemdYTy1FVjVzZ0NBek4wUHJpMVpfajhqTTFSQ1NkaVBGUEJZMDN1UEl6aEkweEwwYk5HRFB5SGREUFNFaWlReG5mR2JHMGNic0F3alJJc0dFa1N3QW5TU091eV9yQmo0NG0tTXlCVXRQZk90Ty15cDA2bEJhQ2hIaw?oc=5",
@@ -318,10 +276,31 @@
    "category": "trade"
   },
   {
-   "title": "Landmark trade corridor linking western China to global markets records 967.5 billion yuan in Jan-Nov trade - Global Times",
+   "title": "Beijing shouldn’t bet on American restraint holding",
+   "source": "lowy",
+   "link": "https://www.lowyinstitute.org/the-interpreter/beijing-shouldn-t-bet-on-american-restraint-holding",
+   "published": "2026-12-13T16:00:00Z",
+   "category": "policy"
+  },
+  {
+   "title": "China's Silicon Photonics Chip Specialist Xihe Technology to Open Subscription on Dec. 16, Forecasts 2026 Revenue Growth of Over 250% - BigGo Finance",
    "source": "gn-fx-rates",
-   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5VNDAyd19FTkRlTUlvWXQwN0xOTlBuaEFFUlI1djVKZnRSUFJDTlE5WW1yNGpHVlc2VVcwVUZ0VDVHSzFjT3lSV3dDMFVEelp0TS1zUWIwc01EQ3htbkgtRTdB?oc=5",
-   "published": "2026-12-13T14:07:00Z",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB0MmJUYzREUzRfMGF3M0Q3Um4tbFhMSGhHUjdMU0E0MHlsUXpwRUNvV2pSWEhtdzdyai1BLVNnRXJfLTI0TVhrU0x6S1RydE9SUEZzbVdlbDN6YnFtT1VqRWI2SlJjVjA2cFpKMjRCU25uQmJxZkE?oc=5",
+   "published": "2026-12-13T15:55:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Firefly Sells Out 181,800 Yuan Special Edition In Minutes - Retail News Asia",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQb251LXAzZkNLYkdBUFY4VGtzU3dIUE9iVVoyYTNkS2VwNlZDS0NPbkx1SzdjcHRiZ0FWRi16TjFTYWd6bjdGOWVBNzdadnF0UjhHUVYxREhKakZMdUMwTmUzOTRQMlV6TnFpd3I4YjJqaWRibTA3dXZlMVBFTTlFWVoza0RoaDg?oc=5",
+   "published": "2026-12-13T15:29:23Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Update: China's flagship airshow sees deals worth 298 billion yuan signed - Xinhua",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBiMnhXRUoySUVfWmxfY0U0SFdIdzh4OXdKZFlQNXlRVlcxQlZBTmtEYmU2WndqUHVPRllWbURNeEF6SjZNSm1RN1ZfQmZuUXFPM25RandDeWF3bm9EQko1WFNqeE5MQ3JJLTlJWXJZdnp2czAzVkwyMnRCdzA?oc=5",
+   "published": "2026-12-13T15:20:15Z",
    "category": "macro_policy"
   },
   {
@@ -339,17 +318,31 @@
    "category": "trade"
   },
   {
+   "title": "A year of unintended consequences",
+   "source": "ft",
+   "link": "https://www.ft.com/content/d527a12a-28cf-4497-a8c2-d95828b584ce?syn-25a6b1a6=1",
+   "published": "2026-12-13T12:00:09Z",
+   "category": "finance"
+  },
+  {
+   "title": "Exxon to approve LNG plants in $45bn push to become global gas ‘powerhouse’",
+   "source": "ft",
+   "link": "https://www.ft.com/content/e44536f2-3a66-4dc3-8a68-210b30a03fdf?syn-25a6b1a6=1",
+   "published": "2026-12-13T12:00:08Z",
+   "category": "finance"
+  },
+  {
+   "title": "Landmark trade corridor linking western China to global markets records 967.5 billion yuan in Jan-Nov trade - Global Times",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5VNDAyd19FTkRlTUlvWXQwN0xOTlBuaEFFUlI1djVKZnRSUFJDTlE5WW1yNGpHVlc2VVcwVUZ0VDVHSzFjT3lSV3dDMFVEelp0TS1zUWIwc01EQ3htbkgtRTdB?oc=5",
+   "published": "2026-12-13T14:07:00Z",
+   "category": "macro_policy"
+  },
+  {
    "title": "China's flagship airshow sees deals worth 298 billion yuan signed - China Daily Global Edition",
    "source": "gn-fx-rates",
    "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOSkFpVTQwQllHaGFaNFF3QXZNU2pIU3dEYTVTN2J4cU1SdzMxaGI5TzFqQ2NnU2JJbXdQTFZ0RXRJWkI3cG1oaHc3cDdWT3NLX2RxcWdndlAweWNCLW9kRWNxNlctRll1bWFFZ3NWbV9CTlFiTHlxNExwMnhERE91dGNB?oc=5",
    "published": "2026-12-13T13:17:35Z",
-   "category": "macro_policy"
-  },
-  {
-   "title": "IMF approves $1.2 billion funding for Pak, warns of high economic risks - The Indian Panorama",
-   "source": "gn-imf-debt",
-   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPdngxR0gzSGkyRGxWcW52XzJvdkFocHh3SmZwWUd4VHN4eWd1Wlp4aTRjbDdnYU40WEJyb2h5anJPeVdGZGk2LXlSNzhZTktHS3RZeDUzX3Y0SjRNRHlUc3BLOFpud3hTU0d4bzhFczRhSGZFa3Vvc29Ud2tsNlNMU3JtYXNXaEVNakN0OVhZeHpJVER2WTFkT1VBTUNOeWdKbjhMSWU1SU4?oc=5",
-   "published": "2026-12-13T13:06:31Z",
    "category": "macro_policy"
   },
   {
@@ -358,6 +351,13 @@
    "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxONWZQaW1xWUc0MFN0RUZ3RklLMVltWUl1RHo4QnRLMTVZS0lJQlJoSVRDRkZfaEdCTzFXZDFOLVpfYjU0ejJZNmlXN0FLRFdoNlQ2T2tmREhVZTBFSDF0azh0QmdpeWVHdEVocEphY0lyeERrY25mVmwxVGI4dm0tMGJmeXBOVjc0UkhwZFJjSXpMZHE2ZHprcF93dV9NSUdndFBXQ1Y1SHJySU5WZVk0WHZBc3FqUQ?oc=5",
    "published": "2026-12-13T19:51:12Z",
    "category": "finance"
+  },
+  {
+   "title": "IMF approves $1.2 billion funding for Pak, warns of high economic risks - The Indian Panorama",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPdngxR0gzSGkyRGxWcW52XzJvdkFocHh3SmZwWUd4VHN4eWd1Wlp4aTRjbDdnYU40WEJyb2h5anJPeVdGZGk2LXlSNzhZTktHS3RZeDUzX3Y0SjRNRHlUc3BLOFpud3hTU0d4bzhFczRhSGZFa3Vvc29Ud2tsNlNMU3JtYXNXaEVNakN0OVhZeHpJVER2WTFkT1VBTUNOeWdKbjhMSWU1SU4?oc=5",
+   "published": "2026-12-13T13:06:31Z",
+   "category": "macro_policy"
   },
   {
    "title": "Vietnam to remove tariffs on US industrial goods under G20 deal - CEO Magazyn",
@@ -465,13 +465,6 @@
    "category": "security"
   },
   {
-   "title": "Iran’s biggest shopping mall, the size of 280 football pitches, has gas cut off as war worsens energy shortages - Malay Mail",
-   "source": "gn-mideast",
-   "link": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOM0w3ZFVWbkU1alhaWjc1cDlKSldZcDhTa1hGQm0wLUhsNkhScWZYcUpvLTVGOEJIRmFRY3F5SEhKbGVkaUtUWG9uUV91N0pmTW0zYTlCb0ZTMTV3MUVMbUZjZGhBZXNrcnpKU1ZVOFNvOG1uSFk1TXdrUHBnSVdaUVl3Z1RxQmk0d1BTeUFRdE02Y1czR3BoLXZlQU9sdHMyZ1luX2V2UTN2SEZaN2w2SUxKWDAwV3U0a1JBNjZ5TjNLNjN6LUxEdHBFSVhkT05abV9BQ3VRbnY5S3E2NU13MVd3UGxPdktmMkJNSkJtNDhMYUJCN0HSAfsBQVVfeXFMTzlTc1NBX09LTmhkbDkwbV84Y0dHdUlIMUJ1RGZsR2VKdDY5UFRYRE1GMEFjTVBoXzV2Z0dkSTdfNGFMMEpONWQwUVdqdzI4eFVGcnV2aHl6QVlnRjU0UUNiLUJRN3cwOWE4djg2TnpuVl9ZaW9zUW1lNjJEUXpmZHpLXzliTVA0NHdReWRNQVgxTF9qeUxOZlBEMF8xVHFVQVB1R3FTUkN6elJPVkIxa2g3N1F4V19kSXRhTlV6U0xpNUwtcUEzQVNPeVhyb08tQkpDZEstcGhIQXR5Vm5WTzQyaFRQUnlaUjJNNFg5eFNCVGdYM21qb1AwSWM?oc=5",
-   "published": "2026-12-13T08:51:44Z",
-   "category": "security"
-  },
-  {
    "title": "India favours risk-based AI regulation over blanket law - The Economic Times",
    "source": "gn-ai-reg",
    "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxON3J6eEJtWHlXNHJJTmNFZVVSX2tDT3VaazVNaXQ0eENNMUhiaGxQNDJ3U3Zxb3lVM0dVQmQ0c1ZhZENMYmtWS1JpdUd5V0xYYzlUUW9XLUVTeWpDRHRUenItZzBiazloTXB6RnpzZEp5bFFOcHhjdWlZYWdfVXYzQ2ppNlhEY255MkIxUmlYcENwUk5MTXpMbzhxWS1YN0xhSzlRNWJ2U1BOVjk1UHJCamQ2WHVmNzkyQWFzdTJkWjJSUXhlUVRuTXl6UUhTM0s5TlliWtIB2gFBVV95cUxQX00yMk1PNHFpeEctVjBaSzZET2hnSmxjaE12dDBwZjA5Tm12ZWV1NkJqQWJKcGo0d2RHS2hwLXN3TUtqZzhvdWtmejJqbVBVREQwZ0t1NmIyekR0RWRDZ2dvOHNUenExUTYwNEZ4eG04eUZUX09IR25QZEhLVjRFd2tidU5Xc1BEb2o3b1BBOFFzTHctN0ZCU211YnlpWER4enRmZlpDVHU5V2pqcXpQcmdjZXQtTWZVTE1kdV9Wc0VGRjYxektCQnBXQXhoUjBwLU9ISzVYVURCdw?oc=5",
@@ -491,6 +484,13 @@
    "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTFBrMm9xVFZJOHc4VWktaGg2RXAwNklSZ1lrWlJNVlNKWE93UXMwU0ROeEJUZE0xdFhSXzFtVElPeElTVlc5RVAxOGFwV3I0N194ZzVEa29HSkpOaGNzX3ZkUlZ3?oc=5",
    "published": "2026-12-14T00:10:04Z",
    "category": "tech"
+  },
+  {
+   "title": "Microsoft President Brad Smith Urges Congress to Tighten AI Rules Before Major Incident - bloomingbit",
+   "source": "gn-ai-reg",
+   "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE03c3F6QjNldXdSSHB0SkwwZmFWOU5SR1R0YmZTNFItU0kzMGpEQW1ydVBlQXRWVldHODBLT21kb2llcllzY0RDWnp5TnhZa2w5a0ZtRA?oc=5",
+   "published": "2026-12-13T23:27:58Z",
+   "category": "policy"
   }
  ]
 }
