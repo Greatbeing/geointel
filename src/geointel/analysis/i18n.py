@@ -39,6 +39,16 @@ SYSTEM = """你是新闻标题翻译器。把给定的英文标题逐条译成�
 # 译文长度上限：v1 用 200 字符，中文标题很少超过 60 字，放宽到 240 只为容纳长的机构标题
 MAX_TRANSLATION_CHARS = 240
 
+# 单次请求的标题条数上限。
+#
+# 没有分批是一个严重的实际缺陷：实测 2293 条待译标题会拼成
+# 204,676 字符（约 68k tokens）的一个 prompt，还要模型在 180 秒内
+# 返回全部译文。这不可能成功，而失败会被 except 静默吞掉——
+# 于是「翻译功能」看起来存在，实际从未跑通过一次。
+#
+# 20 条/批：单批约 1.8k 字符，即使一条要 2 秒，20 条也在 40 秒内完成。
+BATCH_SIZE = 20
+
 
 # ---------------------------------------------------------------- 纯逻辑
 _ABBREV = re.compile(r"\b[A-Z]{2,}\b")
@@ -148,38 +158,25 @@ def save_cache(cache: dict[str, str], path: Any) -> bool:
 
 
 # ---------------------------------------------------------------- 入口
-def translate_titles(
-    titles: list[str],
-    client: LLMClient | None,
-    cache_path: Any = None,
-    cache: dict[str, str] | None = None,
-) -> dict[str, str]:
-    """批量翻译标题（带缓存）。返回 {原题: 中文}，含全部历史缓存。
-
-    client 为 None（未配置 LLM）时直接返回已有缓存——离线构建站点仍然成功。
-    """
-    cache = dict(cache if cache is not None else load_cache(cache_path))
-    todo = [
-        t for t in dict.fromkeys((x or "").strip() for x in titles) if should_translate(t, cache)
-    ]
-    if not todo or client is None:
-        return cache
-
+def _translate_batch(
+    batch: list[str], client: LLMClient, cache: dict[str, str], cache_path: Any
+) -> int:
+    """翻一批，返回接受条数。单批失败只损失这一批，不影响其他批。"""
     try:
-        reply = client.complete(SYSTEM, build_prompt(todo), timeout=180)
+        reply = client.complete(SYSTEM, build_prompt(batch), timeout=180)
     except Exception as exc:  # noqa: BLE001 - 翻译失败不影响建站
-        log.warning("translate_llm_failed", error=str(exc)[:200], pending=len(todo))
-        return cache
+        log.warning("translate_llm_failed", error=str(exc)[:200], pending=len(batch))
+        return 0
 
     got = parse_list(reply)
-    if len(got) != len(todo):
+    if len(got) != len(batch):
         # 条数对不上就整批不用：错位会把 A 的译文安到 B 头上，比不翻更糟
-        log.warning("translate_count_mismatch", expected=len(todo), got=len(got))
-        return cache
+        log.warning("translate_count_mismatch", expected=len(batch), got=len(got))
+        return 0
 
     accepted = 0
     rejects: dict[str, int] = {}
-    for original, translated in zip(todo, got, strict=True):
+    for original, translated in zip(batch, got, strict=True):
         ok, why = verify_translation(original, translated)
         if ok:
             cache[original] = translated.strip()
@@ -188,8 +185,52 @@ def translate_titles(
             rejects[why] = rejects.get(why, 0) + 1
 
     if accepted and cache_path:
-        save_cache(cache, cache_path)
-    log.info("translate_batch", pending=len(todo), accepted=accepted, rejected=rejects)
+        save_cache(cache, cache_path)  # 每批都落盘 → 中断可续
+    log.info(
+        "translate_batch",
+        pending=len(batch),
+        accepted=accepted,
+        rejected=rejects,
+        cache_size=len(cache),
+    )
+    return accepted
+
+
+def translate_titles(  # noqa: PLR0917
+    titles: list[str],
+    client: LLMClient | None,
+    cache_path: Any = None,
+    cache: dict[str, str] | None = None,
+    batch_size: int = BATCH_SIZE,
+    max_batches: int | None = None,
+) -> dict[str, str]:
+    """批量翻译标题（带缓存、分批、断点续传）。返回 {原题: 中文}。
+
+    client 为 None（未配置 LLM）时直接返回已有缓存——离线构建站点仍然成功。
+
+    max_batches 用来限制单次运行翻多少批：2293 条要 115 批，一次跑完可能
+    要一小时。允许分批推进 + 缓存续传，比要求一次跑完更实际。
+    """
+    cache = dict(cache if cache is not None else load_cache(cache_path))
+    todo = [
+        t for t in dict.fromkeys((x or "").strip() for x in titles) if should_translate(t, cache)
+    ]
+    if not todo or client is None:
+        if todo and client is None:
+            log.info("translate_skipped_no_client", pending=len(todo))
+        return cache
+
+    batches = [todo[i : i + batch_size] for i in range(0, len(todo), batch_size)]
+    if max_batches is not None:
+        batches = batches[:max_batches]
+
+    total = 0
+    for i, batch in enumerate(batches, 1):
+        total += _translate_batch(batch, client, cache, cache_path)
+        log.info("translate_progress", batch=f"{i}/{len(batches)}", accepted_total=total)
+
+    log.info("translate_done", batches=len(batches), accepted=total, cache_size=len(cache))
+    return cache
     return cache
 
 

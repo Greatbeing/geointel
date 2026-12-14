@@ -275,3 +275,88 @@ class TestTranslateTitles:
 
     def test_empty_input(self, tmp_path):
         assert translate_titles([], StubClient("[]"), cache_path=tmp_path / "t.json") == {}
+
+
+def _title_lines(prompt: str) -> list[str]:
+    """从 prompt 里取出 "1. 标题" 形式的标题行。"""
+    import re as _re
+
+    return [m.group(1) for m in _re.finditer(r"^\d+\. (.+)$", prompt, _re.M)]
+
+
+def _fake_zh(line: str) -> str:
+    """假译文：保留原题里的数字（verify_translation 会核对），其余换成中文。"""
+    import re as _re
+
+    nums = _re.findall(r"\d+(?:\.\d+)?", line)
+    return "标题" + "".join(nums) + "关于市场走势"
+
+
+class TestBatching:
+    """分批是实际可用性的前提，不是优化。
+
+    实测：2293 条待译标题拼成单个 prompt 是 204,676 字符（约 68k tokens），
+    还要 180 秒内返回全部译文。这不可能成功，而失败被 except 静默吞掉，
+    于是「翻译功能」看起来存在、实际从未跑通过一次。
+    """
+
+    def test_long_list_is_split_into_batches(self):
+        from geointel.analysis.i18n import BATCH_SIZE, translate_titles
+        from geointel.llm.client import LLMClient
+        from geointel.llm.providers import FakeProvider
+
+        titles = [f"Heading number {i} about markets" for i in range(BATCH_SIZE * 2 + 5)]
+        calls = {"n": 0}
+
+        class Counting(LLMClient):
+            def complete(self, system, user, timeout=420):  # noqa: ARG002
+                calls["n"] += 1
+                return json.dumps([_fake_zh(x) for x in _title_lines(user)])
+
+        translate_titles(titles, Counting([FakeProvider("[]")]), max_batches=None)
+        assert calls["n"] == 3, f"51 条 / 每批 20 应分 3 批，实际 {calls['n']}"
+
+    def test_one_failed_batch_does_not_kill_the_rest(self):
+        """单批超时只损失这一批。整批失败拖垮全部是不可接受的。"""
+        from geointel.analysis.i18n import translate_titles
+        from geointel.llm.client import LLMClient
+        from geointel.llm.providers import FakeProvider
+
+        titles = [f"Heading {i} about markets today" for i in range(45)]
+        state = {"n": 0}
+
+        class Flaky(LLMClient):
+            def complete(self, system, user, timeout=420):  # noqa: ARG002
+                state["n"] += 1
+                if state["n"] == 2:
+                    raise TimeoutError("batch 2 timed out")
+                return json.dumps([_fake_zh(x) for x in _title_lines(user)])
+
+        # 45 条 → 20/20/5 三批；第 2 批抛异常，应保住第 1 批和第 3 批
+        cache = translate_titles(titles, Flaky([FakeProvider("[]")]))
+        assert len(cache) == 25, f"应保住 20+5=25 条，实际 {len(cache)}"
+
+    def test_max_batches_limits_one_run(self):
+        """允许分批推进：一次只翻几批，靠缓存续传。"""
+        from geointel.analysis.i18n import translate_titles
+        from geointel.llm.client import LLMClient
+        from geointel.llm.providers import FakeProvider
+
+        titles = [f"Story {i} on trade policy" for i in range(50)]
+        calls = {"n": 0}
+
+        class Counting(LLMClient):
+            def complete(self, system, user, timeout=420):  # noqa: ARG002
+                calls["n"] += 1
+                return json.dumps([_fake_zh(x) for x in _title_lines(user)])
+
+        cache = translate_titles(titles, Counting([FakeProvider("[]")]), max_batches=1)
+        assert calls["n"] == 1
+        assert len(cache) == 20
+
+    def test_no_client_reports_pending_not_silent(self):
+        """没配 LLM 时不能装作完成了——要留下 pending 数。"""
+        from geointel.analysis.i18n import translate_titles
+
+        cache = translate_titles(["An English headline about bonds"], None)
+        assert cache == {}

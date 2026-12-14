@@ -107,6 +107,14 @@ def build_parser() -> argparse.ArgumentParser:
     wk.add_argument("--webhook", help="Webhook URL；不给则读 GEOINTEL_WEEKLY_WEBHOOK")
     sub.add_parser("health", help="健康检查")
 
+    # 翻译是长跑：2293 个待译标题要 115 批，一次跑完可能一小时。
+    # 独立成命令，才能分批推进、随时看进度、中断不丢已完成的。
+    tr = sub.add_parser("translate", help="标题显示层翻译（分批、可续传）")
+    tr.add_argument("--days", type=int, default=200, help="回看天数")
+    tr.add_argument("--limit", type=int, default=5000)
+    tr.add_argument("--batches", type=int, default=None, help="本次最多跑几批（默认全跑）")
+    tr.add_argument("--status", action="store_true", help="只看进度，不调 LLM")
+
     r = sub.add_parser("render", help="构建静态站")
     r.add_argument("--incremental", action="store_true", default=True)
     r.add_argument("--full", action="store_true", help="禁用增量，全量重建")
@@ -215,6 +223,49 @@ def _dispatch(args: argparse.Namespace) -> int:
         )
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
         return 0 if result.ok else 3
+    if cmd == "translate":
+        from geointel.analysis.i18n import load_cache, should_translate
+
+        settings: Settings = args.settings
+        store = Store(settings.resolved_db())
+        items = store.recent(days=args.days, limit=args.limit)
+        titles = list(dict.fromkeys((it.title or "").strip() for it in items if it.title))
+        cache_path = settings.resolved_data() / "translations.json"
+        cache = load_cache(cache_path)
+        todo = [t for t in titles if should_translate(t, cache)]
+
+        pct = (1 - len(todo) / len(titles)) * 100 if titles else 100.0
+        print("标题翻译进度")
+        print("=" * 52)
+        print(f"材料标题 {len(titles)} 条（不重复）")
+        print(f"已译     {len(titles) - len(todo)} 条  →  {pct:.1f}%")
+        print(f"待译     {len(todo)} 条")
+        if args.status:
+            return 0
+
+        if not settings.llm_base_url or not settings.llm_model:
+            print()
+            print("✗ LLM 未配置（llm_base_url / llm_model 均为空），无法翻译。")
+            print("  这不是参数问题：翻译必须调模型，没有模型就译不出来。")
+            print("  页面上英文标题会原样显示——原题保留是有意的，悬停可核对。")
+            return 2
+
+        from geointel.analysis.i18n import translate_titles
+        from geointel.llm.client import build_client
+
+        client = build_client(store)
+        if client is None:
+            print("✗ 无法构造 LLM 客户端，见 geointel health")
+            return 2
+
+        before = len(cache)
+        cache = translate_titles(todo, client, cache_path, cache=cache, max_batches=args.batches)
+        print()
+        print(f"本次新增 {len(cache) - before} 条，缓存共 {len(cache)} 条")
+        remain = len(todo) - (len(cache) - before)
+        if remain > 0:
+            print(f"还剩 {remain} 条待译，再跑一次可继续（已译的不会重复调模型）")
+        return 0
     if cmd == "triggers":
         from geointel.analysis.trigger_scan import load_triggers, scan, summary
 
