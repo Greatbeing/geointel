@@ -16,9 +16,11 @@ import argparse
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +29,14 @@ import store  # noqa: E402
 UA = {"User-Agent": "curl/7.81.0"}
 FX_FRESH_BDAYS = 2
 TIMEOUT = 30
+# FRED 有 20+ 个序列，顺序抓最坏会超过 systemd 的 TimeoutStartSec=300。
+# 并发 + 单源重试 + 总 deadline：到点没抓完的源记 failed，库里的旧值保留。
+SOURCE_RETRIES = 3
+SOURCE_BACKOFF = 1.5
+MAX_WORKERS = 8
+DEFAULT_DEADLINE = 240.0
+DEADLINE_CAP = 270.0
+DEADLINE_ENV = "GEOINTEL_MARKET_DEADLINE"
 
 # series: 中文名 / 单位 / 显示格式 / 来源
 SERIES = {
@@ -174,10 +184,38 @@ def parse_frankfurter_range(text):
     return out
 
 
-def fetch_frankfurter_range(start, end, symbols):
+def _deadline_seconds():
+    """本轮抓取总预算秒数；上限压到 270，给 systemd 的 300 秒留余量。"""
+    raw = os.environ.get(DEADLINE_ENV, "").strip()
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return DEFAULT_DEADLINE
+    return max(30.0, min(value, DEADLINE_CAP))
+
+
+def _fetch_fred_with_retry(series_id, start, end, deadline):
+    """单个 FRED 序列的抓取：最多 SOURCE_RETRIES 次，指数退避，受总 deadline 约束。
+
+    返回 (rows, error)：成功时 error 为 None；空数据按错误返回，由调用方记 failed。
+    """
+    last = None
+    for attempt in range(SOURCE_RETRIES):
+        if time.monotonic() >= deadline:
+            return None, last or TimeoutError("总 deadline 用尽，未抓取")
+        try:
+            return fetch_fred(series_id, start, end), None
+        except Exception as e:  # noqa: BLE001 — 重试耗尽后再记 failed
+            last = e
+            if attempt + 1 < SOURCE_RETRIES:
+                time.sleep(min(SOURCE_BACKOFF * (2 ** attempt), 8.0))
+    return None, last
+
+
+def fetch_frankfurter_range(start, end, symbols, timeout=TIMEOUT):
     url = (f"https://api.frankfurter.dev/v1/{start}..{end}"
            f"?base=USD&symbols={','.join(symbols)}")
-    return _get(url).decode("utf-8", "replace")
+    return _get(url, timeout=timeout).decode("utf-8", "replace")
 
 
 def fetch_fred(series_id, start, end):
@@ -186,13 +224,15 @@ def fetch_fred(series_id, start, end):
     return parse_fred_csv(_get(url).decode("utf-8", "replace"))
 
 
-def fetch_ecb():
-    text = _get("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml").decode("utf-8", "replace")
+def fetch_ecb(timeout=TIMEOUT):
+    text = _get("https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+                timeout=timeout).decode("utf-8", "replace")
     return parse_ecb_xml(text)
 
 
-def fetch_frankfurter():
-    text = _get("https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY,EUR,JPY").decode("utf-8", "replace")
+def fetch_frankfurter(timeout=TIMEOUT):
+    text = _get("https://api.frankfurter.dev/v1/latest?base=USD&symbols=CNY,EUR,JPY",
+                timeout=timeout).decode("utf-8", "replace")
     return parse_frankfurter(text)
 
 
@@ -221,22 +261,28 @@ def collect(days=35, backfill_months=False):
     start = (today - timedelta(days=days)).isoformat()
     end = today.isoformat()
     rows, failed = [], []
+    deadline = time.monotonic() + _deadline_seconds()
 
-    # 1. FRED：利率 + 汇率 + 美元指数
-    for fred_id, name in FRED_MAP.items():
-        span = 730 if backfill_months else 420
-        s0 = (today - timedelta(days=max(days, span))).isoformat() \
-            if SERIES.get(name, {}).get("freq") == "M" else start
-        try:
-            got = fetch_fred(fred_id, s0, end)
-        except Exception as e:  # noqa: BLE001 — 单个源失败不挡住其他源
-            failed.append(f"FRED/{fred_id}: {e}")
-            continue
-        if not got:
-            failed.append(f"FRED/{fred_id}: 空数据")
-            continue
-        for d, v in got:
-            rows.append({"series": name, "date": d, "value": v, "source": "FRED"})
+    # 1. FRED：利率 + 汇率 + 美元指数；并发抓取，单源重试，受总 deadline 约束
+    jobs = {}
+    with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, len(FRED_MAP))) as pool:
+        for fred_id, name in FRED_MAP.items():
+            span = 730 if backfill_months else 420
+            s0 = (today - timedelta(days=max(days, span))).isoformat() \
+                if SERIES.get(name, {}).get("freq") == "M" else start
+            jobs[pool.submit(_fetch_fred_with_retry, fred_id, s0, end, deadline)] = (
+                fred_id, name)
+        for future in as_completed(jobs):
+            fred_id, name = jobs[future]
+            got, err = future.result()
+            if err is not None:
+                failed.append(f"FRED/{fred_id}: {err}")
+                continue
+            if not got:
+                failed.append(f"FRED/{fred_id}: 空数据")
+                continue
+            for d, v in got:
+                rows.append({"series": name, "date": d, "value": v, "source": "FRED"})
 
     # 2. 2–10 年利差（派生）：同一日期 DGS10 − DGS2
     rows.extend(derive_spread(rows))
@@ -250,10 +296,13 @@ def collect(days=35, backfill_months=False):
     # 只有足够新（≤ FX_FRESH_BDAYS 个工作日）的 FRED 汇率才算“已有”，否则仍去备用源取最新一天
     have_fx = {n for n, d in fred_fx_newest.items()
                if business_days_between(date.fromisoformat(d), today) <= FX_FRESH_BDAYS}
-    if len(have_fx) < 3:
+    # 备用源与区域汇率共用剩余预算，避免 FRED 已用满时整体超过 300 秒
+    remaining = deadline - time.monotonic()
+    fallback_timeout = max(3.0, min(float(TIMEOUT), remaining))
+    if len(have_fx) < 3 and remaining > 1:
         fx = {}
         try:
-            ecb_date, ecb = fetch_ecb()
+            ecb_date, ecb = fetch_ecb(timeout=fallback_timeout)
             if ecb_date and "USD" in ecb and "CNY" in ecb:
                 fx["USDCNY"] = (ecb_date, ecb["CNY"] / ecb["USD"], "ECB")
             if ecb_date and "USD" in ecb:
@@ -264,7 +313,7 @@ def collect(days=35, backfill_months=False):
             failed.append(f"ECB: {e}")
         if len(fx) < 3:
             try:
-                f_date, f_rates = fetch_frankfurter()
+                f_date, f_rates = fetch_frankfurter(timeout=fallback_timeout)
                 if f_date:
                     if "CNY" in f_rates:
                         fx.setdefault("USDCNY", (f_date, f_rates["CNY"], "Frankfurter"))
@@ -284,15 +333,22 @@ def collect(days=35, backfill_months=False):
                    if n not in have_fx and n not in fx]
         if missing:
             failed.append(f"FX 备用源也未补上：{', '.join(missing)}")
+    elif len(have_fx) < 3:
+        failed.append("deadline: 跳过 FX 备用源")
 
     # 4. 10+3 区域汇率：FRED 没有，走 Frankfurter 区间（免 key）。失败只记 failed，不挡主流程。
-    reg_rows, reg_failed = collect_regional(days=max(days, 120))
-    rows.extend(reg_rows)
-    failed.extend(reg_failed)
+    remaining = deadline - time.monotonic()
+    if remaining <= 1:
+        failed.append("deadline: 跳过区域汇率")
+    else:
+        reg_rows, reg_failed = collect_regional(
+            days=max(days, 120), timeout=max(3.0, min(float(TIMEOUT), remaining)))
+        rows.extend(reg_rows)
+        failed.extend(reg_failed)
     return rows, failed
 
 
-def collect_regional(days=120, fetch=None):
+def collect_regional(days=120, fetch=None, timeout=None):
     """抓区域汇率区间并转成 market_series 行。返回 (rows, failed)，永不抛异常。
 
     fetch 是注入点：callable(start, end, symbols) -> JSON 文本，单测传假数据即可离线验证。
@@ -302,7 +358,11 @@ def collect_regional(days=120, fetch=None):
     end = today.isoformat()
     symbols = [v["ccy"] for v in REGIONAL_FX.values()]
     try:
-        text = (fetch or fetch_frankfurter_range)(start, end, symbols)
+        if fetch is None:
+            text = fetch_frankfurter_range(start, end, symbols,
+                                           timeout=timeout or TIMEOUT)
+        else:
+            text = fetch(start, end, symbols)
     except Exception as e:  # noqa: BLE001
         return [], [f"Frankfurter-range: {e}"]
     by_date = parse_frankfurter_range(text)

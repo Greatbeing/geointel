@@ -33,9 +33,12 @@ JOB_MAX_AGE_HOURS = {
     "publish": 30,
 }
 MARKET_MAX_BDAYS = 5
-# 个别序列发布天然滞后更久（如 FRED 美元广义指数按周发布）
-# 月度物价指数发布滞后约 30 天：月末数据到第 ~45 个工作日是常态，放宽到 60
-MARKET_MAX_BDAYS_OVERRIDE = {"DTWEXBGS": 10, "CPILFESL": 60, "PCEPILFE": 60}
+# 过期阈值按发布频率区分：日频 5 个工作日、周频 10、月频 60。
+# 只用一个日频阈值会把周频（美元广义指数、期限溢价）和月频（CPI/PCE 指数、
+# 失业率）序列长期误报成断更。
+FREQ_MAX_BDAYS = {"D": 5, "W": 10, "M": 60}
+# 个别序列发布天然滞后更久（如 FRED 美元广义指数按周发布且滞后约 9 天）
+MARKET_MAX_BDAYS_OVERRIDE = {"DTWEXBGS": 10}
 
 
 def now_utc():
@@ -102,7 +105,9 @@ def check_market(today=None, latest=None):
     problems = {}
     for name in mc.SERIES:
         row = (latest or {}).get(name)
-        limit = MARKET_MAX_BDAYS_OVERRIDE.get(name, MARKET_MAX_BDAYS)
+        spec = mc.SERIES.get(name) or {}
+        freq_limit = FREQ_MAX_BDAYS.get(spec.get("freq"), MARKET_MAX_BDAYS)
+        limit = MARKET_MAX_BDAYS_OVERRIDE.get(name, freq_limit)
         if not row or not row.get("date"):
             problems[f"market:{name}"] = f"市场序列 {name} 库里没有数据"
             continue

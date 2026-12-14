@@ -12,10 +12,14 @@
   python3 score.py --outcome <memo.md> --occurred none        # 实际走向不在列出的情景里
 """
 import argparse
+import contextlib
+import fcntl
 import json
 import os
 import re
 import sys
+import tempfile
+import threading
 from datetime import date, datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -307,27 +311,86 @@ def brier_score(probs, occurred_idx):
     return brier, calibration
 
 
+_LOCK_DEPTH = threading.local()
+
+
+@contextlib.contextmanager
+def _scores_lock(path):
+    """scores.jsonl 的跨进程写锁（同进程内可重入）。
+
+    decide / publish / review 会并发改同一本台账；无锁的读-改-写会丢更新。
+    锁文件固定为 `<scores>.lock`，与 .gitignore 中的生成物规则一致。
+    """
+    depth = getattr(_LOCK_DEPTH, "depth", 0)
+    if depth:
+        _LOCK_DEPTH.depth = depth + 1
+        try:
+            yield
+        finally:
+            _LOCK_DEPTH.depth = depth
+        return
+    lock_path = path + ".lock"
+    directory = os.path.dirname(os.path.abspath(lock_path))
+    os.makedirs(directory, exist_ok=True)
+    fh = open(lock_path, "a", encoding="utf-8")
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        _LOCK_DEPTH.depth = 1
+        try:
+            yield
+        finally:
+            _LOCK_DEPTH.depth = 0
+    finally:
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        finally:
+            fh.close()
+
+
 def _read_scores(path):
+    """读台账；坏行跳过并记 stderr，不让一条截断行毁掉整本历史。"""
     rows = []
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
-            for line in f:
+            for lineno, line in enumerate(f, 1):
                 line = line.strip()
-                if line:
-                    rows.append(json.loads(line))
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    print(f"score: 跳过 {os.path.basename(path)} 第 {lineno} 行（不是合法 JSON）",
+                          file=sys.stderr)
+                    continue
+                if not isinstance(row, dict):
+                    print(f"score: 跳过 {os.path.basename(path)} 第 {lineno} 行（不是对象）",
+                          file=sys.stderr)
+                    continue
+                rows.append(row)
     return rows
 
 
 def _write_scores(rows, path):
-    with open(path, "w", encoding="utf-8") as f:
-        for row in rows:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    """临时文件 + os.replace 原子替换：中途失败不会留下半本台账。"""
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".scores-", suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            for row in rows:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
-def record_structural(m, score, deductions, path=SCORES_PATH):
-    """结构分记入 scores.jsonl（按 memo 去重更新，保留已有的结果分）。"""
-    rows = _read_scores(path)
-    now = datetime.now().isoformat(timespec="seconds")
+def _structural_entry(m, score, deductions):
     d = m["data"]
     fm = m["frontmatter"]
     # slug：去掉文件名日期前缀，供 Week 4 的 review.py 直接用
@@ -336,7 +399,7 @@ def record_structural(m, score, deductions, path=SCORES_PATH):
     horizon_raw = d.get("horizon_days")
     if horizon_raw is None:
         horizon_raw = fm.get("horizon_days")
-    entry = {
+    return {
         "memo": m["stem"],
         "slug": slug,
         "memo_date": m["memo_date"],
@@ -352,8 +415,13 @@ def record_structural(m, score, deductions, path=SCORES_PATH):
             "deductions": [{"points": p, "reason": r} for p, r in deductions],
         },
         "outcome": None,
-        "scored_at": now,
+        "scored_at": datetime.now().isoformat(timespec="seconds"),
     }
+
+
+def _upsert_structural(rows, m, score, deductions):
+    """在 rows 里按 memo 去重更新（保留已有 outcome），返回该行。"""
+    entry = _structural_entry(m, score, deductions)
     for i, row in enumerate(rows):
         if row.get("memo") == m["stem"]:
             entry["outcome"] = row.get("outcome")
@@ -361,7 +429,15 @@ def record_structural(m, score, deductions, path=SCORES_PATH):
             break
     else:
         rows.append(entry)
-    _write_scores(rows, path)
+    return entry
+
+
+def record_structural(m, score, deductions, path=SCORES_PATH):
+    """结构分记入 scores.jsonl（按 memo 去重更新，保留已有的结果分）。"""
+    with _scores_lock(path):
+        rows = _read_scores(path)
+        entry = _upsert_structural(rows, m, score, deductions)
+        _write_scores(rows, path)
     return entry
 
 
@@ -371,26 +447,27 @@ def backfill_scenarios(scores_path=SCORES_PATH, decisions_dir=DECISIONS_DIR):
     只处理 scenarios 缺失或为空的行；memo json 不存在、读不了或没有
     合法情景的行原样保留。返回更新的行数。重复调用是幂等的。
     """
-    rows = _read_scores(scores_path)
     updated = 0
-    for row in rows:
-        if row.get("scenarios"):
-            continue
-        memo = row.get("memo") or ""
-        path = os.path.join(decisions_dir, memo + ".json")
-        try:
-            with open(path, encoding="utf-8") as f:
-                data = json.load(f)
-        except (OSError, ValueError):
-            continue
-        scenarios = _normalize_scenarios(
-            data.get("scenarios") if isinstance(data, dict) else [])
-        if not scenarios:
-            continue
-        row["scenarios"] = scenarios
-        updated += 1
-    if updated:
-        _write_scores(rows, scores_path)
+    with _scores_lock(scores_path):
+        rows = _read_scores(scores_path)
+        for row in rows:
+            if row.get("scenarios"):
+                continue
+            memo = row.get("memo") or ""
+            path = os.path.join(decisions_dir, memo + ".json")
+            try:
+                with open(path, encoding="utf-8") as f:
+                    data = json.load(f)
+            except (OSError, ValueError):
+                continue
+            scenarios = _normalize_scenarios(
+                data.get("scenarios") if isinstance(data, dict) else [])
+            if not scenarios:
+                continue
+            row["scenarios"] = scenarios
+            updated += 1
+        if updated:
+            _write_scores(rows, scores_path)
     return updated
 
 
@@ -442,7 +519,6 @@ def record_outcome(m, occurred, path=SCORES_PATH):
         top_hit = idx == max(range(len(probs)), key=lambda i: probs[i])
         coverage_failure = False
     brier, calib = brier_score(probs, idx)
-    rows = _read_scores(path)
     now = datetime.now().isoformat(timespec="seconds")
     outcome = {
         "occurred": occurred,
@@ -452,21 +528,17 @@ def record_outcome(m, occurred, path=SCORES_PATH):
         "coverage_failure": coverage_failure,
         "scored_at": now,
     }
-    for i, row in enumerate(rows):
-        if row.get("memo") == m["stem"]:
-            row["outcome"] = outcome
-            rows[i] = row
-            break
-    else:
-        score, deductions = structural_score(m)
-        entry = record_structural(m, score, deductions, path)
-        entry["outcome"] = outcome
+    with _scores_lock(path):
         rows = _read_scores(path)
-        for i, row in enumerate(rows):
+        for row in rows:
             if row.get("memo") == m["stem"]:
-                rows[i] = entry
+                row["outcome"] = outcome
                 break
-    _write_scores(rows, path)
+        else:
+            score, deductions = structural_score(m)
+            entry = _upsert_structural(rows, m, score, deductions)
+            entry["outcome"] = outcome
+        _write_scores(rows, path)
     return outcome
 
 

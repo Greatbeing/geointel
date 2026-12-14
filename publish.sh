@@ -65,8 +65,22 @@ push_branch() {
 rc=0
 abort=0
 
-# 1) rebase 掉行时可能丢掉 scores 行（-X ours 取远端），同步前补登，幂等
-python3 score.py --backfill-missing >/dev/null 2>&1
+# 1) rebase 掉行时可能丢掉 scores 行（-X ours 取远端），同步前补登，幂等。
+# 补登失败说明台账/备忘录有问题：不能静默吞掉，否则会带着缺行的校准页继续发布。
+backfill_log="$(mktemp)"
+if ! python3 score.py --backfill-missing >"$backfill_log" 2>&1; then
+  echo "publish: score.py --backfill-missing failed; abort before touching artifacts" >&2
+  sed 's/^/  /' "$backfill_log" >&2
+  rm -f "$backfill_log"
+  python3 health.py record publish 1 --note "score backfill failed" >/dev/null 2>&1
+  exit 1
+fi
+# 补登本身成功，但台账里被跳过的坏行也要留痕（score.py 打到 stderr）
+if [ -s "$backfill_log" ]; then
+  echo "publish: score backfill warnings:" >&2
+  sed 's/^/  /' "$backfill_log" >&2
+fi
+rm -f "$backfill_log"
 
 # 2) 生成物先过闸门，再同步到 artifacts 分支
 # 先做一次只读校验：不达标时连 clone/复制都不碰，artifacts 保持原状。

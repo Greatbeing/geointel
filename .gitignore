@@ -3,7 +3,9 @@ logs/
 docs/
 out/
 scores.jsonl
+scores.jsonl.lock
 forecasts.jsonl
+forecasts.jsonl.lock
 questions.json.state.json
 __pycache__/
 *.pyc

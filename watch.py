@@ -36,6 +36,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timezone
 
 import llm
@@ -51,6 +52,11 @@ VALUE_STALE_OVERRIDE = {"DTWEXBGS": 15}
 ALERT_WEBHOOK_ENV = "GEOINTEL_ALERT_WEBHOOK"
 # LLM 复核总开关（1/true/yes 都算开）；--llm-verify 优先于它
 LLM_VERIFY_ENV = "GEOINTEL_WATCH_LLM_VERIFY"
+# 单轮复核上限：条数（控制 LLM 成本）与总时限（控制 watch 任务时长）
+LLM_VERIFY_MAX_ENV = "GEOINTEL_WATCH_LLM_VERIFY_MAX"
+LLM_VERIFY_TIMEOUT_ENV = "GEOINTEL_WATCH_LLM_VERIFY_TIMEOUT"
+DEFAULT_VERIFY_MAX = 20
+DEFAULT_VERIFY_TIMEOUT = 180
 # 只有平铺 keywords 的 count 触发器：词数少于这个值就太宽——单个 "China"
 # 会命中所有新闻，一个词就能凑出几十条无关告警，默认直接丢弃。
 LEGACY_FLAT_KEYWORD_MIN = 2
@@ -399,7 +405,7 @@ def verify_hit(t, it, timeout=90):
     return {"verdict": verdict, "reason": reason, "quote": quote, "ok": True}
 
 
-def verify_hits(t, hits, timeout=90):
+def verify_hits(t, hits, timeout=90, max_items=None, total_timeout=None):
     """逐条复核粗筛命中；返回 (保留的 hits, 逐条元数据)。
 
     元数据 dict 以 item id 为键：{verdict, reason, quote}。
@@ -407,11 +413,29 @@ def verify_hits(t, hits, timeout=90):
     - verdict == "yes"：保留，附理由与原文引用。
     - 复核失败（LLM 不可用/超时/输出坏）：该条按规则口径保留，页面上
       标「未复核」——单次网络抖动不能静默吞掉一条真告警。
+    - 超过 max_items 条或 total_timeout 秒：剩余条目不再送 LLM，按规则
+      口径保留并标「未复核」，避免一次 watch 被 LLM 拖成长任务。
     """
     meta = {}
     kept = []
+    deadline = time.monotonic() + total_timeout if total_timeout else None
+    reviewed = 0
     for it in hits:
-        v = verify_hit(t, it, timeout=timeout)
+        skip = None
+        if max_items is not None and reviewed >= max_items:
+            skip = f"超出单轮复核上限 {max_items} 条"
+        elif deadline is not None and time.monotonic() >= deadline:
+            skip = "超出本轮复核总时限"
+        if skip:
+            meta[it["id"]] = {"verdict": None, "reason": skip + "，未复核",
+                              "quote": "", "ok": False, "skipped": True}
+            kept.append(it)
+            continue
+        call_timeout = timeout
+        if deadline is not None:
+            call_timeout = max(1, min(timeout, int(deadline - time.monotonic())))
+        v = verify_hit(t, it, timeout=call_timeout)
+        reviewed += 1
         meta[it["id"]] = v
         if v["ok"] and v["verdict"] == "no":
             continue
@@ -532,6 +556,13 @@ def _env_flag(name):
     return v in ("1", "true", "yes", "on")
 
 
+def _env_number(name, default, cast=int):
+    try:
+        return cast(os.environ.get(name, "").strip())
+    except (TypeError, ValueError):
+        return default
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--hours", type=int, default=24)
@@ -548,9 +579,21 @@ def main(argv=None):
     ap.add_argument("--llm-verify", action="store_true", default=None,
                     help="关键词粗筛后用 LLM 语义复核（判断材料是否真支持触发条件）；"
                          f"也可用 {LLM_VERIFY_ENV}=1")
+    ap.add_argument("--llm-verify-max", type=int, default=None,
+                    help=f"单轮 LLM 复核条数上限（默认 {DEFAULT_VERIFY_MAX}）；"
+                         f"也可用 {LLM_VERIFY_MAX_ENV}")
+    ap.add_argument("--llm-verify-timeout", type=float, default=None,
+                    help=f"单轮 LLM 复核总时限秒数（默认 {DEFAULT_VERIFY_TIMEOUT}）；"
+                         f"也可用 {LLM_VERIFY_TIMEOUT_ENV}")
     args = ap.parse_args(argv)
 
     llm_verify = args.llm_verify if args.llm_verify is not None else _env_flag(LLM_VERIFY_ENV)
+    verify_max = (args.llm_verify_max if args.llm_verify_max is not None
+                  else _env_number(LLM_VERIFY_MAX_ENV, DEFAULT_VERIFY_MAX))
+    verify_timeout = (args.llm_verify_timeout if args.llm_verify_timeout is not None
+                      else _env_number(LLM_VERIFY_TIMEOUT_ENV, DEFAULT_VERIFY_TIMEOUT, float))
+    verify_max = max(0, int(verify_max))
+    verify_timeout = max(0.0, float(verify_timeout))
 
     questions_path = None if args.no_active_filter else args.questions
     active, skipped = _filter_active(_latest_decisions(args.decisions_dir), questions_path)
@@ -569,6 +612,9 @@ def main(argv=None):
     notes = []  # 未触发 / 数据不足的 value 触发器：只打日志，不进告警文件
     fired = manual = 0
     fired_events = []
+    # 单轮复核预算对整次 watch 生效（跨触发器共享），避免多个触发器叠加放大成本
+    verify_deadline = time.monotonic() + verify_timeout
+    verify_left = verify_max
     for t in triggers:
         if t["kind"] == "value":
             status, detail = eval_value_trigger(t)
@@ -598,7 +644,10 @@ def main(argv=None):
         vmeta = {}
         if llm_verify and hits:
             try:
-                hits, vmeta = verify_hits(t, hits)
+                hits, vmeta = verify_hits(
+                    t, hits, max_items=verify_left,
+                    total_timeout=max(0.0, verify_deadline - time.monotonic()))
+                verify_left -= sum(1 for v in vmeta.values() if not v.get("skipped"))
             except Exception as e:  # noqa: BLE001 — 双保险：复核内部异常也不能崩
                 print(f"  LLM 复核异常（降级规则口径）：{e}", file=sys.stderr)
         try:
@@ -627,7 +676,8 @@ def main(argv=None):
                     if v.get("quote"):
                         lines.append(f"    - 原文：{v['quote']}")
                 elif vmeta:
-                    lines.append("    - 复核：未复核（LLM 不可用，按规则口径保留）")
+                    reason = v.get("reason") or "LLM 不可用，按规则口径保留"
+                    lines.append(f"    - 复核：未复核（{reason}）")
             lines.append("")
             fired_events.append(_event(t, "\n".join(lines[start:])))
 
