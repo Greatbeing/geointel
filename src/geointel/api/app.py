@@ -186,6 +186,47 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
     def forecasts() -> dict[str, Any]:
         return load_ledger(data_dir)
 
+    @app.get("/api/v1/kb")
+    def kb_list(kind: str | None = None, q: str | None = None) -> dict[str, Any]:
+        from geointel.analysis.kb import KnowledgeBase
+
+        entries = KnowledgeBase(db).all(kind)
+        if q:
+            low = q.lower()
+            entries = [
+                e
+                for e in entries
+                if low in e.title.lower()
+                or any(low in a.lower() for a in e.aliases)
+                or any(low in f.text.lower() for f in e.facts)
+            ]
+        return {
+            "count": len(entries),
+            "entries": [
+                {
+                    "slug": e.slug,
+                    "kind": e.kind,
+                    "kind_zh": e.kind_zh,
+                    "title": e.title,
+                    "aliases": e.aliases,
+                    "facts": len(e.facts),
+                    "status": e.status,
+                    "updated": e.updated,
+                }
+                for e in entries
+            ],
+        }
+
+    @app.get("/api/v1/kb/{slug}")
+    def kb_entry(slug: str) -> dict[str, Any]:
+        from geointel.analysis.kb import KnowledgeBase
+
+        kb = KnowledgeBase(db)
+        entry = kb.get(slug)
+        if not entry:
+            raise HTTPException(404, "entry not found")
+        return {**entry.to_dict_like(), "revisions": kb.revisions(slug)}
+
     @app.get("/api/v1/export")
     def export(format: str = Query("json", pattern="^(json|csv)$"), days: int = 30) -> Response:
         items = db.recent(days=days, limit=5000)

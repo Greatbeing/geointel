@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from geointel.analysis.search_index import write_search
 from geointel.core.config import Settings
 from geointel.core.config import settings as default_settings
 from geointel.core.models import Item
@@ -35,6 +36,7 @@ class BuildReport:
     errors: list[str] = field(default_factory=list)
     duration_ms: int = 0
     dead_links: list[str] = field(default_factory=list)
+    search: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -90,6 +92,65 @@ class SiteBuilder:
     store: Store | None = None
     incremental: bool = True
     version: str = "2.0.0"
+
+    _search_stats: dict[str, Any] = field(default_factory=dict)
+
+    @staticmethod
+    def _load_kb(store: Store) -> list[Any]:
+        try:
+            from geointel.analysis.kb import KnowledgeBase
+
+            return KnowledgeBase(store).all()
+        except Exception as exc:  # noqa: BLE001 - 无 KB 表时不应阻断整站
+            log.warning("kb_load_failed", error=str(exc)[:200])
+            return []
+
+    @staticmethod
+    def _kb_revisions(store: Store, slug: str) -> list[dict[str, Any]]:
+        try:
+            from geointel.analysis.kb import KnowledgeBase
+
+            return KnowledgeBase(store).revisions(slug)
+        except Exception:  # noqa: BLE001
+            return []
+
+    @staticmethod
+    def _search_entries(
+        items: list[Item], memos: list[dict[str, Any]], kb_entries: list[Any]
+    ) -> list[dict[str, Any]]:
+        entries: list[dict[str, Any]] = []
+        for it in items:
+            entries.append(
+                {
+                    "title": it.title,
+                    "kicker": "材料",
+                    "url": it.link or "index.html",
+                    "date": (it.published or "")[:10],
+                    "text": it.summary,
+                }
+            )
+        for m in memos:
+            entries.append(
+                {
+                    "title": str(m.get("question", "")),
+                    "kicker": "备忘",
+                    "url": f"memo-{m.get('slug')}.html",
+                    "date": str(m.get("memo_date", "")),
+                    "text": str(m.get("body", "")),
+                }
+            )
+        for e in kb_entries:
+            body = " ".join([*e.points, *(f.text for f in e.facts)])
+            entries.append(
+                {
+                    "title": e.title,
+                    "kicker": e.kind_zh,
+                    "url": f"kb-{e.slug}.html",
+                    "date": (e.updated or "")[:10],
+                    "text": body,
+                }
+            )
+        return entries
 
     def build(self, out_dir: Path | None = None, days: int = 45, limit: int = 1500) -> BuildReport:
         import time
@@ -161,6 +222,28 @@ class SiteBuilder:
             ),
         }
 
+        # ---- 知识库（v1 独有能力迁移）----
+        kb_entries = self._load_kb(store)
+        pages_to_write["kb.html"] = render_page(
+            "知识库",
+            "机构、指标、术语，每条事实都带可核验出处。",
+            pages.kb_index(kb_entries),
+            current="kb.html",
+        )
+        for entry in kb_entries:
+            pages_to_write[f"kb-{entry.slug}.html"] = render_page(
+                entry.title,
+                f"{entry.kind_zh} · 知识库词条",
+                pages.kb_entry_page(entry, self._kb_revisions(store, entry.slug)),
+                current="kb.html",
+            )
+
+        # ---- 站内检索（search.json + search.html）----
+        pages_to_write["search.html"] = render_page(
+            "检索", "全站按词检索：简报、备忘、知识库。", pages.search_page(), current="search.html"
+        )
+        self._search_stats = write_search(out, self._search_entries(items, memos, kb_entries))
+
         for memo in memos:
             slug = str(memo.get("slug"))
             body_html = md_render(str(memo.get("body", "")))
@@ -185,6 +268,7 @@ class SiteBuilder:
 
         dump_json(manifest_path, manifest)
         report.dead_links = check_links(out)
+        report.search = dict(self._search_stats)
         report.duration_ms = int((time.monotonic() - start) * 1000)
         log.info(
             "site_built",
@@ -232,6 +316,9 @@ def check_links(out_dir: Path) -> list[str]:
         text = page.read_text(encoding="utf-8")
         for href in re.findall(r'href="([^"#?]+)(?:[#?][^"]*)?"', text):
             if href.startswith(("http://", "https://", "mailto:", "data:")):
+                continue
+            # 浏览器端模板字符串（search.html 里的 href="${esc(r.u)}"）无法静态校验
+            if "${" in href or "{{" in href or not href:
                 continue
             target = href.lstrip("/").split("/")[-1]
             if target and target not in existing:

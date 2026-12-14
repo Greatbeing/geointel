@@ -159,11 +159,171 @@
       "v1": "v1_safe=True",
       "v2": "v2_safe=True",
       "note": "实测：v1 的 md2html 与 v2 都是先转义再上标记，两者均安全；v2 额外做了 javascript: 链接降级与 CSP"
+    },
+    {
+      "name": "kb.verify_fact.valid",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "True",
+      "v2": "True",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.number_mismatch",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.memo_source",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.no_source",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.empty_text",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.unknown_source",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.equivalent_number",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "True",
+      "v2": "True",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.false_positive_50bp",
+      "verdict": "improved",
+      "same": false,
+      "v1": "True",
+      "v2": "False",
+      "note": "v1 用裸子串匹配数字，50bp 因原文含 3.50% 而被误判通过（假阳性）；v2 改为数值集合比对，拦住。同时修掉反向的假阴性（3.5% vs 3.50%）"
+    },
+    {
+      "name": "search.tokens.cjk_bigram",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "出口,出口管制,口管,管制",
+      "v2": "出口,出口管制,口管,管制",
+      "note": ""
+    },
+    {
+      "name": "search.tokens.english",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "cut,fed,rate",
+      "v2": "cut,fed,rate",
+      "note": ""
+    },
+    {
+      "name": "search.tokens.stopwords",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "中国,中国的政策,国的,政策,的政",
+      "v2": "中国,中国的政策,国的,政策,的政",
+      "note": ""
+    },
+    {
+      "name": "search.strip_md.源状态：12/3",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "正文",
+      "v2": "正文",
+      "note": ""
+    },
+    {
+      "name": "search.strip_md.**粗体** 与",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "粗体 与 代码",
+      "v2": "粗体 与 代码",
+      "note": ""
+    },
+    {
+      "name": "search.strip_md.2026-12-",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026-12-11 日期",
+      "v2": "2026-12-11 日期",
+      "note": ""
+    },
+    {
+      "name": "search.strip_md.| a | b ",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "",
+      "v2": "",
+      "note": ""
+    },
+    {
+      "name": "search.clean_title.油价上涨 -",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "('油价上涨', '路透社')",
+      "v2": "('油价上涨', '路透社')",
+      "note": ""
+    },
+    {
+      "name": "search.clean_title.普通标题",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "('普通标题', '')",
+      "v2": "('普通标题', '')",
+      "note": ""
+    },
+    {
+      "name": "search.clean_title.A — B",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "('A — B', '')",
+      "v2": "('A — B', '')",
+      "note": ""
+    },
+    {
+      "name": "search.source_of.google",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "",
+      "v2": "",
+      "note": ""
+    },
+    {
+      "name": "search.build_index.shape",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "keys=['d', 'k', 's', 't', 'tok', 'u', 'x'] body=1200",
+      "v2": "keys=['d', 'k', 's', 't', 'tok', 'u', 'x'] body=1200",
+      "note": ""
     }
   ],
   "counts": {
-    "equivalent": 19,
-    "improved": 1
+    "equivalent": 38,
+    "improved": 2
   },
   "regressions": []
 }

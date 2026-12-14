@@ -61,6 +61,11 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--v1-root", help="v1 仓库路径，用于计算倍数")
     b.add_argument("--json", action="store_true")
 
+    kb_parser = sub.add_parser("kb", help="知识库")
+    kb_parser.add_argument("action", choices=["update", "list", "show", "reviewed", "stats"])
+    kb_parser.add_argument("slug", nargs="?", default="")
+    kb_parser.add_argument("--max-new", type=int, default=10)
+
     llm_parser = sub.add_parser("llm", help="LLM 相关")
     llm_parser.add_argument("action", choices=["stats", "ping"])
 
@@ -130,6 +135,8 @@ def _dispatch(args: argparse.Namespace) -> int:
             else render_text(result.stats)
         )
         return 0
+    if cmd == "kb":
+        return _kb(args)
     if cmd == "llm":
         store = Store(settings.resolved_db())
         if args.action == "stats":
@@ -157,6 +164,80 @@ def _dispatch(args: argparse.Namespace) -> int:
     if cmd == "decide":
         return _decide(args)
     return 1
+
+
+def _kb(args: argparse.Namespace) -> int:
+    from geointel.analysis.kb import KnowledgeBase
+
+    settings: Settings = args.settings
+    store = Store(settings.resolved_db())
+    kb = KnowledgeBase(store)
+
+    if args.action == "list":
+        entries = kb.all()
+        print(
+            json.dumps(
+                [
+                    {
+                        "slug": e.slug,
+                        "kind": e.kind,
+                        "title": e.title,
+                        "facts": len(e.facts),
+                        "status": e.status,
+                    }
+                    for e in entries
+                ],
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+    if args.action == "show":
+        entry = kb.get(args.slug)
+        if not entry:
+            print(f"词条不存在：{args.slug}", file=sys.stderr)
+            return 1
+        print(
+            json.dumps(
+                {**entry.to_dict_like(), "revisions": kb.revisions(args.slug)},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+    if args.action == "reviewed":
+        ok = kb.mark_reviewed(args.slug)
+        print(json.dumps({"slug": args.slug, "reviewed": ok}, ensure_ascii=False))
+        return 0 if ok else 1
+    if args.action == "stats":
+        entries = kb.all()
+        by_kind: dict[str, int] = {}
+        for e in entries:
+            by_kind[e.kind] = by_kind.get(e.kind, 0) + 1
+        print(
+            json.dumps(
+                {
+                    "total": len(entries),
+                    "by_kind": by_kind,
+                    "facts": sum(len(e.facts) for e in entries),
+                    "needs_review": sum(1 for e in entries if e.status == "review"),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+    # update：起草 + 校验
+    from geointel.analysis.kb_draft import update_kb
+    from geointel.llm.client import build_client
+
+    items = store.recent(days=3, limit=60)
+    if not items:
+        print("没有近期材料，跳过 KB 更新", file=sys.stderr)
+        return 0
+    stats = update_kb(store, items, build_client(store), max_new=args.max_new, kb=kb)
+    print(json.dumps(stats, ensure_ascii=False, indent=2))
+    return 0
 
 
 def _decide(args: argparse.Namespace) -> int:

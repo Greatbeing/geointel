@@ -125,6 +125,58 @@ class TestMemosAndForecasts:
         assert body["stats"]["settled"] == 3
 
 
+class TestKnowledgeBaseAPI:
+    def _seed_kb(self, settings, store):
+        from geointel.analysis.kb import Entry, Fact, KnowledgeBase
+
+        kb = KnowledgeBase(store)
+        kb.save(
+            Entry(
+                slug="美联储",
+                kind="org",
+                title="美联储",
+                aliases=["Fed"],
+                facts=[Fact("降息 25bp", ["item:x"])],
+            )
+        )
+        kb.save(
+            Entry(
+                slug="期限溢价",
+                kind="term",
+                title="期限溢价",
+                status="review",
+                facts=[Fact("补偿通胀不确定性", ["item:y"])],
+            )
+        )
+
+    def test_kb_list(self, settings, seeded_store):
+        self._seed_kb(settings, seeded_store)
+        client = TestClient(create_app(settings, seeded_store))
+        body = client.get("/api/v1/kb").json()
+        assert body["count"] == 2
+
+    def test_kb_filter_by_kind(self, settings, seeded_store):
+        self._seed_kb(settings, seeded_store)
+        client = TestClient(create_app(settings, seeded_store))
+        assert client.get("/api/v1/kb", params={"kind": "term"}).json()["count"] == 1
+
+    def test_kb_search(self, settings, seeded_store):
+        self._seed_kb(settings, seeded_store)
+        client = TestClient(create_app(settings, seeded_store))
+        assert client.get("/api/v1/kb", params={"q": "降息"}).json()["count"] == 1
+
+    def test_kb_entry_detail(self, settings, seeded_store):
+        self._seed_kb(settings, seeded_store)
+        client = TestClient(create_app(settings, seeded_store))
+        body = client.get("/api/v1/kb/美联储").json()
+        assert body["title"] == "美联储" and body["facts"][0]["text"] == "降息 25bp"
+        assert "revisions" in body
+
+    def test_kb_entry_missing(self, settings, seeded_store):
+        client = TestClient(create_app(settings, seeded_store))
+        assert client.get("/api/v1/kb/nope").status_code == 404
+
+
 class TestExport:
     def test_export_json(self, client):
         resp = client.get("/api/v1/export", params={"format": "json"})

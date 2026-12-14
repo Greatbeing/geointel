@@ -86,6 +86,8 @@ NAV_ITEMS = [
     ("forecasts.html", "判断账本"),
     ("pillars.html", "主线框架"),
     ("lenses.html", "东南亚透镜"),
+    ("kb.html", "知识库"),
+    ("search.html", "检索"),
     ("calendar.html", "日历"),
     ("about.html", "关于"),
 ]

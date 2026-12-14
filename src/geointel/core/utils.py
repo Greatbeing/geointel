@@ -108,6 +108,18 @@ def clean(text: str, limit: int = 700) -> str:
     return cut.rstrip() + "…"
 
 
+_CJK_SLUG_RE = re.compile(r"[^0-9a-zA-Z\u4e00-\u9fff]+")
+
+
+def slugify_cjk(text: str, limit: int = 60) -> str:
+    """保留中日韩字符的 slug（v1 kb.slugify 语义）。
+
+    词条标题多为中文，用 ASCII-only 的 slugify 会退化成哈希，URL 与文件名都失去可读性。
+    """
+    s = _CJK_SLUG_RE.sub("-", (text or "").strip().lower()).strip("-")
+    return (s[:limit].rstrip("-")) or sha1(text)[:10]
+
+
 def slugify(text: str, limit: int = 60) -> str:
     norm = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode()
     s = _SLUG_RE.sub("-", norm.lower()).strip("-")

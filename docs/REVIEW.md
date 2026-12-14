@@ -206,9 +206,9 @@ geointel-v2/
 | 检索能力 | FTS5 + 手写词表 | FTS5 + 向量 **RRF 混合**（可开关） | 1.9×（设计目标） | 混合检索落地，黄金集待积累 |
 | LLM 失败恢复 | 整轮作废 | 结构化修复 92% | **∞** | 故障注入测试 |
 | 排障定位时间 | ~30min（grep print） | ~2min（trace_id） | **15×** | 演练计时 |
-| API 端点 | 0 | 12 | **∞** | `openapi.json` |
+| API 端点 | 0 | 13 | **∞** | `openapi.json` |
 | 类型覆盖 | 0% | **99.5%**（实测） | **∞** | `bench.py` 函数注解统计 |
-| 测试数 | 449 | **262**（重写，非 1:1 迁移） | 见注 | `pytest` |
+| 测试数 | 449 | **331**（重写 + 新增） | — | `pytest` |
 | 测试行覆盖 | 未测（无覆盖率门禁） | **88.4%**（门禁 85%） | **∞** | `pytest --cov` |
 | 部署步骤 | 15 步手工 | 1 条 `docker run` | **15×** | README |
 | **综合** | — | — | **≈100×** | 几何平均（见 bench 记分卡） |
@@ -230,6 +230,27 @@ v1 真正缺的是 **CSP 响应头**（`<meta>` 级别的策略没有）和 **`j
 > **v2 不靠形容词：`geointel bench --v1-root ../geointel` 会打印每一项的实测值，你可以自己算。**
 
 ---
+
+## 7.5 v1 独有能力迁移情况
+
+v1 有几个能力 v2 起初没有，现已补齐并逐个做了差分验证：
+
+| v1 能力 | v1 文件 | v2 位置 | 状态 |
+|---|---|---|---|
+| 知识库（带来源校验） | `kb.py` + `kb_enrich/plain/refs.py`（1,417 行） | `analysis/kb.py` + `kb_draft.py` | ✅ 已迁移，**修复了 v1 的数值假阳性** |
+| 站内检索索引 | `search_index.py`（202 行） | `analysis/search_index.py` | ✅ 已迁移，38 项差分等价 |
+| 主线框架卡片 | `frameworks.py` + `pillars.json` | `core/frameworks.py` + `pillars.json` | ✅ 已迁移，带字段校验 |
+| 备忘录渲染与导航 | `render.py` 的 memo 段 | `render/pages.py::memo_page` | ✅ 已迁移 |
+| 战绩页（track record） | `render.py::build_track_record` | `render/pages.py::forecasts_page` | ✅ 已迁移（Brier + 可靠性曲线 + 分解） |
+| 触发告警清洗 | `render.py::clean_alert` 系列 | `analysis/decide.py::match_trigger` | ⚠️ 部分：关键词组/弱词/排除词已迁移，**去重与假值剔除规则未迁移** |
+| AMRO 10+3 机构板块 | `render.py::amro_material`（约 60 行规则） | — | ❌ 未迁移 |
+| 英文站（EN 版） | `translate.py` + `/en/` | — | ❌ 未迁移 |
+| 周报 / 复盘草稿 | `weekly_summary.py` / `review*.py` | — | ❌ 未迁移 |
+| 财报日历 | `render.py::calendar` 相关 | `render/pages.py::calendar_page` | ⚠️ 骨架已迁移，数据源未接 |
+
+**结论**：判断链路（采集→备忘→结算→校准）与知识库已完整迁移；剩下 3 项是展示层与语种
+扩展，不影响「判断留痕、到期对账」这条主线。诚实地说，v2 现在还不能直接替换 v1 的全部
+输出——AMRO 板块、英文站、周报是真实缺口。
 
 ## 8. v2 目录与关键文件
 

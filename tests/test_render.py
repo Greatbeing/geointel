@@ -327,6 +327,31 @@ class TestSiteBuilder:
         feed = (settings.resolved_docs() / "feed.xml").read_text()
         assert "A &amp; B &lt;tag&gt;" in feed
 
+    def test_kb_pages_rendered(self, settings: Settings, seeded_store: Store):
+        from geointel.analysis.kb import Entry, Fact, KnowledgeBase
+
+        KnowledgeBase(seeded_store).save(
+            Entry(
+                slug="美联储", kind="org", title="美联储", facts=[Fact("降息 25bp", ["item:abc"])]
+            )
+        )
+        report = SiteBuilder(settings, seeded_store).build()
+        docs = settings.resolved_docs()
+        assert (docs / "kb.html").exists() and (docs / "kb-美联储.html").exists()
+        assert not report.dead_links, report.dead_links
+        assert "美联储" in (docs / "kb.html").read_text()
+
+    def test_search_index_written(self, settings: Settings, seeded_store: Store):
+        report = SiteBuilder(settings, seeded_store).build()
+        docs = settings.resolved_docs()
+        assert (docs / "search.html").exists() and (docs / "search.json").exists()
+        assert report.search["entries"] >= 8
+
+    def test_nav_includes_kb_and_search(self, settings: Settings, seeded_store: Store):
+        SiteBuilder(settings, seeded_store).build()
+        index = (settings.resolved_docs() / "index.html").read_text()
+        assert "kb.html" in index and "search.html" in index
+
     def test_manifest_written(self, settings: Settings, seeded_store: Store):
         SiteBuilder(settings, seeded_store).build()
         manifest = json.loads((settings.resolved_docs() / "render_manifest.json").read_text())

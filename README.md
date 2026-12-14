@@ -45,11 +45,11 @@ geointel settle && geointel render && geointel health
 | 入口 | 15 个 `run-*.sh` + 14 个 systemd unit | 1 个 CLI：`geointel <job>`，systemd 只需一个模板 unit |
 | 采集 | 线程池，无 ETag、无重试队列 | 异步 + 连接复用 + ETag 304 + 指数退避 + 死信 |
 | LLM | 单网关硬编码，JSON 解析失败整轮作废 | Provider 可插拔 + 熔断器 + 指数退避 + **schema 校验与自动修复** + token 成本入账 |
-| 检索 | 仅 FTS5 + 手写词表 | FTS5 + 向量检索 **RRF 混合**（可开关，默认关） |
+| 检索 | FTS5 + 手写词表 + 静态 search.json | FTS5 + 向量 **RRF 混合**（可开关）+ 静态 search.json |
 | 渲染 | 每次全量重建 | **内容哈希增量**（实测第二次构建 0 写入 / 27ms） |
 | 安全 | 任意 URL 直接 `urlopen` | **SSRF 白名单**（拦私网/回环/元数据 IP）+ CSP + 全量转义 + FTS 注入转义 |
 | 可观测 | `print` | 结构化 JSON 日志（trace_id）+ Prometheus `/metrics` + 状态机 `/healthz` |
-| 产品能力 | 只有静态 HTML | **11 个 REST 端点 + RSS 订阅 + CSV/JSON 导出** |
+| 产品能力 | 静态 HTML + 站内检索 + 知识库 | **13 个 REST 端点 + RSS 订阅 + CSV/JSON 导出 + 站内检索 + 带出处的知识库** |
 | 门禁 | 6 条 ruff 规则 | ruff（E/F/W/I/N/UP/B/SIM/S/C4/PT/RET/ARG/PL）+ mypy 信号 + 覆盖率 85% 门禁 + bandit/pip-audit + 密钥扫描 |
 
 实测记分卡（`geointel bench --v1-root ../geointel`）：
@@ -136,10 +136,10 @@ CI（`.github/workflows/ci.yml`）：Python 3.12/3.13 双版本 → lint → myp
 ### 怎么证明重构没丢东西
 
 ```bash
-python tools/diff_v1_v2.py --v1 ../geointel     # 20 项函数级等价检查
+python tools/diff_v1_v2.py --v1 ../geointel     # 40 项函数级等价检查（含 KB 与检索）
 ```
 
-当前结果：**19 项完全等价、1 项有意改进、0 项回归**。输出示例：
+当前结果：**38 项完全等价、2 项有意改进、0 项回归**。输出示例：
 
 ```
 markdown.heading         equivalent  ✓
@@ -147,14 +147,25 @@ cn_date.2026-12-14       equivalent  ✓
 fmt_brier.0.1834         equivalent  ✓
 href.base_prefix         improved    ≠   v1 硬编码 /geointel 前缀；v2 用相对路径
 xss.escape               equivalent  ✓   （实测 v1 的 md2html 也已转义，不夸大差异）
+kb.verify_fact.false_positive_50bp  improved  ≠   v1 子串匹配放过了错的数字，v2 拦住
 ```
 
-差分工具会拿 v1 的 `render.py` 与 v2 的对应实现跑同一批输入（Markdown、中文日期、
-Brier 格式化、日期解析、转义、slug）。任何一项判定为 `regression` 时进程返回非零，
+差分工具会拿 v1 的对应实现跑同一批输入：Markdown、中文日期、Brier 格式化、日期解析、
+转义、slug（来自 `render.py`），以及事实校验、分词、Markdown 清洗、标题清洗、索引形状
+（来自 `kb.py` / `search_index.py`）。任何一项判定为 `regression` 时进程返回非零，
 可直接接进 CI（`.github/workflows/ci.yml` 已配置）。
 
-发现的两个真实缺口已补齐：`cn_date()`（v1 有、v2 漏了）与 `relative_day()`（v2 新增，
-首页材料列表显示「今天 / 3 天前」）。
+**它实际抓到了 4 个问题**，全部已修：
+
+| 类型 | 问题 | 修复 |
+|---|---|---|
+| 缺失 | `cn_date()` v1 有、v2 漏了 | 补进 `core.utils`，接入首页与备忘页 |
+| 新增 | 材料列表只有绝对日期 | `relative_day()`：今天 / 3 天前 |
+| **回归** | KB 词条 slug 退化成哈希（中文标题全被 ASCII 化） | `slugify_cjk()` 保留中日韩字符，URL 可读 |
+| **缺陷** | v1 校验器用裸子串匹配数字：原文「3.50%」能放行事实「50bp」（假阳性），又把「3.5%」误杀（假阴性） | 改成**数值集合比对**，两个方向一起修 |
+
+最后一条尤其值得记：**它是我移植 v1 时照抄过来的 bug**。没有差分用例，这个假阳性会一直写在
+知识库里——知识库存在的意义就是「数字必须对得上」，结果它自己放过错的数字。
 
 ---
 

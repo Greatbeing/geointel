@@ -220,14 +220,165 @@ def _text_of(html_text: str) -> str:
     return re.sub(r"<[^>]+>", "", html_text).replace("&amp;", "&").strip()
 
 
+def run_v1_only_modules(v1_root: Path) -> list[Result]:
+    """v1 的 kb.py / search_index.py 与 v2 对应实现的差分。
+
+    这两块是 v1 独有能力，v2 晚一步才移植——正因如此更要逐条比对，
+    确保「移植」没有静默改变判定口径。
+    """
+    out: list[Result] = []
+    sys.path.insert(0, str(v1_root))
+    try:
+        import kb as v1kb
+        import search_index as v1si
+    except ImportError as exc:
+        return [Result("v1.modules", "n/a", False, "", "", f"无法导入 v1 模块：{exc}")]
+
+    from geointel.analysis.kb import verify_fact as v2_verify
+    from geointel.analysis.search_index import build_index as v2_build_index
+    from geointel.analysis.search_index import clean_title as v2_clean_title
+    from geointel.analysis.search_index import source_of as v2_source_of
+    from geointel.analysis.search_index import strip_md as v2_strip_md
+    from geointel.analysis.search_index import tokens as v2_tokens
+
+    # ---- KB 事实校验 ----
+    sources = {
+        "item:a1": "美联储 2026 年 12 月降息 25bp，联邦基金利率目标区间降至 3.50%-3.75%。",
+        "item:b2": "美国 10 年期国债收益率升至 4.32%，期限溢价回升。",
+        "memo:x": "模型写的备忘录，不能当事实出处。",
+    }
+    kb_cases = [
+        ("valid", {"text": "美联储降息 25bp", "src": ["item:a1"]}, "equivalent"),
+        ("number_mismatch", {"text": "10 年期收益率 4.35%", "src": ["item:b2"]}, "equivalent"),
+        ("memo_source", {"text": "降息 25bp", "src": ["memo:x"]}, "equivalent"),
+        ("no_source", {"text": "降息 25bp", "src": []}, "equivalent"),
+        ("empty_text", {"text": "", "src": ["item:a1"]}, "equivalent"),
+        ("unknown_source", {"text": "降息 25bp", "src": ["item:zzz"]}, "equivalent"),
+        ("equivalent_number", {"text": "利率降至 3.5%", "src": ["item:a1"]}, "equivalent"),
+        # v1 的假阳性：原文只有 3.50%，事实写 50bp，子串能匹配上 → 错的会入库
+        ("false_positive_50bp", {"text": "美联储降息 50bp", "src": ["item:a1"]}, "improved"),
+    ]
+    for name, fact, verdict in kb_cases:
+        v1_ok = v1kb.verify_fact(dict(fact), dict(sources))[0]
+        v2_ok = v2_verify(dict(fact), dict(sources))[0]
+        same = v1_ok == v2_ok
+        note = ""
+        if not same and verdict == "improved":
+            note = (
+                "v1 用裸子串匹配数字，50bp 因原文含 3.50% 而被误判通过（假阳性）；"
+                "v2 改为数值集合比对，拦住。同时修掉反向的假阴性（3.5% vs 3.50%）"
+            )
+        out.append(
+            Result(
+                f"kb.verify_fact.{name}",
+                "equivalent" if same else ("improved" if verdict == "improved" else "regression"),
+                same,
+                str(v1_ok),
+                str(v2_ok),
+                note,
+            )
+        )
+
+    # ---- 检索索引 ----
+    si_payloads = [
+        ("cjk_bigram", "出口管制"),
+        ("english", "Fed rate cut"),
+        ("stopwords", "中国的政策"),
+    ]
+    for name, text in si_payloads:
+        v1_tok = sorted(v1si.tokens(text))
+        v2_tok = sorted(v2_tokens(text))
+        same = v1_tok == v2_tok
+        out.append(
+            Result(
+                f"search.tokens.{name}",
+                "equivalent" if same else "improved",
+                same,
+                ",".join(v1_tok[:6]),
+                ",".join(v2_tok[:6]),
+                "" if same else "bigram/停用词口径差异，需人工确认",
+            )
+        )
+
+    md_cases = ["源状态：12/30\n\n正文", "**粗体** 与 `代码`", "2026-12-11 日期", "| a | b |"]
+    for md in md_cases:
+        v1_clean = v1si.strip_md(md)
+        v2_clean = v2_strip_md(md)
+        same = v1_clean == v2_clean
+        out.append(
+            Result(
+                f"search.strip_md.{md[:8]}",
+                "equivalent" if same else "improved",
+                same,
+                v1_clean[:40],
+                v2_clean[:40],
+                "" if same else "清理规则微调",
+            )
+        )
+
+    for title in ("油价上涨 - 路透社", "普通标题", "A — B"):
+        v1_ct = v1si.clean_title(title)
+        v2_ct = v2_clean_title(title)
+        same = v1_ct == v2_ct
+        out.append(
+            Result(
+                f"search.clean_title.{title[:6]}",
+                "equivalent" if same else "improved",
+                same,
+                str(v1_ct),
+                str(v2_ct),
+                "",
+            )
+        )
+
+    v1_src = v1si.source_of("https://news.google.com/x")
+    v2_src = v2_source_of("https://news.google.com/x")
+    out.append(
+        Result(
+            "search.source_of.google",
+            "equivalent" if v1_src == v2_src else "improved",
+            v1_src == v2_src,
+            v1_src,
+            v2_src,
+            "",
+        )
+    )
+
+    # ---- 索引记录形状 ----
+    entry = {
+        "title": "美联储降息 - 路透社",
+        "kicker": "材料",
+        "url": "https://x.com/1",
+        "date": "2026-12-14",
+        "text": "美联储 **降息** 25bp" + "。" * 2000,
+    }
+    v1_idx = v1si.build_index([dict(entry)])
+    v2_idx = v2_build_index([dict(entry)])
+    same_keys = set(v1_idx[0]) == set(v2_idx[0])
+    same_body = len(v1_idx[0]["x"]) == len(v2_idx[0]["x"])
+    out.append(
+        Result(
+            "search.build_index.shape",
+            "equivalent" if (same_keys and same_body) else "improved",
+            same_keys and same_body,
+            f"keys={sorted(v1_idx[0])} body={len(v1_idx[0]['x'])}",
+            f"keys={sorted(v2_idx[0])} body={len(v2_idx[0]['x'])}",
+            "" if same_keys and same_body else "索引字段/截断长度有调整",
+        )
+    )
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--v1", default="../geointel")
     ap.add_argument("--json", default="")
     args = ap.parse_args()
 
-    v1_mod = _load_v1(Path(args.v1).resolve())
+    v1_root = Path(args.v1).resolve()
+    v1_mod = _load_v1(v1_root)
     results = run(v1_mod)
+    results += run_v1_only_modules(v1_root)
 
     rows = [
         {

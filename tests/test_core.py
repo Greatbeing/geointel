@@ -64,6 +64,13 @@ class TestUtils:
     def test_slugify_cjk_has_fallback(self):
         assert len(slugify("美联储降息")) == 10
 
+    def test_slugify_cjk_keeps_chinese(self):
+        from geointel.core.utils import slugify_cjk
+
+        assert slugify_cjk("美国联邦储备委员会") == "美国联邦储备委员会"
+        assert slugify_cjk("Fed 降息 25bp") == "fed-降息-25bp"
+        assert len(slugify_cjk("")) == 10
+
     def test_escape_xss(self):
         assert "<script>" not in escape("<script>alert(1)</script>")
         assert "&lt;" in escape("<")

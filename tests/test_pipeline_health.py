@@ -216,6 +216,22 @@ class TestCLI:
         monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "s.db"))
         assert main(["llm", "stats"]) == 0
 
+    def test_main_kb_stats(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "kb.db"))
+        assert main(["kb", "stats"]) == 0
+
+    def test_main_kb_list(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "kb2.db"))
+        assert main(["kb", "list"]) == 0
+
+    def test_main_kb_reviewed_missing(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "kb3.db"))
+        assert main(["kb", "reviewed", "nope"]) == 1
+
+    def test_main_kb_show_missing(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "kb4.db"))
+        assert main(["kb", "show", "nope"]) == 1
+
     def test_main_bench(self, settings: Settings, monkeypatch, tmp_path):
         monkeypatch.setenv("GEOINTEL_DB", str(tmp_path / "b.db"))
         monkeypatch.setenv("GEOINTEL_DATA_DIR", str(tmp_path / "data"))
