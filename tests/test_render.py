@@ -1,0 +1,338 @@
+"""渲染层测试：Markdown 安全 / 页面构建 / 站点构建 / 增量 / 死链门禁。"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from geointel.core.config import Settings
+from geointel.core.store import Store
+from geointel.render.builder import SiteBuilder, check_links, load_memos
+from geointel.render.markdown import render as md
+from geointel.render.pages import (
+    about_page,
+    calendar_page,
+    forecasts_page,
+    home,
+    lenses_page,
+    memo_page,
+    memos_index,
+    pillars_page,
+    section_summary,
+)
+from geointel.render.templates import CSS, render_nav, render_page
+
+
+class TestMarkdown:
+    def test_headings(self):
+        assert "<h2>Title</h2>" in md("## Title")
+
+    def test_paragraph(self):
+        assert md("hello").strip() == "<p>hello</p>"
+
+    def test_bold_italic(self):
+        out = md("**bold** and *italic*")
+        assert "<strong>bold</strong>" in out and "<em>italic</em>" in out
+
+    def test_list(self):
+        out = md("- a\n- b")
+        assert out.count("<li>") == 2
+
+    def test_ordered_list(self):
+        assert "<li>x</li>" in md("1. x")
+
+    def test_blockquote(self):
+        assert "<blockquote>" in md("> quoted")
+
+    def test_code_block(self):
+        out = md("```python\nprint(1)\n```")
+        assert "<pre><code" in out and "print(1)" in out
+
+    def test_inline_code(self):
+        assert "<code>x</code>" in md("use `x` here")
+
+    def test_table(self):
+        out = md("| a | b |\n|---|---|\n| 1 | 2 |")
+        assert "<table>" in out and "<td>1</td>" in out
+
+    def test_hr(self):
+        assert "<hr>" in md("---")
+
+    def test_xss_script_escaped(self):
+        out = md("<script>alert(1)</script>")
+        assert "<script>" not in out and "&lt;script&gt;" in out
+
+    def test_xss_img_onerror_escaped(self):
+        out = md('<img src=x onerror="alert(1)">')
+        assert 'onerror="alert' not in out
+
+    def test_javascript_link_dropped(self):
+        out = md("[click](javascript:alert(1))")
+        assert "javascript:" not in out and "click" in out
+
+    def test_safe_link_kept(self):
+        out = md("[site](https://example.com)")
+        assert 'href="https://example.com"' in out
+
+    def test_relative_link_kept(self):
+        assert 'href="/about.html"' in md("[a](/about.html)")
+
+    def test_unclosed_list_closed(self):
+        assert md("- a").count("</ul>") == 1
+
+    def test_empty_input(self):
+        assert md("") == ""
+
+
+class TestTemplates:
+    def test_page_has_csp_and_nav(self):
+        html = render_page("T", "D", "<p>x</p>", current="index.html")
+        assert "Content-Security-Policy" in html
+        assert 'aria-current="page"' in html
+        assert 'lang="zh-Hans"' in html
+
+    def test_css_no_external_urls(self):
+        assert "http://" not in CSS and "https://" not in CSS
+        assert "@media print" in CSS and "prefers-color-scheme" in CSS
+
+    def test_nav_all_items(self):
+        nav = render_nav("memos.html")
+        assert all(x in nav for x in ("index.html", "memos.html", "forecasts.html"))
+
+    def test_title_escaped(self):
+        assert "<script>" not in render_page("<script>", "d", "")
+
+
+class TestPages:
+    def test_home_lists_items(self, sample_items):
+        html = home("2026-12-14", sample_items, [])
+        assert "2026 年 12 月 14 日 简报" in html and "Fed signals" in html
+
+    def test_home_shows_relative_time(self, sample_items):
+        html = home("2026-12-14", sample_items, [])
+        # 演示材料发布于 2026-12-10..14，相对「今天」应为天数或今天
+        assert ("天前" in html) or ("今天" in html)
+
+    def test_home_empty_state(self):
+        assert "宁缺毋滥" in home("2026-12-14", [], [])
+
+    def test_home_with_memos(self, sample_items):
+        html = home(
+            "2026-12-14",
+            sample_items,
+            [
+                {
+                    "slug": "fed-path",
+                    "question": "Fed 路径?",
+                    "confidence": "high",
+                    "memo_date": "2026-12-01",
+                }
+            ],
+        )
+        assert "memo-fed-path.html" in html
+
+    def test_item_source_escaped(self, sample_items):
+        evil = sample_items[0]
+        evil.source = "<script>x</script>"
+        assert "<script>" not in home("d", [evil], [])
+
+    def test_memos_index_empty(self):
+        assert "还没有备忘" in memos_index([])
+
+    def test_memos_index_rows(self):
+        html = memos_index(
+            [
+                {
+                    "slug": "s",
+                    "question": "q",
+                    "confidence": "low",
+                    "memo_date": "2026-12-01",
+                    "review_date": "2027-03-01",
+                    "pillar": "fx",
+                }
+            ]
+        )
+        assert "memo-s.html" in html and "fx" in html
+
+    def test_memo_page_sections(self):
+        memo = {
+            "question": "Q",
+            "memo_date": "2026-12-01",
+            "review_date": "2027-03-01",
+            "confidence": "medium",
+            "scenarios": [{"name": "hard landing", "prob": 35}],
+            "triggers": [{"id": "t1", "description": "CPI 上行"}],
+            "forecasts": [{"question": "10Y > 4", "prob": 60}],
+            "invalidation": "CPI < 2",
+        }
+        html = memo_page(memo, "<p>body</p>", [])
+        for token in (
+            "情景与概率",
+            "hard landing",
+            "35%",
+            "触发条件",
+            "可结算子预测",
+            "论证",
+            "失效条件",
+        ):
+            assert token in html
+
+    def test_forecasts_page_with_stats(self):
+        html = forecasts_page(
+            [{"slug": "m", "question": "q", "total": 4, "settled": 3}],
+            {"brier": 0.18, "total": 10, "settled": 7, "unresolved": 3},
+            [{"bin": "60-70%", "n": 5, "predicted": 0.65, "observed": 0.6}],
+        )
+        assert "Brier" in html and "18.0%" in html and "可靠性曲线" in html
+
+    def test_forecasts_page_no_data(self):
+        assert "判断账本" in forecasts_page([], {}, [])
+
+    def test_pillars_page_all_eight(self):
+        html = pillars_page()
+        assert html.count('class="card"') == 8
+
+    def test_pillars_page_shows_mechanism(self):
+        html = pillars_page()
+        assert "机制" in html and "领先指标" in html and "常见误区" in html
+
+    def test_pillars_page_handles_missing_data(self, monkeypatch):
+        import geointel.core.frameworks as fw
+
+        def boom(*a, **k):
+            raise RuntimeError("no config")
+
+        monkeypatch.setattr(fw, "load_frameworks", boom)
+        assert "框架数据未加载" in pillars_page()
+
+    def test_lenses_page(self, sample_items):
+        html = lenses_page(sample_items)
+        assert "新加坡" in html  # 中文透镜名
+        assert "MAS keeps policy band" in html  # Singapore 材料命中
+
+    def test_lenses_page_empty(self):
+        assert "没有命中" in lenses_page([])
+
+    def test_calendar_page(self):
+        html = calendar_page([{"date": "2026-12-18", "title": "BOJ", "region": "jp"}])
+        assert "BOJ" in html
+
+    def test_calendar_empty(self):
+        assert "暂无" in calendar_page([])
+
+    def test_about_page(self):
+        html = about_page("2.0.0", {"items": 10, "memos": 2, "settled": 5})
+        assert "四条原则" in html and "2.0.0" in html and "10" in html
+
+    def test_section_summary_groups(self, sample_items):
+        html = section_summary(sample_items)
+        assert "货币政策" in html or "大宗商品" in html
+
+
+class TestSiteBuilder:
+    def _seed_memos(self, settings: Settings, count: int = 2) -> None:
+        data = settings.resolved_data()
+        for i in range(count):
+            slug = f"memo-{i}"
+            (data / f"{slug}.json").write_text(
+                json.dumps(
+                    {
+                        "slug": f"m{i}",
+                        "question": f"Question {i}?",
+                        "memo_date": "2026-12-01",
+                        "review_date": "2027-03-01",
+                        "confidence": "medium",
+                        "scenarios": [{"name": "a", "prob": 60}, {"name": "b", "prob": 40}],
+                        "triggers": [{"id": "t", "description": "d"}],
+                        "forecasts": [],
+                        "invalidation": "x",
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            (data / f"{slug}.md").write_text(f"# Memo {i}\n\n正文 **加粗**。", encoding="utf-8")
+
+    def test_build_writes_all_pages(self, settings: Settings, seeded_store: Store):
+        self._seed_memos(settings)
+        report = SiteBuilder(settings, seeded_store).build()
+        assert report.written >= 8
+        assert not report.dead_links, report.dead_links
+        docs = settings.resolved_docs()
+        for name in (
+            "index.html",
+            "memos.html",
+            "forecasts.html",
+            "pillars.html",
+            "lenses.html",
+            "calendar.html",
+            "about.html",
+            "feed.xml",
+            "memo-m0.html",
+            "memo-m1.html",
+        ):
+            assert (docs / name).exists(), name
+
+    def test_incremental_skips_unchanged(self, settings: Settings, seeded_store: Store):
+        builder = SiteBuilder(settings, seeded_store)
+        first = builder.build()
+        assert first.written > 0
+        second = builder.build()
+        assert second.written == 0 and second.skipped == first.written
+
+    def test_full_rebuild_writes_everything(self, settings: Settings, seeded_store: Store):
+        SiteBuilder(settings, seeded_store).build()
+        report = SiteBuilder(settings, seeded_store, incremental=False).build()
+        assert report.skipped == 0 and report.written >= 8
+
+    def test_dead_link_detected(self, settings: Settings, seeded_store: Store):
+        out = settings.resolved_docs()
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "broken.html").write_text('<a href="missing.html">x</a>')
+        assert any("missing.html" in d for d in check_links(out))
+
+    def test_check_links_ignores_external(self, tmp_path: Path):
+        (tmp_path / "a.html").write_text('<a href="https://x.com/y">e</a><a href="#top">t</a>')
+        assert check_links(tmp_path) == []
+
+    def test_load_memos_reads_md_body(self, settings: Settings):
+        self._seed_memos(settings, 1)
+        memos = load_memos(settings.resolved_data())
+        assert memos[0]["body"].startswith("# Memo 0")
+
+    def test_load_memos_skips_invalid_json(self, settings: Settings):
+        (settings.resolved_data() / "memo-bad.json").write_text("{not json")
+        assert load_memos(settings.resolved_data()) == []
+
+    def test_feed_is_valid_rss(self, settings: Settings, seeded_store: Store):
+        SiteBuilder(settings, seeded_store).build()
+        feed = (settings.resolved_docs() / "feed.xml").read_text()
+        assert feed.startswith("<?xml") and "<rss" in feed and "<item>" in feed
+
+    def test_rss_escapes_xml(self, settings: Settings, seeded_store: Store):
+        from geointel.core.models import Item
+
+        seeded_store.upsert_items(
+            [
+                Item(
+                    id="z",
+                    source="s",
+                    title="A & B <tag>",
+                    link="https://e.com/z",
+                    published="2026-12-10",
+                )
+            ]
+        )
+        SiteBuilder(settings, seeded_store).build()
+        feed = (settings.resolved_docs() / "feed.xml").read_text()
+        assert "A &amp; B &lt;tag&gt;" in feed
+
+    def test_manifest_written(self, settings: Settings, seeded_store: Store):
+        SiteBuilder(settings, seeded_store).build()
+        manifest = json.loads((settings.resolved_docs() / "render_manifest.json").read_text())
+        assert "index.html" in manifest and len(manifest["index.html"]) == 40
+
+    def test_build_report_dict(self, settings: Settings, seeded_store: Store):
+        report = SiteBuilder(settings, seeded_store).build()
+        d = report.to_dict()
+        assert {"pages", "written", "skipped", "dead_links", "duration_ms"} <= set(d)
