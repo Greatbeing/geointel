@@ -14,6 +14,7 @@ import hashlib
 import json
 import math
 import os
+import tempfile
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -239,7 +240,14 @@ def fetch_indicator(key, spec, start_year=2018, end_year=None, fetcher=None):
             except Exception as exc:  # noqa: BLE001
                 failed_countries.append(code)
                 errors.append(f"{code}: {type(exc).__name__}: {exc}")
-    status = "failed" if errors and not parsed else ("partial" if errors else "ok")
+    # 200 但 parsed 为空（全 null / 结构调整）同样是失败：不能报 ok，
+    # 否则 refresh_status 会把「一条数据都没拿到」当成成功。
+    if not parsed:
+        status = "failed"
+    elif errors:
+        status = "partial"
+    else:
+        status = "ok"
     details = {"status": status, "url": url, "error": None}
     if failed_countries:
         details["failed_countries"] = sorted(failed_countries)
@@ -325,10 +333,22 @@ def collect_snapshot(out_path=DEFAULT_OUT, start_year=2018, end_year=None,
         statuses[key] = status
         print(f"{key}: {len(rows)} economies ({status['status']})")
     snapshot = build_snapshot(fetched, statuses, previous, retrieved_at)
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(snapshot, f, ensure_ascii=False, indent=2, sort_keys=True)
-        f.write("\n")
+    directory = os.path.dirname(os.path.abspath(out_path))
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".indicators-", suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(snapshot, f, ensure_ascii=False, indent=2, sort_keys=True)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, out_path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
     if run_log_path is None:
         run_log_path = os.path.join(os.path.dirname(os.path.abspath(out_path)),
                                     "collection_runs.jsonl")

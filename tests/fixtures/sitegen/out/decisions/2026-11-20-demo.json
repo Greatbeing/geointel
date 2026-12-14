@@ -1,0 +1,12 @@
+{
+  "question": "测试问题：区域宏观走向",
+  "generated_at": "2026-11-20T00:00:00Z",
+  "scenarios": [
+    {"name": "情景甲", "prob": 50},
+    {"name": "情景乙", "prob": 50}
+  ],
+  "confidence": "low",
+  "review_date": "2027-02-20",
+  "triggers": [],
+  "forecasts": []
+}

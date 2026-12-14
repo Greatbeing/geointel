@@ -2,8 +2,28 @@ data/
 logs/
 docs/
 out/
+# 测试 fixtures 里也有一层 out/（模拟 render 的输入目录），必须入库
+!tests/fixtures/sitegen/out/
 scores.jsonl
+scores.jsonl.lock
 forecasts.jsonl
+forecasts.jsonl.lock
 questions.json.state.json
 __pycache__/
 *.pyc
+
+# 密钥与本地环境（key 不得入库）
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.p8
+id_rsa*
+secrets.json
+credentials.json
+
+# 发布锁与临时目录
+.geointel-publish.lock
+.publish-*

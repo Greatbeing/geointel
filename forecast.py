@@ -18,10 +18,13 @@
   python3 forecast.py --summary           # 打印校准摘要（供 decide 注入 prompt）
 """
 import argparse
+import contextlib
+import fcntl
 import glob
 import json
 import os
 import sys
+import tempfile
 from datetime import date, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -120,12 +123,41 @@ def read_ledger(path=LEDGER_PATH):
     return rows
 
 
+@contextlib.contextmanager
+def _ledger_lock(path):
+    """forecasts.jsonl 的跨进程写锁：decide / publish / review 可能并发结算。"""
+    lock_path = path + ".lock"
+    directory = os.path.dirname(os.path.abspath(lock_path))
+    os.makedirs(directory, exist_ok=True)
+    fh = open(lock_path, "a", encoding="utf-8")
+    try:
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        finally:
+            fh.close()
+
+
 def _write_ledger(rows, path):
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        for r in rows:
-            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
-    os.replace(tmp, path)
+    """临时文件 + os.replace 原子替换；失败时不留半本台账。"""
+    directory = os.path.dirname(os.path.abspath(path))
+    os.makedirs(directory, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=".forecasts-", suffix=".tmp", dir=directory)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            for r in rows:
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
 
 
 def iter_forecasts(decisions_dir=DECISIONS_DIR):
@@ -144,43 +176,52 @@ def iter_forecasts(decisions_dir=DECISIONS_DIR):
 
 def settle(today=None, decisions_dir=DECISIONS_DIR, ledger_path=LEDGER_PATH,
            history_fn=None):
-    """结算所有到期子预测；已结算的不重算。返回本轮新结算条数。"""
+    """结算所有到期子预测；已结算的不重算。返回本轮新结算条数。
+
+    decisions 目录缺失或没有可读备忘录时直接返回 0，绝不清空台账：
+    台账丢失是不可逆的，宁可少结算一轮也不能把历史记录误当孤儿删掉。
+    """
     today = today or date.today()
     if history_fn is None:
         import store
         history_fn = lambda s: store.market_history(s, limit=400)  # noqa: E731
-    rows = read_ledger(ledger_path)
-    live = {memo for memo, _g, _f in iter_forecasts(decisions_dir)}
-    # 备忘录被删除或重新生成后，文件名对应的旧结算记录不再有效：作废，避免同一命题
-    # 在台账里出现两条（一条旧的已结算、一条新备忘录的永远不会被结算）。
-    orphan = [r for r in rows if r.get("memo") not in live]
-    if orphan:
-        rows = [r for r in rows if r.get("memo") in live]
-        _write_ledger(rows, ledger_path)
-    done = {(r["memo"], r["id"]) for r in rows}
-    cache, new = {}, 0
-    for memo, generated_at, f in iter_forecasts(decisions_dir):
-        if (memo, f["id"]) in done:
-            continue
-        s = f["resolution"]["series"]
-        if s not in cache:
-            try:
-                cache[s] = history_fn(s)
-            except Exception:  # noqa: BLE001 — 数据源坏了下轮再试
-                cache[s] = None
-        if cache[s] is None:
-            continue
-        out = resolve(f, cache[s], today)
-        if out is None:
-            continue
-        gen = _date(generated_at)
-        horizon = (_date(f["resolution"]["date"]) - gen).days if gen else None
-        rows.append(dict(f, memo=memo, horizon_days=horizon,
-                         settled_at=datetime.now().isoformat(timespec="seconds"),
-                         **out))
-        new += 1
-    if new:
-        _write_ledger(rows, ledger_path)
+    if not glob.glob(os.path.join(decisions_dir, "*.json")):
+        return 0
+    with _ledger_lock(ledger_path):
+        live = {memo for memo, _g, _f in iter_forecasts(decisions_dir)}
+        if not live:
+            return 0
+        rows = read_ledger(ledger_path)
+        # 备忘录被删除或重新生成后，文件名对应的旧结算记录不再有效：作废，避免同一命题
+        # 在台账里出现两条（一条旧的已结算、一条新备忘录的永远不会被结算）。
+        orphan = [r for r in rows if r.get("memo") not in live]
+        if orphan:
+            rows = [r for r in rows if r.get("memo") in live]
+            _write_ledger(rows, ledger_path)
+        done = {(r["memo"], r["id"]) for r in rows}
+        cache, new = {}, 0
+        for memo, generated_at, f in iter_forecasts(decisions_dir):
+            if (memo, f["id"]) in done:
+                continue
+            s = f["resolution"]["series"]
+            if s not in cache:
+                try:
+                    cache[s] = history_fn(s)
+                except Exception:  # noqa: BLE001 — 数据源坏了下轮再试
+                    cache[s] = None
+            if cache[s] is None:
+                continue
+            out = resolve(f, cache[s], today)
+            if out is None:
+                continue
+            gen = _date(generated_at)
+            horizon = (_date(f["resolution"]["date"]) - gen).days if gen else None
+            rows.append(dict(f, memo=memo, horizon_days=horizon,
+                             settled_at=datetime.now().isoformat(timespec="seconds"),
+                             **out))
+            new += 1
+        if new:
+            _write_ledger(rows, ledger_path)
     return new
 
 

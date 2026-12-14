@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "countries": {
+    "ID": {
+      "name": "印度尼西亚",
+      "indicators": {
+        "gdp_growth": {
+          "observations": [{"year": 2024, "value": 5.0}],
+          "status": "current",
+          "digits": 1
+        }
+      }
+    }
+  },
+  "indicators": {},
+  "refresh": {"status": "ok", "attempted_at": "2026-12-06T00:00:00Z"},
+  "source": {"name": "World Bank Indicators API", "retrieved_at": "2026-12-06T00:00:00Z"}
+}

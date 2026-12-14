@@ -4,6 +4,15 @@ set -uo pipefail
 cd /data/workspace/geointel || exit 1
 LOG=/tmp/geointel-macro-weekly.log
 
+# 与 publish.sh 共用 flock：render 与发布段必须串行。
+LOCK_FILE="${GEOINTEL_LOCK_FILE:-$PWD/.geointel-publish.lock}"
+exec 9>"$LOCK_FILE" || exit 1
+if ! flock -w "${GEOINTEL_LOCK_WAIT:-1800}" 9; then
+  echo "run-macro-weekly: publish lock timeout" >&2
+  exit 75
+fi
+export GEOINTEL_PUBLISH_LOCK_HELD=1
+
 python3 macro_weekly_report.py 2>&1 | tee "$LOG"
 report_rc=${PIPESTATUS[0]}
 if [ "$report_rc" -ne 0 ]; then

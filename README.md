@@ -162,6 +162,12 @@ python3 -m unittest discover -s tests
 | 环境变量 | 作用 |
 |---|---|
 | `GEOINTEL_WATCH_LLM_VERIFY=1` | 开启告警 LLM 语义复核（同 `--llm-verify`），默认关闭 |
+| `GEOINTEL_WATCH_LLM_VERIFY_MAX` | 单轮复核条数上限（默认 20，控制 LLM 成本） |
+| `GEOINTEL_WATCH_LLM_VERIFY_TIMEOUT` | 单轮复核总时限秒数（默认 180） |
+| `GEOINTEL_LLM_MODELS` | 本地网关模型列表（逗号分隔），覆盖内置默认顺序 |
+| `GEOINTEL_LLM_MAX_RETRIES` | 429/5xx 单模型最大尝试次数（默认 3，指数退避，优先服从 Retry-After） |
+| `GEOINTEL_LLM_BREAKER_FAILS` | 连续失败多少次后熔断（默认 5，0 关闭） |
+| `GEOINTEL_LLM_MAX_COMPLETION_TOKENS` | 单进程 completion token 成本上限（默认 1000000，0 不限） |
 | `GEOINTEL_ALERT_WEBHOOK` | 飞书机器人；只推新激活的触发器，失败下轮重试 |
 | `GEOINTEL_LLM_BASE_URL` | 备用 OpenAI 兼容端点（如 `https://api.deepseek.com`）；主网关失败时自动回退 |
 | `GEOINTEL_LLM_API_KEY` | 备用端点的 key；不设则不带 Authorization |
