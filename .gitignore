@@ -1,9 +1,39 @@
-data/
-logs/
-docs/
-out/
-scores.jsonl
-forecasts.jsonl
-questions.json.state.json
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+coverage.xml
+.coverage
+.env
+data/*.db
+data/runs/
+# 渲染产物：一律只走 artifacts 分支，绝不进代码分支。
+# 用 ** 而不是 * —— 归档维度（digest/ decisions/ kb/ macro-weekly/）放在
+# 子目录里，docs/*.html 管不到它们，会一直挂在 git status 里等人误提交。
+docs/**/*.html
+docs/*.html
+docs/**/*.xml
+docs/*.xml
+docs/render_manifest.json
+# search.json 会被 write_search() 每次渲染重写，是产物不是源码。
+# 它一度被跟踪，导致工作树天天显示已修改——同样的道理，产物不该和源码混一起。
+docs/search.json
+demo/
+data/*.db-shm
+data/*.db-wal
+data/scorecard.json
+data/health_state.json
+data/memo-*.json
+data/memo-*.md
+data/calendar.json
+data/forecast_results.json
+
+# 管线产出的 Markdown 原文（日报/备忘/周报）。和 docs/*.html 一样是生成物，
+# 但它是**输入**，需要跨机器保留——所以走 artifacts 分支，不进代码分支。
+# 本地留着用于渲染历史归档；发布由 geointel publish 处理。
+out/

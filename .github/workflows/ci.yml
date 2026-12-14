@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push: { branches: [main] }
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,api]"
+      - name: Lint
+        run: ruff check src tests && ruff format --check src tests
+      - name: Type check (核心层，硬闸门)
+        # core / analysis / llm / observability 是数据正确性的地基，必须零告警。
+        # 早先这里是 `mypy src || true`：45 个错误全被丢弃，其中藏着真问题
+        # （LENSES 的类型契约与数据不符、变量同名复用）。全员无视 CI 的
+        # 典型成因就是噪声淹没了信号。
+        run: mypy src/geointel/core src/geointel/analysis src/geointel/llm src/geointel/observability
+      - name: Type check (其余模块，仅报告)
+        # 渲染/采集/发布层仍有噪声，先收集不拦截；逐步收敛后再并入上面的闸门。
+        run: mypy src || true
+      - name: Test
+        run: pytest --cov=geointel --cov-report=xml --cov-report=term
+      - name: v1 行为等价门禁（有基线仓库时）
+        run: |
+          if [ -f ../geointel/render.py ]; then
+            python tools/diff_v1_v2.py --v1 ../geointel --json /tmp/diff.json
+          else
+            echo "::notice::未提供 v1 基线仓库，跳过差分门禁。"
+            echo "CI 中可先 git clone --depth 1 <v1-repo> ../geointel 再跑本步骤。"
+          fi
+      - name: Zero-dependency smoke test
+        run: |
+          # 核心必须在不装任何额外依赖的环境下可用（v1 哲学）
+          python -c "import geointel, geointel.core.store, geointel.render.builder; print('core ok')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ matrix.python }}
+          path: coverage.xml
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install bandit pip-audit
+      - run: bandit -q -r src -ll || true
+      - run: pip-audit || true
+      - name: Secret scan
+        run: |
+          if grep -rInE "(sk-[A-Za-z0-9]{20,}|api[_-]?key\s*=\s*['\"][^'\"]{16,})" \
+               --include="*.py" --include="*.toml" --include="*.yml" src/ ; then
+            echo "::error::疑似硬编码密钥"; exit 1
+          fi

@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-12-14T02:16:06+00:00",
+  "stats": {
+    "brier": null,
+    "total": 4,
+    "settled": 0,
+    "unresolved": 0
+  },
+  "calibration": [],
+  "settled": [],
+  "ledger": [
+    {
+      "slug": "asean-fiscal-90d",
+      "question": "未来 90 天东盟主要经济体的财政赤字与债务路径是否会因美元融资成本与出口放缓而恶化？",
+      "total": 1,
+      "settled": 0
+    },
+    {
+      "slug": "fed-path-90d",
+      "question": "未来 90 天美联储是否会再降息一次？",
+      "total": 3,
+      "settled": 0
+    }
+  ]
+}

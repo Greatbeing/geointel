@@ -1,0 +1,17 @@
+{
+  "asean-fiscal-90d": {
+    "brier": 0.2317,
+    "by": "llm",
+    "calibration": 88.4,
+    "coverage_failure": false,
+    "early": false,
+    "evidence": [
+      2,
+      4
+    ],
+    "occurred": "赤字显著扩大且外币融资成本抬升",
+    "occurred_at": "2026-12-14T01:30:50+00:00",
+    "reason": "泰马制造业 PMI 走弱、外币债成本抬升 [2][4]",
+    "top_hit": false
+  }
+}

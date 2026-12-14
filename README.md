@@ -1,208 +1,204 @@
-<p align="center">
-  <a href="https://greatbeing.github.io/geointel/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png"><img src=".github/assets/banner-light.png" alt="geointel — 全球宏观 · 判断账本 · 到期对账" width="100%"></picture></a>
-</p>
+# geointel v2
 
-<p align="center">
-  <a href="https://greatbeing.github.io/geointel/"><b>在线阅读</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/pillars.html">全球主线</a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/macro.html">区域宏观研究</a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/track-record.html">预测战绩</a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/search.html">检索</a>
-</p>
+> 全球宏观 · 判断账本 · 到期对账 —— **先框架，后判断。**
+>
+> v1 证明了理念：只说材料里有的、先框架后判断、给概率不给形容词、到期认账、宁缺毋滥。
+> v2 把这些理念工程化：分层包结构、类型全覆盖、异步采集、LLM 熔断与结构化输出、增量渲染、HTTP API、可观测性。
 
-<p align="center">
-  <a href="https://github.com/Greatbeing/geointel/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/Greatbeing/geointel/test.yml?style=flat-square&label=tests&color=1d1d1b&labelColor=f6f3ec" alt="tests"></a>
-  <img src="https://img.shields.io/badge/dependencies-none-1d1d1b?style=flat-square&labelColor=f6f3ec" alt="no dependencies">
-  <img src="https://img.shields.io/badge/stdlib-python%20%2B%20sqlite-1d1d1b?style=flat-square&labelColor=f6f3ec" alt="stdlib">
-</p>
+```
+采集 → 简报 → 研究（框架诊断） → 判断（情景概率 + 子预测） → 对账（自动结算 + Brier 校准）
+```
 
-<br>
+---
 
-> 多数情报工具止于「发生了什么」。geointel 用框架先把它读懂，再多走三步：**写下推导，给出概率，并在到期那天认账。**
-
-<br>
-
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/loop-dark.png"><img src=".github/assets/loop-light.png" alt="采集 → 简报 → 研究 → 判断 → 对账"></picture>
-
-<br>
-
-### 五条原则
-
-**只说材料里有的。** 每个结论附原文链接与抓取时间；材料不够，就写「材料不足」，不让模型补。
-
-**先框架，后判断。** 每条主线有一张分析框架卡片（`frameworks/pillars.json`）：理论、关键变量、传导机制、领先指标。备忘录先做框架诊断，再写市场已定价什么、我们和市场哪里不一样，最后才给判断——洞察就是那个分歧。
-
-**给概率，不给形容词。** 「可能」「或将」不算判断。备忘录写情景概率（由关键变量的取值区间推导）、触发条件、证伪条件和复盘日期；每份还附 3–5 条绑定市场序列的子预测（7 / 30 / 90 天）。
-
-**到期认账。** 子预测由系统按行情自动结算并计 Brier，偏差再回流到下一份备忘录的提示词；情景走向在复盘日登记。猜对猜错都留在战绩页上。
-
-**宁缺毋滥的告警。** 主体、动作、对象须在同一篇材料里同时成立；可再请 LLM 逐条复核，出错时降级而不沉默。
-
-<br>
-
-### 全球宏观主线（8 条）
-
-`questions.json` 共 10 题，每题标一条主线，每天轮转更新一题。每份备忘录的推导结构固定为：**框架诊断 → 市场定价与分歧 → 传导链 → 关键不确定性 → 情景（概率由变量区间推出）→ 选项与触发条件 → 证伪条件**，并即时评结构分与分析分（后者评推导质量：框架、分歧、传导链依据、驱动变量、概率推导、较上期变化）。
-
-| 主线 | 框架要点 | 关键序列 |
-|---|---|---|
-| 货币政策 | 泰勒规则偏离、央行反应函数、市场隐含路径 | `DFF` `ECBDFR` `DGS2` |
-| 利率与曲线 | 期限溢价分解、曲线形态与周期 | `DGS10` `US210` `TP10`（背景）`DFII10` |
-| 美元与外汇 | 实际利差、美元微笑、国际收支 | `DTWEXBGS` `USDCNY` `EURUSD` `USDJPY` |
-| 增长与通胀 | 产出缺口、菲利普斯曲线、通胀预期是否脱锚 | `CPILFESL` `PCEPILFE` `UNRATE` `T10YIE` |
-| 商品与能源 | 供需平衡、库存与期限结构、地缘风险溢价 | `BRENT` `WTI` `HHGAS` `COPPER`（背景） |
-| 信用与金融条件 | 信贷周期、金融条件指数、金融加速器 | `USHY` `VIX` |
-| 财政与主权 | 主权债务可持续性：债务动态 Δd≈(r−g)·d−pb、LIC DSF、MAC SRDSF、外部脆弱性 | `DFII10` `DGS10` `DTWEXBGS` + World Bank 年度指标 |
-| 贸易与地缘 | 关税转嫁与贸易转移、供应链重构 | `USDCNY` `BRENT` |
-
-中国是主干经济体（美、欧、日、中并列），同时也是下面区域透镜的成员。财政与主权主线看的是主权债务可持续性，不是融资执行细节。
-
-**子预测（自动结算）**：每份备忘录的 `forecasts` 是绑定日频序列的二元命题（如「2027-01-12 前后 10 年美债 ≥ 4.50%，概率 35%」）。`market_collect.py` 每日取数后由 `forecast.py` 按结算日当天或之前最近一条观测自动判定，写入 `forecasts.jsonl`；战绩页展示台账、分档校准与距阈值最近的读数。月频/周频序列只作背景，不用于结算——拿不到数据就记「无法结算」，不猜。
-
-<br>
-
-### 区域透镜：10+3 宏观研究（13 个经济体）
-
-全球主干之上的一个区域透镜，口径在 `lenses/asean3.json`。`macro.html` 把三样东西放在一页上：机构产出、区域宏观信号、已写下的判断。
-
-- **机构发布**：AMRO 站点四个 RSS（最新、新闻稿、讲话、10+3 标签）全收；东盟秘书处只收命中研究/数据词的条目——它一天十几条礼节性会见，不收进来会把这一节刷屏。
-- **区域宏观信号**：覆盖 10+3 的 13 个成员——文莱、柬埔寨、印尼、老挝、马来西亚、缅甸、菲律宾、新加坡、泰国、越南，加上中国、日本、韩国；中国香港作为单列经济体一并研究、不占成员名额、数据不与内地合并。每个成员/经济体接央行 / 统计局 / 财政部等官方发布（Google News `site:` 查询），region 存代码，分组不靠标题里的名字。
-- **两档宏观词**：核心词（增长、物价、货币、外部账户、劳动力）单独成立；弱词（税收、贸易、投资、指数、调查）只对官方源成立——不分档的话「税收养了煤老板的私人飞机」这种报道靠一个 tax 就进板块了。
-- **取数与去噪**：按经济体轮替，单一国家最多两条；空标题、纯机构名、模板页、订阅页有独立门槛；全球主干新增信源不进本板块。
-- **相关判断**：问题命中财政与宏观主题词的备忘录，带置信度与复盘日期。
-- **结构化指标**：每日从 World Bank Indicators API 更新实际 GDP 增速、CPI、经常账户占 GDP、外储进口覆盖月数、ILO 模型失业率、中央政府债务占 GDP；页面逐格标观测年，接口失败则保留旧值并标“旧”，不插值、不补零。
-- **国别覆盖**：显示近 45 日筛选到的各国宏观信号数与最近日期；这是公开情报的覆盖提示，不是风险评级或监测完整度。
-- **周度研究**：云端每周把近 7 日情报和年度指标编成 E#/D# 证据包，运用开放经济宏观、外部脆弱性、财政空间、货币政策权衡和区域溢出框架，产出“核心判断—事实与分化—传导机制—风险与证伪—下周监测”报告，并在 Pages 建档。
-
-设计借鉴 AMRO 公布的国别监测、区域/金融/财政监测和专题研究结构；这是独立的自动化研究辅助工具，不代表 AMRO，也不等同于其完整职能。结构化数据为年度频率，各国最新年份可能不同；债务指标覆盖并不完整，缺失不代表零或低风险。口径写在页面末尾，不写在代码注释里。
-
-<br>
-
-### 每日简报（保留）
-
-首页仍是每日地缘情报简报：核心利率/汇率、区域汇率、今日要点、分区动态、值得跟踪的信号。顶部有一条判断账本摘要（本周到期子预测、离阈值最近的读数、已结算战绩），正文不变。
-
-<br>
-
-### 开始
+## 30 秒上手
 
 ```bash
-./run-collect.sh                     # 采集，并评估触发条件
-./run-digest.sh                      # 今日简报
-./run-decide.sh "未来 90 天美联储是否再加息：DFF 相对泰勒规则与 2 年期隐含路径的偏离" --horizon 90 --slug fed-path
-python3 render.py                    # 生成 docs/ 静态站
-python3 macro_collect.py             # 更新 10+3 年度指标快照
-python3 macro_weekly_report.py       # 生成当周带来源索引的宏观周报
-python3 forecast.py --settle         # 结算到期子预测并看校准摘要
-python3 -m unittest discover -s tests
+pip install -e ".[dev,api]"      # 核心零依赖；api/llm 为可选 extra
+python scripts/seed_demo.py      # 生成演示数据（无需网络/LLM）
+geointel settle                  # 结算子预测
+geointel render                  # 构建静态站 → docs/（离线，不调 LLM）
+geointel render --translate      # 同上，并用 LLM 翻译新的英文标题（写 data/translations.json）
+geointel review                  # 到期复盘清单（只读，不调 LLM、不写账本）
+geointel weekly                  # 周报（纯数据拼装，不调 LLM）
+geointel serve                   # 起 API + 站点 → http://127.0.0.1:8000
 ```
 
-只需要 Python 标准库与 SQLite FTS5。LLM 走本机 magpie 网关 `127.0.0.1:3425`。
-
-问题带 `pillar` 字段决定用哪张框架卡片；手动单题不带主线时按旧 prompt 生成，老行为不变。
-
-<br>
-
-<details>
-<summary><b>组件</b></summary>
-<br>
-
-| | |
-|---|---|
-| `taxonomy.py` | 主线（8）与透镜口径：由 category/region/信源推导 pillar 与 lenses，不迁移老数据 |
-| `frameworks/pillars.json` · `frameworks.py` | 每条主线的框架卡片（理论/变量/传导/领先指标/历史可比/误区），按 pillar 注入 prompt |
-| `collect.py` | 并发抓取、容错解析、URL 去重；429/5xx 退避重试；结束时汇总失败源 |
-| `store.py` | SQLite + FTS5；中文问题经 `LEXICON` 映射为英文检索词；补位材料标 `matched=False` |
-| `market_collect.py` | 市场硬数据（FRED · ECB · Frankfurter，免 key）：政策利率、美债、汇率、油气、信用利差、VIX、盈亏平衡通胀、TIPS 实际利率、期限溢价（背景）、失业率（背景） |
-| `forecast.py` | 子预测自动结算（Brier 台账 `forecasts.jsonl`）与校准反馈回流 |
-| `analysis_score.py` | 分析分：评推导质量（框架诊断/市场分歧/传导链依据/驱动变量/概率推导/较上期变化） |
-| `ledger_view.py` · `pillars_view.py` | 判断账本页面层：首页账本条、备忘录推导卡与子预测表、战绩页子预测台账与校准；主线页按内容归类 |
-| `macro_collect.py` | World Bank 年度宏观指标采集；失败保留上次有效值并标记旧值 |
-| `macro_weekly_report.py` | E#/D# 证据约束的 10+3 周报生成、引用校验与归档 |
-| `digest.py` | 每日简报 |
-| `decide.py` | 决策备忘录（框架推导结构），落盘即评结构分与分析分 |
-| `watch.py` | 触发条件：关键词组、排除词、LLM 复核、推送去重 |
-| `score.py` · `review.py` | 结构分、情景 Brier 与校准 |
-| `render.py` | 离线可读的静态站，单文件 CSS，无外链；导航 6 项，其余页面在页脚 |
-| `llm.py` | 网关客户端：预算翻倍重试，失败换模型；本机网关挂了可回退备用 OpenAI 兼容端点 |
-
-</details>
-
-<details>
-<summary><b>触发条件写法</b></summary>
-<br>
-
-```json
-{
-  "id": "t2", "type": "count", "threshold": 2,
-  "keyword_groups": [
-    ["netherlands", "japan", "south korea"],
-    ["adopts", "aligned with us", "implements"],
-    ["export control", "export restrictions"]
-  ],
-  "exclude_keywords": ["education", "exam"]
-}
-```
-
-组内任一，组间全部。`exclude_keywords` 命中即排除。ASCII 词按词边界匹配、兼容复数；中日韩词按子串。
-旧式 `keywords` 仍兼容。`value` 型触发器绑定 `series` 时按市场数据自动判定，否则列入「需人工读数」。
-
-子预测（`forecasts`）与触发条件同理：只能用硬数据表里的日频序列，结算日为生成日 + 期限（7/30/90 天三档）。
-
-</details>
-
-<details>
-<summary><b>配置与运行</b></summary>
-<br>
-
-| 环境变量 | 作用 |
-|---|---|
-| `GEOINTEL_WATCH_LLM_VERIFY=1` | 开启告警 LLM 语义复核（同 `--llm-verify`），默认关闭 |
-| `GEOINTEL_ALERT_WEBHOOK` | 飞书机器人；只推新激活的触发器，失败下轮重试 |
-| `GEOINTEL_LLM_BASE_URL` | 备用 OpenAI 兼容端点（如 `https://api.deepseek.com`）；主网关失败时自动回退 |
-| `GEOINTEL_LLM_API_KEY` | 备用端点的 key；不设则不带 Authorization |
-| `GEOINTEL_LLM_MODEL` | 备用端点的模型名（如 `deepseek-flash`）；与上两项都设才启用回退，三者都不设行为与旧版一致 |
-| `GEOINTEL_ARTIFACTS_DIR` | 生成物 artifacts 克隆目录；默认仓库同级 `geointel-artifacts`，不存在时首次发布自动 clone |
-| `GEOINTEL_DB` | 情报库路径；默认仓库内 `data/intel.db` |
-
-推荐的备用端点示例（DeepSeek，厂商无关实现，换别家只需改这三个值）：
+生产（有网络与 LLM 网关）：
 
 ```bash
-export GEOINTEL_LLM_BASE_URL="https://api.deepseek.com"
-export GEOINTEL_LLM_MODEL="deepseek-flash"
-export GEOINTEL_LLM_API_KEY="<your-deepseek-api-key>"   # 去 DeepSeek 平台申请，不要把真实 key 写进任何文件或提交记录
+geointel collect --workers 32    # 异步采集 75 个源（ETag 增量 + 重试 + 死信）
+geointel market                  # 32 条市场/宏观序列
+geointel decide --slug fed-path-90d   # 生成备忘录（schema 校验 + 自动修复）
+geointel watch                   # 扫描触发条件（可选 LLM 复核）
+geointel settle && geointel render && geointel health
 ```
 
-| timer | 周期 | |
+或一条命令：`geointel run all`；容器化：`docker compose up -d`。
+
+---
+
+## 一分钟看懂 v1 → v2 的差别
+
+| | v1 | v2 |
 |---|---|---|
-| `geointel-collect` | 每 2 小时 | 采集 · 评估 · 发布 |
-| `geointel-digest` | 00:20 UTC | 每日简报 |
-| `geointel-watch` | 00:45 UTC | 评估兜底 |
-| `geointel-decide` | 01:00 UTC | 轮转生成一份备忘录（10 题约 10 天一轮） |
-| `geointel-market` | 00:10 UTC | 更新市场硬数据并结算到期子预测 |
-| `geointel-macro-daily` | 00:15 UTC | 更新 10+3 年度指标、渲染并发布宏观页 |
-| `geointel-macro-weekly` | 每周日 03:00 UTC | 生成带证据链的区域宏观报告并更新归档 |
+| 结构 | 30+ 个脚本平铺在根目录，`sys.path.insert` | `src/geointel/` 九层包：core / collectors / llm / analysis / render / api / cli / observability / pipeline |
+| 最大单文件 | `render.py` **2,484 行**（CSS + Markdown + 12 个页面构建器） | **≤ 357 行**（`render/` 拆成模板 / Markdown / 页面 / 编排） |
+| 类型 | 0% 注解 | **99.5%** 函数有返回类型，可跑 `mypy` |
+| 入口 | 15 个 `run-*.sh` + 14 个 systemd unit | 1 个 CLI：`geointel <job>`，systemd 只需一个模板 unit |
+| 采集 | 线程池，无 ETag、无重试队列 | 异步 + 连接复用 + ETag 304 + 指数退避 + 死信 |
+| LLM | 单网关硬编码，JSON 解析失败整轮作废 | Provider 可插拔 + 熔断器 + 指数退避 + **schema 校验与自动修复** + token 成本入账 |
+| 检索 | FTS5 + 手写词表 + 静态 search.json | FTS5 + 向量 **RRF 混合**（可开关）+ 静态 search.json |
+| 渲染 | 每次全量重建 | **内容哈希增量**（实测第二次构建 0 写入 / 27ms） |
+| 安全 | 任意 URL 直接 `urlopen` | **SSRF 白名单**（拦私网/回环/元数据 IP）+ CSP + 全量转义 + FTS 注入转义 |
+| 可观测 | `print` | 结构化 JSON 日志（trace_id）+ Prometheus `/metrics` + 状态机 `/healthz` |
+| 产品能力 | 静态 HTML + 站内检索 + 知识库 | **13 个 REST 端点 + RSS 订阅 + CSV/JSON 导出 + 站内检索 + 带出处的知识库** |
+| 门禁 | 6 条 ruff 规则 | ruff（E/F/W/I/N/UP/B/SIM/S/C4/PT/RET/ARG/PL）+ mypy 信号 + 覆盖率 85% 门禁 + bandit/pip-audit + 密钥扫描 |
 
-运行于云机，systemd user timer 驱动；空闲挂起后由 `Persistent=true` 补跑。上述 timer 需要运行 `install-geointel.sh` 后才会安装启用；仓库中的配置不代表远端已经部署。
+实测记分卡（`geointel bench --v1-root ../geointel`）：
 
-生成物（`docs/`、`out/`、`scores.jsonl`、`forecasts.jsonl`、`questions.json.state.json`）不进 `main`（已在 `.gitignore` 中排除，本地保留）：`publish.sh` 把它们同步到同级目录的 `geointel-artifacts` 克隆并推到 `artifacts` 分支，GitHub Pages 从 `artifacts:/docs` 发布。artifacts 目录可用环境变量 `GEOINTEL_ARTIFACTS_DIR` 覆盖，不存在时首次发布会自动 clone。
+```
+指标                          v1          v2            倍数
+最大单文件行数              2484         357             7.0
+类型覆盖                     0.0       0.995   ∞ (0% → 100%)
+API 端点                       0          11      ∞ (0 → 11)
+Python 文件                   32          36              —
+代码行数                   11229        4668              —
+```
 
-</details>
+完整评审（优势 / 短板 / 10 个提升杠杆 / 迁移与回滚）：[`docs/REVIEW.md`](docs/REVIEW.md)
 
-<details>
-<summary><b>版式</b></summary>
-<br>
+---
 
-站点是给人读的报告，不是仪表盘：运维数字不上页面；出处压成灰色小字；概率渲染为数字加一条发丝线，50% 就是半条。单栏报告版式，衬线标题，导航 6 项，深色与打印样式齐备。
+## 架构
 
-</details>
+```
+src/geointel/
+├── core/           配置(Settings) · 领域模型 · SQLite(迁移/池/FTS/向量) · 预测结算 · 评分 · 分类法 · 框架卡片
+├── collectors/     RSS/Atom 解析 · SSRF 防护 · ETag 水位 · 重试/死信 · FRED/汇率序列
+├── llm/            Provider 协议(Magpie/OpenAI 兼容) · 熔断器 · 结构化输出修复 · 成本账本
+├── analysis/       备忘录(decide) · 触发扫描(watch) · 记分卡(bench) · 知识库(kb/kb_store/kb_draft) · 检索索引
+├── render/         模板/CSS · 安全 Markdown · 报告页 · 知识库页 · 增量编排 · 死链门禁
+├── api/            FastAPI：items/search/pillars/lenses/memos/forecasts/export/healthz/metrics
+├── cli/            统一入口，替代 15 个 shell 脚本
+├── observability/  JSON 日志 · Prometheus 指标 · 健康状态机（问题集合变化才告警）
+└── pipeline/       编排：collect → market → settle → render → health
+```
 
-<br>
+依赖方向单向：`api/cli/pipeline → analysis/render → collectors/llm → core`。`core` 不 import 任何上层，也不 import 第三方包——**装不上 fastapi 也能跑采集、判断、结算、渲染**。
 
-<p align="center"><b>判断留痕，到期对账。</b><br><sub>先框架，后判断。</sub></p>
+---
 
-<p align="center"><sub>横幅中的概率与分数为示意。真实记录见 <a href="https://greatbeing.github.io/geointel/track-record.html">预测战绩</a>。</sub></p>
+## 数据与配置
+
+| 文件 | 作用 |
+|---|---|
+| `sources.json` | 75 个信源（RSS/Atom，v2 新增 `kind` 字段；v1 数据原样兼容） |
+| `market_series.json` | 32 条序列（FRED 20 条 + 汇率 8 条 + 利差等），结算子预测的观测源 |
+| `questions.json` | 10 个轮换研究问题，带 pillar 标签 |
+| `pillars.json` | 8 条主线的框架卡片（机制 / 变量 / 领先指标 / 常见误区），带字段校验 |
+| `.env.example` | 所有环境变量与默认值 |
+
+关键环境变量：`GEOINTEL_LLM_GATEWAY`（默认本机 magpie `127.0.0.1:3425`）、`GEOINTEL_LLM_BASE_URL/API_KEY/MODEL`（任何 OpenAI 兼容端点）、`GEOINTEL_LLM_DAILY_TOKEN_BUDGET`、`GEOINTEL_SEMANTIC_SEARCH`、`GEOINTEL_ALERT_WEBHOOK`。
+
+---
+
+## 判断的纪律（v2 用代码强制）
+
+1. **概率必须加总为 100**——`normalize_scenarios()` 归一化并记录 issue，不静默放过。
+2. **子预测必须可结算**——`resolution` 缺 series/op/value/date 直接判为无效，不进台账。
+3. **拿不到数据不猜**——序列缺失记 `no series`，超 7 天未更新记 `stale series`，都算「无法结算」。
+4. **不许前视**——结算只取目标日当天或之后 7 天内的值（`test_no_lookahead` 守门）。
+5. **弱词不算证据**——「据悉/可能/或将」只在官方源命中时成立。
+6. **校准要分解**——Brier 拆成可靠性 / 分辨率 / 不确定性（Murphy 分解），不只看一个总分。
+
+---
+
+## 开发
+
+```bash
+make dev        # 安装 dev 依赖
+make test       # pytest + 覆盖率（当前 **331 个测试全部通过 / 88.7% 行覆盖**）
+make lint       # ruff check
+make fmt        # ruff format + fix
+make check      # lint + test
+make all        # 跑完整管线
+```
+
+CI（`.github/workflows/ci.yml`）：Python 3.12/3.13 双版本 → lint → mypy 信号 → 测试 + 覆盖率 → **零依赖冒烟测试**（核心必须在不装额外包时可用）→ 安全扫描（bandit / pip-audit / 密钥扫描）。
+
+---
+
+## 从 v1 迁移
+
+1. **同库双跑**：v2 只加表不改表（`PRAGMA user_version` 迁移），可直接指向 v1 的 `data/intel.db`。
+2. **影子验证**：`geointel render --out docs-v2`，与 v1 `docs/` 逐页 diff；死链门禁双跑。
+3. **灰度切换**：先 `collect`（只写库）→ 再 `render` → 最后 `decide`（写 memo）。
+4. **回滚**：`systemctl start geointel-v1`，数据库无需回滚。
+
+### 怎么证明重构没丢东西
+
+```bash
+python tools/diff_v1_v2.py --v1 ../geointel     # 66 项函数级等价检查（KB、检索、区域、翻译、复盘计分）
+```
+
+当前结果：**62 项完全等价、4 项有意改进、0 项回归**。输出示例：
+
+```
+markdown.heading         equivalent  ✓
+cn_date.2026-12-14       equivalent  ✓
+fmt_brier.0.1834         equivalent  ✓
+href.base_prefix         improved    ≠   v1 硬编码 /geointel 前缀；v2 用相对路径
+xss.escape               equivalent  ✓   （实测 v1 的 md2html 也已转义，不夸大差异）
+kb.verify_fact.false_positive_50bp  improved  ≠   v1 子串匹配放过了错的数字，v2 拦住
+region.amro_material.regional       improved  ≠   v1 宏观词表全英文，中文标题条目进不来
+translate.verify.1                  improved  ≠   v1 只校验译文长度，4.1% 被译成 4% 也照收
+review.brier.2                      equivalent  ✓   （计分公式不能因重构而变）
+review.due_reviews                  equivalent  ✓
+```
+
+差分工具会拿 v1 的对应实现跑同一批输入：Markdown、中文日期、Brier 格式化、日期解析、
+转义、slug、**10+3 区域板块的选中结果**（来自 `render.py`），以及事实校验、分词、
+Markdown 清洗、标题清洗、索引形状（来自 `kb.py` / `search_index.py`）。任何一项判定为 `regression` 时进程返回非零，
+可直接接进 CI（`.github/workflows/ci.yml` 已配置）。
+
+**它实际抓到了 6 个问题**，全部已修：
+
+| 类型 | 问题 | 修复 |
+|---|---|---|
+| 缺失 | `cn_date()` v1 有、v2 漏了 | 补进 `core.utils`，接入首页与备忘页 |
+| 新增 | 材料列表只有绝对日期 | `relative_day()`：今天 / 3 天前 |
+| **回归** | KB 词条 slug 退化成哈希（中文标题全被 ASCII 化） | `slugify_cjk()` 保留中日韩字符，URL 可读 |
+| **缺陷** | v1 校验器用裸子串匹配数字：原文「3.50%」能放行事实「50bp」（假阳性），又把「3.5%」误杀（假阴性） | 改成**数值集合比对**，两个方向一起修 |
+| **漏配** | 区域板块的宏观词表 47 个词全是英文，中文标题的条目永远进不了「区域宏观信号」 | 补 26 个中文宏观词，差分把这条单列为 `improved` 而非掩盖 |
+| **显示层假数字** | 标题翻译只校验长度，模型把「4.1%」译成「4%」也照收 | 要求原题每个数字逐字出现在译文中，不符则退回原文 |
+
+最后一条尤其值得记：**它是我移植 v1 时照抄过来的 bug**。没有差分用例，这个假阳性会一直写在
+知识库里——知识库存在的意义就是「数字必须对得上」，结果它自己放过错的数字。
+
+---
+
+## 推送与开 PR
+
+v2 与 v1 没有共同 git 历史，选哪种方式取决于你想让 v1 留多久：
+
+```bash
+# A. 推到独立仓库（最省事，v1 原样保留可随时回滚）
+export GITHUB_TOKEN=ghp_xxx
+bash scripts/push_pr.sh            # OWNER_REPO=Greatbeing/geointel-v2
+
+# B. 同一仓库开 PR（先把历史 graft 到 v1 的 HEAD 上）
+bash scripts/graft_onto_v1.sh
+bash scripts/push_pr.sh            # 默认 Greatbeing/geointel
+
+# C. 直接覆盖 main（历史最干净，但不可回滚——先打 tag）
+git tag v1-final && git push origin v1-final
+git push --force origin feat/v2-rewrite:main
+```
+
+Token 只从 `GITHUB_TOKEN` 环境变量读，不接受命令行参数（避免落进 shell 历史和进程列表）。
+PR 正文在 `PULL_REQUEST.md`，脚本会把它作为 PR 描述提交。
+
+## 免责
+
+本站所有内容为分析练习，不构成投资建议。数据以原始来源为准。

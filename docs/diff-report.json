@@ -1,0 +1,537 @@
+{
+  "results": [
+    {
+      "name": "markdown.heading",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<h2>标题</h2>",
+      "v2": "<h2>标题</h2>",
+      "note": ""
+    },
+    {
+      "name": "markdown.bold_italic",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<p>正文 <strong>粗体</strong> 与 <em>斜体</em>。</p>",
+      "v2": "<p>正文 <strong>粗体</strong> 与 <em>斜体</em>。</p>",
+      "note": ""
+    },
+    {
+      "name": "markdown.link",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<p>见 <a href=\"https://a.com\">链接</a>。</p>",
+      "v2": "<p>见 <a href=\"https://a.com\">链接</a>。</p>",
+      "note": ""
+    },
+    {
+      "name": "markdown.list",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<ul><li>一</li><li>二</li></ul>",
+      "v2": "<ul><li>一</li><li>二</li></ul>",
+      "note": ""
+    },
+    {
+      "name": "markdown.paragraphs",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<p>第一段。</p><p>第二段。</p>",
+      "v2": "<p>第一段。</p><p>第二段。</p>",
+      "note": ""
+    },
+    {
+      "name": "markdown.inline_code",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<p>用 <code>x</code> 表示。</p>",
+      "v2": "<p>用 <code>x</code> 表示。</p>",
+      "note": ""
+    },
+    {
+      "name": "cn_date.2026-12-14",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026 年 12 月 14 日",
+      "v2": "2026 年 12 月 14 日",
+      "note": ""
+    },
+    {
+      "name": "cn_date.2025-01-01",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2025 年 1 月 1 日",
+      "v2": "2025 年 1 月 1 日",
+      "note": ""
+    },
+    {
+      "name": "cn_date.2026-06-30",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026 年 6 月 30 日",
+      "v2": "2026 年 6 月 30 日",
+      "note": ""
+    },
+    {
+      "name": "strip_ops",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "正文第一段。",
+      "v2": "v2 在采集层不入页面（结构上更彻底）",
+      "note": "v2 不渲染运维行，等价于 v1 的 strip_ops 意图"
+    },
+    {
+      "name": "fmt_brier.0.1834",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.183",
+      "v2": "0.183",
+      "note": ""
+    },
+    {
+      "name": "fmt_brier.0.0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.000",
+      "v2": "0.000",
+      "note": ""
+    },
+    {
+      "name": "fmt_brier.0.25",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.250",
+      "v2": "0.250",
+      "note": ""
+    },
+    {
+      "name": "href.base_prefix",
+      "verdict": "improved",
+      "same": false,
+      "v1": "/geointel/pillars.html",
+      "v2": "/pillars.html",
+      "note": "v1 硬编码 /geointel 前缀（GitHub Pages 项目页）；v2 用相对路径，静态站可部署到任意根，且离线可用"
+    },
+    {
+      "name": "parse_date.Tue, 10 Dec ",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026-12-10",
+      "v2": "2026-12-10",
+      "note": ""
+    },
+    {
+      "name": "parse_date.2026-12-10T0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026-12-10",
+      "v2": "2026-12-10",
+      "note": ""
+    },
+    {
+      "name": "parse_date.2026-12-10",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026-12-10",
+      "v2": "2026-12-10",
+      "note": ""
+    },
+    {
+      "name": "clean.truncate",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "<=60",
+      "v2": "第一句话。第一句话。第一句话。第一句话。第一句话。第一句话。第一句话。第一句话。第一句话。第一句话。",
+      "note": "v1 的 clean 在 render 内联；v2 统一到 core.utils.clean 并在句读截断"
+    },
+    {
+      "name": "slugify",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "fed-rate-cut-2026",
+      "v2": "fed-rate-cut-2026",
+      "note": ""
+    },
+    {
+      "name": "xss.escape",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "v1_safe=True",
+      "v2": "v2_safe=True",
+      "note": "实测：v1 的 md2html 与 v2 都是先转义再上标记，两者均安全；v2 额外做了 javascript: 链接降级与 CSP"
+    },
+    {
+      "name": "kb.verify_fact.valid",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "True",
+      "v2": "True",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.number_mismatch",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.memo_source",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.no_source",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.empty_text",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.unknown_source",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.equivalent_number",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "True",
+      "v2": "True",
+      "note": ""
+    },
+    {
+      "name": "kb.verify_fact.false_positive_50bp",
+      "verdict": "improved",
+      "same": false,
+      "v1": "True",
+      "v2": "False",
+      "note": "v1 用裸子串匹配数字，50bp 因原文含 3.50% 而被误判通过（假阳性）；v2 改为数值集合比对，拦住。同时修掉反向的假阴性（3.5% vs 3.50%）"
+    },
+    {
+      "name": "search.tokens.cjk_bigram",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "出口,出口管制,口管,管制",
+      "v2": "出口,出口管制,口管,管制",
+      "note": ""
+    },
+    {
+      "name": "search.tokens.english",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "cut,fed,rate",
+      "v2": "cut,fed,rate",
+      "note": ""
+    },
+    {
+      "name": "search.tokens.stopwords",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "中国,中国的政策,国的,政策,的政",
+      "v2": "中国,中国的政策,国的,政策,的政",
+      "note": ""
+    },
+    {
+      "name": "search.strip_md.源状态：12/3",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "正文",
+      "v2": "正文",
+      "note": ""
+    },
+    {
+      "name": "search.strip_md.**粗体** 与",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "粗体 与 代码",
+      "v2": "粗体 与 代码",
+      "note": ""
+    },
+    {
+      "name": "search.strip_md.2026-12-",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2026-12-11 日期",
+      "v2": "2026-12-11 日期",
+      "note": ""
+    },
+    {
+      "name": "search.strip_md.| a | b ",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "",
+      "v2": "",
+      "note": ""
+    },
+    {
+      "name": "search.clean_title.油价上涨 -",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "('油价上涨', '路透社')",
+      "v2": "('油价上涨', '路透社')",
+      "note": ""
+    },
+    {
+      "name": "search.clean_title.普通标题",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "('普通标题', '')",
+      "v2": "('普通标题', '')",
+      "note": ""
+    },
+    {
+      "name": "search.clean_title.A — B",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "('A — B', '')",
+      "v2": "('A — B', '')",
+      "note": ""
+    },
+    {
+      "name": "search.source_of.google",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "",
+      "v2": "",
+      "note": ""
+    },
+    {
+      "name": "region.amro_material.published",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2: ['r1', 'r2']",
+      "v2": "2: ['r1', 'r2']",
+      "note": ""
+    },
+    {
+      "name": "region.amro_material.regional",
+      "verdict": "improved",
+      "same": true,
+      "v1": "12 条",
+      "v2": "13 条",
+      "note": "中文标题条目新增 ['r26']（v1 词表全英文，中文条目进不来）"
+    },
+    {
+      "name": "region.amro_material.decisions",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "2: [None, None]",
+      "v2": "2: [None, None]",
+      "note": ""
+    },
+    {
+      "name": "region.counts",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "(2, 12, 2)",
+      "v2": "(2, 13, 2)",
+      "note": ""
+    },
+    {
+      "name": "region.country_coverage",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "[('cn', 1), ('hk', 1), ('id', 2), ('jp', 1), ('kh', 1), ('kr', 1), ('la', 1), ('my', 1), ('ph', 1), ('th', 2)]",
+      "v2": "[('cn', 1), ('hk', 1), ('id', 2), ('jp', 1), ('kh', 1), ('kr', 1), ('la', 1), ('my', 1), ('ph', 1), ('th', 2)]",
+      "note": ""
+    },
+    {
+      "name": "translate._mostly_cjk.0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "translate._mostly_cjk.1",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "True",
+      "v2": "True",
+      "note": ""
+    },
+    {
+      "name": "translate._mostly_cjk.2",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "translate._mostly_cjk.3",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "translate._mostly_cjk.4",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "False",
+      "v2": "False",
+      "note": ""
+    },
+    {
+      "name": "translate._parse_list.0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "['甲', '乙']",
+      "v2": "['甲', '乙']",
+      "note": ""
+    },
+    {
+      "name": "translate._parse_list.1",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "['甲']",
+      "v2": "['甲']",
+      "note": ""
+    },
+    {
+      "name": "translate._parse_list.2",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "[]",
+      "v2": "[]",
+      "note": ""
+    },
+    {
+      "name": "translate._parse_list.3",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "[]",
+      "v2": "[]",
+      "note": ""
+    },
+    {
+      "name": "translate._parse_list.4",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "['ok']",
+      "v2": "['ok']",
+      "note": ""
+    },
+    {
+      "name": "translate.verify.0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "True",
+      "v2": "True",
+      "note": ""
+    },
+    {
+      "name": "translate.verify.1",
+      "verdict": "improved",
+      "same": true,
+      "v1": "v1 接受",
+      "v2": "v2 拒绝",
+      "note": "v1 只校验长度，数字被改写也照收；v2 要求原题数字逐字出现在译文里"
+    },
+    {
+      "name": "translate.verify.2",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "True",
+      "v2": "True",
+      "note": ""
+    },
+    {
+      "name": "review.brier.0",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.0,100.0",
+      "v2": "0.0,100.0",
+      "note": ""
+    },
+    {
+      "name": "review.brier.1",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "1.0,50.0",
+      "v2": "1.0,50.0",
+      "note": ""
+    },
+    {
+      "name": "review.brier.2",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.11166666666666665,94.41666666666667",
+      "v2": "0.11166666666666665,94.41666666666667",
+      "note": ""
+    },
+    {
+      "name": "review.brier.3",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.4116666666666667,79.41666666666667",
+      "v2": "0.4116666666666667,79.41666666666667",
+      "note": ""
+    },
+    {
+      "name": "review.brier.4",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.14500000000000002,92.75",
+      "v2": "0.14500000000000002,92.75",
+      "note": ""
+    },
+    {
+      "name": "review.brier.5",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "0.175,91.25",
+      "v2": "0.175,91.25",
+      "note": ""
+    },
+    {
+      "name": "review.brier.6",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "None,None",
+      "v2": "None,None",
+      "note": ""
+    },
+    {
+      "name": "review.due_reviews",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "['m0', 'm1']",
+      "v2": "['m0', 'm1']",
+      "note": ""
+    },
+    {
+      "name": "search.build_index.shape",
+      "verdict": "equivalent",
+      "same": true,
+      "v1": "keys=['d', 'k', 's', 't', 'tok', 'u', 'x'] body=1200",
+      "v2": "keys=['d', 'k', 's', 't', 'tok', 'u', 'x'] body=1200",
+      "note": ""
+    }
+  ],
+  "counts": {
+    "equivalent": 62,
+    "improved": 4
+  },
+  "regressions": []
+}

@@ -1,0 +1,106 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geointel"
+version = "2.0.0"
+description = "全球宏观 · 判断账本 · 到期对账 — 先框架，后判断"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "geointel" }]
+keywords = ["geopolitics", "macro", "forecasting", "brier", "intelligence"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business :: Financial",
+]
+# 核心零依赖：无 API 也能跑采集/判断/渲染（v1 哲学保留）
+dependencies = []
+
+[project.optional-dependencies]
+api = ["fastapi>=0.115", "uvicorn[standard]>=0.30", "httpx>=0.27"]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.11"]
+llm = ["httpx>=0.27", "tenacity>=8.5"]
+
+[project.scripts]
+geointel = "geointel.cli.main:main"
+
+[project.urls]
+Homepage = "https://github.com/Greatbeing/geointel"
+Repository = "https://github.com/Greatbeing/geointel"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["attic", "docs", "out", "data", "docs-v2"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "S", "C4", "PT", "RET", "ARG", "PL"]
+ignore = [
+  "S101",    # assert 在测试中是标准写法
+  "S311",    # 重试抖动用的 random 非安全场景
+  "S310",    # urlopen 的 scheme 已由 assert_safe_url 白名单校验（见 collectors/rss.py）
+  "S314",    # RSS/Atom 解析用 stdlib etree，无外部实体展开（禁用 DTD 由 ElementTree 默认行为保证）
+  "S324",    # sha1 仅用于内容指纹/URL 规范化，不做安全用途
+  "S104",    # API 默认 0.0.0.0 是容器内预期行为
+  "S608",    # 占位符数量由代码生成，非用户输入
+  "S108",    # 临时文件路径仅出现在测试
+  "ARG002", "ARG003",  # Protocol/未用参数（接口一致性）
+  "PLR0912", "PLR0915", "PLR0913", "PLR0911",  # 复杂度：解析器天然分支多
+  "PT011",   # pytest.raises 未指定 match 的地方为可读性
+  "PLC0415", # 函数内延迟导入：为保持核心零依赖 + 避免循环导入，刻意为之
+  "PLR2004", # 协议状态码/页面计数等字面量在此上下文更清晰
+  "RET504",  # 显式中间变量便于调试
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PLR2004", "S108", "PT018", "ARG001", "ARG002", "ARG005"]
+"src/geointel/render/templates.py" = ["E501"]  # CSS 声明按可读性排版
+"scripts/*" = ["E402", "E501"]   # 脚本需先 sys.path.insert 再 import；演示正文按段落不折行
+"tools/*" = ["E402"]
+
+[tool.mypy]
+# 渐进式类型检查。CI 里分两档：
+#   1) core/analysis/llm/observability 是硬闸门，必须零告警；
+#   2) 其余模块只报告不拦截，逐步收敛。
+#
+# 为什么不一次全量 strict：实测 60 个文件有 26 处告警，多为
+# 「@dataclass 字段被推成 object」「嵌套调用看不到收窄」这类噪声。
+# 全员无视 CI 的典型成因就是噪声淹没信号——早先 `mypy src || true`
+# 丢掉了 45 个错误，里面就藏着两个真问题。
+python_version = "3.12"
+warn_return_any = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unused_configs = true
+no_implicit_optional = true
+ignore_missing_imports = true
+check_untyped_defs = true
+exclude = '(^docs/|^out/)'
+
+# 核心层收得更紧：数据正确性的地基，不允许 Any 悄悄流出去。
+[[tool.mypy.overrides]]
+module = ["geointel.core.*", "geointel.analysis.*"]
+warn_return_any = true
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers -q"
+
+[tool.coverage.run]
+branch = true
+source = ["src/geointel"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true

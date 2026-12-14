@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "updated": "2026-12-14",
+  "series": [
+    {
+      "name": "DGS10",
+      "id": "DGS10",
+      "kind": "fred",
+      "label_zh": "美债 10 年"
+    },
+    {
+      "name": "DGS2",
+      "id": "DGS2",
+      "kind": "fred",
+      "label_zh": "美债 2 年"
+    },
+    {
+      "name": "DGS30",
+      "id": "DGS30",
+      "kind": "fred",
+      "label_zh": "美债 30 年"
+    },
+    {
+      "name": "T10Y2Y",
+      "id": "T10Y2Y",
+      "kind": "fred",
+      "label_zh": "10Y-2Y 利差"
+    },
+    {
+      "name": "T10Y3M",
+      "id": "T10Y3M",
+      "kind": "fred",
+      "label_zh": "10Y-3M 利差"
+    },
+    {
+      "name": "DFF",
+      "id": "DFF",
+      "kind": "fred",
+      "label_zh": "联邦基金有效利率"
+    },
+    {
+      "name": "ECBDFR",
+      "id": "ECBDFR",
+      "kind": "fred",
+      "label_zh": "ECB 存款便利利率"
+    },
+    {
+      "name": "CPIAUCSL",
+      "id": "CPIAUCSL",
+      "kind": "fred",
+      "label_zh": "美国 CPI"
+    },
+    {
+      "name": "CPILFESL",
+      "id": "CPILFESL",
+      "kind": "fred",
+      "label_zh": "美国核心 CPI"
+    },
+    {
+      "name": "PCEPILFE",
+      "id": "PCEPILFE",
+      "kind": "fred",
+      "label_zh": "核心 PCE"
+    },
+    {
+      "name": "UNRATE",
+      "id": "UNRATE",
+      "kind": "fred",
+      "label_zh": "美国失业率"
+    },
+    {
+      "name": "PAYEMS",
+      "id": "PAYEMS",
+      "kind": "fred",
+      "label_zh": "非农就业"
+    },
+    {
+      "name": "GDPC1",
+      "id": "GDPC1",
+      "kind": "fred",
+      "label_zh": "美国实际 GDP"
+    },
+    {
+      "name": "INDPRO",
+      "id": "INDPRO",
+      "kind": "fred",
+      "label_zh": "工业产出"
+    },
+    {
+      "name": "BAMLH0A0HYM2",
+      "id": "BAMLH0A0HYM2",
+      "kind": "fred",
+      "label_zh": "高收益债利差"
+    },
+    {
+      "name": "BAMLC0A0CM",
+      "id": "BAMLC0A0CM",
+      "kind": "fred",
+      "label_zh": "投资级利差"
+    },
+    {
+      "name": "NFCI",
+      "id": "NFCI",
+      "kind": "fred",
+      "label_zh": "芝加哥联储金融条件"
+    },
+    {
+      "name": "VIXCLS",
+      "id": "VIXCLS",
+      "kind": "fred",
+      "label_zh": "VIX"
+    },
+    {
+      "name": "DTWEXBGS",
+      "id": "DTWEXBGS",
+      "kind": "fred",
+      "label_zh": "美元广义指数"
+    },
+    {
+      "name": "DCOILBRENTEU",
+      "id": "DCOILBRENTEU",
+      "kind": "fred",
+      "label_zh": "布伦特原油"
+    },
+    {
+      "name": "DCOILWTICO",
+      "id": "DCOILWTICO",
+      "kind": "fred",
+      "label_zh": "WTI 原油"
+    },
+    {
+      "name": "GOLDPMGBD228NLBM",
+      "id": "GOLDPMGBD228NLBM",
+      "kind": "fred",
+      "label_zh": "黄金"
+    },
+    {
+      "name": "PCOPPUSDM",
+      "id": "PCOPPUSDM",
+      "kind": "fred",
+      "label_zh": "铜价"
+    },
+    {
+      "name": "USDCNY",
+      "base": "USD",
+      "quote": "CNY",
+      "kind": "fx",
+      "label_zh": "美元兑人民币"
+    },
+    {
+      "name": "USDSGD",
+      "base": "USD",
+      "quote": "SGD",
+      "kind": "fx",
+      "label_zh": "美元兑新元"
+    },
+    {
+      "name": "USDJPY",
+      "base": "USD",
+      "quote": "JPY",
+      "kind": "fx",
+      "label_zh": "美元兑日元"
+    },
+    {
+      "name": "USDMYR",
+      "base": "USD",
+      "quote": "MYR",
+      "kind": "fx",
+      "label_zh": "美元兑马币"
+    },
+    {
+      "name": "USDIDR",
+      "base": "USD",
+      "quote": "IDR",
+      "kind": "fx",
+      "label_zh": "美元兑印尼盾"
+    },
+    {
+      "name": "USDTHB",
+      "base": "USD",
+      "quote": "THB",
+      "kind": "fx",
+      "label_zh": "美元兑泰铢"
+    },
+    {
+      "name": "USDPHP",
+      "base": "USD",
+      "quote": "PHP",
+      "kind": "fx",
+      "label_zh": "美元兑比索"
+    },
+    {
+      "name": "USDVND",
+      "base": "USD",
+      "quote": "VND",
+      "kind": "fx",
+      "label_zh": "美元兑越南盾"
+    }
+  ]
+}
