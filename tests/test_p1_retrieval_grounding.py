@@ -232,7 +232,8 @@ class DeltaTest(unittest.TestCase):
                     {"question": "测试问题", "slug": "q1"},
                     d, datetime(2026, 12, 9, tzinfo=timezone.utc))
                 self.assertTrue(ok)
-            side = json.load(open(os.path.join(d, "2026-12-09-q1.json"), encoding="utf-8"))
+            with open(os.path.join(d, "2026-12-09-q1.json"), encoding="utf-8") as f:
+                side = json.load(f)
             self.assertEqual(side["previous_memo"], "2026-12-08-q1.json")
             self.assertEqual(side["previous_scenarios"][0]["prob"], 45)
             self.assertIn("grounding", side)

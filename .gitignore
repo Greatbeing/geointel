@@ -7,3 +7,8 @@ forecasts.jsonl
 questions.json.state.json
 __pycache__/
 *.pyc
+
+# 测试 fixture 的站点输出必须入库：out/ 规则会吞掉它们，
+# 导致 CI checkout 后 fixture 缺失（PR #69 曾因此失败）。
+!tests/fixtures/sitegen/out/
+!tests/fixtures/sitegen/out/**

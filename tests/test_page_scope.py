@@ -14,7 +14,8 @@ class DecisionIndexScopeTest(unittest.TestCase):
         path = os.path.join(ROOT, "docs", "decisions.html")
         if not os.path.exists(path):
             self.skipTest("docs/decisions.html 未生成")
-        html = io.open(path, encoding="utf-8").read()
+        with io.open(path, encoding="utf-8") as f:
+            html = f.read()
         listed = re.findall(r'href="[^"]*/decisions/([^"]+)\.html"', html)
         memos = [n[:-3] for n in os.listdir(os.path.join(ROOT, "out", "decisions"))
                  if n.endswith(".md")]
@@ -27,14 +28,16 @@ class DecisionIndexScopeTest(unittest.TestCase):
         self.assertIn("旧版", html)
 
     def test_home_has_no_decision_section(self):
-        src = io.open(os.path.join(ROOT, "render.py"), encoding="utf-8").read()
+        with io.open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+            src = f.read()
         start = src.find('write("index.html"')
         body = src[max(0, start - 4000):start]
         self.assertNotIn("决策备忘录（最新", body,
                          "首页不应再有决策备忘录区块")
 
     def test_page_has_only_research_sections(self):
-        src = io.open(os.path.join(ROOT, "render.py"), encoding="utf-8").read()
+        with io.open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+            src = f.read()
         start = src.find("def build_amro(")
         end = src.find("\ndef ", start + 10)
         body = src[start:end]

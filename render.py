@@ -765,21 +765,20 @@ def load_scores(path=None):
     path = path or os.path.join(HERE, "scores.jsonl")
     out = {}
     try:
-        f = open(path, encoding="utf-8")
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                s = (row.get("structural") or {}).get("score")
+                if row.get("memo") and isinstance(s, (int, float)):
+                    out[row["memo"]] = s
     except OSError:
         return {}
-    with f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                row = json.loads(line)
-            except ValueError:
-                continue
-            s = (row.get("structural") or {}).get("score")
-            if row.get("memo") and isinstance(s, (int, float)):
-                out[row["memo"]] = s
     return out
 
 
@@ -790,20 +789,19 @@ def load_score_rows(path=None):
     path = path or os.path.join(HERE, "scores.jsonl")
     rows = []
     try:
-        f = open(path, encoding="utf-8")
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(row, dict) and row.get("memo"):
+                    rows.append(row)
     except OSError:
         return rows
-    with f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                row = json.loads(line)
-            except ValueError:
-                continue
-            if isinstance(row, dict) and row.get("memo"):
-                rows.append(row)
     rows.sort(key=lambda r: (r.get("memo_date") or "", r.get("memo") or ""), reverse=True)
     return rows
 

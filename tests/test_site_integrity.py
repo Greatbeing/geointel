@@ -14,7 +14,8 @@ def broken_links(docs=DOCS):
             if not f.endswith(".html"):
                 continue
             p = os.path.join(dp, f)
-            h = open(p, encoding="utf-8").read()
+            with open(p, encoding="utf-8") as fh:
+                h = fh.read()
             h = re.sub(r"<script\b.*?</script>", "", h, flags=re.S)  # JS 模板不算
             for u in re.findall(r'(?:href|src)="([^"#?]+)', h):
                 if re.match(r"^[a-z]+:", u) or "+" in u or "{" in u:

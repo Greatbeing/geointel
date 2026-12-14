@@ -62,7 +62,8 @@ class RiskPanelTest(unittest.TestCase):
         files = [f for f in os.listdir(path) if f.endswith(".md")]
         if not files:
             self.skipTest("无周报文件")
-        raw = open(os.path.join(path, sorted(files)[-1]), encoding="utf-8").read()
+        with open(os.path.join(path, sorted(files)[-1]), encoding="utf-8") as f:
+            raw = f.read()
         # 摘录选择逻辑：核心判断 + 传导机制
         import re
         blocks = re.split(r"(?m)^## ", raw)

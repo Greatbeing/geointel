@@ -13,7 +13,8 @@ class MacroPageScopeTest(unittest.TestCase):
     def test_page_has_only_research_sections(self):
         # 直接查构建源码：宏观页只允许报告 / 区域汇率 / 硬数据 / 口径 四节，
         # 不得再挂「当前判断与结局」「情报材料」，避免退化成台账页或链接墙。
-        src = __import__("io").open(os.path.join(ROOT, "render.py"), encoding="utf-8").read()
+        with open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+            src = f.read()
         start = src.find("def build_amro(")
         end = src.find("\ndef ", start + 10)
         body = src[start:end]

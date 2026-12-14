@@ -1,7 +1,9 @@
-# 只拦真正的错误：语法错误、未定义名、未使用的 import/变量。
+# 只拦真正的错误：语法错误、未定义名、未使用的 import/变量、未关闭的文件句柄。
 # 风格类规则（E402 路径注入后再 import、E731 lambda 等）是本仓库的有意写法，不启用。
 target-version = "py312"
 extend-exclude = ["attic", "docs", "out", "data"]
 
 [lint]
-select = ["E9", "F63", "F7", "F82", "F401", "F841"]
+# SIM115：open() 必须用 with。CI 用 `-W error::ResourceWarning` 跑测试，
+# Linux 的引用计数 GC 会把未关闭句柄变成失败，所以这条属正确性问题而非风格问题。
+select = ["E9", "F63", "F7", "F82", "F401", "F841", "SIM115"]

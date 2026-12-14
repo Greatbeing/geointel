@@ -16,7 +16,8 @@ class TestRotationState(unittest.TestCase):
             p = os.path.join(d, "q.json")
             qs = [{"question": "甲", "slug": "a"}, {"question": "乙", "slug": "b"}]
             decide.write_rotation_state(p, d, qs, {"a": "2026-12-10"}, today_slug="b", detail="ok")
-            rows = json.load(open(p + ".state.json", encoding="utf-8"))
+            with open(p + ".state.json", encoding="utf-8") as f:
+                rows = json.load(f)
             self.assertEqual([r["slug"] for r in rows], ["a", "b"])
             self.assertEqual(rows[0]["latest_memo"], "2026-12-10")
             self.assertTrue(rows[1]["generated_today"])
