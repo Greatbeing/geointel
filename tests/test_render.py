@@ -97,7 +97,9 @@ class TestTemplates:
 
     def test_nav_all_items(self):
         nav = render_nav("memos.html")
-        assert all(x in nav for x in ("index.html", "memos.html", "forecasts.html"))
+        assert all(x in nav for x in ("index.html", "memos.html", "region.html", "search.html"))
+        # 运维页按 v1 的版式放进页脚，不再占顶栏
+        assert "forecasts.html" not in nav and "kb.html" not in nav
 
     def test_title_escaped(self):
         assert "<script>" not in render_page("<script>", "d", "")
@@ -106,7 +108,9 @@ class TestTemplates:
 class TestPages:
     def test_home_lists_items(self, sample_items):
         html = home("2026-12-14", sample_items, [])
-        assert "2026 年 12 月 14 日 简报" in html and "Fed signals" in html
+        # 页面标题由模板 masthead 渲染，页面函数只出正文
+        assert "Fed signals" in html
+        assert "<h1" not in html
 
     def test_home_shows_relative_time(self, sample_items):
         html = home("2026-12-14", sample_items, [])
@@ -152,7 +156,10 @@ class TestPages:
                 }
             ]
         )
-        assert "memo-s.html" in html and "fx" in html
+        # 页面出现中文主线名「汇率」，而不是内部 slug "fx"
+        assert "memo-s.html" in html
+        assert "汇率" in html
+        assert ">fx<" not in html
 
     def test_memo_page_sections(self):
         memo = {
@@ -186,15 +193,16 @@ class TestPages:
         assert "Brier" in html and "18.0%" in html and "可靠性曲线" in html
 
     def test_forecasts_page_no_data(self):
-        assert "判断账本" in forecasts_page([], {}, [])
+        assert "无法结算" in forecasts_page([], {}, [])
 
     def test_pillars_page_all_eight(self):
         html = pillars_page()
-        assert html.count('class="card"') == 8
+        # 版式从 v1 移植：每根主线一段 h2 + 一张口径表（caliber），不是卡片网格
+        assert html.count('<ul class="caliber">') == 8
 
     def test_pillars_page_shows_mechanism(self):
         html = pillars_page()
-        assert "机制" in html and "领先指标" in html and "常见误区" in html
+        assert "机制" in html and "指标" in html and "误区" in html
 
     def test_pillars_page_handles_missing_data(self, monkeypatch):
         import geointel.core.frameworks as fw
@@ -411,7 +419,7 @@ class TestRegionPage:
     def test_nav_has_region_entry(self):
         from geointel.render.templates import NAV_ITEMS
 
-        assert ("region.html", "10+3 区域") in NAV_ITEMS
+        assert ("region.html", "区域宏观研究") in NAV_ITEMS
 
 
 class TestDisplayTranslation:
@@ -626,4 +634,4 @@ class TestReviewPage:
     def test_nav_has_review_entry(self):
         from geointel.render.templates import NAV_ITEMS
 
-        assert ("review.html", "复盘战绩") in NAV_ITEMS
+        assert ("review.html", "战绩") in NAV_ITEMS

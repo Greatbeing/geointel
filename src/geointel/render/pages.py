@@ -14,32 +14,52 @@ from geointel.core.utils import cn_date, escape, pct
 from geointel.render.item_list import item_list
 
 
+def _memo_items(memos: list[dict[str, Any]]) -> list[Item]:
+    """备忘 → 材料行形状，复用 index-list 版式（v1 也是如此）。"""
+    out = []
+    for m in memos:
+        slug = str(m.get("slug", ""))
+        bits = []
+        if m.get("pillar"):
+            # 页面上不能出现 fiscal_sovereign 这种内部 slug，换成中文主线名
+            key = str(m["pillar"])
+            try:
+                bits.append(str(PILLARS.get(Pillar(key), {}).get("name_zh") or key))
+            except ValueError:
+                bits.append(key)
+        bits.append(f"置信度 {m.get('confidence', '')}")
+        if m.get("review_date"):
+            bits.append(f"复核 {m['review_date']}")
+        out.append(
+            Item(
+                id=slug,
+                source="",
+                title=str(m.get("question", "")),
+                summary=" · ".join(bits),
+                published=str(m.get("memo_date", "")),
+                link=f"memo-{slug}.html",
+            )
+        )
+    return out
+
+
 def home(
-    date_str: str,
+    _date_str: str,  # 标题由模板 masthead 渲染，这里只保留调用签名
     items: list[Item],
     memos: list[dict[str, Any]],
     lead: str = "",
     tr: dict[str, str] | None = None,
 ) -> str:
-    """今日简报。"""
-    parts = [f"<h1>{escape(cn_date(date_str))} 简报</h1>"]
+    """今日简报。"""  # 标题由模板的 masthead 输出，正文里不再重复 h1
+    parts: list[str] = []
     if lead:
-        parts.append(f'<p class="dek">{escape(lead)}</p>')
+        parts.append(f'<p class="lede">{escape(lead)}</p>')
     else:
-        parts.append(f'<p class="dek">{len(items)} 条材料，{len(memos)} 篇在研备忘。</p>')
+        parts.append(f'<p class="lede">{len(items)} 条材料，{len(memos)} 篇在研备忘。</p>')
 
     if memos:
         parts.append("<h2>在研备忘</h2>")
-        cards = []
-        for m in memos[:4]:
-            slug = escape(str(m.get("slug", "")))
-            q = escape(str(m.get("question", "")))
-            conf = escape(str(m.get("confidence", "")))
-            cards.append(
-                f'<div class="card"><h3><a href="memo-{slug}.html">{q}</a></h3>'
-                f'<p class="meta">置信度 {conf} · {escape(str(m.get("memo_date", "")))}</p></div>'
-            )
-        parts.append('<div class="grid">' + "".join(cards) + "</div>")
+        parts.append(item_list(_memo_items(memos[:4]), show_source=False, filter_lang=False))
 
     parts.append("<h2>材料</h2>")
     parts.append(item_list(items, tr=tr))
@@ -48,32 +68,18 @@ def home(
 
 def memos_index(memos: list[dict[str, Any]]) -> str:
     parts = [
-        "<h1>研究备忘</h1>",
-        '<p class="dek">先框架，后判断。每篇都给出情景概率与可结算的子预测。</p>',
+        '<p class="lede">先框架，后判断。每篇都给出情景概率与可结算的子预测。</p>',
     ]
     if not memos:
-        parts.append('<p class="empty">还没有备忘。</p>')
+        parts.append('<p class="mat-empty">还没有备忘。</p>')
         return "\n".join(parts)
-    rows = []
-    for m in memos:
-        slug = escape(str(m.get("slug", "")))
-        q = escape(str(m.get("question", "")))
-        conf = escape(str(m.get("confidence", "")))
-        pill = escape(str(m.get("pillar") or ""))
-        rows.append(
-            f'<li><a class="t" href="memo-{slug}.html">{q}</a>'
-            f'<p class="meta"><span class="pill">{pill}</span>{escape(str(m.get("memo_date", "")))}'
-            f" · 置信度 {conf} · 复核 {escape(str(m.get('review_date', '')))}</p></li>"
-        )
-    parts.append('<ul class="items">' + "".join(rows) + "</ul>")
+    parts.append(item_list(_memo_items(memos), show_source=False, filter_lang=False))
     return "\n".join(parts)
 
 
 def memo_page(memo: dict[str, Any], body_html: str, related: list[Item]) -> str:
-    q = escape(str(memo.get("question", "")))
     parts = [
-        f"<h1>{q}</h1>",
-        f'<p class="dek">成文 {escape(cn_date(str(memo.get("memo_date", ""))))} · '
+        f'<p class="lede">成文 {escape(cn_date(str(memo.get("memo_date", ""))))} · '
         f"复核 {escape(str(memo.get('review_date', '')))} · "
         f"置信度 {escape(str(memo.get('confidence', '')))}</p>",
     ]
@@ -82,7 +88,7 @@ def memo_page(memo: dict[str, Any], body_html: str, related: list[Item]) -> str:
         parts.append("<h2>情景与概率</h2>")
         rows = "".join(
             f"<tr><td>{escape(str(s.get('name', '')))}</td>"
-            f'<td class="num">{pct(float(s.get("prob", 0)))}</td></tr>'
+            f'<td class="pct-cell">{pct(float(s.get("prob", 0)))}</td></tr>'
             for s in scenarios
             if isinstance(s, dict)
         )
@@ -102,7 +108,7 @@ def memo_page(memo: dict[str, Any], body_html: str, related: list[Item]) -> str:
         parts.append("<h2>可结算子预测</h2>")
         rows = "".join(
             f"<tr><td>{escape(str(f.get('question', '')))}</td>"
-            f'<td class="num">{pct(float(f.get("prob", 0)))}</td></tr>'
+            f'<td class="pct-cell">{pct(float(f.get("prob", 0)))}</td></tr>'
             for f in memo["forecasts"]
             if isinstance(f, dict)
         )
@@ -125,30 +131,25 @@ def forecasts_page(
     ledger: list[dict[str, Any]], stats: dict[str, Any], calibration: list[dict[str, Any]]
 ) -> str:
     parts = [
-        "<h1>判断账本</h1>",
-        '<p class="dek">到期认账。拿不到数据就记「无法结算」，不猜不补零。</p>',
+        '<p class="lede">到期认账。拿不到数据就记「无法结算」，不猜不补零。</p>',
     ]
     if stats:
         b = stats.get("brier")
-        parts.append('<div class="grid">')
         brier_text = pct(b * 100, 1) if b is not None else "—"
+        # v1 用 ul.caliber 读口径：等宽小字标签 + 衬线数值，不用卡片网格
         parts.append(
-            f'<div class="card"><h3>Brier 分数</h3>'
-            f'<p class="meta">{brier_text}</p>'
-            f'<p class="s">越低越好（0 完美；第 25 分 = 抛硬币）</p></div>'
+            '<ul class="caliber">'
+            f"<li><b>Brier</b> {brier_text} · 越低越好（0 完美；0.25 = 抛硬币）</li>"
+            f"<li><b>结算</b> {stats.get('settled', 0)} / {stats.get('total', 0)} · "
+            f"无法结算 {stats.get('unresolved', 0)} 条，按缺失处理，不补零</li>"
+            "</ul>"
         )
-        parts.append(
-            f'<div class="card"><h3>已结算 / 总数</h3><p class="meta">'
-            f"{stats.get('settled', 0)} / {stats.get('total', 0)}</p>"
-            f'<p class="s">无法结算 {stats.get("unresolved", 0)} 条</p></div>'
-        )
-        parts.append("</div>")
     if calibration:
         parts.append("<h2>可靠性曲线</h2>")
         rows = "".join(
-            f'<tr><td>{escape(str(r["bin"]))}</td><td class="num">{r["n"]}</td>'
-            f'<td class="num">{pct(float(r["predicted"]) * 100, 0)}</td>'
-            f'<td class="num">{pct(float(r["observed"]) * 100, 0)}</td></tr>'
+            f'<tr><td>{escape(str(r["bin"]))}</td><td class="pct-cell">{r["n"]}</td>'
+            f'<td class="pct-cell">{pct(float(r["predicted"]) * 100, 0)}</td>'
+            f'<td class="pct-cell">{pct(float(r["observed"]) * 100, 0)}</td></tr>'
             for r in calibration
         )
         parts.append(
@@ -158,9 +159,10 @@ def forecasts_page(
     if ledger:
         parts.append("<h2>台账</h2>")
         rows = "".join(
-            f"<tr><td>{escape(str(r.get('slug', '')))}</td>"
+            # 不能把内部 slug（fed-path-90d）直接印在页面上：换成人能读的入口
+            f'<tr><td><a href="memo-{escape(str(r.get("slug", "")))}.html">备忘</a></td>'
             f"<td>{escape(str(r.get('question', '')))}</td>"
-            f'<td class="num">{r.get("settled", 0)}/{r.get("total", 0)}</td></tr>'
+            f'<td class="pct-cell">{r.get("settled", 0)}/{r.get("total", 0)}</td></tr>'
             for r in ledger
         )
         parts.append(
@@ -180,32 +182,29 @@ def pillars_page(frameworks: dict[str, Any] | None = None) -> str:
         except Exception:  # 配置缺失也要能出页面
             frameworks = {}
     parts = [
-        "<h1>主线框架</h1>",
-        '<p class="dek">八条全球宏观主线。每条先问机制，再看数据，最后才是判断。</p>',
-        '<div class="grid">',
+        '<p class="lede">八条全球宏观主线。每条先问机制，再看数据，最后才是判断。</p>',
     ]
     for key, fw in frameworks.items():
         name = PILLARS.get(Pillar(key), {}).get("name_zh", key)
         parts.append(
-            f'<div class="card"><h3>{escape(str(name))}</h3>'
-            f'<p class="s"><strong>问题：</strong>{escape(str(fw["question_zh"]))}</p>'
-            f'<p class="s"><strong>机制：</strong>{escape(str(fw["mechanism"]))}</p>'
-            f'<p class="s"><strong>领先指标：</strong>'
-            f"{escape('、'.join(fw['leading']))}</p>"
-            f'<p class="s"><strong>常见误区：</strong>'
-            f"{escape('、'.join(fw['traps']))}</p></div>"
+            f"<h2>{escape(str(name))}</h2>"
+            '<ul class="caliber">'
+            f"<li><b>问题</b> {escape(str(fw['question_zh']))}</li>"
+            f"<li><b>机制</b> {escape(str(fw['mechanism']))}</li>"
+            f"<li><b>指标</b> {escape('、'.join(fw['leading']))}</li>"
+            f"<li><b>误区</b> {escape('、'.join(fw['traps']))}</li>"
+            "</ul>"
         )
     if not frameworks:
-        parts.append('<p class="empty">框架数据未加载（pillars.json）。</p>')
-    parts.append("</div>")
+        parts.append('<p class="mat-empty">框架数据未加载（pillars.json）。</p>')
     return "\n".join(parts)
 
 
 def lenses_page(items: list[Item]) -> str:
     parts = [
-        "<h1>东南亚透镜</h1>",
-        '<p class="dek">十国 + 三条跨国议题。同一批材料，换一副眼镜看。</p>',
+        '<p class="lede">十国 + 三条跨国议题。同一批材料，换一副眼镜看。</p>',
     ]
+    rendered = 0
     for lens, spec in LENSES.items():
         hits = filter_lens(items, lens)
         if not hits:
@@ -213,15 +212,17 @@ def lenses_page(items: list[Item]) -> str:
         label = str(spec.get("label_zh") or lens)  # type: ignore[union-attr]
         parts.append(f"<h2>{escape(label)}</h2>")
         parts.append(item_list(hits[:6]))
-    if len(parts) == 2:
-        parts.append('<p class="empty">本期没有命中透镜的材料。</p>')
+        rendered += 1
+    # 用计数判断，不要用 len(parts)：删掉页面级 h1 后阈值会跟着变，是个隐蔽 bug
+    if not rendered:
+        parts.append('<p class="mat-empty">本期没有命中透镜的材料。</p>')
     return "\n".join(parts)
 
 
 def calendar_page(upcoming: list[dict[str, Any]]) -> str:
-    parts = ["<h1>日历</h1>", '<p class="dek">央行会议、数据发布、到期结算——判断的时间锚。</p>']
+    parts = ['<p class="lede">央行会议、数据发布、到期结算——判断的时间锚。</p>']
     if not upcoming:
-        parts.append('<p class="empty">暂无已登记日程。</p>')
+        parts.append('<p class="mat-empty">暂无已登记日程。</p>')
         return "\n".join(parts)
     rows = "".join(
         f"<tr><td>{escape(str(e.get('date', '')))}</td>"
@@ -238,8 +239,7 @@ def calendar_page(upcoming: list[dict[str, Any]]) -> str:
 
 def about_page(version: str, stats: dict[str, Any]) -> str:
     return f"""
-<h1>关于</h1>
-<p class="dek">先把机制想清楚，再给判断。给了判断，就给概率。给了概率，就等它到期。</p>
+<p class="lede">先把机制想清楚，再给判断。给了判断，就给概率。给了概率，就等它到期。</p>
 <h2>四条原则</h2>
 <ul>
 <li><strong>只说材料里有的。</strong>没有的材料，标注「材料不足」，不补。</li>

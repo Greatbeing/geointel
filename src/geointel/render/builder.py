@@ -19,7 +19,7 @@ from geointel.core.config import Settings
 from geointel.core.config import settings as default_settings
 from geointel.core.models import Item
 from geointel.core.store import Store
-from geointel.core.utils import dump_json, escape, load_json, utcnow
+from geointel.core.utils import cn_date, dump_json, escape, load_json, utcnow
 from geointel.observability.logging import get_logger
 from geointel.render import kb_pages, pages, region_pages, review_pages
 from geointel.render.enrich import (
@@ -183,7 +183,8 @@ class SiteBuilder:
         today = utcnow().strftime("%Y-%m-%d")
         pages_to_write: dict[str, str] = {
             "index.html": render_page(
-                f"{today} 简报",
+                # v1 的首页大标题是中文长日期（2026 年 12 月 14 日），不是 ISO 串
+                f"{cn_date(today)} 简报",
                 "全球宏观与地缘情报，框架先行，判断留痕。",
                 pages.home(today, items, memos, tr=tr),
                 current="index.html",

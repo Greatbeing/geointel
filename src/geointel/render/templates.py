@@ -1,118 +1,178 @@
-"""模板与 CSS：从 v1 render.py 里 800 行内嵌字符串中抽出，独立可替换。
+"""模板与 CSS。
 
-设计保留 v1 的版式克制：单栏、衬线标题、深色/打印齐备、运维数字不上页面。
-v2 额外：CSP meta、可访问性（lang/aria）、纯静态无外链（离线可看）。
+**版式直接移植自 v1**，这是刻意的取舍：v1 的排版是编辑式设计（衬线标题、1120px 版心、
+顶部刊头下的双线、等宽小字标签、缩进的正文），重构不该顺手换掉它——
+第一次 v2 重写 CSS 时就犯了这个错，页面退化成通用文档模板，被指出"差别太大而且丑"。
+
+CSS 与页头结构现在与 v1 逐项对应：
+  .top / .wrap / .kicker / h1.dateline / .masthead 双线 / .tagline / .section-head
+  .index-list 两栏索引 / .body 倒进式段落 / ol 的等宽序号 / .colophon 页脚
+
+v2 在 v1 基础上的增量（都不改变观感）：
+  - CSP meta（v1 没有）、aria-current、打印样式
+  - 深色模式沿用 v1 的配色变量，未另起一套
 """
 
 from __future__ import annotations
 
-CSS = """
-:root{--ink:#12161c;--mid:#5b6672;--line:#dfe3e8;--bg:#fbfaf7;--accent:#8a2b1f;--ok:#2f6b4f}
-@media(prefers-color-scheme:dark){:root{--ink:#e8e6e1;--mid:#9aa3ad;--line:#2c333b;--bg:#14181d;}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
-  font:16px/1.72 -apple-system,"Segoe UI","Noto Sans SC",system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased}
-.wrap{max-width:760px;margin:0 auto;padding:48px 22px 96px}
-h1,h2,h3{font-family:Georgia,"Songti SC","Noto Serif SC",serif;line-height:1.28;font-weight:600}
-h1{font-size:2.05rem;margin:0 0 .3em;letter-spacing:-.01em}
-h2{font-size:1.32rem;margin:2.4em 0 .7em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
-h3{font-size:1.08rem;margin:1.7em 0 .4em}
-a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
-a:hover{color:var(--accent);border-color:var(--accent)}
-.dek{color:var(--mid);font-size:1.02rem;margin:0 0 2.2em}
-.meta{color:var(--mid);font-size:.83rem;letter-spacing:.02em;text-transform:uppercase}
-nav.top{display:flex;gap:1.2em;flex-wrap:wrap;font-size:.9rem;margin:0 0 2.6em;
-  padding-bottom:1em;border-bottom:1px solid var(--line)}
-nav.top a{border:0;color:var(--mid)}
-nav.top a[aria-current]{color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:.2em}
-ul.items{list-style:none;padding:0;margin:0}
-ul.items>li{padding:1.05em 0;border-bottom:1px solid var(--line)}
-ul.items>li:last-child{border:0}
-.t{display:block;font-size:1.02rem;line-height:1.48;margin-bottom:.28em}
-.s{color:var(--mid);font-size:.9rem;margin:.2em 0 0}
-.pill{display:inline-block;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;
-  color:var(--mid);border:1px solid var(--line);border-radius:999px;padding:.1em .6em;margin-right:.45em}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4em 2em}
-@media(max-width:640px){.grid{grid-template-columns:1fr}.wrap{padding:32px 18px 72px}h1{font-size:1.6rem}}
-.card{border:1px solid var(--line);border-radius:6px;padding:1.1em 1.2em;background:transparent}
-.card h3{margin-top:0}
-table{width:100%;border-collapse:collapse;font-size:.9rem;margin:1em 0}
-th,td{text-align:left;padding:.5em .6em;border-bottom:1px solid var(--line)}
-th{color:var(--mid);font-weight:500;font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
-blockquote{margin:1.4em 0;padding:.2em 0 .2em 1.1em;border-left:3px solid var(--accent);color:var(--mid)}
-footer{margin-top:4em;padding-top:1.6em;border-top:1px solid var(--line);
-  color:var(--mid);font-size:.82rem}
-.badge{display:inline-block;font-size:.72rem;padding:.12em .55em;border-radius:3px;
-  background:var(--line);color:var(--ink)}
-.badge.ok{background:var(--ok);color:#fff}
-.empty{color:var(--mid);font-style:italic;padding:2em 0}
-pre{overflow-x:auto;background:var(--line);padding:1em;border-radius:5px;font-size:.82rem}
-@media print{nav.top{display:none}body{background:#fff}.wrap{padding:0}a{border:0}}
-"""
+import base64
+import hashlib
+import re
+
+from geointel.core.utils import escape as _escape
+from geointel.render.style import CSS
+
+# v1 的刊头图形（望远镜 + 取景框），直接沿用，viewBox 决定它在顶栏的高度
+WORDMARK = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250.00 -162.00 998.00 236.00" '
+    'role="img" aria-label="geointel">'
+    '<g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round">'
+    '<circle cx="-150" cy="-50" r="70"/><path d="M -220 -50 H -80"/></g>'
+    '<rect x="-112" y="-122" width="26" height="26" style="fill:var(--accent,#9b2c1f)"/>'
+    '<g fill="none" stroke="currentColor" stroke-width="16.0" stroke-linecap="round" '
+    'stroke-linejoin="round">'
+    '<path d="M 100.00 -50.00 A 50.00 50.00 0 0 1 0.00 -50.00 A 50.00 50.00 0 0 1 100.00 -50.00 '
+    'M 100.00 -50.00 A 50.00 50.00 0 0 0 0.00 -50.00 A 50.00 50.00 0 0 0 100.00 -50.00"/>'
+    '<ellipse cx="190" cy="-90" rx="58" ry="26" transform="rotate(-32 190 -90)"/>'
+    '<ellipse cx="600" cy="-90" rx="58" ry="26" transform="rotate(-32 600 -90)"/>'
+    '<path d="M 372 -50 H 745"/><path d="M 236 -50 H 260"/><path d="M 470 -50 H 520"/>'
+    "</g></svg>"
+)
+
+SLOGAN = "判断留痕，到期对账。"
+SLOGAN_SUB = "先读世界，再下判断。"
+SITE_ORIGIN = "https://greatbeing.github.io"
+
+# 顶部导航：与 v1 同样收为 6 项，运维页放页脚
+NAV_ITEMS = [
+    ("index.html", "简报"),
+    ("region.html", "区域宏观研究"),
+    ("pillars.html", "主线"),
+    ("memos.html", "决策备忘录"),
+    ("review.html", "战绩"),
+    ("search.html", "检索"),
+]
+# 页脚链接：v1 放在 colophon 里的几页
+FOOT_ITEMS = [
+    ("about.html", "方法论"),
+    ("forecasts.html", "概率校准"),
+    ("kb.html", "知识库"),
+]
 
 PAGE = """<!doctype html>
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>{title} · 地缘情报</title>
+<meta http-equiv="Content-Security-Policy" content="{csp}">
+<title>{title}</title>
 <meta name="description" content="{description}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:type" content="website">
 <meta name="generator" content="geointel v2">
-<link rel="alternate" type="application/rss+xml" title="地缘情报" href="/feed.xml">
 <style>{css}</style>
 </head>
 <body>
+<div class="top">
+<a class="brand" href="{home}" aria-label="geointel">{mark}</a>
+<nav>{nav}</nav>
+</div>
 <div class="wrap">
-<nav class="top">{nav}</nav>
-<main>
+<header class="masthead">
+<p class="kicker">{kicker}</p>
+<h1 class="dateline">{title_text}</h1>
+{tagline}
+</header>
+<div class="body">
 {content}
-</main>
-<footer>
-<p>地缘情报 · 先框架，后判断。判断留痕，到期对账。<br>
-本页由 geointel v2 生成于 {generated}。所有判断均为分析，不构成投资建议。</p>
+</div>
+<footer class="colophon">
+<span class="slogan">{slogan}</span>
+<span>只基于抓取材料</span>
+<span>{foot}</span>
+<span>{generated} 更新</span>
 </footer>
 </div>
 </body>
 </html>
 """
 
-NAV_ITEMS = [
-    ("index.html", "今日简报"),
-    ("memos.html", "研究备忘"),
-    ("forecasts.html", "判断账本"),
-    ("pillars.html", "主线框架"),
-    ("lenses.html", "东南亚透镜"),
-    ("region.html", "10+3 区域"),
-    ("review.html", "复盘战绩"),
-    ("kb.html", "知识库"),
-    ("search.html", "检索"),
-    ("calendar.html", "日历"),
-    ("about.html", "关于"),
-]
 
+def render_page(  # noqa: PLR0917 - 与 v1 page() 的参数顺序对齐，便于对照
+    title: str,
+    kicker: str,
+    content: str,
+    current: str = "",
+    description: str = "",
+    generated: str = "",
+) -> str:
+    """拼一整页 HTML。结构对齐 v1 的 page()：刊头 + 双线 + 正文 + 页脚。
 
-def render_nav(current: str) -> str:
-    from geointel.core.utils import escape
-
-    parts = []
-    for href, label in NAV_ITEMS:
-        cur = ' aria-current="page"' if href == current else ""
-        parts.append(f'<a href="{escape(href)}"{cur}>{escape(label)}</a>')
-    return "".join(parts)
-
-
-def render_page(title: str, description: str, content: str, current: str = "index.html") -> str:
-    from geointel.core.utils import escape, utcnow
-
+    title 同时用作 <title> 与 h1.dateline（v1 就是这样：日报的 h1 是日期）。
+    """
+    doc_title = title if "geointel" in title.lower() else f"{title} · geointel"
+    csp = _csp_for(content)
+    desc = _escape(description or kicker or title)
     return PAGE.format(
-        title=escape(title),
-        description=escape(description),
+        title=_escape(doc_title),
+        title_text=_escape(title),
+        description=desc,
+        kicker=_escape(kicker),
         css=CSS,
-        nav=render_nav(current),
+        csp=csp,
+        home="index.html",
+        mark=WORDMARK,
+        nav=nav_html(current),
+        tagline=f'<p class="tagline">{_escape(SLOGAN)}</p>',
         content=content,
-        generated=utcnow().strftime("%Y-%m-%d %H:%M UTC"),
+        slogan=_escape(SLOGAN),
+        foot=foot_html(),
+        generated=_escape(generated),
     )
+
+
+_CSP_HEAD = (
+    "default-src 'none'; style-src 'unsafe-inline'; img-src data:; "
+    "base-uri 'none'; form-action 'none'"
+)
+
+
+def _csp_for(content: str) -> str:
+    """按页面里的行内脚本生成 CSP。
+
+    默认策略是 default-src 'none'（最严：不执行任何脚本）。检索页需要跑一段
+    自带的行内 JS，就只给这一段的 sha256 开白名单——绝不放开了事写成
+    'unsafe-inline'。之前写死 default-src 'none' 的后果是线上搜索框完全没反应，
+    因为脚本被浏览器直接拦掉了，页面上看不出任何报错。
+    """
+    scripts = re.findall(r"<script[^>]*>(.*?)</script>", content, re.S)
+    if not scripts:
+        return _CSP_HEAD
+    hashes = " ".join(
+        f"'sha256-{base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()}'"
+        for s in scripts
+    )
+    # connect-src 'self'：检索页要 fetch 同源的 search.json；没有它，fetch 会被
+    # default-src 'none' 拦下，搜索框照样一动不动。范围仍限本站。
+    return f"{_CSP_HEAD}; script-src {hashes}; connect-src 'self'"
+
+
+def nav_html(current: str = "") -> str:
+    """顶部导航。current 传文件名（如 region.html）时高亮对应项。"""
+    return "".join(
+        '<a href="{href}"{cur}>{label}</a>'.format(
+            href=href,
+            cur=' aria-current="page"' if href == current else "",
+            label=label,
+        )
+        for href, label in NAV_ITEMS
+    )
+
+
+# 旧名保留：测试与 API 有引用，语义未变
+render_nav = nav_html
+
+
+def foot_html() -> str:
+    return " · ".join(f'<a href="{h}">{label}</a>' for h, label in FOOT_ITEMS)

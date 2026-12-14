@@ -14,12 +14,11 @@ from geointel.core.utils import escape
 def kb_index(entries: list[Any]) -> str:
     """知识库首页：按 kind 分组列出词条。"""
     parts = [
-        "<h1>知识库</h1>",
-        '<p class="dek">机构、指标、术语。每条事实都必须能在材料原文里找到'
+        '<p class="lede">机构、指标、术语。每条事实都必须能在材料原文里找到'
         "——数字对不上就不进库。</p>",
     ]
     if not entries:
-        parts.append('<p class="empty">还没有词条。</p>')
+        parts.append('<p class="mat-empty">还没有词条。</p>')
         return "\n".join(parts)
     groups: dict[str, list[Any]] = {}
     for e in entries:
@@ -31,16 +30,18 @@ def kb_index(entries: list[Any]) -> str:
         from geointel.analysis.kb import KINDS
 
         parts.append(
-            f'<h2>{escape(KINDS.get(kind, kind))} <span class="badge">{len(items)}</span></h2>'
+            f'<h2>{escape(KINDS.get(kind, kind))}<span class="mat-n">{len(items)}</span></h2>'
         )
         rows = []
         for e in items:
-            flag = '<span class="badge">待复核</span>' if e.status == "review" else ""
+            flag = " · 待复核" if e.status == "review" else ""
+            # index-list 是两栏网格：.when 放类型，.what 放标题，否则标题被挤成竖排
             rows.append(
-                f'<li><a class="t" href="kb-{escape(e.slug)}.html">{escape(e.title)}</a>'
-                f'<p class="meta">{len(e.facts)} 条事实 {flag}</p></li>'
+                f'<li><div class="when">词条</div><div>'
+                f'<p class="what"><a href="kb-{escape(e.slug)}.html">{escape(e.title)}</a></p>'
+                f'<p class="note">{len(e.facts)} 条事实{flag}</p></div></li>'
             )
-        parts.append('<ul class="items">' + "".join(rows) + "</ul>")
+        parts.append('<ul class="index-list">' + "".join(rows) + "</ul>")
     return "\n".join(parts)
 
 
@@ -48,12 +49,12 @@ def kb_entry_page(entry: Any, revisions: list[dict[str, Any]]) -> str:
     """单个词条：要点 / 事实（带出处）/ 关联 / 修订历史。"""
     parts = [
         f"<h1>{escape(entry.title)}</h1>",
-        f'<p class="dek">{escape(entry.kind_zh)}',
+        f'<p class="lede">{escape(entry.kind_zh)}',
     ]
     if entry.aliases:
         parts.append(f" · 又称 {escape('、'.join(entry.aliases[:6]))}")
     if entry.status == "review":
-        parts.append(' · <span class="badge">待复核</span>')
+        parts.append(" ·  · 待复核")
     parts.append("</p>")
 
     if entry.points:
@@ -74,7 +75,7 @@ def kb_entry_page(entry: Any, revisions: list[dict[str, Any]]) -> str:
             return escape(", ".join(s.replace("item:", "")[:8] for s in fact.src))
 
         rows = "".join(
-            f'<tr><td>{escape(f.text)}</td><td class="num">{_src_label(f)}</td></tr>'
+            f'<tr><td>{escape(f.text)}</td><td class="pct-cell">{_src_label(f)}</td></tr>'
             for f in entry.facts
         )
         parts.append(
@@ -109,28 +110,36 @@ def search_page() -> str:
     """站内检索页（浏览器端过滤 search.json，零第三方 JS）。"""
     from geointel.analysis.search_index import SEARCH_JS
 
-    return f"""<h1>检索</h1>
-<p class="dek">简报、备忘、知识库，按词找。</p>
+    return f"""<p class="lede">简报、备忘、知识库，按词找。</p>
 <label for="q" style="position:absolute;left:-9999px">搜索</label>
-<input id="q" type="search" placeholder="输入关键词，如 出口管制、期限溢价、复盘"
-       autocomplete="off" autofocus
-       style="width:100%;font:inherit;font-size:17px;padding:11px 13px;margin:8px 0 6px;
-              border:1px solid var(--line);background:transparent;color:var(--ink)">
-<p id="hint" class="s" aria-live="polite" style="color:var(--mid);font-size:.85rem"></p>
+<input id="q" type="search" placeholder="输入关键词，如 期限溢价、回购、复盘"
+       autocomplete="off"
+       style="width:100%;font:inherit;font-size:17px;padding:11px 14px;margin:8px 0 6px;
+              border:1px solid var(--rule-2);border-radius:0;background:var(--paper-2);
+              color:var(--ink)">
+<p id="hint" aria-live="polite" style="margin:8px 0 0;font-size:12.5px;color:var(--ink-3)"></p>
 <div id="res"></div>
-<button id="more" hidden
-        style="display:block;margin:20px auto 0;font:inherit;font-size:.9rem;padding:8px 22px;
-               border:1px solid var(--line);background:transparent;color:var(--mid);cursor:pointer">
-</button>
+<button id="more" hidden>显示更多结果</button>
 <style>
-.sr-item{{padding:16px 0;border-bottom:1px solid var(--line)}}
-.sr-meta{{display:flex;gap:10px;font-size:.72rem;letter-spacing:.06em;
-          text-transform:uppercase;color:var(--mid)}}
-.sr-kick{{border:1px solid var(--line);border-radius:999px;padding:.05em .55em}}
+/* 检索引擎吐出的 sr-* 结构，按 v1 的排版语言重写：发丝线、等宽小字、无圆角 */
+.sr-item{{padding:18px 0;border-bottom:1px solid var(--rule)}}
+.sr-item:last-child{{border-bottom:0}}
+.sr-meta{{display:flex;gap:10px;font-family:var(--mono);font-size:11px;
+          letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}}
+.sr-kick{{color:var(--accent);letter-spacing:.24em}}
 .sr-src{{margin-left:auto}}
-.sr-title{{font-family:Georgia,"Songti SC",serif;font-size:1.06rem;margin:.3em 0 .25em}}
-.sr-title a{{border:0}}
-.sr-snip{{color:var(--mid);font-size:.88rem;margin:0}}
+.sr-title{{font-family:var(--serif);font-size:18px;line-height:1.6;margin:.25em 0 .2em;
+           font-weight:600}}
+.sr-title a{{color:var(--ink)}}
+.sr-snip{{color:var(--ink-2);font-size:14.5px;line-height:1.8;margin:0}}
 .sr-item mark{{background:transparent;color:var(--accent);font-weight:700}}
+#q:focus{{outline:2px solid var(--accent);outline-offset:1px}}
+#more{{
+  display:block;margin:24px auto 0;font:inherit;font-size:13px;padding:9px 24px;
+  border:1px solid var(--rule-2);border-radius:0;background:transparent;
+  color:var(--ink-2);cursor:pointer;letter-spacing:.08em;
+}}
+#more:hover{{border-color:var(--ink);color:var(--ink)}}
+#more[hidden]{{display:none}}
 </style>
 <script>{SEARCH_JS}</script>"""
