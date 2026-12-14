@@ -8,7 +8,7 @@
 import argparse, json, os, re, sys
 
 # 审校用另一个模型：同一模型看不出自己的错
-REVIEW_MODEL = os.environ.get("GEOINTEL_REVIEW_MODEL", "nvidia/nvidia/nemotron-3-ultra-550b-a55b")
+REVIEW_MODEL = os.environ.get("GEOINTEL_REVIEW_MODEL", "auto/nemotron-3-ultra-550b-a55b:free")
 
 import kb_refs
 

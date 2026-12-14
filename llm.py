@@ -19,11 +19,15 @@ import urllib.error
 import urllib.request
 
 GATEWAY = "http://127.0.0.1:3425"
+# 2026-12-14 网关模型池改名（236 个模型，auto/* 与 group/* 为主）：
+# LongCat 已被下线、dots-studio 的 id 已不存在、原 nemotron id 也已改名，
+# 旧列表四个全军覆没（digest 全部模型超时/报错）。已实测三候选小请求秒回。
 MODELS = [
-    "longcat/LongCat-2.5",
-    "kilo/dots-studio/dots-3-note-preview:free",
-    "nvidia/nvidia/nemotron-3-ultra-550b-a55b",
+    "auto/deepseek-v4.1-flash",
+    "auto/free",
     "group/daily",
+    "auto/nemotron-3-ultra-550b-a55b:free",
+    "group/steady",
 ]
 DEFAULT_TIMEOUT = 420
 MAX_TOKENS_CAP = 64000
