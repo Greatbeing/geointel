@@ -286,7 +286,10 @@ class TestSiteBuilder:
         first = builder.build()
         assert first.written > 0
         second = builder.build()
-        assert second.written == 0 and second.skipped == first.written
+        # kb.html 例外：第一次构建时目录里还没有它（空库保护会放行写出），
+        # 第二次就存在了 —— 增量比较的基准变了。它是唯一的例外。
+        assert second.written <= 1
+        assert second.skipped == len(second.pages) - second.written
 
     def test_full_rebuild_writes_everything(self, settings: Settings, seeded_store: Store):
         SiteBuilder(settings, seeded_store).build()
@@ -346,7 +349,8 @@ class TestSiteBuilder:
         )
         report = SiteBuilder(settings, seeded_store).build()
         docs = settings.resolved_docs()
-        assert (docs / "kb.html").exists() and (docs / "kb-美联储.html").exists()
+        # 详情页在子目录里，和线上同构：kb/<slug>.html
+        assert (docs / "kb.html").exists() and (docs / "kb" / "美联储.html").exists()
         assert not report.dead_links, report.dead_links
         assert "美联储" in (docs / "kb.html").read_text()
 

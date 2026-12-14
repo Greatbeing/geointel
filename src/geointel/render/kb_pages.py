@@ -38,7 +38,7 @@ def kb_index(entries: list[Any]) -> str:
             # index-list 是两栏网格：.when 放类型，.what 放标题，否则标题被挤成竖排
             rows.append(
                 f'<li><div class="when">词条</div><div>'
-                f'<p class="what"><a href="kb-{escape(e.slug)}.html">{escape(e.title)}</a></p>'
+                f'<p class="what"><a href="kb/{escape(e.slug)}.html">{escape(e.title)}</a></p>'
                 f'<p class="note">{len(e.facts)} 条事实{flag}</p></div></li>'
             )
         parts.append('<ul class="index-list">' + "".join(rows) + "</ul>")
@@ -87,7 +87,7 @@ def kb_entry_page(entry: Any, revisions: list[dict[str, Any]]) -> str:
         parts.append("<h2>关联词条</h2>")
         parts.append(
             "<p>"
-            + "、".join(f'<a href="kb-{escape(r)}.html">{escape(r)}</a>' for r in entry.related)
+            + "、".join(f'<a href="{escape(r)}.html">{escape(r)}</a>' for r in entry.related)
             + "</p>"
         )
 

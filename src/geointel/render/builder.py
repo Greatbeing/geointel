@@ -21,7 +21,15 @@ from geointel.core.models import Item
 from geointel.core.store import Store
 from geointel.core.utils import cn_date, dump_json, escape, load_json, utcnow
 from geointel.observability.logging import get_logger
-from geointel.render import archive_pages, kb_pages, methodology, pages, region_pages, review_pages
+from geointel.render import (
+    archive_pages,
+    kb_pages,
+    kb_refs,
+    methodology,
+    pages,
+    region_pages,
+    review_pages,
+)
 from geointel.render.aliases import write_aliases
 from geointel.render.archive_pages import archive_index, archive_page, load_archives
 from geointel.render.enrich import (
@@ -158,7 +166,7 @@ class SiteBuilder:
                 {
                     "title": e.title,
                     "kicker": e.kind_zh,
-                    "url": f"kb-{e.slug}.html",
+                    "url": f"kb/{e.slug}.html",
                     "date": (e.updated or "")[:10],
                     "text": body,
                 }
@@ -288,19 +296,44 @@ class SiteBuilder:
         )
 
         # ---- 知识库（v1 独有能力迁移）----
+        # ---- 知识库 ----
+        # 线上 305 个 kb 页面的路径是 kb/<slug>.html。v2 早先写成根目录的
+        # kb-<slug>.html，等于把 305 个地址全换了——包括那些只存在于线上的
+        # 参考层词条。改成和线上同构，旧形态的地址交给别名表兜（见 aliases.py）。
         kb_entries = self._load_kb(store)
-        pages_to_write["kb.html"] = render_page(
-            "知识库",
-            "机构、指标、术语，每条事实都带可核验出处。",
-            kb_pages.kb_index(kb_entries),
-            current="kb.html",
-            generated=stamp,
-        )
+        refs = kb_refs.load_refs(self.settings.resolved_db())
+
+        # 空库保护：自动词条与参考层都没有时，kb.html 会被写成「还没有词条」，
+        # 把已有的索引页冲掉。v1 的原话：「线上 245 个词条页曾因此集体失联」。
+        # 但要区分两种情况——
+        #   覆盖已有页面 → 危险，宁可不动；
+        #   全新构建（目录里还没有 kb.html）→ 必须写，否则导航全是死链。
+        if kb_entries or refs or not (out / "kb.html").exists():
+            pages_to_write["kb.html"] = render_page(
+                "知识库",
+                "机构、指标、术语，每条事实都带可核验出处。",
+                kb_pages.kb_index(kb_entries) + "\n" + kb_refs.refs_index(refs),
+                current="kb.html",
+                generated=stamp,
+            )
+        else:
+            log.warning("kb_empty_kept_old_index")
+
         for entry in kb_entries:
-            pages_to_write[f"kb-{entry.slug}.html"] = render_page(
+            pages_to_write[f"kb/{entry.slug}.html"] = render_page(
                 entry.title,
                 f"{entry.kind_zh} · 知识库词条",
                 kb_pages.kb_entry_page(entry, self._kb_revisions(store, entry.slug)),
+                current="kb.html",
+                generated=stamp,
+            )
+        titles = {e.slug: e.title for e in kb_entries}
+        titles.update({r.slug: r.title_zh for r in refs})
+        for ref in refs:
+            pages_to_write[f"kb/{ref.slug}.html"] = render_page(
+                ref.title_zh,
+                f"知识库 · {ref.kind_zh}" if ref.kind_zh else "知识库",
+                kb_refs.ref_page(ref, titles),
                 current="kb.html",
                 generated=stamp,
             )
@@ -313,7 +346,9 @@ class SiteBuilder:
             current="search.html",
             generated=stamp,
         )
-        self._search_stats = write_search(out, self._search_entries(items, memos, kb_entries))
+        self._search_stats = write_search(
+            out, self._search_entries(items, memos, kb_entries) + kb_refs.ref_search_entries(refs)
+        )
 
         for memo in memos:
             slug = str(memo.get("slug"))

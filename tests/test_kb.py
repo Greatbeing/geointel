@@ -257,7 +257,7 @@ class TestLinkify:
     def test_link_table_prefers_longer_names(self):
         entries = [Entry(slug="fed", kind="org", title="美联储", facts=[], aliases=["Fed"])]
         table = link_table(entries)
-        assert table["美联储"] == "kb-fed.html"
+        assert table["美联储"] == "kb/fed.html"
 
     def test_linkify_only_once(self):
         table = {"美联储": "kb-fed.html"}

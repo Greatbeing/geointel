@@ -16,7 +16,7 @@ def link_table(entries: list[Entry], href_base: str = "") -> dict[str, str]:
     """词条标题/别名 → 页面链接（渲染时把正文里的机构名自动挂链接）。"""
     table: dict[str, str] = {}
     for e in entries:
-        url = f"{href_base}kb-{e.slug}.html"
+        url = f"{href_base}kb/{e.slug}.html"
         for name in [e.title, *e.aliases]:
             if name and len(name) >= 2:
                 table[name] = url

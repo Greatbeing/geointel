@@ -62,9 +62,13 @@ def _render(tmp_path: Path) -> tuple[dict[str, str], set[str]]:
 
     aliases = {name for name in LEGACY_ALIASES if "/" not in name}
     all_pages = {p.relative_to(out).as_posix() for p in out.rglob("*.html")}
+    # 键用相对路径，不只文件名：kb/<slug>.html 移进子目录后，用文件名会和
+    # 根目录的老名字撞车（kb-美联储.html vs 美联储.html 看不出层次差异）。
     hashes = {
-        p.name: hashlib.sha256(_normalize(p.read_text(encoding="utf-8")).encode()).hexdigest()
-        for p in sorted(out.glob("*.html"))
+        p.relative_to(out).as_posix(): hashlib.sha256(
+            _normalize(p.read_text(encoding="utf-8")).encode()
+        ).hexdigest()
+        for p in sorted(out.rglob("*.html"))
         if p.name not in aliases
     }
     return hashes, all_pages

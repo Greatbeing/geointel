@@ -105,4 +105,5 @@ def write_aliases(out_dir: Path, real_pages: set[str] | None = None) -> list[str
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render_alias(old, target), encoding="utf-8")
         written.append(old)
+
     return written
