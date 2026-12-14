@@ -46,6 +46,46 @@ WORDMARK = (
 SLOGAN = "判断留痕，到期对账。"
 SLOGAN_SUB = "先读世界，再下判断。"
 
+# 对外评分规则（docs/scoring-rubric.md）。此前只存在于 artifacts/云机本地，
+# 换机后发布即 404；现在由 render.build 每次重建，口径与 score.py 保持一致。
+SCORING_RUBRIC = """# geointel 评分规则
+
+本文件由 `render.py` 生成，与 `score.py` 的实现保持一致。
+
+## 一、结构分（生成备忘录当天评，满分 100）
+
+结构分只检查「这份判断是否可被检验」，不评价观点对错：
+
+| 项目 | 分值 | 检查内容 |
+|---|---|---|
+| 情景与概率完整性 | 20 | 至少 2 个情景；每个情景有名字和概率；概率合计为 100（±1） |
+| 触发条件可证伪 | 40 | 每条触发器须有 ≥10 字描述、数值阈值、对应动作；count 型有关键词/词组，value 型描述含数字；少于 4 条时按条数降低上限 |
+| 置信度 | 10 | `confidence` 必须是 low / medium / high |
+| 复核日期 | 15 | 有合法复核日期；晚于生成日期；与 `horizon_days` 相差不超过 3 天 |
+| 最晚决策点 | 10 | 正文写明「最晚决策点/日/期限/时点」并给出日期 |
+| 证据基础 | 5 | 记录 `items_used`；≥10 条得满分，1–9 条得 2 分 |
+
+结构分记入 `scores.jsonl`，重复评分按备忘录去重更新，并保留已有的结果分。
+
+## 二、结果分（复核日到期后评）
+
+复核日由人登记实际走向，系统只做确定性计算：
+
+- **Brier 分**：`Brier = (1/N) × Σ(pᵢ − oᵢ)²`，其中 `pᵢ` 是第 i 个情景的概率（0–1），
+  `oᵢ` 是实际是否发生（发生为 1，否则为 0）。越低越准，0 为完美，2 为最差。
+- **校准分**：`calibration = 100 × (1 − Brier / 2)`，越高越好。
+- **覆盖失效**：实际走向不在列出的情景里时，单独记为「情景覆盖失效」——
+  漏掉一种可能比押错概率更严重，不按普通 Brier 美化。
+
+## 三、审计口径
+
+- 每份备忘录的事实与情景观察点必须带材料编号 `[n]`，编号对应末尾来源与原文链接。
+- 硬数据表是唯一可用的市场数值来源；正文数字必须能与材料、触发阈值或硬数据表对上。
+- 接地校验只标记 §2 已知事实与 §9 历史对照里的无出处数字，不改结构分，但保留记录供审计。
+- 预测战绩页只展示可核对的记录；未到期的不猜「准不准」。
+"""
+
+
 CSS = """
 :root{
   --paper:#f6f3ec; --paper-2:#efebe1; --ink:#1d1d1b; --ink-2:#4f4b44;
@@ -2149,6 +2189,46 @@ def build_amro(decision_entries):
     return mat
 
 
+def build_en_index():
+    """英文门面页（/en/）。此前只存在于 artifacts/云机本地，换机后 404；
+    这里生成一个稳定的英文入口，链接到各中文主页面与评分规则。"""
+    body = (
+        '<p class="lede">geointel is a global macro intelligence pipeline. '
+        "It reads public sources and hard data, writes probabilistic judgments, "
+        "and settles them on the record at their review dates.</p>"
+
+        "<h2>What it does</h2>"
+        "<p>Every decision memo answers one question with explicit scenarios, "
+        "probabilities, falsifiable triggers and a review date. Facts carry numbered "
+        "citations back to source material; unsupported numbers are flagged instead of "
+        "being filled in. When the review date arrives, the actual outcome is recorded "
+        "and scored with the Brier rule.</p>"
+
+        "<h2>Where to look</h2>"
+        '<ul class="plain-list">'
+        '<li><a href="%s">Daily brief</a> — the latest digest and archive.</li>'
+        '<li><a href="%s">Decision memos</a> — scenarios, probabilities and triggers.</li>'
+        '<li><a href="%s">Track record</a> — settled forecasts and Brier scores.</li>'
+        '<li><a href="%s">10+3 macro research</a> — ASEAN plus China, Japan and Korea.</li>'
+        '<li><a href="%s">Methodology</a> — how judgments are made and audited.</li>'
+        '<li><a href="%s">Scoring rubric</a> — structural and outcome scoring rules.</li>'
+        "</ul>"
+        % (href("/index.html"), href("/decisions.html"), href("/track-record.html"),
+           href("/macro.html"), href("/methodology.html"), href("/scoring-rubric.md"))
+    )
+    write(os.path.join("en", "index.html"),
+          page("geointel — global macro judgment ledger",
+               "Open sources · probabilistic judgments · settlement on the record",
+               body, "digest", big=False, lang="en", urlpath="/en/"))
+    return 1
+
+
+def build_scoring_rubric():
+    """生成 docs/scoring-rubric.md（评分规则单一来源，随每次建站重写）。"""
+    write("scoring-rubric.md", SCORING_RUBRIC)
+    return 1
+
+
 def build():
     os.makedirs(SITE, exist_ok=True)
     import kb as _kb
@@ -2360,6 +2440,10 @@ def build():
           page("方法论", "判断留痕 · 到期对账 · 可核查", build_methodology(), "methodology", big=False,
                urlpath="/methodology.html"))
 
+    # 关键入口：英文门面与评分规则由建站逻辑生成，不依赖 artifacts 分支的历史文件。
+    build_en_index()
+    build_scoring_rubric()
+
     # 10+3 宏观研究板块：机构产出 + 区域宏观信号 + 相关判断
     amro = build_amro(decision_entries)
 
@@ -2411,6 +2495,11 @@ def build():
     import kb
     kb_search, kb_names, kb_links = kb.build_site(write, page, href)
     search_entries += kb_search
+    # 空库保护下 kb.py 不会写 kb.html；全新环境首次建站时补一个空态入口，
+    # 否则页脚 /kb.html 会 404，发布闸门也会因缺关键入口而拒绝发布。
+    if not os.path.exists(os.path.join(SITE, "kb.html")):
+        write("kb.html", page("知识库", "术语 · 主题框架 · 机构 · 指标",
+                              '<p class="lede">知识库还没有词条。</p>', "kb", big=False))
     import search_index
     _nav = "".join('<a href="%s">%s</a>' % (href(pp), ll) for ll, pp in
                    (("简报", "/index.html"), ("区域宏观研究", "/macro.html"),

@@ -7,3 +7,19 @@ forecasts.jsonl
 questions.json.state.json
 __pycache__/
 *.pyc
+
+# 密钥与本地环境（key 不得入库）
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.p8
+id_rsa*
+secrets.json
+credentials.json
+
+# 发布锁与临时目录
+.geointel-publish.lock
+.publish-*
