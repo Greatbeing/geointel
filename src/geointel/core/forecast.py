@@ -16,7 +16,6 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from geointel.core.models import Forecast
-from geointel.core.utils import parse_date
 
 STALE_DAYS = 7
 
@@ -64,7 +63,14 @@ def normalize(raw: dict[str, Any], memo_slug: str = "", idx: int = 0) -> Forecas
         return None
     if not 0 <= prob <= 100:
         prob = max(0.0, min(100.0, prob))
-    fid = str(raw.get("id") or f"{memo_slug or 'x'}-{idx}")
+    # id 必须能唯一定位到备忘：结算时按 id 前缀把结果归到台账里，
+    # 一个光秃秃的 "f1" 会归错账（更糟的是 fed-path 与 fed-path-90d 互相误吃）。
+    # 已经有约定格式的 id 保持原样，避免改变既有台账的历史键。
+    raw_id = str(raw.get("id") or "").strip()
+    if memo_slug and not (raw_id == memo_slug or raw_id.startswith(f"{memo_slug}-")):
+        fid = f"{memo_slug}-{raw_id or idx}"
+    else:
+        fid = raw_id or f"{memo_slug or 'x'}-{idx}"
     return Forecast(
         id=fid,
         question=str(raw.get("question", "")),
@@ -73,6 +79,7 @@ def normalize(raw: dict[str, Any], memo_slug: str = "", idx: int = 0) -> Forecas
         op=str(op),
         value=float(value),
         date=str(when),
+        memo_slug=memo_slug,
     )
 
 
@@ -92,13 +99,11 @@ def _pick_observation(
     if not history:
         return None
     ordered = sorted(history, key=lambda t: t[0])
-    target_d = (
-        datetime.fromisoformat(target).date() if "T" not in target else parse_date(target).date()
-    )
+    target_d = datetime.fromisoformat(str(target).strip()[:10]).date()
     for d, v in ordered:
         try:
-            dd = datetime.fromisoformat(d).date()
-        except ValueError:
+            dd = datetime.fromisoformat(str(d).strip()[:10]).date()
+        except (TypeError, ValueError):
             continue
         if target_d <= dd <= target_d + timedelta(days=tolerance_days):
             return v
@@ -115,8 +120,11 @@ def settle(
     results: list[Resolution] = []
     for f in forecasts:
         try:
-            fdate = datetime.fromisoformat(f.date).date()
-        except ValueError:
+            # "2027-01-01T00:00:00" 这种带时间的写法 fromisoformat 能解析，但
+            # 带尾缀/空格的脏数据会抛 ValueError。这里统一先切到日期部分：
+            # 一条脏数据不该让整轮结算崩掉——到期对账是闭环的最后一步。
+            fdate = datetime.fromisoformat(str(f.date).strip()[:10]).date()
+        except (TypeError, ValueError):
             results.append(Resolution(f.id, None, f.prob, note="bad date"))
             continue
         if fdate > today:
@@ -128,7 +136,9 @@ def settle(
         # 陈旧检查
         latest_date = max(h[0] for h in hist)
         try:
-            if (today - datetime.fromisoformat(latest_date).date()).days > STALE_DAYS:
+            if (
+                today - datetime.fromisoformat(str(latest_date).strip()[:10]).date()
+            ).days > STALE_DAYS:
                 results.append(Resolution(f.id, None, f.prob, note="stale series"))
                 continue
         except ValueError:

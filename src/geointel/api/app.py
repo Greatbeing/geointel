@@ -71,12 +71,21 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
         q: str | None = None,
         limit: int = Query(50, ge=1, le=500),
     ) -> dict[str, Any]:
-        items = db.search_fts(q, limit=limit) if q else db.recent(days=days, limit=limit * 3)
+        if q:
+            # FTS 分支也要守 days：原来 q 一来 days 就被完全忽略，
+            # 一个「搜最近 7 天」的请求会返回全部历史结果。
+            items = [
+                i
+                for i in db.search_fts(q, limit=limit * 3)
+                if not i.published or i.published[:10] >= _days_ago(days)
+            ]
+        else:
+            items = db.recent(days=days, limit=limit * 3)
         if pillar:
             items = [i for i in items if pillar_of(i).value == pillar]
         if source:
             items = [i for i in items if i.source == source]
-        items = items[:limit]
+        items = items[:limit]  # 上面的 3 倍余量是给 pillar/source 过滤用的，出口必须截回
         return {
             "count": len(items),
             "items": [
@@ -244,6 +253,13 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
         )
 
     return app
+
+
+def _days_ago(days: int) -> str:
+    """days 天前的日期串（UTC），用于 published 的字符串比较。"""
+    from datetime import UTC, datetime, timedelta
+
+    return (datetime.now(UTC) - timedelta(days=days)).strftime("%Y-%m-%d")
 
 
 def _to_json(items: list[Any]) -> str:

@@ -24,7 +24,7 @@ from geointel.core.config import Settings
 from geointel.core.errors import CollectError
 from geointel.core.models import Item
 from geointel.core.store import Store, canonical_id, iso, now_utc
-from geointel.core.utils import parse_date, strip_tags
+from geointel.core.utils import parse_date_opt, strip_tags
 from geointel.observability.logging import get_logger
 
 log = get_logger("collect")
@@ -100,12 +100,21 @@ def load_sources(path: str) -> list[Source]:
     if isinstance(raw, dict):
         raw = raw.get("sources", [])
     out: list[Source] = []
+    seen: dict[str, str] = {}
     for d in raw:
         if not isinstance(d, dict) or not d.get("url"):
             continue
         s = Source.from_dict(d)
         if not s.name:
             s.name = urlparse(s.url).hostname or s.url
+        # watermark 表以源名为主键：两个源重名会共用 ETag 与连续失败计数，
+        # 其中一个从此静默不再更新。宁可在加载期报错，也别让它悄悄坏掉。
+        if s.name in seen and seen[s.name] != s.url:
+            raise ValueError(
+                f"sources.json 里源名 {s.name!r} 重复（{seen[s.name]} 与 {s.url}）："
+                "源名是采集水位的唯一键，必须唯一"
+            )
+        seen[s.name] = s.url
         out.append(s)
     return out
 
@@ -178,6 +187,27 @@ class FetchResult:
     latency_ms: int = 0
 
 
+def _entry_published(raw: str) -> str:
+    """条目发布时间（ISO Z 串）。解析不出来返回空串，不回落到今天。
+
+    额外认一种常见写法：「13 Dec 2026」（无星期、RFC822 不收）。先补个 00:00 再解析。
+    """
+    value = (raw or "").strip()
+    if not value:
+        return ""
+    # 只在「看起来像 RFC822 但缺时间」时补尾缀。ISO 串（含 T 或全数字日期）
+    # 交给解析器原样处理——之前对它们也补 +0000，反而把好数据弄坏了。
+    if (
+        "," not in value
+        and "T" not in value
+        and "年" not in value
+        and any(ch.isalpha() for ch in value)
+    ):
+        value = f"{value} 00:00:00 +0000"
+    parsed = parse_date_opt(value)
+    return parsed.strftime("%Y-%m-%dT%H:%M:%SZ") if parsed else ""
+
+
 def fetch_source(
     source: Source, settings: Settings, store: Store | None = None, retries: int | None = None
 ) -> FetchResult:
@@ -212,7 +242,9 @@ def fetch_source(
                     title=e["title"],
                     link=e["link"],
                     summary=e["summary"][:2000],
-                    published=parse_date(e["published"], now_utc()).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    # 解析不出的日期不能回落到「现在」——那会把几个月前的旧闻
+                    # 顶到简报最前面。宁可留空，让显示层按「日期未知」处理。
+                    published=_entry_published(e["published"]),
                     fetched=fetched,
                     weight=source.weight,
                 )

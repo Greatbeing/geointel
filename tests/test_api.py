@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import tempfile
+from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 
@@ -198,3 +201,45 @@ class TestOpenAPI:
     def test_openapi_generated(self, client):
         body = client.get("/openapi.json").json()
         assert len(body["paths"]) >= 10
+
+
+class TestListItemsFilters:
+    """回归：q 分支曾完全忽略 days，且最后没把条数截回 limit。"""
+
+    @pytest.fixture
+    def store_client(self, monkeypatch):
+        fastapi_testclient = pytest.importorskip("fastapi.testclient")
+        from geointel.api.app import create_app
+        from geointel.core.models import Item
+        from geointel.core.store import Store
+
+        store = Store(Path(tempfile.mkdtemp()) / "api.db")
+        store.upsert_items(
+            [
+                Item(
+                    id="old1",
+                    source="s",
+                    title="fed cuts",
+                    summary="",
+                    link="https://x/1",
+                    published="2020-01-01",
+                ),
+                Item(
+                    id="new1",
+                    source="s",
+                    title="fed holds",
+                    summary="",
+                    link="https://x/2",
+                    published=datetime.now(UTC).strftime("%Y-%m-%d"),
+                ),
+            ]
+        )
+        return fastapi_testclient.TestClient(create_app(store=store))
+
+    def test_q_respects_days(self, store_client):
+        body = store_client.get("/api/v1/items", params={"q": "fed", "days": 7}).json()
+        assert [i["id"] for i in body["items"]] == ["new1"]
+
+    def test_limit_is_not_multiplied(self, store_client):
+        body = store_client.get("/api/v1/items", params={"days": 365, "limit": 1}).json()
+        assert len(body["items"]) == 1

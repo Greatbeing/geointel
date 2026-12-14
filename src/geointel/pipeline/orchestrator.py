@@ -90,13 +90,14 @@ class Pipeline:
                 {"slug": m.get("slug"), "question": m.get("question"), "total": len(fs)}
             )
         resolutions = settle(all_forecasts, self.store.market_history)
-        by_id = {}
-        for r in resolutions:
-            by_id[r.forecast_id] = r
+        # 归属用「这条子预测当初来自哪篇备忘」，而不是对 id 做 startswith 猜：
+        # startswith 会把 fed-path 的结果算进 fed-path-90d，也会漏掉不带前缀的 id。
+        owner = {f.id: str(f.memo_slug or "") for f in all_forecasts}
         for rec in per_memo:
             slug = str(rec["slug"])
-            mine = [r for fid, r in by_id.items() if fid.startswith(slug)]
-            rec["settled"] = sum(1 for r in mine if r.outcome is not None)
+            rec["settled"] = sum(
+                1 for r in resolutions if owner.get(r.forecast_id) == slug and r.outcome is not None
+            )
 
         results = {
             "generated_at": utcnow().isoformat(timespec="seconds"),

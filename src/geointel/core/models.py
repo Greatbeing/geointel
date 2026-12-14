@@ -98,6 +98,8 @@ class Forecast:
     op: str
     value: float
     date: str  # YYYY-MM-DD
+    # 这条子预测出自哪篇备忘。结算后按它把结果归回台账，比从 id 猜可靠。
+    memo_slug: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {

@@ -114,35 +114,84 @@ class Store:
 
     # -- items -----------------------------------------------------------
     def upsert_items(self, items: Iterable[Item]) -> int:
-        """批量入库，返回新增数。FTS 同步写入（参数化，防注入）。"""
+        """批量入库，返回**新增**条数。FTS 同步维护（参数化，防注入）。
+
+        名字叫 upsert 就得真的 upsert。原来是 INSERT OR IGNORE：条目一旦入库就
+        再也不会更新，下面的情况全部静默失效——
+          · RSS 源事后修正标题或摘要（真实新闻源经常这么干）
+          · 补上了摘要 / 换了链接
+          · 译文回填后 title 变化
+        而且 FTS 索引停在旧文本上，站内检索永远搜不到新标题。
+        现在改为：内容真的变了才 UPDATE + 重建该条 FTS，内容没变则跳过（省写入）。
+        """
         con = self.connect()
         fetched = iso(now_utc())
         new = 0
         with self._lock, con:
             for it in items:
-                cur = con.execute(
-                    "INSERT OR IGNORE INTO items"
-                    "(id,source,region,category,title,link,summary,published,fetched,weight)"
-                    " VALUES(?,?,?,?,?,?,?,?,?,?)",
+                row = con.execute(
+                    "SELECT title, summary, link, region, category, weight FROM items WHERE id=?",
+                    (it.id,),
+                ).fetchone()
+                if row is None:
+                    con.execute(
+                        "INSERT INTO items"
+                        "(id,source,region,category,title,link,summary,published,fetched,weight)"
+                        " VALUES(?,?,?,?,?,?,?,?,?,?)",
+                        (
+                            it.id,
+                            it.source,
+                            it.region,
+                            it.category,
+                            it.title,
+                            it.link,
+                            it.summary,
+                            it.published or fetched,
+                            # 用调用方给的抓取时刻：回填/导入历史数据时若一律盖
+                            # 「现在」，健康检查会把早已停更的源报成 ok。
+                            it.fetched or fetched,
+                            float(it.weight),
+                        ),
+                    )
+                    con.execute(
+                        "INSERT INTO items_fts(id,title,summary) VALUES(?,?,?)",
+                        (it.id, it.title, it.summary),
+                    )
+                    new += 1
+                    continue
+
+                old_title, old_summary, old_link, old_region, old_cat, old_weight = row
+                changed = (
+                    old_title != it.title
+                    or (old_summary or "") != (it.summary or "")
+                    or (old_link or "") != (it.link or "")
+                    or (old_region or "") != (it.region or "")
+                    or (old_cat or "") != (it.category or "")
+                    or float(old_weight or 1.0) != float(it.weight)
+                )
+                if not changed:
+                    continue
+                con.execute(
+                    "UPDATE items SET source=?,region=?,category=?,title=?,link=?,summary=?,"
+                    "weight=?,fetched=? WHERE id=?",
                     (
-                        it.id,
                         it.source,
                         it.region,
                         it.category,
                         it.title,
                         it.link,
                         it.summary,
-                        it.published or fetched,
-                        fetched,
                         float(it.weight),
+                        fetched,
+                        it.id,
                     ),
                 )
-                if cur.rowcount:
-                    new += 1
-                    con.execute(
-                        "INSERT INTO items_fts(id,title,summary) VALUES(?,?,?)",
-                        (it.id, it.title, it.summary),
-                    )
+                # FTS 是外部内容表，必须显式删旧行再插新行
+                con.execute("DELETE FROM items_fts WHERE id=?", (it.id,))
+                con.execute(
+                    "INSERT INTO items_fts(id,title,summary) VALUES(?,?,?)",
+                    (it.id, it.title, it.summary),
+                )
         return new
 
     def search_fts(self, query: str, limit: int = 40) -> list[Item]:
@@ -231,6 +280,21 @@ class Store:
             "last_fetched": row[2],
             "last_ok": row[3],
             "consecutive_failures": row[4] or 0,
+        }
+
+    def all_watermarks(self) -> dict[str, dict[str, Any]]:
+        """全部源的采集水位。健康检查用它判断「最近一次成功抓取」。"""
+        con = self.connect()
+        rows = con.execute("SELECT * FROM source_watermarks").fetchall()
+        return {
+            r[0]: {
+                "source": r[0],
+                "etag": r[1],
+                "last_fetched": r[2],
+                "last_ok": r[3],
+                "consecutive_failures": r[4] or 0,
+            }
+            for r in rows
         }
 
     def set_watermark(self, source: str, etag: str = "", ok: bool = True) -> None:

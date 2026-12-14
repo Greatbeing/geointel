@@ -180,3 +180,43 @@ class TestLLMClient:
     def test_usage_dataclass(self):
         u = Usage(1, 2)
         assert u.prompt_tokens + u.completion_tokens == 3
+
+
+class TestDegradation:
+    """回归：LLM 降级路径上的两个静默问题。
+
+    1. 没配任何 provider 时 _call 直接抛在 `self.providers[0]` 上（IndexError），
+       报错信息没有任何线索。
+    2. 预算闸门只在 complete() 里检查，complete_json() 绕过它继续烧 token。
+    """
+
+    def test_no_provider_raises_clear_error(self):
+        from geointel.core.errors import LLMError
+        from geointel.llm.client import LLMClient
+
+        with pytest.raises(LLMError, match="provider"):
+            LLMClient(providers=[]).complete("s", "u")
+
+    def test_all_breakers_open_short_circuits(self):
+        from geointel.core.errors import LLMCircuitOpenError
+        from geointel.llm.client import CircuitBreaker, LLMClient
+        from geointel.llm.providers import FakeProvider
+
+        p = FakeProvider("x")
+        client = LLMClient(providers=[p])
+        client.breakers[p.name] = CircuitBreaker(threshold=1, failures=1, opened_at=1e12)
+        with pytest.raises(LLMCircuitOpenError):
+            client.complete("s", "u")
+        assert p.calls == []  # 熔断期间不该真的发请求
+
+    def test_budget_blocks_complete_json(self):
+        from geointel.core.errors import LLMError
+        from geointel.llm.client import LLMClient
+        from geointel.llm.providers import FakeProvider
+
+        p = FakeProvider('{"ok": true}')
+        client = LLMClient(providers=[p], daily_token_budget=1)
+        client._tokens_today = 999
+        with pytest.raises(LLMError, match="budget"):
+            client.complete_json("s", "u", schema={"type": "object"})
+        assert p.calls == []

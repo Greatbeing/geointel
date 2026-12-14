@@ -69,8 +69,17 @@ class LLMClient:
 
     # -- 基础调用 --------------------------------------------------------
     def _call(self, messages: list[dict[str, str]], timeout: int) -> tuple[str, Usage, str, str]:
+        if not self.providers:
+            # 没配模型时必须明说「缺什么」，不能让调用方拿着 None 继续往下跑
+            raise LLMError("没有可用的 LLM provider（检查 llm_gateway / llm_fallback 配置）")
+        if not self.budget_left():
+            raise LLMError("daily token budget exhausted")
         errors: list[str] = []
         open_breakers: list[CircuitBreaker] = []
+        # 所有 provider 都已熔断就直接拒绝，不必逐个空转一轮再报错
+        if all(not self.breakers[p.name].allow() for p in self.providers):
+            first = self.providers[0].name
+            raise LLMCircuitOpenError(first, self.breakers[first].retry_after())
         for provider in self.providers:
             breaker = self.breakers[provider.name]
             if not breaker.allow():
@@ -121,8 +130,7 @@ class LLMClient:
 
     # -- 文本 ------------------------------------------------------------
     def complete(self, system: str, user: str, timeout: int = 420) -> str:
-        if not self.budget_left():
-            raise LLMError("daily token budget exhausted")
+        # 预算闸门在 _call() 里统一检查，这里不再重复
         text, _usage, _p, _m = self._call(
             [{"role": "system", "content": system}, {"role": "user", "content": user}], timeout
         )

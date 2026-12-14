@@ -25,11 +25,19 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
-def parse_date(value: str | None, default: datetime | None = None) -> datetime:
-    """RFC822 / ISO8601 / 中文日期全兼容（v1 collect.parse_date 增强版）。"""
+def parse_date_opt(value: str | None) -> datetime | None:
+    """严格解析日期：解析不出来返回 None，**不回落到今天**。
+
+    为什么需要这个：`parse_date(v, None)` 看起来像「失败就返回 None」，
+    实际上 `default or utcnow()` 会把 None 当成假值继续回落到现在——
+    于是一条日期脏的数据会被按「刚刚发布」处理，几个月前的旧闻能顶到简报最前面。
+    凡是「解析不出来要区别对待」的场合都必须用这个函数。
+    """
     if not value:
-        return default or utcnow()
+        return None
     v = str(value).strip()
+    if not v:
+        return None
     try:
         dt = parsedate_to_datetime(v)
         if dt.tzinfo is None:
@@ -46,7 +54,18 @@ def parse_date(value: str | None, default: datetime | None = None) -> datetime:
             return dt.astimezone(UTC)
         except ValueError:
             continue
-    return default or utcnow()
+    return None
+
+
+def parse_date(value: str | None, default: datetime | None = None) -> datetime:
+    """RFC822 / ISO8601 / 中文日期全兼容（v1 collect.parse_date 增强版）。
+
+    注意：解析失败会回落到 default，再不行回落到「现在」。需要区分「解析失败」
+    的场合请用 parse_date_opt。
+    """
+    if not value:
+        return default or utcnow()
+    return parse_date_opt(value) or default or utcnow()
 
 
 def iso_date(dt: datetime | date) -> str:

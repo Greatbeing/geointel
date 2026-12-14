@@ -64,7 +64,23 @@ def check_db(store: Store) -> Check:
 
 
 def check_freshness(store: Store, hours: int = 30) -> Check:
+    """各源最近成功抓取时间是否新鲜。
+
+    优先用采集水位里的 last_ok：它是「这个源最近一次成功拉取」的直接证据。
+    只看 items 的 fetched/MAX 会被数据本身误导——一个停了 30 天的源，只要历史
+    条目在窗口内出现过，就会算成 fresh；反过来说，回填老数据也会把它算成 fresh。
+    水位缺失（例如刚部署还没采集过）时才回落到条目聚合。
+    """
+    watermarks = store.all_watermarks()
     health = store.source_health(days=2)
+    if watermarks:
+        health = {
+            name: {
+                "count": health.get(name, {}).get("count", 0),
+                "last_fetched": wm.get("last_ok") or wm.get("last_fetched") or "",
+            }
+            for name, wm in watermarks.items()
+        }
     if not health:
         return Check("freshness", "degraded", "no items in 2 days")
     cutoff = utcnow() - timedelta(hours=hours)
