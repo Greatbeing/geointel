@@ -1,10 +1,22 @@
-"""站点完整性：静态链接不坏、知识库数据自洽。CI 上防回归。"""
+"""站点完整性：静态链接不坏、关键入口齐全、导航一致。CI 上防回归。
+
+站点目录优先取 GEOINTEL_SITE_DIR（CI 用固定 fixtures 现场重渲染后注入），
+其次仓库 docs/，都没有时按同一批 fixtures 现场生成，不再因为 docs 缺失而 skip。
+"""
 import json, os, re, sys, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-DOCS = os.path.join(ROOT, "docs")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import site_fixture  # noqa: E402
+
+DOCS = site_fixture.site_dir()
 PREFIX = "/geointel/"
+KEY_ENTRIES = ("index.html", "macro.html", "decisions.html", "track-record.html",
+               "kb.html", "en/index.html", "scoring-rubric.md", "search.json")
+NAV_PAGES = ("index.html", "macro.html", "decisions.html", "alerts.html",
+             "track-record.html", "calibration.html", "methodology.html",
+             "pillars.html", "kb.html", "search.html")
 
 
 def broken_links(docs=DOCS):
@@ -14,7 +26,8 @@ def broken_links(docs=DOCS):
             if not f.endswith(".html"):
                 continue
             p = os.path.join(dp, f)
-            h = open(p, encoding="utf-8").read()
+            with open(p, encoding="utf-8") as fh:
+                h = fh.read()
             h = re.sub(r"<script\b.*?</script>", "", h, flags=re.S)  # JS 模板不算
             for u in re.findall(r'(?:href|src)="([^"#?]+)', h):
                 if re.match(r"^[a-z]+:", u) or "+" in u or "{" in u:
@@ -32,11 +45,39 @@ def broken_links(docs=DOCS):
     return bad
 
 
+def _nav(docs, rel):
+    try:
+        with open(os.path.join(docs, rel), encoding="utf-8") as f:
+            h = f.read()
+    except OSError:
+        return None
+    m = re.search(r"<nav>(.*?)</nav>", h, flags=re.S)
+    if not m:
+        return None
+    return re.sub(r'\s*aria-current="page"', "", m.group(1)).strip()
+
+
 class SiteLinks(unittest.TestCase):
-    @unittest.skipUnless(os.path.isdir(DOCS), "no docs/")
     def test_no_broken_internal_links(self):
         bad = broken_links()
         self.assertEqual(bad, [], "broken links: %r" % bad[:10])
+
+    def test_key_entry_points_exist(self):
+        for rel in KEY_ENTRIES:
+            with self.subTest(rel=rel):
+                self.assertTrue(os.path.exists(os.path.join(DOCS, rel)), rel)
+
+    def test_page_count_floor(self):
+        n = sum(1 for dp, _, fs in os.walk(DOCS)
+                for f in fs if f.endswith(".html"))
+        self.assertGreaterEqual(n, 8, "%s 只有 %d 个页面" % (DOCS, n))
+
+    def test_nav_is_consistent_across_pages(self):
+        navs = {rel: _nav(DOCS, rel) for rel in NAV_PAGES}
+        missing = [rel for rel, nav in navs.items() if nav is None]
+        self.assertEqual(missing, [], "缺少导航或页面：%r" % missing)
+        distinct = set(navs.values())
+        self.assertEqual(len(distinct), 1, "导航变体：%r" % distinct)
 
 
 class KbRefsIntegrity(unittest.TestCase):

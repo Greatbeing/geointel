@@ -5,8 +5,12 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import site_fixture  # noqa: E402
 
 import render  # noqa: E402
+
+OUT = site_fixture.out_dir()
 
 PANEL = """| 货币 | 最新 | 日期 | 1周 | 1月 | 3月 |
 |---|---|---|---|---|---|
@@ -56,13 +60,12 @@ class RiskPanelTest(unittest.TestCase):
 
     def test_report_excerpt_includes_transmission(self):
         # 报告摘录现在包含传导机制节，不只是核心判断
-        path = os.path.join(ROOT, "out", "macro-weekly")
-        if not os.path.isdir(path):
-            self.skipTest("无周报")
+        path = os.path.join(OUT, "macro-weekly")
+        self.assertTrue(os.path.isdir(path), "fixture out/macro-weekly 缺失：%s" % path)
         files = [f for f in os.listdir(path) if f.endswith(".md")]
-        if not files:
-            self.skipTest("无周报文件")
-        raw = open(os.path.join(path, sorted(files)[-1]), encoding="utf-8").read()
+        self.assertTrue(files, "fixture 周报为空：%s" % path)
+        with open(os.path.join(path, sorted(files)[-1]), encoding="utf-8") as f:
+            raw = f.read()
         # 摘录选择逻辑：核心判断 + 传导机制
         import re
         blocks = re.split(r"(?m)^## ", raw)
