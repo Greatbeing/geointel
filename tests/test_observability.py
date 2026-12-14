@@ -80,6 +80,11 @@ class LogTest(unittest.TestCase):
         with mock.patch.object(sys, "stderr", broken):
             log.error("should not raise")  # 不抛就算通过
 
+    def test_off_level_silences_everything(self):
+        out = self._capture(lambda: (log.error("e"), log.warn("w")),
+                            GEOINTEL_LOG_LEVEL="off")
+        self.assertEqual(out, "")
+
     def test_value_with_space_is_quoted(self):
         out = self._capture(lambda: log.info("x", reason="a b"))
         self.assertIn('reason="a b"', out)
@@ -89,8 +94,8 @@ class CircuitBreakerTest(unittest.TestCase):
     def setUp(self):
         llm.reset_circuit()
         self.addCleanup(llm.reset_circuit)
-        # 熔断测试会故意触发大量 warn 日志，压到 error 免得污染 CI 输出
-        env = mock.patch.dict(os.environ, {"GEOINTEL_LOG_LEVEL": "error"}, clear=False)
+        # 熔断测试会故意触发大量 warn/error 日志，压到 off 免得污染 CI 输出
+        env = mock.patch.dict(os.environ, {"GEOINTEL_LOG_LEVEL": "off"}, clear=False)
         env.start()
         self.addCleanup(env.stop)
         self.clock = FakeClock()

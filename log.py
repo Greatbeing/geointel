@@ -15,7 +15,7 @@
 4. **零第三方依赖。** 与全仓一致，只用标准库。
 
 环境变量：
-  GEOINTEL_LOG_LEVEL   debug/info/warn/error，默认 info
+  GEOINTEL_LOG_LEVEL   debug/info/warn/error/off，默认 info；off 完全静默
   GEOINTEL_LOG_JSON    1 时输出 JSON（便于喂给日志系统），默认 plain
   GEOINTEL_RUN_ID      外部注入的 run_id（systemd 里可固定），默认随机 8 位
 """
@@ -25,7 +25,7 @@ import sys
 import time
 import uuid
 
-_LEVELS = {"debug": 10, "info": 20, "warn": 30, "error": 40}
+_LEVELS = {"debug": 10, "info": 20, "warn": 30, "error": 40, "off": 100}
 _RUN_ID = None
 
 

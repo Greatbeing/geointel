@@ -32,6 +32,8 @@ def _isolate_llm_env(tc):
     tc.addCleanup(p.stop)
     for k in llm.FALLBACK_ENV.values():
         os.environ.pop(k, None)
+    # 这些用例会故意让 llm 失败，静音日志免得污染 CI 输出
+    os.environ["GEOINTEL_LOG_LEVEL"] = "off"
 
 
 def _reply(text="ok"):
