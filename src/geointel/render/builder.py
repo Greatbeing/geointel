@@ -21,7 +21,7 @@ from geointel.core.models import Item
 from geointel.core.store import Store
 from geointel.core.utils import cn_date, dump_json, escape, load_json, utcnow
 from geointel.observability.logging import get_logger
-from geointel.render import kb_pages, pages, region_pages, review_pages
+from geointel.render import kb_pages, methodology, pages, region_pages, review_pages
 from geointel.render.enrich import (
     build_region_material,
     load_review_rows,
@@ -180,17 +180,27 @@ class SiteBuilder:
 
         tr = load_translations(items, self.translate_client, self.translate_cache_path, data_dir)
 
-        today = utcnow().strftime("%Y-%m-%d")
+        now = utcnow()
+        today = now.strftime("%Y-%m-%d")
+        # v1 页脚的「12 月 14 日 02:00 UTC 更新」：取构建时刻，全站同一个数
+        stamp = f"{now.month} 月 {now.day} 日 {now:%H:%M}"
         pages_to_write: dict[str, str] = {
             "index.html": render_page(
                 # v1 的首页大标题是中文长日期（2026 年 12 月 14 日），不是 ISO 串
                 f"{cn_date(today)} 简报",
-                "全球宏观与地缘情报，框架先行，判断留痕。",
+                # v1 的 kicker 是栏目名（四个字），不是整句口号——
+                # 口号已经由 masthead 的 tagline 输出，重复一遍只是噪音
+                "每日简报",
                 pages.home(today, items, memos, tr=tr),
                 current="index.html",
+                generated=stamp,
             ),
             "memos.html": render_page(
-                "研究备忘", "框架诊断与情景概率。", pages.memos_index(memos), current="memos.html"
+                "研究备忘",
+                "框架诊断与情景概率。",
+                pages.memos_index(memos),
+                current="memos.html",
+                generated=stamp,
             ),
             "forecasts.html": render_page(
                 "判断账本",
@@ -199,28 +209,32 @@ class SiteBuilder:
                     ledger.get("ledger", []), ledger.get("stats", {}), ledger.get("calibration", [])
                 ),
                 current="forecasts.html",
+                generated=stamp,
             ),
             "pillars.html": render_page(
                 "主线框架",
                 "八条全球宏观主线的机制与领先指标。",
                 pages.pillars_page(),
                 current="pillars.html",
+                generated=stamp,
             ),
             "lenses.html": render_page(
                 "东南亚透镜",
                 "十国 + 三议题，换副眼镜看同一批材料。",
                 pages.lenses_page(items),
                 current="lenses.html",
+                generated=stamp,
             ),
             "calendar.html": render_page(
                 "日历",
                 "央行会议、数据发布、结算到期。",
                 pages.calendar_page(load_json(data_dir / "calendar.json", default=[]) or []),
                 current="calendar.html",
+                generated=stamp,
             ),
             "about.html": render_page(
-                "关于",
-                "四条原则与本项目状态。",
+                "方法论",
+                "判断留痕 · 到期对账 · 可核查",
                 pages.about_page(
                     self.version,
                     {
@@ -228,8 +242,14 @@ class SiteBuilder:
                         "memos": len(memos),
                         "settled": len(ledger.get("settled", [])),
                     },
-                ),
+                )
+                # v1 的方法论正文（8 节）：讲清规则、怎么被检验、边界在哪
+                + methodology.BODY
+                # 免责放在全文最末，而不是夹在方法论正文之前
+                + "<h2>免责</h2><p>本站所有内容为分析练习，不构成投资建议。"
+                "数据以原始来源为准。</p>",
                 current="about.html",
+                generated=stamp,
             ),
         }
 
@@ -240,6 +260,16 @@ class SiteBuilder:
             "备忘到期就对答案：主情景命中率、Brier、待对账清单。",
             review_pages.review_page(review_rows, next_up),
             current="review.html",
+            generated=stamp,
+        )
+
+        # ---- 触发告警（页脚入口，v1 有这一页）----
+        pages_to_write["alerts.html"] = render_page(
+            "触发告警",
+            "备忘里写下的触发条件，成立即复核。",
+            pages.alerts_page(memos),
+            current="alerts.html",
+            generated=stamp,
         )
 
         # ---- 10+3 区域板块（v1 amro_material 规则迁移）----
@@ -249,6 +279,7 @@ class SiteBuilder:
             "东盟十国 + 中日韩：机构研究与区域宏观信号。",
             region_pages.region_page(region_material, tr=tr),
             current="region.html",
+            generated=stamp,
         )
 
         # ---- 知识库（v1 独有能力迁移）----
@@ -258,6 +289,7 @@ class SiteBuilder:
             "机构、指标、术语，每条事实都带可核验出处。",
             kb_pages.kb_index(kb_entries),
             current="kb.html",
+            generated=stamp,
         )
         for entry in kb_entries:
             pages_to_write[f"kb-{entry.slug}.html"] = render_page(
@@ -265,6 +297,7 @@ class SiteBuilder:
                 f"{entry.kind_zh} · 知识库词条",
                 kb_pages.kb_entry_page(entry, self._kb_revisions(store, entry.slug)),
                 current="kb.html",
+                generated=stamp,
             )
 
         # ---- 站内检索（search.json + search.html）----
@@ -273,6 +306,7 @@ class SiteBuilder:
             "全站按词检索：简报、备忘、知识库。",
             kb_pages.search_page(),
             current="search.html",
+            generated=stamp,
         )
         self._search_stats = write_search(out, self._search_entries(items, memos, kb_entries))
 
@@ -284,6 +318,7 @@ class SiteBuilder:
                 "研究备忘 · 情景与概率",
                 pages.memo_page(memo, body_html, []),
                 current="memos.html",
+                generated=stamp,
             )
 
         pages_to_write["feed.xml"] = _rss(items, today)
@@ -343,7 +378,12 @@ def check_links(out_dir: Path) -> list[str]:
     import re
 
     problems: list[str] = []
-    existing = {p.name for p in out_dir.glob("*.html")} | {p.name for p in out_dir.glob("*.xml")}
+    # 用相对路径而不是文件名：只比文件名时，en/index.html 会被当成 index.html
+    # 而放行（目录根本不存在的死链就这样漏过去了）。
+    existing = {
+        str(f.relative_to(out_dir)).replace("\\", "/")
+        for f in list(out_dir.rglob("*.html")) + list(out_dir.rglob("*.xml"))
+    }
     for page in out_dir.glob("*.html"):
         text = page.read_text(encoding="utf-8")
         for href in re.findall(r'href="([^"#?]+)(?:[#?][^"]*)?"', text):
@@ -352,7 +392,7 @@ def check_links(out_dir: Path) -> list[str]:
             # 浏览器端模板字符串（search.html 里的 href="${esc(r.u)}"）无法静态校验
             if "${" in href or "{{" in href or not href:
                 continue
-            target = href.lstrip("/").split("/")[-1]
+            target = href.lstrip("./").lstrip("/")
             if target and target not in existing:
                 problems.append(f"{page.name} -> {href}")
     return sorted(set(problems))

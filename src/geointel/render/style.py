@@ -368,4 +368,30 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .macro-source-links a{color:var(--ink-2)}
 .macro-source-missing{font-size:11px;color:var(--ink-3);margin:6px 0 0}
 .macro-refresh-note{border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:12px 0;color:var(--ink-2);font-size:12px;line-height:1.6}
+
+
+/* ==== 判断账本数据条（从 v1 ledger_view.py 原样移植）====
+   竖排等宽标签 + 28px 衬线数字 + 底部小字说明。v1 的「好看」主要靠这一条。 */
+.lv-strip{
+  display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:0;align-items:stretch;
+  margin:30px 0 8px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule-2);
+  text-decoration:none!important;color:var(--ink)!important;
+}
+.lv-strip>div{padding:14px 18px;border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:2px}
+.lv-strip-h{
+  display:flex;flex-direction:column;justify-content:flex-start;
+  font-family:var(--mono);font-size:10.5px;line-height:1.42;letter-spacing:0;
+  color:var(--accent);padding:14px 10px 14px 0;
+}
+.lv-strip-h i{font-style:normal;display:block}
+.lv-strip .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--ink-3)}
+.lv-strip .v{font-family:var(--serif);font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.lv-strip .s{font-size:12.5px;color:var(--ink-3);line-height:1.5}
+.lv-strip:hover .v{color:var(--accent)}
+@media (max-width:700px){
+  .lv-strip{grid-template-columns:1fr}
+  .lv-strip-h{flex-direction:row;gap:2px;padding:10px 0 0}
+  .lv-strip>div{border-left:0;border-top:1px solid var(--rule);padding:12px 0}
+}
+@media print{.lv-strip{display:none}}
 """

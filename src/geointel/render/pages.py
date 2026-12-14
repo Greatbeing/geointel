@@ -239,7 +239,6 @@ def calendar_page(upcoming: list[dict[str, Any]]) -> str:
 
 def about_page(version: str, stats: dict[str, Any]) -> str:
     return f"""
-<p class="lede">先把机制想清楚，再给判断。给了判断，就给概率。给了概率，就等它到期。</p>
 <h2>四条原则</h2>
 <ul>
 <li><strong>只说材料里有的。</strong>没有的材料，标注「材料不足」，不补。</li>
@@ -255,8 +254,7 @@ def about_page(version: str, stats: dict[str, Any]) -> str:
 <tr><td>备忘篇数</td><td>{stats.get("memos", 0)}</td></tr>
 <tr><td>已结算子预测</td><td>{stats.get("settled", 0)}</td></tr>
 </table>
-<h2>免责</h2>
-<p>本站所有内容为分析练习，不构成投资建议。数据以原始来源为准。</p>
+
 """
 
 
@@ -276,4 +274,41 @@ def section_summary(items: list[Item], top: int = 5) -> str:
         name = PILLARS.get(Pillar(p), {}).get("name_zh", p)
         parts.append(f'<h3>{escape(str(name))} <span class="badge">{len(grouped[p])}</span></h3>')
         parts.append(item_list(grouped[p][:3], show_source=True))
+    return "\n".join(parts)
+
+
+def alerts_page(memos: list[dict[str, Any]]) -> str:
+    """触发告警清单：把每篇备忘的触发条件摊平，按备忘分组。
+
+    v1 是「同一触发条件只保留最近一次」；v2 的备忘 JSON 里 trigger 是一等
+    公民，直接摊平即可，不需要再去 alerts 目录里捞文本。
+    """
+    parts = [
+        '<p class="lede">备忘里写下的触发条件。条件成立就说明原判断的前提变了，'
+        "该复核而不是硬扛。</p>",
+    ]
+    rows = []
+    for m in memos:
+        slug = str(m.get("slug", ""))
+        for tg in m.get("triggers") or []:
+            if not isinstance(tg, dict):
+                continue
+            desc = tg.get("description") or tg.get("id") or ""
+            if not desc:
+                continue
+            action = str(tg.get("action") or "").strip()
+            note = f'<p class="what">{escape(str(desc))}</p>'
+            meta_bits = [
+                f'<a href="memo-{escape(slug)}.html">{escape(str(m.get("question", "")))}</a>'
+            ]
+            if action:
+                meta_bits.append(escape(action))
+            rows.append(
+                f'<li><div class="when">{escape(str(m.get("memo_date", "")) or "—")}</div>'
+                f'<div>{note}<p class="note">{" · ".join(meta_bits)}</p></div></li>'
+            )
+    if rows:
+        parts.append('<ul class="index-list">' + "".join(rows) + "</ul>")
+    else:
+        parts.append('<p class="mat-empty">还没有登记触发条件。</p>')
     return "\n".join(parts)

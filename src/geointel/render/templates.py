@@ -24,19 +24,8 @@ from geointel.render.style import CSS
 
 # v1 的刊头图形（望远镜 + 取景框），直接沿用，viewBox 决定它在顶栏的高度
 WORDMARK = (
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250.00 -162.00 998.00 236.00" '
-    'role="img" aria-label="geointel">'
-    '<g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round">'
-    '<circle cx="-150" cy="-50" r="70"/><path d="M -220 -50 H -80"/></g>'
-    '<rect x="-112" y="-122" width="26" height="26" style="fill:var(--accent,#9b2c1f)"/>'
-    '<g fill="none" stroke="currentColor" stroke-width="16.0" stroke-linecap="round" '
-    'stroke-linejoin="round">'
-    '<path d="M 100.00 -50.00 A 50.00 50.00 0 0 1 0.00 -50.00 A 50.00 50.00 0 0 1 100.00 -50.00 '
-    'M 100.00 -50.00 A 50.00 50.00 0 0 0 0.00 -50.00 A 50.00 50.00 0 0 0 100.00 -50.00"/>'
-    '<ellipse cx="190" cy="-90" rx="58" ry="26" transform="rotate(-32 190 -90)"/>'
-    '<ellipse cx="600" cy="-90" rx="58" ry="26" transform="rotate(-32 600 -90)"/>'
-    '<path d="M 372 -50 H 745"/><path d="M 236 -50 H 260"/><path d="M 470 -50 H 520"/>'
-    "</g></svg>"
+    # 从 v1 render.py 原样复制：含 geointel 九个字母的笔画与 t 上方的 accent 方块
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-250.00 -162.00 998.00 236.00" role="img" aria-label="geointel"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="-150" cy="-50" r="70"/><path d="M -220 -50 H -80"/></g><rect x="-112" y="-122" width="26" height="26" style="fill:var(--accent,#9b2c1f)"/><g fill="none" stroke="currentColor" stroke-width="16.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 100.00 -50.00 A 50.00 50.00 0 0 1 0.00 -50.00 A 50.00 50.00 0 0 1 100.00 -50.00 M 100.00 -50.00 V 30 A 32.00 32.00 0 0 1 68.00 62.00"/><path d="M 126.00 -50.00 H 226.00 A 50.00 50.00 0 1 0 211.36 -14.64"/><path d="M 352.00 -50.00 A 50.00 50.00 0 0 1 252.00 -50.00 A 50.00 50.00 0 0 1 352.00 -50.00"/><path d="M 388.00 0.00 V -100"/><path d="M 418.00 0.00 V -50.00 A 50.00 50.00 0 0 1 518.00 -50.00 V 0"/><path d="M 556.00 0.00 V -145 M 542.00 -100.00 H 574.00"/><path d="M 614.00 -50.00 H 714.00 A 50.00 50.00 0 1 0 699.36 -14.64"/><path d="M 740.00 0.00 V -152.00"/></g><g fill="currentColor" stroke="none"><rect x="379.00" y="-142.00" width="18.0" height="18.0"/></g></svg>'
 )
 
 SLOGAN = "判断留痕，到期对账。"
@@ -55,6 +44,7 @@ NAV_ITEMS = [
 # 页脚链接：v1 放在 colophon 里的几页
 FOOT_ITEMS = [
     ("about.html", "方法论"),
+    ("alerts.html", "触发告警"),
     ("forecasts.html", "概率校准"),
     ("kb.html", "知识库"),
 ]
@@ -91,7 +81,7 @@ PAGE = """<!doctype html>
 <span class="slogan">{slogan}</span>
 <span>只基于抓取材料</span>
 <span>{foot}</span>
-<span>{generated} 更新</span>
+<span>{generated} UTC 更新</span>
 </footer>
 </div>
 </body>

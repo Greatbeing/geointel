@@ -553,8 +553,12 @@ class TestReviewPage:
 
         html = review_page(self._rows())
         # 一份都没对账：不能出现"0 次失败"式的假战绩
-        assert "还没有正式对账" in html
+        # 版式是 v1 的「判断账本」数据条：竖排标签 + 大数字 + 小字脚注
+        assert 'class="lv-strip"' in html
         assert "不拿「0 次失败」充战绩" in html
+        # 竖排标签按字拆开输出，避免依赖字体的竖排度量
+        for ch in "判断账本":
+            assert f"<i>{ch}</i>" in html
 
     def test_reviewed_section_with_bad_score(self):
         from geointel.render.review_pages import review_page
