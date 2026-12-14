@@ -13,9 +13,9 @@
 > | 静默 `except: pass` | **0 处**（原有 9 处，已全部改为分级日志） | grep |
 > | `print()` / `log.*()` 调用 | 114 / 20 | grep |
 > | `run-*.sh` / systemd unit | 7 / 14 | 文件计数 |
-> | 单元测试 | 460 个（4 skip） | `unittest discover` |
-> | 行覆盖率 | **74.6%**（门禁 70%） | `coverage report` |
-> | mypy（宽松模式） | **0 错误 / 90 文件** | `mypy .` |
+> | 单元测试 | 469 个（4 skip） | `unittest discover` |
+> | 行覆盖率 | **74.5%**（门禁 70%） | `coverage report` |
+> | mypy（宽松模式） | **0 错误 / 91 文件** | `mypy .` |
 >
 > 已在本轮修复：ruff 增加 SIM115（未关闭句柄）、CI 覆盖率门禁、mypy 硬闸门、
 > `out/` 不再吞掉测试 fixture。
@@ -65,35 +65,38 @@
 
 ---
 
-## P1 — LLM 调用：熔断与预算已加，成本追踪未做
+## P1 — LLM 调用：熔断、预算、成本追踪均已完成
 
 **已做**（`llm.py`）：
-- 熔断：某模型连续失败 `CIRCUIT_FAILS`（默认 2）次后冷却 `CIRCUIT_COOLDOWN`
-  （默认 300s），期间直接跳过；冷却结束半开放行一次。
+- 熔断：复用 PR #68 `llm/client.py` 的 `CircuitBreaker` 数据类（时钟改为可注入），
+  连续失败 `CIRCUIT_FAILS`（默认 2）次后冷却 `CIRCUIT_COOLDOWN`（默认 300s），
+  半开放行一次；错误信息带 `retry_after`。
 - 总预算：一次 `chat()` 跨所有候选模型最多 `TOTAL_BUDGET`（默认 600s）——
   原来最坏是 5 模型 × 2 次 × 420s = 4200s。
 - 有效超时收敛到「剩余预算」，避免最后一次请求超支。
 - 模型间抖动退避；每个失败点带 `model/budget/timeout/elapsed/error` 结构化日志。
+- **token 记账**：复用 PR #68 的 `_ledger` 思路，成功与失败都写 `llm_calls`
+  （provider/model/prompt_tokens/completion_tokens/latency/ok/error）。
+  查询：`python3 llm.py --days 7`，或看 `bench.py` 记分卡的「LLM」两行。
+- 每日 token 预算闸门 `GEOINTEL_LLM_DAILY_TOKENS`（0=不限）。
 - 全部可用 `GEOINTEL_LLM_*` 环境变量调整，默认值零配置可用。
 
 **剩余**：
-- 结构化输出失败仍会整轮作废，没有「修复重试」（PR #68 实测 92% 可救回）。
-- 无 token/成本追踪：回答不了「这个月花了多少 token、哪个模型最准」。
-- 无死信队列。
-
-**建议**：下一步先做 token 记账（`_once` 已返回 `completion_tokens`，只需写进账本），
-再做结构化修复重试。
+- 结构化输出失败仍会整轮作废，没有「修复重试」（PR #68 `complete_json` 实测
+  92% 可救回）——这是下一批最该复用的一块。
+- 死信队列：表已建（`dead_letters`），尚无写入方。
 
 ---
 
-## P1 — 数据库无迁移机制
+## ~~P1 — 数据库无迁移机制~~ ✅ 已关闭
 
-**证据**：`CREATE TABLE IF NOT EXISTS` 7 处，`ALTER TABLE` 0 处。
+**已做**：复用 PR #68 `core/store.py` 的机制——`PRAGMA user_version` 记版本号，
+`SCHEMA_VERSION = 2`，`connect()` 每次读版本、落后就补建 `SCHEMA_V2`
+（`llm_calls` / `source_watermarks` / `dead_letters`）。全部 `CREATE ... IF NOT EXISTS`，
+幂等、可重复执行，老库原地升级不丢数据。
 
-**影响**：加字段只能手写 ALTER，且没有版本号，线上库和代码可能不一致。
-
-**建议**：`store.py` 加 `schema_version` 表 + 顺序迁移函数列表。
-纯标准库即可实现，几十行。
+**验证**：`tests/test_llm_ledger.py::MigrationTest` 两条——新库升到 v2；
+真实 v1 老库（`user_version=0`）升级后原有 `items` 行仍在。
 
 ---
 
@@ -102,6 +105,9 @@
 **证据**：`ETag` 0 处；`market_collect.py` 每次拉 35 天全量；`render.py` 每次全量重建。
 
 **影响**：信源从 30 增到 300 时采集时间线性爆炸；CI 里渲染是分钟级。
+
+**已有基础**：`SCHEMA_V2` 已经建好 `source_watermarks`（`etag` / `last_fetched` /
+`consecutive_failures`），只差采集端读写它——下一批做，不用再动 schema。
 
 **建议**：行情源加 ETag/`If-Modified-Since`；渲染做「输入指纹 → 只重建变化的页面」。
 

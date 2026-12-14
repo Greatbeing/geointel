@@ -41,6 +41,38 @@ CREATE TABLE IF NOT EXISTS market_series (
 CREATE INDEX IF NOT EXISTS idx_market_series ON market_series(series, date);
 """
 
+# ---- schema 迁移 -------------------------------------------------------------
+# 机制取自 PR #68 的 core/store.py（改用本仓库的模块级函数式写法）：
+# 用 SQLite 自带的 PRAGMA user_version 记版本号，不引入迁移框架。
+# 每次 connect() 读一次版本，落后就补建；全部 CREATE ... IF NOT EXISTS，可重复执行。
+SCHEMA_VERSION = 2
+
+SCHEMA_V2 = """
+-- v2：LLM 调用账本 / 采集水位 / 死信队列
+CREATE TABLE IF NOT EXISTS llm_calls (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, provider TEXT,
+  model TEXT, prompt_tokens INTEGER DEFAULT 0, completion_tokens INTEGER DEFAULT 0,
+  latency_ms INTEGER DEFAULT 0, ok INTEGER DEFAULT 1, error TEXT DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_llm_calls_ts ON llm_calls(ts);
+CREATE TABLE IF NOT EXISTS source_watermarks (
+  source TEXT PRIMARY KEY, etag TEXT, last_fetched TEXT, last_ok TEXT,
+  consecutive_failures INTEGER DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS dead_letters (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, payload TEXT, reason TEXT, ts TEXT
+);
+"""
+
+
+def _migrate(con):
+    """按 user_version 补建表。老库自动升级，不需要手工 ALTER。"""
+    ver = con.execute("PRAGMA user_version").fetchone()[0]
+    if ver < SCHEMA_VERSION:
+        con.executescript(SCHEMA_V2)
+        con.execute("PRAGMA user_version=%d" % SCHEMA_VERSION)
+        con.commit()
+
 
 def now_utc():
     return datetime.now(timezone.utc)
@@ -55,6 +87,7 @@ def connect():
     con = sqlite3.connect(DB, timeout=30)
     con.execute("PRAGMA journal_mode=WAL")
     con.executescript(SCHEMA)
+    _migrate(con)
     return con
 
 
@@ -477,3 +510,56 @@ def prune_market(days=180, monthly_days=None):
         n += cur.rowcount
     con.close()
     return n
+
+
+# ---- LLM 调用账本 ------------------------------------------------------------
+# 实现取自 PR #68 的 Store.record_llm_call / llm_stats。
+# 账本是回答「这个月花了多少 token、哪个模型最稳」的唯一依据；
+# 没有它，成本与模型质量都只能靠猜。
+
+def record_llm_call(provider, model, prompt_tokens, completion_tokens,
+                    latency_ms, ok, error=""):
+    """记一次 LLM 调用（成功与失败都记，失败原因截断到 500 字）。"""
+    con = connect()
+    try:
+        with con:
+            con.execute(
+                "INSERT INTO llm_calls"
+                "(ts,provider,model,prompt_tokens,completion_tokens,latency_ms,ok,error)"
+                " VALUES(?,?,?,?,?,?,?,?)",
+                (iso(now_utc()), provider or "", model or "",
+                 int(prompt_tokens or 0), int(completion_tokens or 0),
+                 int(latency_ms or 0), 1 if ok else 0, (error or "")[:500]))
+    finally:
+        con.close()
+
+
+def llm_stats(days=7):
+    """近 days 天的调用数、token 总量、平均延迟、失败数，以及按模型拆分。"""
+    days = max(1, int(days))
+    since = "-%d days" % days
+    con = connect()
+    try:
+        row = con.execute(
+            "SELECT COUNT(*),"
+            " COALESCE(SUM(prompt_tokens+completion_tokens),0),"
+            " COALESCE(AVG(latency_ms),0),"
+            " COALESCE(SUM(CASE WHEN ok=0 THEN 1 ELSE 0 END),0)"
+            " FROM llm_calls WHERE ts >= date('now', ?)", (since,)).fetchone()
+        per_model = con.execute(
+            "SELECT model, COUNT(*),"
+            " COALESCE(SUM(prompt_tokens+completion_tokens),0),"
+            " COALESCE(SUM(CASE WHEN ok=0 THEN 1 ELSE 0 END),0)"
+            " FROM llm_calls WHERE ts >= date('now', ?)"
+            " GROUP BY model ORDER BY 3 DESC", (since,)).fetchall()
+    finally:
+        con.close()
+    return {
+        "days": days,
+        "calls": row[0] or 0,
+        "tokens": row[1] or 0,
+        "avg_latency_ms": round(row[2] or 0),
+        "failures": row[3] or 0,
+        "by_model": [{"model": m or "", "calls": c, "tokens": t, "failures": f}
+                     for m, c, t, f in per_model],
+    }

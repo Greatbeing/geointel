@@ -95,7 +95,8 @@ class CircuitBreakerTest(unittest.TestCase):
         llm.reset_circuit()
         self.addCleanup(llm.reset_circuit)
         # 熔断测试会故意触发大量 warn/error 日志，压到 off 免得污染 CI 输出
-        env = mock.patch.dict(os.environ, {"GEOINTEL_LOG_LEVEL": "off"}, clear=False)
+        env = mock.patch.dict(os.environ, {"GEOINTEL_LOG_LEVEL": "off",
+                                            "GEOINTEL_LLM_LEDGER": "off"}, clear=False)
         env.start()
         self.addCleanup(env.stop)
         self.clock = FakeClock()

@@ -15,7 +15,9 @@ RuntimeError（附两边的失败原因）。
 """
 import json
 import os
+import sys
 import time
+from dataclasses import dataclass
 import urllib.error
 import urllib.request
 
@@ -44,50 +46,132 @@ CIRCUIT_FAILS = max(1, int(os.environ.get("GEOINTEL_LLM_CIRCUIT_FAILS", "2") or 
 CIRCUIT_COOLDOWN = float(os.environ.get("GEOINTEL_LLM_CIRCUIT_COOLDOWN", "300") or 300)
 RETRY_JITTER = float(os.environ.get("GEOINTEL_LLM_JITTER", "0.25") or 0)
 
-# model -> [连续失败次数, 熔断截止时刻(monotonic)]；进程内共享。
-_CIRCUIT: dict = {}
+# 熔断器：实现取自 PR #68 的 llm/client.py CircuitBreaker（时钟改为可注入，
+# 让测试能推进时间而不真的 sleep）。语义与 #68 一致：连续失败达到 threshold 即打开；
+# cooldown 后进入半开——放一个请求探测，成功归零，失败立刻重新打开。
+@dataclass
+class CircuitBreaker:
+    threshold: int = 5
+    cooldown: float = 60.0
+    failures: int = 0
+    opened_at: float = 0.0
+
+    def allow(self):
+        if self.failures < self.threshold:
+            return True
+        if _now() - self.opened_at >= self.cooldown:
+            self.failures = self.threshold - 1   # 半开：只放一个请求
+            return True
+        return False
+
+    def retry_after(self):
+        return max(0.0, self.cooldown - (_now() - self.opened_at))
+
+    def record(self, ok):
+        if ok:
+            self.failures = 0
+        else:
+            self.failures += 1
+            if self.failures >= self.threshold:
+                self.opened_at = _now()
+
+
+# model -> CircuitBreaker。进程内共享：一轮任务里熔断状态要跨调用保持。
+_BREAKERS: dict = {}
 
 _sleep = time.sleep
 _now = time.monotonic
 
 
+def _breaker(model):
+    breaker = _BREAKERS.get(model)
+    if breaker is None:
+        breaker = CircuitBreaker(threshold=CIRCUIT_FAILS, cooldown=CIRCUIT_COOLDOWN)
+        _BREAKERS[model] = breaker
+    return breaker
+
+
 def reset_circuit():
     """清空熔断状态（测试用）。"""
-    _CIRCUIT.clear()
+    _BREAKERS.clear()
 
 
 def circuit_state():
-    """当前熔断快照（测试与排障用）：{model: {"fails": n, "open": bool}}。"""
-    return {m: {"fails": v[0], "open": v[1] > 0 and _now() < v[1]}
-            for m, v in _CIRCUIT.items()}
+    """熔断快照（测试与排障用）；只列有失败记录的模型。"""
+    return {m: {"fails": b.failures,
+                "open": b.failures >= b.threshold and _now() - b.opened_at < b.cooldown}
+            for m, b in _BREAKERS.items() if b.failures}
 
 
 def _circuit_open(model):
-    state = _CIRCUIT.get(model)
-    if not state:
-        return False
-    fails, until = state
-    if fails < CIRCUIT_FAILS:
-        return False
-    if _now() >= until:
-        # 冷却结束：放行一次（半开），失败会立刻重新打开
-        _CIRCUIT.pop(model, None)
-        return False
-    return True
+    return not _breaker(model).allow()
 
 
 def _record_fail(model):
-    fails = _CIRCUIT.get(model, [0, 0.0])[0] + 1
-    until = _now() + CIRCUIT_COOLDOWN if fails >= CIRCUIT_FAILS else 0.0
-    _CIRCUIT[model] = [fails, until]
-    if until:
-        log.warn("llm.circuit_open", model=model, fails=fails,
-                 cooldown_s=CIRCUIT_COOLDOWN)
+    breaker = _breaker(model)
+    breaker.record(False)
+    if breaker.failures >= breaker.threshold:
+        log.warn("llm.circuit_open", model=model, fails=breaker.failures,
+                 cooldown_s=round(breaker.cooldown, 1))
 
 
 def _record_ok(model):
-    if _CIRCUIT.pop(model, None) is not None:
+    breaker = _BREAKERS.get(model)
+    if breaker is None:
+        return
+    had_failures = breaker.failures
+    breaker.record(True)
+    if had_failures:
         log.info("llm.circuit_closed", model=model)
+
+
+# ---- 调用账本与每日 token 预算（实现取自 PR #68 的 _ledger / budget_left）----
+LEDGER_ENV = "GEOINTEL_LLM_LEDGER"
+_tokens_today = 0
+
+
+def _ledger_enabled():
+    raw = (os.environ.get(LEDGER_ENV) or "").strip().lower()
+    return raw not in ("0", "off", "false", "no")
+
+
+def daily_token_budget():
+    """每日 token 上限；0 表示不限制。每次读环境变量，便于测试与临时放宽。"""
+    try:
+        return int(os.environ.get("GEOINTEL_LLM_DAILY_TOKENS", "0") or 0)
+    except ValueError:
+        return 0
+
+
+def budget_left():
+    cap = daily_token_budget()
+    return True if not cap else _tokens_today < cap
+
+
+def _record_usage(provider, model, prompt_tokens, completion_tokens,
+                  latency_ms, ok, error=""):
+    """记一次调用。账本写失败绝不能影响主流程，所以整体吞掉并记 debug。"""
+    global _tokens_today
+    _tokens_today += int(prompt_tokens or 0) + int(completion_tokens or 0)
+    if not _ledger_enabled():
+        return
+    try:
+        import store
+        store.record_llm_call(provider, model, prompt_tokens, completion_tokens,
+                              latency_ms, ok, error)
+    except Exception as exc:  # noqa: BLE001 — 账本失败不影响调用
+        log.debug("llm.ledger_write_failed", error=str(exc)[:200])
+
+
+def llm_stats(days=7):
+    """近 days 天的调用/用量统计（透传 store.llm_stats，账本不可用返回空）。"""
+    try:
+        import store
+        return store.llm_stats(days)
+    except Exception as exc:  # noqa: BLE001
+        log.debug("llm.stats_unavailable", error=str(exc)[:200])
+        return {}
+
 
 FALLBACK_ENV = {
     "base_url": "GEOINTEL_LLM_BASE_URL",
@@ -114,9 +198,11 @@ def _post(url, headers, payload, timeout):
     choice = (data.get("choices") or [{}])[0]
     msg = choice.get("message") or {}
     usage = data.get("usage") or {}
+    # prompt_tokens 塞进 detail 而不是加长返回元组：既有调用方与测试都按 4 元组 mock。
+    detail = dict(usage.get("completion_tokens_details") or {})
+    detail["prompt_tokens"] = usage.get("prompt_tokens")
     return ((msg.get("content") or "").strip(), choice.get("finish_reason"),
-            usage.get("completion_tokens"),
-            usage.get("completion_tokens_details") or {})
+            usage.get("completion_tokens"), detail)
 
 
 def _once(model, messages, max_tokens, timeout, base_url=None, api_key=None):
@@ -139,13 +225,16 @@ def _chat_local(model, messages, max_tokens, timeout, budget_seconds=None):
     - 总预算：一次调用跨所有模型最多 TOTAL_BUDGET 秒；
     - 有效超时：单次请求超时收敛到「剩余预算」，避免最后一次请求超支。
     """
+    if not budget_left():
+        raise RuntimeError("daily token budget exhausted (GEOINTEL_LLM_DAILY_TOKENS)")
     errors = []
     deadline = _now() + float(budget_seconds if budget_seconds is not None else TOTAL_BUDGET)
     models = [model] if model else list(MODELS)
     for index, m in enumerate(models):
         if _circuit_open(m):
-            errors.append("%s: circuit open (skipped)" % m)
-            log.warn("llm.skip_circuit_open", model=m, cooldown_s=CIRCUIT_COOLDOWN)
+            wait = _breaker(m).retry_after()
+            errors.append("%s: circuit open, retry in %.0fs" % (m, wait))
+            log.warn("llm.skip_circuit_open", model=m, retry_after_s=round(wait, 1))
             continue
         remaining = deadline - _now()
         if remaining <= 0:
@@ -167,6 +256,8 @@ def _chat_local(model, messages, max_tokens, timeout, budget_seconds=None):
                     except Exception:
                         log.debug("llm.http_error_body_unreadable", model=m)
                 _record_fail(m)
+                _record_usage("local-gateway", m, 0, 0, int((_now() - started) * 1000), False,
+                              "%s %s" % (type(e).__name__, extra[:160]))
                 errors.append(f"{m}@{budget}: {type(e).__name__} {extra[:160]}")
                 log.warn("llm.model_failed", model=m, budget=budget,
                          timeout_s=round(eff_timeout, 1),
@@ -175,6 +266,8 @@ def _chat_local(model, messages, max_tokens, timeout, budget_seconds=None):
                 break
             if text:
                 _record_ok(m)
+                _record_usage("local-gateway", m, detail.get("prompt_tokens") or 0, used or 0,
+                              int((_now() - started) * 1000), True)
                 log.debug("llm.model_ok", model=m, budget=budget,
                           completion_tokens=used,
                           elapsed_s=round(_now() - started, 2))
@@ -252,3 +345,25 @@ def chat(prompt, system=None, model=None, timeout=DEFAULT_TIMEOUT, max_tokens=16
                   local=str(local_err)[:200], fallback=str(fb_err)[:200])
         raise RuntimeError(
             "all endpoints failed; local: %s | fallback: %s" % (local_err, fb_err))
+
+def _main(argv=None):
+    """python3 llm.py [天数] —— 打印近 N 天的调用/token/延迟统计。"""
+    import argparse
+    ap = argparse.ArgumentParser(description="查看 LLM 调用账本（token 用量与失败率）")
+    ap.add_argument("--days", type=int, default=7, help="统计最近多少天（默认 7）")
+    args = ap.parse_args(argv)
+    stats = llm_stats(args.days)
+    if not stats:
+        print("账本不可用（检查 GEOINTEL_DB 与 store 模块）")
+        return 1
+    print("近 %d 天：%d 次调用 · %d token · 失败 %d · 平均延迟 %d ms"
+          % (stats["days"], stats["calls"], stats["tokens"],
+             stats["failures"], stats["avg_latency_ms"]))
+    for row in stats["by_model"]:
+        print("  %-40s %4d 次  %8d token  失败 %d"
+              % (row["model"] or "(未记录)", row["calls"], row["tokens"], row["failures"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(_main())

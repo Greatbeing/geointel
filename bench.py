@@ -275,18 +275,45 @@ def collect_all():
         "grounding": grounding_state(),
         "alerts": alert_state(),
         "closure": closure_state(),
+        "llm": llm_state(),
     }
+
+
+# ---------- 7. LLM 用量 ----------
+def llm_state(days=7):
+    """近 days 天的 LLM 调用与 token 用量（账本由 store.record_llm_call 写入）。
+
+    账本是回答「这个月花了多少 token、哪个模型最稳」的唯一依据。
+    库或表还不存在时返回空态，不让自检本身报错。
+    """
+    try:
+        import store
+        return store.llm_stats(days)
+    except Exception:  # noqa: BLE001 — 自检不能因为账本缺失而失败
+        return {"days": days, "calls": None, "tokens": None,
+                "avg_latency_ms": None, "failures": None, "by_model": []}
 
 
 def markdown(b):
     t, s, si, g, al, c = (b["tests"], b["sources"], b["site"], b["grounding"],
                           b["alerts"], b["closure"])
+    lm = b.get("llm") or {}
+    llm_calls = lm.get("calls")
+    llm_tokens = lm.get("tokens")
+    llm_fail = lm.get("failures")
+    llm_lat = lm.get("avg_latency_ms")
     L = ["# geointel 自检记分卡", "",
          "生成于 %s。全部指标离线计算、可复现。" % b["generated_at"], "",
          "| 维度 | 指标 | 当前 |", "|---|---|---|",
          "| 测试 | 用例数 / 通过 | %d / %s |" % (t["count"], "通过" if t["ok"] else "失败 %d" % t["failures"]),
          "| 信源 | 最近一轮成功率 | %s（%d/%d） |" % (
              ("%s%%" % s["rate"]) if s["rate"] is not None else "—", s["ok"], s["total"]),
+         "| LLM | 近 %d 天调用 / token | %s / %s |" % (
+             lm.get("days", 7), llm_calls if llm_calls is not None else "—",
+             llm_tokens if llm_tokens is not None else "—"),
+         "| LLM | 失败 / 平均延迟 | %s / %s ms |" % (
+             llm_fail if llm_fail is not None else "—",
+             llm_lat if llm_lat is not None else "—"),
          "| 站点 | 页面 / 死链 | %d / %d |" % (si["pages"], si.get("broken_count", len(si["broken"]))),
          "| 站点 | 导航一致性 | %s |" % ("一致（%s）" % list(si["nav_items"])[0]
                                     if len(si["nav_items"]) == 1 else "不一致：%d 种" % len(si["nav_items"])),
