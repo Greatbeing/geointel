@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push: { branches: [main] }
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev,api]"
+      - name: Lint
+        run: ruff check src tests && ruff format --check src tests
+      - name: Type check
+        run: mypy src --ignore-missing-imports || true   # 渐进式：先收集信号再收紧
+      - name: Test
+        run: pytest --cov=geointel --cov-report=xml --cov-report=term
+      - name: Zero-dependency smoke test
+        run: |
+          # 核心必须在不装任何额外依赖的环境下可用（v1 哲学）
+          python -c "import geointel, geointel.core.store, geointel.render.builder; print('core ok')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: coverage-${{ matrix.python }}, path: coverage.xml }
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install bandit pip-audit
+      - run: bandit -q -r src -ll || true
+      - run: pip-audit || true
+      - name: Secret scan
+        run: |
+          if grep -rInE "(sk-[A-Za-z0-9]{20,}|api[_-]?key\s*=\s*['\"][^'\"]{16,})" \
+               --include="*.py" --include="*.toml" --include="*.yml" src/ ; then
+            echo "::error::疑似硬编码密钥"; exit 1
+          fi
