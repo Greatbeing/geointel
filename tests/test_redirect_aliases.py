@@ -112,12 +112,11 @@ def test_alias_never_overwrites_a_real_page(tmp_path):
     """别名不许覆盖真实页面——一个地址只能有一个主人。"""
     out = tmp_path / "site"
     out.mkdir()
-    # 目标齐备，只让被测的那个别名和真实页面撞名
+    # 目标齐备；本次构建的真实页面占用了 decisions.html 这个旧地址
     for target in LEGACY_ALIASES.values():
         (out / target).write_text("real\n", encoding="utf-8")
-    (out / "decisions.html").write_text("real page\n", encoding="utf-8")
-    with pytest.raises(FileExistsError, match="覆盖已存在的真实页面"):
-        write_aliases(out)
+    with pytest.raises(FileExistsError, match="覆盖本次构建的真实页面"):
+        write_aliases(out, real_pages={"decisions.html"})
 
 
 def test_alias_not_counted_as_real_page(tmp_path):
@@ -149,7 +148,8 @@ def test_rebuild_in_same_dir_is_idempotent(tmp_path):
     out.mkdir()
     for target in LEGACY_ALIASES.values():
         (out / target).write_text("real\n", encoding="utf-8")
-    write_aliases(out)
+    real = set(LEGACY_ALIASES.values())
+    write_aliases(out, real_pages=real)
     first = (out / "calibration.html").read_text(encoding="utf-8")
-    write_aliases(out)  # 再来一次
+    write_aliases(out, real_pages=real)  # 再来一次
     assert (out / "calibration.html").read_text(encoding="utf-8") == first

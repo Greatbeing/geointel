@@ -79,24 +79,26 @@ def render_alias(old: str, target: str) -> str:
     return _TEMPLATE.format(up=up, target=target, old=escape(old))
 
 
-def write_aliases(out_dir: Path) -> list[str]:
+def write_aliases(out_dir: Path, real_pages: set[str] | None = None) -> list[str]:
     """把别名页写进站点目录，返回写出的相对路径。
 
-    目标文件必须真实存在——生成一个把人送到 404 的跳转页比不生成更糟，
-    所以这里在构建期就校验并直接抛错。
+    `real_pages` 是**本次构建**产出的真实页面集合。判断「会不会覆盖真实页面」
+    必须用它，而不是问磁盘——磁盘上还有上一次构建的残留，拿它判断会让
+    重建失败（第一次实现就栽在这里），也会因为文件内容推断而变得脆弱。
+
+    目标文件必须真实存在：生成一个把人送到 404 的跳转页比不生成更糟，
+    所以构建期就校验并直接抛错。
     """
     out_dir = Path(out_dir)
     written: list[str] = []
     for old, target in sorted(LEGACY_ALIASES.items()):
         if not (out_dir / target).exists():
             raise FileNotFoundError(f"别名 {old} 指向不存在的页面 {target}")
-        # 一个地址只能有一个主人。真实页面已经生成了就别再盖跳转页——
-        # macro-weekly/index.html 正是这样被覆盖掉过一次（归档入口消失）。
-        # 但上一次构建留下的**别名页**必须允许覆盖，否则同一目录重建就跑不通了。
-        existing = out_dir / old
-        if existing.exists() and ALIAS_MARKER not in existing.read_text(encoding="utf-8"):
+        # 一个地址只能有一个主人。本次构建已经有真实页面占了这个路径，
+        # 就不能再盖跳转页——macro-weekly/index.html 正是这样被覆盖过一次。
+        if real_pages and old in real_pages:
             raise FileExistsError(
-                f"别名 {old} 会覆盖已存在的真实页面。"
+                f"别名 {old} 会覆盖本次构建的真实页面。"
                 "如果那是新页面，请把它从 LEGACY_ALIASES 里删掉。"
             )
         path = out_dir / old

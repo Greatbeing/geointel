@@ -24,6 +24,31 @@ from geointel.core.utils import escape
 from geointel.render.markdown import render as md_render
 
 _FM = re.compile(r"^---\n(.*?)\n---\n", re.S)
+# 生成流程留在正文里的运维行（源状态、抓取条数…），读者不需要
+_OPS_LINE = re.compile(r"^(源状态|抓取状态|统计窗口|覆盖率)\s*[:：]")
+# 备忘录末尾常附一段机读 JSON（情景/触发条件），页面上已有正文化表达
+_FENCE = re.compile(r"```[a-zA-Z]*\s*\n(.*?)```", re.S)
+
+
+def strip_ops(text: str) -> str:
+    """删掉运维行。v1 有这个函数，v2 漏了——读者看到「源状态：35/36」很困惑。"""
+    return "\n".join(line for line in text.split("\n") if not _OPS_LINE.match(line.strip()))
+
+
+def strip_data_blocks(text: str) -> str:
+    """删掉正文里以 { 或 [ 开头的代码块。
+
+    v1 的原话：「备忘录末尾常带一段 JSON（情景/触发条件的机读版），
+    页面上已有正文化表达，不再重复展示。」漏掉这步的后果很直接——
+    整块机器配置会被原样印在页面上。
+    """
+
+    def drop(m: re.Match[str]) -> str:
+        body = m.group(1).strip()
+        return "\n" if body.startswith(("{", "[")) else m.group(0)
+
+    return _FENCE.sub(drop, text)
+
 
 # 归档的三种形态，和 v1 的目录布局一一对应
 KINDS = {
@@ -94,7 +119,7 @@ def load_archives(out_dir: Path) -> dict[str, list[ArchivePage]]:
                     slug=slug,
                     kind=kind,
                     title=_title_for(kind, slug, meta),
-                    body_html=md_render(body.strip()),
+                    body_html=md_render(strip_data_blocks(strip_ops(body)).strip()),
                     meta=meta,
                 )
             )

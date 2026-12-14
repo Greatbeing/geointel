@@ -120,3 +120,41 @@ def test_index_links_are_relative():
 
 def test_all_three_kinds_are_known():
     assert set(KINDS) == {"digest", "decisions", "macro-weekly"}
+
+
+def test_ops_lines_are_stripped(tmp_path: Path):
+    """运维行不该出现在页面上（源状态、抓取条数这些）。"""
+    d = tmp_path / "digest"
+    d.mkdir()
+    (d / "2026-11-10.md").write_text(
+        DIGEST_MD.replace("## 今日要点", "源状态：35/36\n## 今日要点"), encoding="utf-8"
+    )
+    page = load_archives(tmp_path)["digest"][0]
+    assert "源状态" not in page.body_html
+
+
+def test_machine_json_block_is_stripped(tmp_path: Path):
+    """备忘正文里的机读 JSON 必须剥掉。
+
+    漏掉这步的后果是整块机器配置被原样印在页面上——真实数据上亲眼见过。
+    """
+    d = tmp_path / "decisions"
+    d.mkdir()
+    (d / "2026-11-11-x.md").write_text(
+        DECISION_MD + '\n```json\n{"scenarios": [{"name": "加息", "prob": 50}]}\n```\n',
+        encoding="utf-8",
+    )
+    page = load_archives(tmp_path)["decisions"][0]
+    assert '"scenarios"' not in page.body_html
+    assert "scenarios" not in page.body_html
+
+
+def test_ordinary_code_block_survives(tmp_path: Path):
+    """剥掉的只是以 { 或 [ 开头的块，普通代码块要留着（备忘里常有公式/命令）。"""
+    d = tmp_path / "decisions"
+    d.mkdir()
+    (d / "2026-11-11-x.md").write_text(
+        DECISION_MD + "\n```bash\npython3 run.py --dry-run\n```\n", encoding="utf-8"
+    )
+    page = load_archives(tmp_path)["decisions"][0]
+    assert "python3 run.py" in page.body_html

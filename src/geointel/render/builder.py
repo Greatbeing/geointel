@@ -359,7 +359,7 @@ class SiteBuilder:
         dump_json(manifest_path, manifest)
         # v1 的旧地址（calibration/decisions/track-record/…）必须继续可达，
         # 否则合并当天就有 6 个已发布地址变 404。别名页在真实页面写完之后生成。
-        report.aliases = write_aliases(out)
+        report.aliases = write_aliases(out, set(pages_to_write))
         report.dead_links = check_links(out)
         report.search = dict(self._search_stats)
         report.duration_ms = int((time.monotonic() - start) * 1000)
