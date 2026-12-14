@@ -11,6 +11,7 @@ import http.server
 import os
 import socketserver
 import sys
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -23,7 +24,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def translate_path(self, path: str) -> str:
         # /geointel/xxx -> docs/xxx
-        clean = path.split("?")[0].split("#")[0]
+        # 必须自己 unquote：基类会解码，但这里整个方法被覆盖了，中文文件名
+        # （kb/新加坡金融管理局.html）不解码就永远比不到文件，一律 404。
+        clean = urllib.parse.unquote(path.split("?", maxsplit=1)[0])
         if clean.startswith("/geointel"):
             clean = clean[len("/geointel") :] or "/"
         return str(ROOT / clean.lstrip("/"))
