@@ -25,8 +25,15 @@ jobs:
         run: pip install -e ".[dev,api]"
       - name: Lint
         run: ruff check src tests && ruff format --check src tests
-      - name: Type check
-        run: mypy src --ignore-missing-imports || true   # 渐进式：先收集信号再收紧
+      - name: Type check (核心层，硬闸门)
+        # core / analysis / llm / observability 是数据正确性的地基，必须零告警。
+        # 早先这里是 `mypy src || true`：45 个错误全被丢弃，其中藏着真问题
+        # （LENSES 的类型契约与数据不符、变量同名复用）。全员无视 CI 的
+        # 典型成因就是噪声淹没了信号。
+        run: mypy src/geointel/core src/geointel/analysis src/geointel/llm src/geointel/observability
+      - name: Type check (其余模块，仅报告)
+        # 渲染/采集/发布层仍有噪声，先收集不拦截；逐步收敛后再并入上面的闸门。
+        run: mypy src || true
       - name: Test
         run: pytest --cov=geointel --cov-report=xml --cov-report=term
       - name: v1 行为等价门禁（有基线仓库时）

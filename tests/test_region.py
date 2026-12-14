@@ -268,3 +268,36 @@ class TestConfig:
         assert len(amro_material([it], [], cfg=cfg).regional) == 1
         it2 = _item(title="Indonesia inflation happens now")
         assert amro_material([it2], [], cfg=cfg).regional == []
+
+
+class TestLensContract:
+    """透镜的数据契约：每个透镜都必须有 label_zh 和 keywords。
+
+    这个测试的存在理由：类型标注曾写成 dict[str, dict[str, list[str]]]，
+    而实际数据里 label_zh 是字符串、supply-chain 干脆没这个键。mypy 报了
+    12 个 dict-item 错误，但被 CI 的 `|| true` 丢掉了。渲染层用 .get() 兜住，
+    所以线上没炸——错误就这样活了很久。
+
+    契约用测试固化，比类型标注更可靠：标注只在那个人跑 mypy 且不忽略时才生效。
+    """
+
+    def test_every_lens_declares_label_and_keywords(self):
+        from geointel.core.taxonomy import LENSES
+
+        for lens, spec in LENSES.items():
+            assert "label_zh" in spec, f"透镜 {lens} 没有 label_zh，渲染层只能退回显示 slug"
+            assert spec["label_zh"], f"透镜 {lens} 的 label_zh 是空的"
+            assert isinstance(spec["label_zh"], str), f"透镜 {lens} 的 label_zh 必须是字符串"
+            assert spec.get("keywords"), f"透镜 {lens} 没有关键词，永远匹配不到东西"
+
+    def test_lens_labels_are_unique(self):
+        """两个透镜同名，页面上会分不清哪个是哪个。"""
+        from geointel.core.taxonomy import LENSES
+
+        labels = [s["label_zh"] for s in LENSES.values()]
+        assert len(labels) == len(set(labels)), "透镜中文名重复"
+
+    def test_all_three_cross_cutting_lenses_exist(self):
+        from geointel.core.taxonomy import LENSES
+
+        assert set(LENSES) >= {"supply-chain", "china-spillover", "us-rates"}

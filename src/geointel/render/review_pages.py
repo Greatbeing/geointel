@@ -94,10 +94,12 @@ def review_page(rows: list[MemoRow], next_up: Any = None) -> str:
                 f'<p class="lede">最近一次复核在 {escape(str(rd))}'
                 f"（{escape(row.question[:40])}…）。</p>"
             )
-        items = []
+        # 变量名分开：这一段要 list[str]，下面「备忘自检」要 str。
+        # 复用同一个名字让 mypy 无法推断类型，也是阅读时的陷阱。
+        pending_rows: list[str] = []
         for r in pending:
             top = r.top_scenario
-            items.append(
+            pending_rows.append(
                 f'<li><div class="when">{escape(r.review_date)}</div><div>'
                 f'<p class="what">{escape(r.question)}</p>'
                 f'<p class="note">备忘 {escape(r.memo_date)} · 复核日 {escape(r.review_date)}'
@@ -108,7 +110,7 @@ def review_page(rows: list[MemoRow], next_up: Any = None) -> str:
                 )
                 + "</p></div></li>"
             )
-        parts.append('<ul class="index-list">' + "".join(items) + "</ul>")
+        parts.append('<ul class="index-list">' + "".join(pending_rows) + "</ul>")
 
     # 备忘自检：概率没加满 100% 的，主情景"命中"是虚的
     from geointel.analysis.review import bad_probability_sums
@@ -120,13 +122,13 @@ def review_page(rows: list[MemoRow], next_up: Any = None) -> str:
             '<p class="lede">下面这些备忘的情景概率合计不是 100%。'
             "概率没加满，所谓主情景就是相对最高而已，对账结论要打折看。</p>"
         )
-        items = "".join(
+        bad_rows = "".join(
             f'<li><div class="when">合计</div><div>'
             f'<p class="what">{escape(r.question)}</p>'
             f'<p class="note">情景概率合计 {r.summed_prob:.0f}%</p></div></li>'
             for r in bad
         )
-        parts.append('<ul class="index-list">' + items + "</ul>")
+        parts.append('<ul class="index-list">' + bad_rows + "</ul>")
 
     if not reviewed and not pending:
         parts.append('<p class="mat-empty">还没有备忘需要复盘。</p>')

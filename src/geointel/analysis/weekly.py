@@ -110,7 +110,10 @@ def build_weekly(
     lines.append(f"## 逾期未对账（{len(due)}）")
     if due:
         for r in due:
-            late = (today - _d(r.review_date)).days if _d(r.review_date) else 0
+            # 先取一次再判空：写成 `x if _d(v) else 0` 时 mypy 看不到
+            # 两个 _d(v) 是同一个值，于是报 date - None。早点取出来也更省一次解析。
+            reviewed_on = _d(r.review_date)
+            late = (today - reviewed_on).days if reviewed_on else 0
             lines.append(f"{_fmt_row(r)}（已逾期 {late} 天）")
     else:
         lines.append("无。这一周没有欠账。")

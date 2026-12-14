@@ -57,10 +57,13 @@ class _HttpProvider:
         )
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return json.loads(resp.read().decode("utf-8"))
+                body: dict[str, Any] = json.loads(resp.read().decode("utf-8"))
+                return body
         except urllib.error.HTTPError as exc:  # 4xx/5xx
-            body = exc.read()[:500].decode("utf-8", "ignore")
-            raise LLMError(f"{self.name} HTTP {exc.code}: {body}") from exc
+            # 变量名别复用 body：上面那个 body 是 dict，这里会变成 str，
+            # 同一个函数里同一种名字装两种东西，读代码的人要停下来想一遍。
+            detail = exc.read()[:500].decode("utf-8", "ignore")
+            raise LLMError(f"{self.name} HTTP {exc.code}: {detail}") from exc
         except TimeoutError as exc:
             raise LLMTimeoutError(f"{self.name} timeout after {timeout}s") from exc
         except urllib.error.URLError as exc:

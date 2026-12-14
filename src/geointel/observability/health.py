@@ -108,7 +108,7 @@ def check_gateway(url: str, probe: Callable[[str], bool] | None = None) -> Check
             for path in ("/v1/models", "/healthz", "/"):
                 try:
                     with urllib.request.urlopen(u.rstrip("/") + path, timeout=5) as r:
-                        return 200 <= r.status < 500
+                        return 200 <= int(r.status) < 500
                 except urllib.error.HTTPError as exc:
                     if exc.code < 500:
                         return True

@@ -48,12 +48,12 @@ def region_page(
 
     if material.decisions:
         parts.append("<h2>相关判断</h2>")
-        rows = "".join(
+        decision_rows = "".join(
             f'<li><a href="memo-{escape(str(d.get("slug", "")))}.html">'
             f"{escape(str(d.get('question', '')))}</a></li>"
             for d in material.decisions
         )
-        parts.append(f'<ul class="index-list">{rows}</ul>')
+        parts.append(f'<ul class="index-list">{decision_rows}</ul>')
 
     coverage = {k: v["count"] for k, v in material.country_coverage.items() if v["count"]}
     if coverage:

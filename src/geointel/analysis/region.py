@@ -161,7 +161,12 @@ def amro_material(  # noqa: PLR0917
     amro_items: list[Item] = []
     asean_items: list[Item] = []
     regional: list[Item] = []
-    coverage = {code: {"count": 0, "latest": ""} for code in cfg.country_names_zh}
+    # 每个国家两个不同类型的计数器。早先没写标注，mypy 把值推成 object，
+    # 于是 coverage[code]["count"] += 1 和 max(coverage[code]["latest"], ...)
+    # 全都报 operator 错——不是误报，是类型真的没交代清楚。
+    coverage: dict[str, dict[str, Any]] = {
+        code: {"count": 0, "latest": ""} for code in cfg.country_names_zh
+    }
 
     for it in items:
         if not is_acceptable(it):

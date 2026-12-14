@@ -156,7 +156,8 @@ class LLMClient:
             else:
                 try:
                     validate(data, schema)
-                    return data  # type: ignore[return-value]
+                    result: dict[str, Any] = data
+                    return result
                 except SchemaError as exc:
                     last_err = str(exc)
             log.warning("structured_output_invalid", attempt=i, error=last_err)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
+from typing import Any
 
 from geointel.core.models import Item, Pillar
 
@@ -234,9 +235,19 @@ PILLARS: dict[Pillar, dict[str, object]] = {
     },
 }
 
+"""透镜：东南亚 10 国 + 3 条跨国议题。
+
+每个透镜是 {label_zh: str, keywords: list[str]}。早先的类型标注写成
+dict[str, dict[str, list[str]]]，等于宣称所有值都是字符串列表——
+而 label_zh 本来就是字符串、supply-chain 干脆没有这个键。
+标注错了两处，mypy 报了 12 个 dict-item 错误，全都指向同一个事实：
+**类型契约和实际数据不符**。渲染层用 .get() 兜住了所以没炸，
+但这正是类型检查存在的意义，不能靠兜底掩盖。
+"""
+
 # 东南亚 10 国 + 3 议题透镜（v1 lenses/asean3.json 语义）
 ASEAN_COUNTRIES = ["sg", "my", "id", "th", "vn", "ph", "kh", "la", "mm", "bn"]
-LENSES: dict[str, dict[str, list[str]]] = {
+LENSES: dict[str, dict[str, Any]] = {
     "sg": {"label_zh": "新加坡", "keywords": ["singapore", "mas ", "sgd", "新加坡"]},
     "my": {"label_zh": "马来西亚", "keywords": ["malaysia", "bank negara", "myr", "马来西亚"]},
     "id": {
@@ -252,7 +263,8 @@ LENSES: dict[str, dict[str, list[str]]] = {
     "bn": {"label_zh": "文莱", "keywords": ["brunei", "bnd", "文莱"]},
     # 3 条跨国议题透镜
     "supply-chain": {
-        "keywords": ["supply chain", "reshoring", "chip", "semiconductor", "供应链", "转移"]
+        "label_zh": "供应链转移",
+        "keywords": ["supply chain", "reshoring", "chip", "semiconductor", "供应链", "转移"],
     },
     "china-spillover": {
         "label_zh": "中国外溢",
@@ -300,7 +312,7 @@ def _compile(kw: str) -> re.Pattern[str]:
 
 
 _COMPILED: dict[Pillar, list[re.Pattern[str]]] = {
-    p: [_compile(k) for k in PILLARS[p]["keywords"]]  # type: ignore[arg-type]
+    p: [_compile(k) for k in PILLARS[p]["keywords"]]  # type: ignore[attr-defined]
     for p in PILLARS
 }
 

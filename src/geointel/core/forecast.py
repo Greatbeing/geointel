@@ -73,7 +73,10 @@ def normalize(raw: dict[str, Any], memo_slug: str = "", idx: int = 0) -> Forecas
     if not (series and op in OPS and isinstance(value, (int, float)) and when):
         return None
     try:
-        prob = float(raw.get("prob", raw.get("probability", 0)))
+        # 显式给 None 兜底：模型偶尔会写 {"prob": null}，float(None) 直接 TypeError，
+        # 被下面的 except 吃掉后就变成「这条预测没有概率」——静默丢数据。
+        raw_prob = raw.get("prob", raw.get("probability", 0))
+        prob = float(raw_prob if raw_prob is not None else 0)
     except (TypeError, ValueError):
         return None
     if not 0 <= prob <= 100:

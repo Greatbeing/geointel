@@ -118,7 +118,7 @@ def update_kb(
         drafts=len(drafts),
         **{k: v for k, v in stats.items() if k not in ("reasons", "slugs")},
     )
-    return stats
+    return dict(stats)
 
 
 def to_json(stats: dict[str, Any]) -> str:
