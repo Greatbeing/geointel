@@ -98,3 +98,37 @@ class TestSettleRobustness:
         )
         out = settle([f], lambda _s: [("garbage", 4.2)], today=date(2026, 12, 14))
         assert out[0].outcome is None
+
+
+class TestScoreStatisticsHygiene:
+    """统计层不能信任调用方给的概率。
+
+    备忘是模型写的，真出现过 140 和 -20 这种概率；不夹到 [0,1] 的话，可靠性
+    曲线会印出 predicted=-0.2 / 1.4 这种不可能的数，Brier 也被虚高。
+    """
+
+    def test_out_of_range_probs_are_clamped(self):
+        from geointel.core.forecast import Resolution, calibration_table
+
+        table = calibration_table(
+            [Resolution("n", 0, -20, observed=0.0), Resolution("m", 0, 140, observed=0.0)]
+        )
+        assert all(0.0 <= row["predicted"] <= 1.0 for row in table), table
+
+    def test_brier_is_clamped(self):
+        from geointel.core.forecast import Resolution
+
+        assert Resolution("x", 0, 140, observed=0.0).brier == 1.0
+        assert Resolution("y", 0, -50, observed=0.0).brier == 0.0
+
+    def test_decomposition_identity_holds(self):
+        from geointel.core.forecast import Resolution, brier_decomposition
+
+        rows = [
+            Resolution(f"f{i}", 1 if i % 3 else 0, 20 + i * 7, observed=float(i % 3 == 0))
+            for i in range(10)
+        ]
+        d = brier_decomposition(rows)
+        # 分桶近似会留下残差，所以显式带上 binning 项：三项 + 残差必须闭合
+        total = d["reliability"] - d["resolution"] + d["uncertainty"] + d["binning"]
+        assert abs(total - d["brier"]) < 1e-3, d

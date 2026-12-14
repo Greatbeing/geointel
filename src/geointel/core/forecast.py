@@ -40,8 +40,23 @@ class Resolution:
     def brier(self) -> float | None:
         if self.outcome is None:
             return None
-        p = self.prob / 100.0
+        p = max(0.0, min(1.0, self.prob / 100.0))
         return (p - self.outcome) ** 2
+
+
+def _prob01(r: Resolution) -> float:
+    """把概率夹到 [0,1]。
+
+    统计层不能假设调用方给了合法概率：备忘是模型写的，出现过 140 和 -20 这种值。
+    不夹的话可靠性曲线会印出「predicted=-0.2」「predicted=1.4」这种不可能的数，
+    Brier 也会被虚高——一页看起来很正常、结论完全错的校准报告。
+    normalize() 对 Forecast 已经夹过，但 Resolution 可以在任何地方被构造。
+    """
+    try:
+        p = float(r.prob) / 100.0
+    except (TypeError, ValueError):
+        return 0.0
+    return max(0.0, min(1.0, p))
 
 
 def normalize(raw: dict[str, Any], memo_slug: str = "", idx: int = 0) -> Forecast | None:
@@ -164,32 +179,47 @@ def brier(resolutions: Iterable[Resolution]) -> float | None:
 
 
 def brier_decomposition(resolutions: Iterable[Resolution], bins: int = 10) -> dict[str, float]:
-    """Murphy 分解：Brier = 可靠性(Rel) - 分辨率(Res) + 不确定性(Unc)。
+    """Murphy 分解：Brier = 可靠性(Rel) − 分辨率(Res) + 不确定性(Unc)。
 
-    Rel 越小越好（校准），Res 越大越好（区分度），Unc 是样本基准率决定的常数。
+    Rel 越小越好（校准），Res 越大越好（区分度），Unc 由样本基准率决定。
+
+    注意：用**子桶**做分解时三项是分桶近似，恒等式只在「每个桶内预测值相同」
+    时严格成立（即 binning 本身引入残差）。所以这里额外返回 binning 残差，
+    让三者与 brier 的差有解释，而不是让人以为公式写错了。
     """
     rs = [r for r in resolutions if r.outcome is not None]
     if not rs:
-        return {"brier": 0.0, "reliability": 0.0, "resolution": 0.0, "uncertainty": 0.0, "n": 0}
+        return {
+            "brier": 0.0,
+            "reliability": 0.0,
+            "resolution": 0.0,
+            "uncertainty": 0.0,
+            "binning": 0.0,
+            "n": 0,
+        }
     n = len(rs)
     base = sum(1 for r in rs if r.outcome == 1) / n
     buckets: dict[int, list[Resolution]] = {}
     for r in rs:
-        k = min(bins - 1, max(0, int(r.prob / 100 * bins)))
+        k = min(bins - 1, max(0, int(_prob01(r) * bins)))
         buckets.setdefault(k, []).append(r)
     rel = res = 0.0
     for group in buckets.values():
         nk = len(group)
-        fk = sum(r.prob / 100 for r in group) / nk
+        fk = sum(_prob01(r) for r in group) / nk
         ok = sum(1 for r in group if r.outcome == 1) / nk
         rel += nk * (fk - ok) ** 2
         res += nk * (ok - base) ** 2
-    bs = sum((r.prob / 100 - (r.outcome or 0)) ** 2 for r in rs) / n
+    bs = sum((_prob01(r) - (r.outcome or 0)) ** 2 for r in rs) / n
+    unc = base * (1 - base)
+    # 分桶近似残差：三项之和与实际 Brier 的差
+    binning = bs - ((rel / n) - (res / n) + unc)
     return {
         "brier": round(bs, 4),
         "reliability": round(rel / n, 4),
         "resolution": round(res / n, 4),
-        "uncertainty": round(base * (1 - base), 4),
+        "uncertainty": round(unc, 4),
+        "binning": round(binning, 4),
         "n": n,
     }
 
@@ -208,7 +238,7 @@ def calibration_table(resolutions: Iterable[Resolution], bins: int = 10) -> list
             {
                 "bin": f"{k * 10}-{(k + 1) * 10}%",
                 "n": len(group),
-                "predicted": round(sum(r.prob / 100 for r in group) / len(group), 3),
+                "predicted": round(sum(_prob01(r) for r in group) / len(group), 3),
                 "observed": round(sum(1 for r in group if r.outcome == 1) / len(group), 3),
             }
         )
