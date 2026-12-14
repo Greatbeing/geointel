@@ -21,6 +21,9 @@ import pytest
 
 BASELINE = Path(__file__).with_name("page_baseline.json")
 SNAPSHOT = Path(__file__).with_name("fixtures") / "pages_snapshot"
+# 归档页来自 out/。冻结基线只锁 18 个真实页面，但构建过程会读 out/，
+# 固定它才能保证不同机器上构建出同样的站点。
+ARCHIVE_OUT = Path(__file__).with_name("fixtures") / "archive_out"
 
 
 def _snapshot_data() -> Path:
@@ -51,7 +54,7 @@ def _render(tmp_path: Path) -> tuple[dict[str, str], set[str]]:
         if f.is_file():
             shutil.copy2(f, data / f.name)
 
-    settings = Settings(data_dir=data, db_path=data / "intel.db")
+    settings = Settings(data_dir=data, db_path=data / "intel.db", out_dir=ARCHIVE_OUT)
     out = tmp_path / "site"
     out.mkdir()
     builder = SiteBuilder(settings, store=Store(settings.resolved_db()))

@@ -18,6 +18,9 @@ import pytest
 from geointel.render.aliases import LEGACY_ALIASES, render_alias, write_aliases
 
 SNAPSHOT = Path(__file__).with_name("fixtures") / "pages_snapshot"
+# 归档测试要有 out/ 的输入。不能依赖仓库里的 out/（被 .gitignore 排除，
+# CI 检出后根本没有），所以用固定 fixture。
+ARCHIVE_OUT = Path(__file__).with_name("fixtures") / "archive_out"
 
 # v1 线上真实存在的页面（2026-12 核对 https://greatbeing.github.io/geointel/）。
 # 新增条目时先确认旧站确实有这个地址，否则就是凭空发明一个 URL。
@@ -45,7 +48,7 @@ def _build(tmp_path: Path) -> Path:
     for f in SNAPSHOT.glob("*"):
         if f.is_file():
             shutil.copy2(f, data / f.name)
-    settings = Settings(data_dir=data, db_path=data / "intel.db")
+    settings = Settings(data_dir=data, db_path=data / "intel.db", out_dir=ARCHIVE_OUT)
     out = tmp_path / "site"
     out.mkdir()
     SiteBuilder(settings, store=Store(settings.resolved_db())).build(out_dir=out)
