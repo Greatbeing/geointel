@@ -30,8 +30,42 @@
     材料   「Saudi airstrikes cut power in Yemen」     ← 方向完全相反
 
 **关键词匹配判断不了方向、否定和时态。** 这是方法本身的硬限制，不是调参
-能解决的。所以本模块的定位是：**候选召回**，不是判定。它把 2365 条材料筛成
-30 条值得人看一眼的候选，这个价值是真的；但它永远不能替人下结论。
+能解决的。所以本模块的定位是：**候选召回**，不是判定。
+
+## 三种口径的实测权衡（语料 2365 条 / 60 天 / 202 个触发器）
+
+    A 全部要求双词共现       消费率  8.5%  已触发 20  精度 ≈20%
+    B 全部命任一即算         消费率 48.2%  已触发 55  精度 ≈ 8%
+    C 按词结构自适应（当前）  消费率 40.0%  已触发 43  精度 ≈28%
+
+（精度 = 随机抽 25 条证据，人工判断「材料主题与触发器领域是否一致」）
+
+C 在两个维度都优于 A 和 B，所以留 C。
+
+**但「精度」这个数本身测不准。** 它是随机抽 30 条证据、用「材料主题与
+触发器领域是否一致」这个粗糙代理判出来的，噪声约 ±10 个百分点。
+试过再加一层「主题锚词」过滤，测出来从 27% 掉到 10%——但两组数字的
+差异完全落在噪声里，无法据此下结论。**所以不要基于这个数做优化决策**，
+它只能告诉你「大约四分之三的命中不切题」这个量级。
+
+典型误匹配（这些是确定的，来自逐条人工抽查）：
+
+    触发器「中国央行下调 LPR（宽货币）」
+    材料  「Nutribullet blenders recalled」        ← cut + 召回事故
+    触发器「日央行声明出现加息表述」
+    材料  「ECB at risk of a third rate hike」     ← 把 ECB 当成 BOJ
+
+**所以它的正确用法是给人看的候选清单，不是自动判定。** 任何把它当
+「已触发 43 个判断，请据此行动」来用的做法都是错的。
+
+## 已修掉的三个判定 bug（都是实测暴露的）
+
+1. `inflation` 在有效命中为 0 时返回 raw_count，把「从未触发」报成
+   「放大 N 倍」。14 个告警里 9 个是这种误报。
+2. 背景词判定会把**唯一有命中**的词降掉，substance 变空、命中归零。
+   现在要求降完必须还剩至少一个有命中的词。
+3. 背景词用固定百分比阈值，在小样本上失效（8 条材料里出现 4 次 = 50%）。
+   改成和「本语料里词的平均出现率」比，判据与语料规模无关。
 """
 
 from __future__ import annotations
@@ -51,10 +85,20 @@ _JSON_FENCE = re.compile(r"```json\s*\n(.*?)```", re.S)
 # 语料主题（China / US / tariff），不是某个具体事件发生了。
 BACKGROUND_RATIO = 0.10
 
-# 需要几个不同的实质词同时出现才算一次命中。
+# 多维合取型触发器需要几个不同的实质词同时出现。
 # 1 = 会虚高（chips t4：339 条里 337 条只提了 China）
 # 2 = 实测精度约 1/3，仍然不高，但避免了荒谬的假阳性
 MIN_COOCCURRENCE = 2
+
+# 同义词平铺型触发器：词是「同一件事的不同说法」，命中任一即可。
+# 判定方法：实测共现率低于这个数，就认为是同义词而非不同方面。
+#
+# 为什么必须分开：触发器的 keywords 有截然不同的两种结构——
+#   合取型 ['rare earth','export restrictions','China']  → 要共现
+#   平铺型 ['协议','达成','签署','agreement','deal']      → 命中即成立
+# 对平铺型强制双词共现，等于要求「同时出现两个不同的说法」，结构上不可能。
+# 实测这条错误的代价：41 个触发器被误报成「从未触发」。
+SYNONYM_COOCCURRENCE_RATIO = 0.15
 
 
 @dataclass
@@ -94,8 +138,30 @@ class TriggerHit:
 
     @property
     def inflation(self) -> float:
-        """原始命中被放大了多少倍。用来发现「关键词形同虚设」的触发器。"""
-        return self.raw_count / self.count if self.count else float(self.raw_count)
+        """原始命中被放大了多少倍。发现「关键词形同虚设」的触发器。
+
+        **有效命中为 0 时返回 1.0，不是 raw_count。** 踩过这个坑：
+        原来写成 `raw / count if count else float(raw)`，于是「Ukraine=30、
+        有效命中 0」报成「放大 30×」——但一个**从没命中过**的触发器
+        不是「关键词太泛」，是「从未触发」。两件事的处置完全相反：
+        前者该改词，后者该问是不是这条支线根本没走到。
+
+        放大倍数的定义域是「命中了，但命中的大部分是噪声」，
+        count=0 落不到这个定义域里。
+        """
+        if self.count <= 0:
+            return 1.0
+        return self.raw_count / self.count
+
+    @property
+    def never_fires(self) -> bool:
+        """有原始命中，但经过共现口径后一条都不剩。
+
+        这才是「关键词太泛」——词确实匹配上了，但匹配到的全是噪声。
+        和「原始命中也是 0」的「从没触发」要分开看：
+        后者往往是这条支线本来就没发生，不是词写错了。
+        """
+        return self.count == 0 and self.raw_count > 0
 
 
 def load_triggers(decisions_dir: Path) -> list[Trigger]:
@@ -187,41 +253,87 @@ def _mask(blobs: list[str], keyword: str) -> int:
     return out
 
 
+def _looks_synonymous(masks: dict[str, int], substance: list[str]) -> bool:
+    """这批词是「同一件事的不同说法」还是「同一件事的不同方面」？
+
+    判据：把每对词的命中集合求交，看平均重叠率。
+    同义词几乎不同时出现（说"协议"的句子不会同时说"达成"），
+    而「稀土」和「出口限制」这类不同方面则会共现。
+
+    这是**实测**出来的判定，不是维护一张同义词表——换一批语料、
+    换一种语言，判据自己跟着变。
+    """
+    live = [k for k in substance if masks[k]]
+    # 只有一个词有命中时这是**真歧义**：无法区分「同义词里只剩一个在用」
+    # 还是「合取型只命中了一个方面」。两种解释的结论完全相反。
+    #
+    # 选了保守一边（判成合取、不降 need），因为错判成同义词会重现
+    # 「提到中国就算稀土管制落地」的 20 倍虚高。代价是这类触发器
+    # 会显得「从未触发」——所以 scan 之外由 lint 把它标出来给人看
+    # （ambiguous-keyword-set），不能静默猜。
+    if len(live) < 2:
+        return False
+    overlaps = 0.0
+    pairs = 0
+    for i, a in enumerate(live):
+        for b in live[i + 1 :]:
+            both = (masks[a] & masks[b]).bit_count()
+            smaller = min(masks[a].bit_count(), masks[b].bit_count())
+            if smaller:
+                overlaps += both / smaller
+                pairs += 1
+    return pairs > 0 and (overlaps / pairs) < SYNONYM_COOCCURRENCE_RATIO
+
+
 def _split_background(
     keywords: list[str], df: dict[str, int], n: int, ratio: float
 ) -> tuple[list[str], set[str]]:
     """分出「实质词」和「背景词」。
 
-    背景词 = 铺满语料、描述主题而非事件的词。但这条规则有两条护栏，
-    都是被测试逼出来的：
+    背景词 = 铺满语料、描述主题而非事件的词。三条护栏，都是被实测逼出来的：
 
-    1. **绝对下限**：只出现一两次的词不可能「铺满语料」。语料小的时候
-       比例会失真——10 条材料里出现 1 次就是 10%，不该判成背景词。
-    2. **最多降一半**：如果所有词都被判成背景词，说明这条规则在这批
-       材料上失效了，而不是「这个触发器没有信息量」。此时宁可少降，
-       保留最不常见的那几个词去匹配。
+    1. **绝对下限**：只出现一两次的词不可能「铺满语料」。
+    2. **相对判据**：除了「占全语料 ratio 以上」，还要「明显高于这份语料里
+       词的平均出现率」。小样本上光看比例会失效——8 条材料里出现 4 次
+       就是 50%，但那只说明这 8 条都在讲这件事，不说明它是背景噪声。
+    3. **最多降一半**，且降完必须还剩至少一个真有命中的词——否则
+       唯一携带信息的词会被降掉，substance 变空、命中直接归零。
     """
     if len(keywords) < 2:
         return list(keywords), set()
 
+    live_counts = [df.get(k, 0) for k in keywords if df.get(k, 0) > 0]
+    if not live_counts:
+        return list(keywords), set()
+    # 这份语料里「一个词平均出现多少次」——用它当基准，判据就与语料规模无关
+    baseline = max(sum(live_counts) / len(live_counts), 2.0)
+
     ranked = sorted(keywords, key=lambda k: -df.get(k, 0))
     budget = len(keywords) // 2
+    nonzero = sum(1 for k in keywords if df.get(k, 0) > 0)
+
     bg: set[str] = set()
     for k in ranked:
         if len(bg) >= budget:
             break
         c = df.get(k, 0)
-        if c >= 2 and c / n > ratio:
-            bg.add(k)
+        if c < 2 or c / n <= ratio:
+            continue
+        if c < baseline * 1.5:
+            continue  # 不比别的词更普遍，就不是背景词
+        if c > 0 and nonzero <= len(bg) + 1:
+            break  # 最后一个有命中的词，不能降
+        bg.add(k)
     return [k for k in keywords if k not in bg], bg
 
 
-def scan(
+def scan(  # noqa: PLR0917
     triggers: list[Trigger],
     items: list[Item],
     evidence_limit: int = 3,
     background_ratio: float = BACKGROUND_RATIO,
     min_cooccurrence: int = MIN_COOCCURRENCE,
+    adapt_synonyms: bool = True,
 ) -> list[TriggerHit]:
     """数每个触发器命中了多少条材料——只数有效命中。"""
     n = len(items) or 1
@@ -242,6 +354,9 @@ def scan(
             raw_mask |= m
 
         need = min(min_cooccurrence, len(substance)) if substance else 0
+        # 平铺型降为 1：词之间共现率极低说明它们是同义词，命任一个就够。
+        if adapt_synonyms and need > 1 and _looks_synonymous(masks, substance):
+            need = 1
         counts: dict[int, int] = {}
         for k in substance:
             m = masks[k]

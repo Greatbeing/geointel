@@ -168,7 +168,9 @@ def lint_triggers(
         rep.findings.extend(lint_trigger(t))
         key = f"{getattr(t, 'memo', '')}:{getattr(t, 'id', '?')}"
         infl = inflation_by_key.get(key)
-        # 实测口径：原始命中被有效命中放大 20 倍以上，说明关键词基本没在筛选
+        # 实测口径：原始命中被有效命中放大 20 倍以上，说明关键词基本没在筛选。
+        # 注意 inflation 在有效命中为 0 时返回 1.0——那种情况是「从未触发」，
+        # 不是「放大」，两者的处置完全相反，不能混报。
         if infl is not None and infl >= 20:
             rep.findings.append(
                 Finding(

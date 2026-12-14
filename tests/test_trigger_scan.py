@@ -134,6 +134,89 @@ class TestMatchingDiscipline:
         assert scan([trig], items)[0].count == 1
 
 
+class TestSynonymAdaptation:
+    """同义词平铺 vs 多维合取，是两种完全不同的关键词结构。
+
+    这一组测试锁的是「扫描器能分辨两者」，因为搞错的代价已经实测过：
+    对平铺型强制双词共现，41 个触发器被误报成「从未触发」。
+    """
+
+    def test_synonym_list_fires_when_two_are_live(self):
+        """同义词型：两个词各自被用过，且几乎不同时出现 → 命中任一个即算。
+
+        真实语料就是这样：['协议','agreement','deal'] 里协议=0、
+        agreement=15、deal=37，两个都活着但不共现。
+        """
+        trig = _trig(["agreement", "deal", "pact"])
+        items = [_item(i, "Trade deal struck") for i in range(4)] + [
+            _item(10 + i, "Trade agreement signed") for i in range(4)
+        ]
+        hit = scan([trig], items)[0]
+        assert hit.count == 8, "同义词型应当命中任一即算"
+
+    def test_single_live_word_is_treated_conservatively(self):
+        """只有 1 个词有命中时是真歧义——保守判定，不触发。
+
+        错判成同义词会重现「提到中国就算稀土管制落地」的 20 倍虚高。
+        代价是这类触发器显得「从未触发」，所以由 lint 单独标出来给人看。
+        """
+        trig = _trig(["协议", "agreement", "deal"])
+        items = [_item(i, f"Trade deal headline {i}") for i in range(6)]
+        hit = scan([trig], items)[0]
+        assert hit.count == 0
+        assert hit.raw_count == 6
+
+    def test_conjunct_list_still_needs_cooccurrence(self):
+        """['rare earth','export restrictions'] 是不同方面，必须共现。"""
+        trig = _trig(["rare earth", "export restrictions", "shipments"])
+        items = [
+            _item(0, "White House weighs export restrictions on chips"),
+            _item(1, "Rare earth prices climb"),
+            _item(2, "China restricts rare earth shipments under export restrictions"),
+        ]
+        hit = scan([trig], items)[0]
+        assert hit.count == 1 and hit.matched_ids == {"i2"}
+
+    def test_adaptation_can_be_disabled_for_ab_testing(self):
+        """要能关掉自适应做对照，否则没法测出两个口径差多少。
+
+        这是三个口径的实测权衡的来源——没有这个开关，我就只能猜。
+        """
+        trig = _trig(["agreement", "deal", "pact"])
+        items = [_item(i, "Trade deal struck") for i in range(4)] + [
+            _item(10 + i, "Trade agreement signed") for i in range(4)
+        ]
+        strict = scan([trig], items, min_cooccurrence=2, adapt_synonyms=False)[0]
+        adapted = scan([trig], items, min_cooccurrence=2, adapt_synonyms=True)[0]
+        assert strict.count < adapted.count
+
+
+class TestInflationIsNotNeverFires:
+    """「放大」和「从未触发」是两件事，处置完全相反。
+
+    踩过：inflation 在 count=0 时返回 raw_count，于是「Ukraine 命中 30、
+    有效 0」报成「放大 30×」。但那是「从未触发」，该问的是这条支线
+    是不是根本没走到，不是去改关键词。
+    """
+
+    def test_zero_valid_hits_reports_no_inflation(self):
+        # 用两组同义词，避免落入「只有 1 个词有命中」的歧义分支
+        trig = _trig(["alpha", "alpha2", "beta", "beta2"])
+        items = [_item(0, "alpha2 only")] * 10
+        hit = scan([trig], items)[0]
+        assert hit.count == 0
+        assert hit.raw_count == 10
+        assert hit.inflation == 1.0, "从未触发不是放大"
+        assert hit.never_fires is True
+
+    def test_real_inflation_still_reported(self):
+        trig = _trig(["alpha", "beta"])
+        items = [_item(i, "alpha only") for i in range(9)] + [_item(9, "alpha beta")]
+        hit = scan([trig], items)[0]
+        assert hit.count == 1 and hit.inflation == 10.0
+        assert hit.never_fires is False
+
+
 class TestReporting:
     def test_fired_respects_threshold(self):
         trig = _trig(["alpha", "beta"], threshold=2)
