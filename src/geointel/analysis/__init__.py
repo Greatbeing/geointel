@@ -8,6 +8,8 @@ from geointel.analysis.decide import (
     match_trigger,
     scan_triggers,
 )
+from geointel.analysis.kb import Entry, Fact, verify_entry, verify_fact
+from geointel.analysis.kb_store import KnowledgeBase
 
 __all__ = [
     "generate_memo",
@@ -17,4 +19,9 @@ __all__ = [
     "DecideResult",
     "scorecard",
     "render_text",
+    "Entry",
+    "Fact",
+    "KnowledgeBase",
+    "verify_entry",
+    "verify_fact",
 ]

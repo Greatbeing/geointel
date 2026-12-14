@@ -328,7 +328,8 @@ class TestSiteBuilder:
         assert "A &amp; B &lt;tag&gt;" in feed
 
     def test_kb_pages_rendered(self, settings: Settings, seeded_store: Store):
-        from geointel.analysis.kb import Entry, Fact, KnowledgeBase
+        from geointel.analysis.kb import Entry, Fact
+        from geointel.analysis.kb_store import KnowledgeBase
 
         KnowledgeBase(seeded_store).save(
             Entry(

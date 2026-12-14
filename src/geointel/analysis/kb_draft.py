@@ -105,7 +105,8 @@ def update_kb(
     store: Any, items: list[Item], client: LLMClient, max_new: int = 10, kb: Any = None
 ) -> dict[str, Any]:
     """完整流程：起草 → 校验 → 合并入库。返回统计。"""
-    from geointel.analysis.kb import MAX_NEW_PER_DAY, KnowledgeBase
+    from geointel.analysis.kb import MAX_NEW_PER_DAY
+    from geointel.analysis.kb_store import KnowledgeBase
 
     kb = kb or KnowledgeBase(store)
     existing = kb.all()

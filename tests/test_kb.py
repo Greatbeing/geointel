@@ -10,15 +10,13 @@ from geointel.analysis.kb import (
     KINDS,
     Entry,
     Fact,
-    KnowledgeBase,
-    link_table,
-    linkify,
     number_values,
     numbers_in,
     verify_entry,
     verify_fact,
 )
 from geointel.analysis.kb_draft import build_sources, draft_entries, update_kb
+from geointel.analysis.kb_store import KnowledgeBase
 from geointel.analysis.search_index import (
     build_index,
     clean_title,
@@ -30,6 +28,7 @@ from geointel.analysis.search_index import (
 from geointel.core.store import Store
 from geointel.llm.client import LLMClient
 from geointel.llm.providers import FakeProvider
+from geointel.render.kb_view import link_table, linkify
 
 SOURCES = {
     "item:a1": "美联储 2026 年 12 月降息 25bp，联邦基金利率目标区间降至 3.50%-3.75%。",

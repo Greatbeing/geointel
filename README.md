@@ -74,8 +74,8 @@ src/geointel/
 ├── core/           配置(Settings) · 领域模型 · SQLite(迁移/池/FTS/向量) · 预测结算 · 评分 · 分类法 · 框架卡片
 ├── collectors/     RSS/Atom 解析 · SSRF 防护 · ETag 水位 · 重试/死信 · FRED/汇率序列
 ├── llm/            Provider 协议(Magpie/OpenAI 兼容) · 熔断器 · 结构化输出修复 · 成本账本
-├── analysis/       备忘录生成(decide) · 触发扫描(watch) · 记分卡(bench)
-├── render/         模板/CSS · 安全 Markdown · 页面构建器 · 增量站点编排 · 死链门禁
+├── analysis/       备忘录(decide) · 触发扫描(watch) · 记分卡(bench) · 知识库(kb/kb_store/kb_draft) · 检索索引
+├── render/         模板/CSS · 安全 Markdown · 报告页 · 知识库页 · 增量编排 · 死链门禁
 ├── api/            FastAPI：items/search/pillars/lenses/memos/forecasts/export/healthz/metrics
 ├── cli/            统一入口，替代 15 个 shell 脚本
 ├── observability/  JSON 日志 · Prometheus 指标 · 健康状态机（问题集合变化才告警）
@@ -115,7 +115,7 @@ src/geointel/
 
 ```bash
 make dev        # 安装 dev 依赖
-make test       # pytest + 覆盖率（当前 **262 个测试全部通过 / 88.4% 行覆盖**）
+make test       # pytest + 覆盖率（当前 **331 个测试全部通过 / 88.7% 行覆盖**）
 make lint       # ruff check
 make fmt        # ruff format + fix
 make check      # lint + test

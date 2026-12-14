@@ -21,7 +21,7 @@ from geointel.core.models import Item
 from geointel.core.store import Store
 from geointel.core.utils import dump_json, escape, load_json, utcnow
 from geointel.observability.logging import get_logger
-from geointel.render import pages
+from geointel.render import kb_pages, pages
 from geointel.render.markdown import render as md_render
 from geointel.render.templates import render_page
 
@@ -98,7 +98,7 @@ class SiteBuilder:
     @staticmethod
     def _load_kb(store: Store) -> list[Any]:
         try:
-            from geointel.analysis.kb import KnowledgeBase
+            from geointel.analysis.kb_store import KnowledgeBase
 
             return KnowledgeBase(store).all()
         except Exception as exc:  # noqa: BLE001 - 无 KB 表时不应阻断整站
@@ -108,7 +108,7 @@ class SiteBuilder:
     @staticmethod
     def _kb_revisions(store: Store, slug: str) -> list[dict[str, Any]]:
         try:
-            from geointel.analysis.kb import KnowledgeBase
+            from geointel.analysis.kb_store import KnowledgeBase
 
             return KnowledgeBase(store).revisions(slug)
         except Exception:  # noqa: BLE001
@@ -227,20 +227,23 @@ class SiteBuilder:
         pages_to_write["kb.html"] = render_page(
             "知识库",
             "机构、指标、术语，每条事实都带可核验出处。",
-            pages.kb_index(kb_entries),
+            kb_pages.kb_index(kb_entries),
             current="kb.html",
         )
         for entry in kb_entries:
             pages_to_write[f"kb-{entry.slug}.html"] = render_page(
                 entry.title,
                 f"{entry.kind_zh} · 知识库词条",
-                pages.kb_entry_page(entry, self._kb_revisions(store, entry.slug)),
+                kb_pages.kb_entry_page(entry, self._kb_revisions(store, entry.slug)),
                 current="kb.html",
             )
 
         # ---- 站内检索（search.json + search.html）----
         pages_to_write["search.html"] = render_page(
-            "检索", "全站按词检索：简报、备忘、知识库。", pages.search_page(), current="search.html"
+            "检索",
+            "全站按词检索：简报、备忘、知识库。",
+            kb_pages.search_page(),
+            current="search.html",
         )
         self._search_stats = write_search(out, self._search_entries(items, memos, kb_entries))
 

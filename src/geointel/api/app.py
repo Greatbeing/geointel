@@ -188,7 +188,7 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
 
     @app.get("/api/v1/kb")
     def kb_list(kind: str | None = None, q: str | None = None) -> dict[str, Any]:
-        from geointel.analysis.kb import KnowledgeBase
+        from geointel.analysis.kb_store import KnowledgeBase
 
         entries = KnowledgeBase(db).all(kind)
         if q:
@@ -219,7 +219,7 @@ def create_app(settings: Settings | None = None, store: Store | None = None) -> 
 
     @app.get("/api/v1/kb/{slug}")
     def kb_entry(slug: str) -> dict[str, Any]:
-        from geointel.analysis.kb import KnowledgeBase
+        from geointel.analysis.kb_store import KnowledgeBase
 
         kb = KnowledgeBase(db)
         entry = kb.get(slug)

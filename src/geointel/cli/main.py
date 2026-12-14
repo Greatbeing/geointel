@@ -167,7 +167,7 @@ def _dispatch(args: argparse.Namespace) -> int:
 
 
 def _kb(args: argparse.Namespace) -> int:
-    from geointel.analysis.kb import KnowledgeBase
+    from geointel.analysis.kb_store import KnowledgeBase
 
     settings: Settings = args.settings
     store = Store(settings.resolved_db())

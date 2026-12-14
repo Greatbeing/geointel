@@ -127,7 +127,8 @@ class TestMemosAndForecasts:
 
 class TestKnowledgeBaseAPI:
     def _seed_kb(self, settings, store):
-        from geointel.analysis.kb import Entry, Fact, KnowledgeBase
+        from geointel.analysis.kb import Entry, Fact
+        from geointel.analysis.kb_store import KnowledgeBase
 
         kb = KnowledgeBase(store)
         kb.save(
