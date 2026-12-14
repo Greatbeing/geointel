@@ -117,6 +117,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="用 LLM 翻译新的英文标题（写入 data/translations.json；默认不联网）",
     )
 
+    pub = sub.add_parser("publish", help="发布：生成物走 artifacts 分支，代码走当前分支")
+    pub.add_argument("-m", "--message", default="update", help="提交信息")
+    pub.add_argument("--dry-run", action="store_true", help="只检查有没有变更，不提交不推送")
+
     b = sub.add_parser("bench", help="记分卡")
     b.add_argument("--v1-root", help="v1 仓库路径，用于计算倍数")
     b.add_argument("--json", action="store_true")
@@ -205,6 +209,12 @@ def _dispatch(args: argparse.Namespace) -> int:
         )
         print(json.dumps(result.to_dict(), ensure_ascii=False, indent=2))
         return 0 if result.ok else 3
+    if cmd == "publish":
+        from geointel.release.publish import publish
+
+        report = publish(settings, message=args.message, dry_run=args.dry_run)
+        print(json.dumps(report.to_dict(), ensure_ascii=False, indent=2))
+        return 0 if report.ok else 4
     if cmd == "bench":
         from geointel.analysis.bench import render_text
 
