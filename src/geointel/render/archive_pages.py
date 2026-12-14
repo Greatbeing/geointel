@@ -30,6 +30,29 @@ _OPS_LINE = re.compile(r"^(源状态|抓取状态|统计窗口|覆盖率)\s*[:�
 _FENCE = re.compile(r"```[a-zA-Z]*\s*\n(.*?)```", re.S)
 
 
+def strip_lede(text: str) -> str:
+    """去掉正文开头的 h1、紧随的加粗日期行和分隔线。
+
+    v1 的原话：「刊头已经承担了这些信息」。不去掉的后果是标题印两遍——
+    页头大标题一次，正文里又一次。真实数据上亲眼见到。
+    """
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    if i < len(lines) and lines[i].startswith("# "):
+        i += 1
+        while i < len(lines) and not lines[i].strip():
+            i += 1
+        if i < len(lines) and re.match(r"^\*\*.+\*\*$", lines[i].strip()):
+            i += 1
+            while i < len(lines) and not lines[i].strip():
+                i += 1
+        if i < len(lines) and lines[i].strip() in ("---", "***", "___"):
+            i += 1
+    return "\n".join(lines[i:])
+
+
 def strip_ops(text: str) -> str:
     """删掉运维行。v1 有这个函数，v2 漏了——读者看到「源状态：35/36」很困惑。"""
     return "\n".join(line for line in text.split("\n") if not _OPS_LINE.match(line.strip()))
@@ -119,7 +142,7 @@ def load_archives(out_dir: Path) -> dict[str, list[ArchivePage]]:
                     slug=slug,
                     kind=kind,
                     title=_title_for(kind, slug, meta),
-                    body_html=md_render(strip_data_blocks(strip_ops(body)).strip()),
+                    body_html=md_render(strip_lede(strip_data_blocks(strip_ops(body))).strip()),
                     meta=meta,
                 )
             )

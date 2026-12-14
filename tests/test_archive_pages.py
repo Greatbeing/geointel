@@ -158,3 +158,33 @@ def test_ordinary_code_block_survives(tmp_path: Path):
     )
     page = load_archives(tmp_path)["decisions"][0]
     assert "python3 run.py" in page.body_html
+
+
+def test_lede_h1_is_stripped_match_masthead(tmp_path: Path):
+    """正文开头的一级标题要去掉——页头已经显示同一句话。
+
+    v1 的注释：「刊头已经承担了这些信息」。不去掉的后果是标题印两遍，
+    真实数据上亲眼见到。
+    """
+    from geointel.render.archive_pages import strip_lede
+
+    body = "\n# 未来 90 天美联储加息的概率与应对\n\n## 1. 问题与边界\n正文\n"
+    assert strip_lede(body).lstrip().startswith("## 1.")
+
+
+def test_lede_keeps_heading_when_not_at_start(tmp_path: Path):
+    from geointel.render.archive_pages import strip_lede
+
+    body = "\n前言一句\n\n# 小标题\n"
+    assert "# 小标题" in strip_lede(body)
+
+
+def test_digest_page_has_single_h1(tmp_path: Path):
+    """整页只能有一个 h1：正文里的那个必须已被剥掉。"""
+    d = tmp_path / "digest"
+    d.mkdir()
+    (d / "2026-11-10.md").write_text(
+        DIGEST_MD.replace("## 今日要点", "# 2026 年 11 月 10 日\n\n## 今日要点"), encoding="utf-8"
+    )
+    page = load_archives(tmp_path)["digest"][0]
+    assert "<h1" not in page.body_html
