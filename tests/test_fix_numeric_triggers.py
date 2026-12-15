@@ -63,6 +63,40 @@ class PlanChangesTest(unittest.TestCase):
         self.assertIsNone(fx.plan_changes(trig(description="稀土出口管制升级")))
 
 
+class ExplicitFieldTest(unittest.TestCase):
+    """备忘录里已经写好的 series/op 必须保留，不能被推断覆盖。
+
+    实测：这些触发器本来就带着 series="DFF"、op=">="、window=1，
+    只是 type=count 让它们被完全忽略。从零重推会丢掉作者指定的口径。
+    """
+
+    def test_explicit_series_and_op_are_kept(self):
+        t = trig(description="美联储降息 25bp，基准利率下限 4.14%",
+                 series="DFF", op=">=", window=1)
+        c = fx.plan_changes(t)
+        self.assertEqual(c["type"], "value")
+        self.assertEqual((c["series"], c["op"], c["window"]), ("DFF", ">=", 1))
+
+    def test_explicit_series_wins_over_inference(self):
+        # 描述会被推成 DTWEXBGS，但作者写的是 DFF
+        t = trig(description="美元指数跌破 120.0", series="DFF", op="<=")
+        self.assertEqual(fx.plan_changes(t)["series"], "DFF")
+
+    def test_series_without_op_and_no_direction_goes_manual(self):
+        # 有序列却定不了方向：不能硬给 series——eval_value_trigger 缺 op 时
+        # 会用默认 ">="，等于静默按可能错误的方向判定
+        t = trig(description="基准利率 4.14% 附近", series="DFF")
+        c = fx.plan_changes(t)
+        self.assertEqual(c["type"], "value")
+        self.assertNotIn("series", c)
+        self.assertNotIn("op", c)
+
+    def test_empty_series_string_is_treated_as_absent(self):
+        t = trig(description="美元指数跌破 120.0", series="", op="")
+        c = fx.plan_changes(t)
+        self.assertEqual((c["series"], c["op"]), ("DTWEXBGS", "<="))
+
+
 class LintWaiverTest(unittest.TestCase):
     def test_type_reviewed_suppresses_numeric_as_count(self):
         t = trig(description="宣布 ≥150 亿美元主权贷款", type_reviewed=True)

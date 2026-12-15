@@ -64,16 +64,39 @@ def plan_changes(trigger, decision="", trigger_id=None):
     if (decision, tid) in WAIVERS:
         return None if trigger.get("type_reviewed") else {"type_reviewed": True}
 
-    # 模拟：把它当 value 看，序列能不能从描述推出来
-    sim = watch.infer_series({"kind": "value", "description": desc,
-                              "threshold": trigger.get("threshold")})
     changes = {"type": "value", "type_fixed_from": "count"}
-    if sim.get("series"):
-        changes["series"] = sim["series"]
-        if sim.get("op"):
-            changes["op"] = sim["op"]
-        if sim.get("measure"):
-            changes["measure"] = sim["measure"]
+
+    # 1) 作者显式写过的数值字段优先保留。
+    #    实测：这些触发器本来就带着 series/op/window（t1 有 series="DFF"、
+    #    op=">="），只是 type=count 让它们被完全忽略——从零重推会丢掉
+    #    作者指定的口径，比推断可靠得多。
+    for key in ("series", "op", "window", "measure"):
+        value = trigger.get(key)
+        if value not in (None, ""):
+            changes[key] = value
+
+    # 2) 缺 op 时按描述里的方向词补（方向词表见 watch.UP_WORDS）
+    if "op" not in changes:
+        up = any(w in desc for w in watch.UP_WORDS)
+        down = any(w in desc for w in watch.DOWN_WORDS)
+        if up != down:
+            changes["op"] = ">=" if up else "<="
+
+    # 3) 缺 series 时从描述推断
+    if "series" not in changes:
+        sim = watch.infer_series({"kind": "value", "description": desc,
+                                  "threshold": trigger.get("threshold")})
+        if sim.get("series"):
+            changes["series"] = sim["series"]
+            changes.setdefault("op", sim.get("op") or ">=")
+            if sim.get("measure"):
+                changes["measure"] = sim["measure"]
+
+    # 4) 有序列却定不了方向 → 不给 series。
+    #    eval_value_trigger 对缺 op 的触发器会用默认 ">="，
+    #    那等于静默按可能错误的方向判定；转人工读数更诚实。
+    if "series" in changes and "op" not in changes:
+        changes.pop("series")
     return changes
 
 
