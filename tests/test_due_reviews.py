@@ -81,6 +81,13 @@ class DueBlockTest(unittest.TestCase):
         out = self.html([_row("2026-11-01-f", -1, "台账里的问题文本")])
         self.assertIn("台账里的问题文本", out)
 
+    def test_scenarios_come_from_ledger_row(self):
+        # 台账行自带 scenarios，不用去读备忘录 JSON
+        row = _row("2026-11-01-g", -1)
+        row["scenarios"] = [{"name": "升级", "prob": 60}, {"name": "维持", "prob": 40}]
+        out = self.html([row])
+        self.assertIn("当时情景：升级 60% / 维持 40%", out)
+
     def test_unclear_is_shown_as_cannot_judge(self):
         _draft(self.dir, "2026-11-01-b", suggested="unclear", confidence="low",
                reason="材料互相矛盾")

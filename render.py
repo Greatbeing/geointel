@@ -182,8 +182,16 @@ def _fmt_brier(v):
     return "%.3f" % v if isinstance(v, (int, float)) else "—"
 
 
-def _memo_scenarios(stem):
-    """从备忘录 JSON 读情景（名字 + 概率）；读不到返回空列表。"""
+def _memo_scenarios(stem, row=None):
+    """情景（名字 + 概率）。
+
+    台账行里本来就带 scenarios（scores.jsonl 在入账时写了一份），
+    所以先看行、读不到再回落到备忘录 JSON——少一次文件读，也不怕 JSON 被搬走。
+    """
+    scen = (row or {}).get("scenarios")
+    if scen:
+        return [(str(s.get("name")), s.get("prob")) for s in scen
+                if isinstance(s, dict) and s.get("name")]
     path = os.path.join(OUT, "decisions", stem + ".json")
     try:
         with open(path, encoding="utf-8") as f:
@@ -232,7 +240,7 @@ def _due_reviews_block(rows):
         d = drafts.get(stem) or {}
         q = html.escape(str(d.get("question") or row.get("question") or stem))
         meta = "复核日 %s" % cn_date(str(row.get("review_date") or "")[:10])
-        scen = _memo_scenarios(stem)
+        scen = _memo_scenarios(stem, row)
         if scen:
             meta += " · 当时情景：" + " / ".join(
                 "%s %s%%" % (html.escape(name),
