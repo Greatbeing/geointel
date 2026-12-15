@@ -1,23 +1,45 @@
 #!/bin/bash
-# prepush_check.sh — 推 main 之前必须通过的测试闸门（云机与本机共用）。
+# prepush_check.sh — 推 main 之前必须通过的检查（云机与本机共用）。
 #
 # 为什么门槛落在「推送点」而不是 GitHub 分支保护：
 # main 上 100/204 条提交是云机身份 geointel@local 创建的，云机是一等开发机。
 # GitHub 的 required status checks / 「必须走 PR」会当场掐断云机的自动推送，
 # 而给云机加 bypass 就等于对同一个 admin 身份失效——两条路都不通。
-# 所以门槛放在推送前：代码要先跑过测试，才允许进 main。
+# 所以门槛放在推送前：代码要先过检查，才允许进 main。
 #
-# 实测：云机上 3 秒跑完，不联网、不写仓库。
+# 检查项与 CI 对齐，但**按可用性分级**：
+#   1. ruff      —— 有就跑（云机未安装 → 明示跳过，不能因此卡死自动推送）
+#   2. mypy      —— 同上
+#   3. 单元测试  —— 必过（云机实测 3 秒，不联网、不写仓库）
+# CI 还有一项站点一致性门禁（bench.py），留在 CI：它依赖 artifacts 分支上的
+# docs/，而死链在 render 侧已经会让退出码变 3、publish.sh 会拒绝发布。
 #
 # 用法：
-#   ./prepush_check.sh                    # 跑真实测试套件（默认离线模式）
-#   GEOINTEL_PREPUSH_CMD=false ./...      # 覆盖命令（自测用）
-#   PREPUSH_SKIP=1 ./...                  # 紧急跳过（慎用，会留痕）
+#   ./prepush_check.sh                    # 跑检查（默认离线模式）
+#   GEOINTEL_PREPUSH_CMD=false ./...      # 只跑指定命令（自测用，跳过分级逻辑）
+#   PREPUSH_SKIP=1 ./...                  # 紧急跳过（会留痕）
 set -u
 cd "$(dirname "$0")" || exit 1
 
 if [ "${PREPUSH_SKIP:-0}" = "1" ]; then
-  echo "prepush: PREPUSH_SKIP=1，跳过测试闸门（此推送未经测试验证）"
+  echo "prepush: PREPUSH_SKIP=1，跳过检查（此推送未经测试验证）"
+  exit 0
+fi
+
+LOG="${GEOINTEL_PREPUSH_LOG:-/tmp/geointel-prepush.log}"
+export GEOINTEL_LLM_OFFLINE=1
+
+refuse() {
+  echo "prepush: 检查未通过，拒绝推送 main（日志：$LOG）" >&2
+  tail -25 "$LOG" >&2
+  exit 1
+}
+
+# 覆盖模式：单测靠它验证「失败必须拦住」，不跑真实套件（否则递归）
+if [ -n "${GEOINTEL_PREPUSH_CMD:-}" ]; then
+  echo "prepush: $GEOINTEL_PREPUSH_CMD（覆盖模式）"
+  eval "$GEOINTEL_PREPUSH_CMD" >"$LOG" 2>&1 || refuse
+  tail -3 "$LOG"
   exit 0
 fi
 
@@ -37,17 +59,27 @@ if [ -z "$PY" ]; then
   exit 1
 fi
 
-# 与 CI 同参数：离线模式保证不依赖网关，-W error::ResourceWarning 抓未关闭句柄
-CMD="${GEOINTEL_PREPUSH_CMD:-$PY -W error::ResourceWarning -m unittest discover -s tests}"
-LOG="${GEOINTEL_PREPUSH_LOG:-/tmp/geointel-prepush.log}"
-echo "prepush: $CMD"
+: >"$LOG"
+fail=0
 
-# shellcheck disable=SC2086
-if GEOINTEL_LLM_OFFLINE=1 $CMD >"$LOG" 2>&1; then
-  tail -3 "$LOG"
-  exit 0
-fi
+step() {  # $1=名称 $2=可用性探测 $3=实际命令
+  local name="$1" probe="$2" cmd="$3"
+  if ! eval "$probe" >/dev/null 2>&1; then
+    echo "prepush: 跳过 $name（本机未安装）"
+    return 0
+  fi
+  echo "prepush: $name"
+  if ! eval "$cmd" >>"$LOG" 2>&1; then
+    echo "prepush: $name 未通过" >&2
+    fail=1
+  fi
+}
 
-echo "prepush: 测试未通过，拒绝推送 main（日志：$LOG）" >&2
-tail -25 "$LOG" >&2
-exit 1
+step "ruff"  "$PY -m ruff --version"  "$PY -m ruff check ."
+step "mypy"  "$PY -m mypy --version"  "$PY -m mypy ."
+step "tests" "$PY -c 'import unittest'" \
+     "$PY -W error::ResourceWarning -m unittest discover -s tests"
+
+[ "$fail" -eq 0 ] || refuse
+tail -3 "$LOG"
+exit 0

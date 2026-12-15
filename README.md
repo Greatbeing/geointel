@@ -113,8 +113,10 @@ python3 -m unittest discover -s tests
 要求线性历史（不许合并提交）。**bypass 列表为空——对仓库管理员同样生效**
 （经典分支保护若勾掉「不限制管理员」，管理员就绕过全部规则，等于没保护）。
 
-**二、推送点测试闸门（推送前）**：推 `main` 之前必须先跑通测试套件
-（`prepush_check.sh`，与 CI 同参数、离线模式）。云机实测 3 秒，本机约 10 秒。
+**二、推送点检查闸门（推送前）**：推 `main` 之前先过 `prepush_check.sh`——
+ruff、mypy、单元测试，与 CI 对齐但**按可用性分级**：测试必过；ruff/mypy
+有就跑、没装就明示跳过（云机只有 python3，硬要求会把自动推送卡死）。
+云机实测 3 秒，本机约 15 秒。
 
 为什么 CI 门槛不放在 GitHub 的 required status checks：`main` 上 **100/204 条提交
 由云机身份 `geointel@local` 创建**，云机是一等开发机。required checks 与

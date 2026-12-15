@@ -59,7 +59,7 @@ class PrePushGateTest(unittest.TestCase):
         r = self.run_hook("refs/heads/main", GEOINTEL_PREPUSH_CMD="false",
                           PREPUSH_SKIP="1")
         self.assertEqual(r.returncode, 0)
-        self.assertIn("跳过测试闸门", r.stdout)
+        self.assertIn("跳过检查", r.stdout)
 
 if __name__ == "__main__":
     unittest.main()
