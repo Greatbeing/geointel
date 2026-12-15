@@ -11,9 +11,9 @@ cd "$(dirname "$0")" || exit 1
 MSG="${1:-update}"
 ART="${GEOINTEL_ARTIFACTS_DIR:-$(dirname "$PWD")/geointel-artifacts}"
 
-# 在当前仓库带防线地 rebase 后推送：2026-12-10 事故教训——pull --rebase 冲突后
+# 生成物分支：带防线地 rebase 后推送。2026-12-10 事故教训——pull --rebase 冲突后
 # 无人处理，仓库卡死在 rebase 中间态，后续所有推送全部失败。两条防线：
-# 1) -X ours：再生成页面的冲突自动取远端版本（本地反正马上重渲染）；
+# 1) -X ours：生成物冲突自动取远端（本地反正马上重渲染覆盖）；
 # 2) pull 失败立即 abort，绝不把 rebase 中间态留给下一轮。
 push_branch() {
   local br="$1"
@@ -34,6 +34,78 @@ push_branch() {
   return 1
 }
 
+# 代码分支：**不能**用 -X ours。
+#
+# 为什么单独一个函数：代码分支和生成物分支的冲突语义完全不同。生成物冲突取远端
+# 是安全的（下一轮重渲染就覆盖了）；代码冲突取任一侧都会**静默丢改动**——
+# 取 ours 丢远端别人的提交，取 theirs 丢本地刚写的代码，两种都不会报错。
+# 所以代码分支遇到冲突必须停下来让人看，宁可这次发布失败（health 会告警）。
+push_branch_strict() {
+  local br="$1"
+  for i in 1 2 3; do
+    if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+      git rebase --abort >/dev/null 2>&1
+    fi
+    if ! git pull --rebase --autostash -q >/dev/null 2>&1; then
+      echo "publish: 代码分支 rebase 冲突，已中止并保留现场——需人工处理（不自动取一侧）"
+      git rebase --abort >/dev/null 2>&1
+      git merge --abort >/dev/null 2>&1
+      return 1
+    fi
+    if git push -q origin "$br" >/dev/null 2>&1; then
+      echo "publish: pushed $br $(git rev-parse --short HEAD)"
+      return 0
+    fi
+    sleep 3
+  done
+  return 1
+}
+
+# 数目录下的 html 文件数。用 bash globstar 而不是 find：
+# Windows 的 Git Bash 里 `find` 可能解析到 C:\Windows\System32\find.exe，
+# 那条命令完全不认 `-name`，会静默返回 0——校验于是永远「不通过」。
+count_html() {
+  local d="$1" pattern="${2:-**/*.html}"
+  (
+    cd "$d" 2>/dev/null || { echo 0; exit 0; }
+    shopt -s globstar nullglob dotglob
+    local arr=($pattern)
+    echo "${#arr[@]}"
+  )
+}
+
+# 发布前校验：docs/ 必须看起来是**完整的一次渲染**。
+#
+# 为什么需要：原来直接 rm -rf "$ART/docs" 再 cp -a docs。而本脚本是 set +e，
+# render 中途失败也会继续往下跑——于是线上站点被换成一份残缺产物，
+# 页面数从几百掉到几十，且全程没有任何报错。
+# 下限取当前实际规模（约 400 页 / 305 词条页）的三分之二：太低等于没校验，
+# 太高会把有意精简也拦下。可用 MIN_PAGES / MIN_KB 覆盖。
+validate_docs() {
+  local d="$1" n kb
+  [ -d "$d" ] || { echo "publish: 拒绝发布——docs/ 不存在（先跑 render.py）"; return 1; }
+  [ -f "$d/index.html" ] || { echo "publish: 拒绝发布——docs/index.html 缺失（渲染未完成？）"; return 1; }
+  [ -f "$d/search.json" ] || { echo "publish: 拒绝发布——docs/search.json 缺失"; return 1; }
+  n=$(count_html "$d")
+  kb=$(count_html "$d" "kb/**/*.html")
+  if [ "$n" -lt "${MIN_PAGES:-260}" ]; then
+    echo "publish: 拒绝发布——docs 只有 $n 个 html 页（下限 ${MIN_PAGES:-260}），像是渲染残缺"
+    return 1
+  fi
+  if [ "$kb" -lt "${MIN_KB:-180}" ]; then
+    echo "publish: 拒绝发布——docs/kb 只有 $kb 个词条页（下限 ${MIN_KB:-180}），像是数据缺失"
+    return 1
+  fi
+  echo "publish: docs 校验通过（$n 页 / $kb 词条页）"
+  return 0
+}
+
+# --check：只做校验不发布。定时任务发布前可先自检，也让校验逻辑可测。
+if [ "${1:-}" = "--check" ]; then
+  validate_docs "${GEOINTEL_DOCS:-docs}"
+  exit $?
+fi
+
 rc=0
 
 # 1) rebase 掉行时可能丢掉 scores 行（-X ours 取远端），同步前补登，幂等
@@ -44,36 +116,44 @@ if [ ! -d "$ART/.git" ]; then
   git clone -q -b artifacts --single-branch "$(git remote get-url origin)" "$ART" 2>/dev/null
 fi
 if [ -d "$ART/.git" ]; then
-  rm -rf "$ART/docs" "$ART/out"
-  [ -d docs ] && cp -a docs "$ART/docs"
-  [ -d out ] && cp -a out "$ART/out"
-  for f in scores.jsonl forecasts.jsonl questions.json.state.json; do
-    [ -f "$f" ] && cp -a "$f" "$ART/$f"
-  done
-  ( cd "$ART" && git add -A 2>/dev/null )
-  if ( cd "$ART" && git diff --cached --quiet ); then
-    echo "publish: artifacts nothing to commit"
+  if validate_docs docs; then
+    rm -rf "$ART/docs" "$ART/out"
+    cp -a docs "$ART/docs"
+    [ -d out ] && cp -a out "$ART/out"
+    for f in scores.jsonl forecasts.jsonl questions.json.state.json; do
+      [ -f "$f" ] && cp -a "$f" "$ART/$f"
+    done
+    # jsonio 先写 .tmp 再 rename；万一有残留，不能当正式文件发上去
+    ( cd "$ART" && shopt -s globstar nullglob
+      rm -f docs/**/*.tmp out/**/*.tmp 2>/dev/null )
+    ( cd "$ART" && git add -A 2>/dev/null )
+    if ( cd "$ART" && git diff --cached --quiet ); then
+      echo "publish: artifacts nothing to commit"
+    else
+      ( cd "$ART" && git -c user.name="geointel" -c user.email="geointel@local" commit -q -m "$MSG" )
+      ( cd "$ART" && push_branch artifacts ) || rc=1
+    fi
   else
-    ( cd "$ART" && git -c user.name="geointel" -c user.email="geointel@local" commit -q -m "$MSG" )
-    ( cd "$ART" && push_branch artifacts ) || rc=1
+    echo "publish: artifacts 同步已跳过（校验未通过），线上保持原样"
+    rc=1
   fi
 else
   echo "publish: artifacts clone failed ($ART)"
   rc=1
 fi
 
-# 3) 代码改动仍走 main（生成物已被 .gitignore 排除，不会误入）
+# 3) 代码改动走 main（生成物已被 .gitignore 排除，不会误入）
 git add -A 2>/dev/null
 if git diff --cached --quiet; then
   echo "publish: main nothing to commit"
 else
   git -c user.name="geointel" -c user.email="geointel@local" commit -q -m "$MSG" || rc=1
-  push_branch main || rc=1
+  push_branch_strict main || rc=1
 fi
 
 if [ "$rc" -eq 0 ]; then
   python3 health.py record publish 0 >/dev/null 2>&1
 else
-  python3 health.py record publish 1 --note "git push failed 3x" >/dev/null 2>&1
+  python3 health.py record publish 1 --note "publish failed (see stderr)" >/dev/null 2>&1
 fi
 exit $rc
