@@ -285,14 +285,28 @@ class BatchingTest(_QuietLogs):
         got, cache = self._run(["GDP grows 4.1% in 2026", "Fed holds rates"],
                                chat=stub)
         self.assertEqual(len(stub.calls), 1)
-        self.assertEqual(got, {"Fed holds rates": "译文2"})   # 数字被改的那条被拒
-        self.assertEqual(translate.load_cache(cache), {"Fed holds rates": "译文2"})
+        # 数字被改的那条记为 ""（试过、不合格 → 显示英文、不再重试）
+        self.assertEqual(got, {"GDP grows 4.1% in 2026": "", "Fed holds rates": "译文2"})
+        self.assertEqual(translate.load_cache(cache),
+                         {"GDP grows 4.1% in 2026": "", "Fed holds rates": "译文2"})
 
-    def test_all_rejected_writes_no_cache(self):
+    def test_all_rejected_marked_and_not_retried(self):
+        # 被拒的标题记空串（试过、不合格）：显示层退回英文，且下一轮不再重试，
+        # 否则每轮建站都会为这几十条白烧 token。
         def tr(_t, i):
             return "英文 unchanged %d" % i
         stub = _echo_stub(translate=tr)
         got, cache = self._run(["Fed holds rates", "ECB cuts rates"], chat=stub)
+        self.assertEqual(got, {"Fed holds rates": "", "ECB cuts rates": ""})
+        stub2 = _echo_stub()
+        translate.translate_titles(["Fed holds rates", "ECB cuts rates"],
+                                   cache_path=cache, chat=stub2)
+        self.assertEqual(stub2.calls, [])          # 不再重试
+
+    def test_llm_failure_leaves_no_marker(self):
+        # 与「被拒」区分：LLM 挂了不算试过，下轮应该再试
+        stub = ChatStub(raise_exc=RuntimeError("gateway down"))
+        got, cache = self._run(TITLES, chat=stub)
         self.assertEqual(got, {})
         self.assertFalse(os.path.exists(cache))
 

@@ -5,6 +5,7 @@
 - 只做显示层翻译，不改事实、不增删信息；原题永远保留在链接 title 属性与
   原始材料里，读者可悬停核对。
 - 翻译结果缓存进 out/translations.json（随仓库提交），同一标题不重译；
+  值为空串表示「试过、但译文没通过校验」——显示层退回英文原题，且不再重试；
 - LLM 不可用或返回损坏时，只影响新标题（保持英文显示），绝不让建站失败
   ——宁缺毋滥，和触发告警同一套纪律。
 
@@ -219,8 +220,12 @@ def _translate_batch(batch, chat, cache, cache_path):
         else:
             key = why.split(":", 1)[0]
             rejects[key] = rejects.get(key, 0) + 1
+            # 记空串表示「试过、被拒」：下次不再重试（模型不会自己变好，
+            # 否则每轮建站都会为这几十条白烧 token）。
+            # 显示层是 `cache.get(t) or t`，空串自动退回英文原题。
+            cache[original] = ""
 
-    if accepted:
+    if accepted or rejects:
         try:
             save_cache(cache, cache_path)  # 每批落盘 → 中断可续
         except Exception as exc:  # noqa: BLE001 — 缓存写失败只影响下次重译
