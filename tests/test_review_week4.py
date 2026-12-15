@@ -115,7 +115,8 @@ class TestCalibrationStats(unittest.TestCase):
         s = review.calibration_stats(rows)
         self.assertEqual(s["n_reviewed"], 2)
         self.assertAlmostEqual(s["mean_brier"], 0.1717)
-        self.assertAlmostEqual(s["mean_calibration"], 91.4)
+        # 校准度从 brier 现算：100*(1-0.2217)=77.83、100*(1-0.1217)=87.83
+        self.assertAlmostEqual(s["mean_calibration"], 82.8)
         self.assertEqual(s["top_hit_rate"], 0.0)
         self.assertEqual(s["coverage_failures"], 1)
         self.assertEqual(s["mean_structural"], 85.0)
@@ -137,7 +138,7 @@ class TestReviewMemo(unittest.TestCase):
             self.memo_path, "情景乙", self.scores, today=date(2027, 1, 16))
         self.assertEqual(outcome["occurred"], "情景乙")
         self.assertAlmostEqual(outcome["brier"], 0.2217)
-        self.assertAlmostEqual(outcome["calibration"], 88.9)
+        self.assertAlmostEqual(outcome["calibration"], 77.8)
         self.assertFalse(outcome["top_hit"])
         self.assertFalse(outcome["coverage_failure"])
         rows = review.load_rows(self.scores)
@@ -203,7 +204,7 @@ class TestBuildPage(unittest.TestCase):
         out = review.build_page(self.scores, self.out, today=date(2027, 1, 20))
         with open(out, encoding="utf-8") as _f:
             text = _f.read()
-        self.assertIn("88.9", text)
+        self.assertIn("77.83", text)
         self.assertIn("已到期未复盘", text)
         self.assertIn("2026-11-21-bbb", text)
 

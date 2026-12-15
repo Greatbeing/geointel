@@ -122,8 +122,11 @@ def calibration_stats(rows):
     if formal:
         briers = [r["outcome"]["brier"] for r in formal
                   if r["outcome"].get("brier") is not None]
-        calibs = [r["outcome"]["calibration"] for r in formal
-                  if r["outcome"].get("calibration") is not None]
+        # 校准度从 brier 现算，不用台账里存下的值：公式修过（原 100*(1-b/2)
+        # 下限卡在 50），旧行存的是旧口径，直接平均会新旧混用。
+        calibs = [scoring.calibration_from_brier(r["outcome"].get("brier"))
+                  for r in formal
+                  if r["outcome"].get("brier") is not None]
         hits = [r for r in formal if r["outcome"].get("top_hit")]
         stats["mean_brier"] = round(sum(briers) / len(briers), 4) if briers else None
         stats["mean_calibration"] = round(sum(calibs) / len(calibs), 1) if calibs else None
@@ -248,7 +251,8 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
                 "<td>%s</td><td>%s</td><td>%s</td></tr>" % (
                     _esc(r.get("memo_date")), _esc(r.get("question")), early,
                     _esc(o.get("occurred")),
-                    o.get("brier"), o.get("calibration"),
+                    o.get("brier"),
+                    scoring.calibration_from_brier(o.get("brier")),
                     "是" if o.get("top_hit") else "否",
                     "是" if o.get("coverage_failure") else "否"))
         parts.append(
@@ -318,8 +322,9 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
         "<li>%s 《%s》——结构分 %s/100%s</li>" % (
             _esc(r.get("memo_date")), _esc(r.get("question")),
             (r.get("structural") or {}).get("score", "—"),
-            (" · 已复盘，校准度 %s" % r["outcome"]["calibration"])
-            if r.get("outcome") and r["outcome"].get("calibration") is not None else "")
+            (" · 已复盘，校准度 %s"
+             % scoring.calibration_from_brier(r["outcome"].get("brier")))
+            if r.get("outcome") and r["outcome"].get("brier") is not None else "")
         for r in all_rows)
     parts.append("<ul>" + (items or "<li>暂无</li>") + "</ul>")
 

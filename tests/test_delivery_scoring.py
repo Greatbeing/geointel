@@ -236,12 +236,12 @@ class TestBrierScore(unittest.TestCase):
     def test_top_scenario_hits(self):
         brier, calib = score.brier_score([0.45, 0.35, 0.20], 0)
         self.assertAlmostEqual(brier, 0.155, places=3)
-        self.assertAlmostEqual(calib, 92.25, places=1)
+        self.assertAlmostEqual(calib, 84.5, places=1)
 
     def test_second_scenario_hits(self):
         brier, calib = score.brier_score([0.45, 0.35, 0.20], 1)
         self.assertAlmostEqual(brier, 0.222, places=3)
-        self.assertAlmostEqual(calib, 88.92, places=1)
+        self.assertAlmostEqual(calib, 77.83, places=1)
 
     def test_outcome_outside_scenarios(self):
         # Brier 看着更好，但这是覆盖失效，见 rubric。

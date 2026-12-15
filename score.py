@@ -291,10 +291,29 @@ def check_grounding(data, body, materials_text="", market_values=None):
         return empty
 
 
+def calibration_from_brier(brier):
+    """把 Brier 换成 0-100 的校准度：100 * (1 - brier)。
+
+    为什么不是 100*(1-brier/2)：那个式子的 2 来自**二分类**的上界，
+    而这里 brier 已经除以情景数 n，量程是 [0, 1]（n≥2 时最坏 2/n）。
+    套上 /2 之后下限卡在 50 —— 二分类完全押错也显示 50 分，
+    5 个情景全错显示 92 分，分数失去解释力。实测见 tests/test_brier_range.py。
+    """
+    if brier is None:
+        return None
+    return max(0.0, 100.0 * (1.0 - brier))
+
+
 def brier_score(probs, occurred_idx):
     """Brier 分数。probs 为 0-1 的概率列表；occurred_idx 为实际发生的情景下标，
     None 表示实际走向不在列出的情景里。返回 (brier, calibration 0-100 分)。
-    Brier 越低越好；calibration = 100 * (1 - brier/2)，越高越好。"""
+
+    brier = (1/n) * Σ(p_i - o_i)²，是**标准的多分类 Brier**：
+    n=2 时退化为二分类 (p-o)²；量程 [0, 1]（n≥2 时最坏 2/n）；
+    均匀分布（无信息）时为 (1-1/n)/n —— 实测与理论逐位吻合。
+    注意它是随情景数变化的：跨不同情景数比较请用 Brier Skill Score，
+    不要直接比原始值。
+    """
     n = len(probs)
     if n == 0:
         return None, None
@@ -303,8 +322,7 @@ def brier_score(probs, occurred_idx):
         o = 1.0 if (occurred_idx is not None and i == occurred_idx) else 0.0
         total += (p - o) ** 2
     brier = total / n
-    calibration = max(0.0, 100.0 * (1.0 - brier / 2.0))
-    return brier, calibration
+    return brier, calibration_from_brier(brier)
 
 
 def _read_scores(path):
