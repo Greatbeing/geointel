@@ -3,19 +3,20 @@
 > 这份清单是 PR #68（`feat/v2-rewrite`）里 `docs/REVIEW.md` 的 v1 评审结论，
 > **经我在当前 main 上重新实测后**整理的待办。凡是与旧评审不一致的数字，以本文件为准。
 >
-> 实测基线（2026-12-14，main `b5b7f70d`）：
+> 实测基线（2026-12-15，main `0f0df978`）：
 >
 > | 项 | 数值 | 测法 |
 > |---|---|---|
-> | 根目录 `.py` | 31 个 / 9,792 行 | `Get-ChildItem *.py` |
-> | 最大单文件 | `render.py` 2,240 行 | 行数统计 |
+> | 根目录 `.py` | 39 个 / 12,443 行 | `glob *.py` |
+> | 最大单文件 | `render.py` 1,912 行（`build()` 338 行） | 行数统计 |
+> | 第二大 | `watch.py` 668 / `store.py` 594 / `decide.py` 583 / `kb.py` 554 | 行数统计 |
 > | `sys.path.insert` | 9 处 | grep |
 > | 静默 `except: pass` | **1 处**（`log.py`，日志模块自身；有测试守卫） | grep |
 > | `print()` / `log.*()` 调用 | 114 / 20 | grep |
 > | `run-*.sh` / systemd unit | 7 / 14 | 文件计数 |
-> | 单元测试 | 526 个（4 skip） | `unittest discover` |
-> | 行覆盖率 | **76.5%**（门禁 70%） | `coverage report` |
-> | mypy（宽松模式） | **0 错误 / 98 文件** | `mypy .` |
+> | 单元测试 | 578 个（3 skip） | `unittest discover` |
+> | 行覆盖率 | **77.7%**（门禁 70%） | `coverage report` |
+> | mypy（宽松模式） | **0 错误 / 106 文件** | `mypy .` |
 >
 > 已在本轮修复：ruff 增加 SIM115（未关闭句柄）、CI 覆盖率门禁、mypy 硬闸门、
 > `out/` 不再吞掉测试 fixture。
@@ -61,17 +62,26 @@ analysis / api / observability 九个域），逐条判断哪些能搬。原则�
 
 ---
 
-## P0 — 可维护性：`render.py` 是上帝文件
+## P0 — 可维护性：`render.py` 是上帝文件（**已拆第一层**）
 
-**证据**：`render.py` 2,240 行，内含 CSS 字符串、Markdown 解析器、12 个页面构建器、
+**原状**：2,240 行，内含 CSS 字符串、Markdown 解析器、12 个页面构建器、
 透镜过滤、引用本地化、告警清洗。改任何一页都要通读全文件。
 
-**影响**：任何回归都会波及全站；无法单元级复用（想在 API 里调一个页面构建器，
-只能 import 整个 2,240 行的模块）。
+**2026-12-15 已做**：抽出 4 个纯底座（依赖方向单向、无环）——
+`site_paths.py` 15 行（BASE/href）、`site_style.py` 372 行（CSS）、
+`md.py` 197 行（markdown）、`site_shell.py` 129 行（品牌/导航/page）。
+`render.py` 2,554 → **1,912 行**，顶层函数 56 → 53，最大函数从 `build` 329
+变成 `build` 338（拆包不减少编排层，只减少同文件里的异质内容）。
 
-**建议**：按职责拆成 `render/` 包：`markdown` / `shell`(页面骨架+CSS) / `pages` /
-`memo` / `region`(10+3 板块) / `kb` / `review`。拆的时候用行为等价测试钉死
-（见 P2 的差分工具）。
+**等价性验证**：重构前拍 323 个产物文件的快照，重构后重渲染逐字节比对——
+9 个页面不同，定位后确认只有页脚构建时刻（`02:38` vs `02:40 UTC`）；
+归一化时间戳后 **323 文件 0 差异**。
+
+**剩余**：`build()` 338 行 + 11 个页面构建器仍在同一文件里。
+下一步可按数据形状分组成 `pages_memo.py` / `pages_region.py` / `pages_kb.py`，
+但收益递减（异质内容已抽走），且每次都要重跑逐字节 diff。
+**不建议**改成 `render/` 包 + `__init__` 再导出——`#68` 自己就因此产生了
+`__init__ ↔ builder` 的语义环。
 
 ---
 
@@ -85,6 +95,16 @@ analysis / api / observability 九个域），逐条判断哪些能搬。原则�
 
 **建议**：先做最小化——`pyproject.toml` 声明包 + `geointel` 单命令入口
 （`geointel run collect|digest|decide|watch|render`），shell 脚本退化为薄封装。
+
+**2026-12-15 已做其中真正有价值的一小块**：退出码变成契约。
+`render.py` 原来 `print(build())` 永远 exit 0，而死链只有 `bench.py` 看得见；
+现在 `check_links()` 是 render 与 bench 共用的唯一实现，有死链 → exit 3，
+三个调度脚本接 `health.py record render`（宏观两个脚本 rc=3 不中止发布，
+只记 health——死链是要修的质量问题，不是拒绝发布刚生成报告的理由）。
+
+**仍不做**：包结构 + `pyproject.toml` + `console_scripts`。它会打破本仓库
+「零安装、git pull 即跑」的现状，且要改 7 个 systemd unit 的 `ExecStart`；
+而 CI 与 578 个测试已经用 `python3 xxx.py` 跑通。收益不抵代价。
 不必一次改成 53 个模块。
 
 ---
