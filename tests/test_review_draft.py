@@ -139,5 +139,56 @@ class DraftTest(Base):
         self.assertTrue(row2["due"])
 
 
+class SidecarTest(Base):
+    """草稿旁边的机读 JSON：站面据此显示建议，不用解析 markdown。"""
+
+    GOOD = '{"occurred":"升级","confidence":"high","reason":"BIS 加清单","evidence":[1,2]}'
+
+    def _sidecar(self, stem):
+        path = os.path.join(self.out, stem + ".json")
+        self.assertTrue(os.path.exists(path), "缺少 sidecar：%s" % path)
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_writes_sidecar_with_resolved_evidence(self):
+        self._run(lambda *a, **k: self.GOOD)
+        d = self._sidecar(self.stem)
+        self.assertEqual(d["suggested"], "升级")
+        self.assertEqual(d["confidence"], "high")
+        self.assertTrue(d["due"])
+        self.assertEqual(d["materials"], 2)
+        # 编号要解析成可点开的条目，而不是把裸数字丢给前端。
+        # 顺序跟草稿里的材料表一致：gather() 按发布时间倒序（新的在前）。
+        self.assertEqual([e["n"] for e in d["evidence"]], [1, 2])
+        self.assertEqual([e["link"] for e in d["evidence"]],
+                         ["https://x/b", "https://x/a"])
+        self.assertEqual([e["source"] for e in d["evidence"]], ["FT", "Reuters"])
+
+    def test_unclear_verdict_is_kept_as_is(self):
+        self._run(lambda *a, **k: '{"occurred":"unclear","confidence":"low","reason":"r","evidence":[]}')
+        d = self._sidecar(self.stem)
+        self.assertEqual(d["suggested"], "unclear")
+        self.assertEqual(d["evidence"], [])
+
+    def test_out_of_range_evidence_number_is_dropped(self):
+        self._run(lambda *a, **k: '{"occurred":"升级","confidence":"low","reason":"r","evidence":[1,99]}')
+        self.assertEqual([e["n"] for e in self._sidecar(self.stem)["evidence"]], [1])
+
+    def test_limit_caps_llm_calls(self):
+        # 第二份备忘 2027-01-01 到期：把 today 推后让两份都到期
+        res = rd.run(today=date(2027, 2, 1), out_dir=self.out, scores_path=self.scores,
+                     decisions_dir=self.dec, search=lambda q, limit, days: ITEMS,
+                     chat=lambda *a, **k: self.GOOD, limit=1)
+        self.assertEqual(len(res), 1)
+
+    def test_skipped_draft_is_not_rewritten(self):
+        self._run(lambda *a, **k: self.GOOD)
+        before = os.path.getmtime(os.path.join(self.out, self.stem + ".json"))
+        res = self._run(lambda *a, **k: '{"occurred":"维持","confidence":"low","reason":"x","evidence":[]}')
+        self.assertTrue(res[0].get("skipped"))
+        self.assertEqual(self._sidecar(self.stem)["suggested"], "升级")
+        self.assertEqual(os.path.getmtime(os.path.join(self.out, self.stem + ".json")), before)
+
+
 if __name__ == "__main__":
     unittest.main()

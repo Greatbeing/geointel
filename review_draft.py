@@ -18,7 +18,7 @@ import json
 import os
 import re
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timezone, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -185,12 +185,49 @@ def render_draft(m, row, items, verdict, error, ahead=0):
     return "\n".join(lines) + "\n"
 
 
+def _evidence(items, nums):
+    """把建议里引用的材料编号（1 起）解析成可点开的条目，供站面直接渲染。"""
+    out = []
+    for n in nums or []:
+        try:
+            it = items[int(n) - 1]
+        except (ValueError, TypeError, IndexError):
+            continue
+        out.append({"n": int(n), "title": (it.get("title") or "")[:120],
+                    "source": it.get("source") or "",
+                    "link": it.get("link") or "",
+                    "published": (it.get("published") or "")[:10]})
+    return out
+
+
+def _write_sidecar(path, m, row, verdict, error, items, due, ahead):
+    """草稿旁边的机读版本：站面（render）据此显示建议，不用再解析 markdown。"""
+    import jsonio
+
+    payload = {
+        "memo": m["stem"],
+        "question": (m["data"].get("question") or "")[:200],
+        "review_date": row.get("review_date"),
+        "due": bool(due),
+        "ahead_days": ahead,
+        "suggested": (verdict or {}).get("occurred"),
+        "confidence": (verdict or {}).get("confidence"),
+        "reason": ((verdict or {}).get("reason") or "")[:600],
+        "error": error or "",
+        "evidence": _evidence(items, (verdict or {}).get("evidence")),
+        "materials": len(items),
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    jsonio.dump_json(path, payload, indent=1)
+
+
 def run(today=None, ahead=0, out_dir=None, scores_path=None, decisions_dir=None,
-        search=None, chat=None, force=False):
+        search=None, chat=None, force=False, limit=None):
     today = today or date.today()
     out_dir = out_dir or REVIEWS
     rows = review.load_rows(scores_path or review.SCORES_PATH)
     results = []
+    made = 0
     for row in candidates(rows, today, ahead):
         stem = row["memo"]
         path = os.path.join(out_dir, stem + ".md")
@@ -204,14 +241,20 @@ def run(today=None, ahead=0, out_dir=None, scores_path=None, decisions_dir=None,
         m["data"].setdefault("question", row.get("question"))
         m["data"].setdefault("review_date", row.get("review_date"))
         items = gather(m, today, search=search)
+        if limit is not None and made >= limit:
+            break
         verdict, error = draft(m, items, chat=chat)
         os.makedirs(out_dir, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(render_draft(m, row, items, verdict, error, ahead=ahead))
         rd = scoring._parse_date(row.get("review_date"))
+        due = bool(rd and rd <= today)
+        _write_sidecar(os.path.join(out_dir, stem + ".json"), m, row,
+                       verdict, error, items, due, ahead)
+        made += 1
         results.append({"memo": stem, "path": path, "verdict": verdict,
                         "error": error, "review_date": row.get("review_date"),
-                        "due": bool(rd and rd <= today)})
+                        "due": due})
     return results
 
 
@@ -232,10 +275,19 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="到期复盘草稿")
     ap.add_argument("--ahead", type=int, default=0, help="提前几天准备草稿，默认 0")
     ap.add_argument("--force", action="store_true", help="已有草稿也重写")
+    ap.add_argument("--date", help="按指定日期算到期（YYYY-MM-DD，默认今天；回填/演练用）")
+    ap.add_argument("--limit", type=int, help="本次最多生成几份草稿（控 LLM 成本）")
+    ap.add_argument("--out-dir", default=REVIEWS, help="草稿目录（默认 out/reviews）")
     ap.add_argument("--send", action="store_true")
     ap.add_argument("--webhook", default="")
     args = ap.parse_args(argv)
-    results = run(ahead=args.ahead, force=args.force)
+    today = None
+    if args.date:
+        today = scoring._parse_date(args.date)
+        if today is None:
+            ap.error("--date 需要 YYYY-MM-DD")
+    results = run(today=today, ahead=args.ahead, force=args.force, limit=args.limit,
+                  out_dir=args.out_dir)
     for r in results:
         print("review_draft:", r["memo"], "skipped" if r.get("skipped") else
               ((r.get("verdict") or {}).get("occurred") or r.get("error")))
