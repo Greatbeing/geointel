@@ -14,4 +14,5 @@ __pycache__/
 !tests/fixtures/sitegen/out/**
 .coverage
 .mypy_cache/
+.ruff_cache/
 .pytest_cache/
