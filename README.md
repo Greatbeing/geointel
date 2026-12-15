@@ -105,6 +105,22 @@ python3 -m unittest discover -s tests
 
 问题带 `pillar` 字段决定用哪张框架卡片；手动单题不带主线时按旧 prompt 生成，老行为不变。
 
+### 分支与发布
+
+`main` 由仓库 ruleset `protect-main` 保护：**禁止删除分支、禁止强推（force-push）**，
+且 **bypass 列表为空——对仓库管理员同样生效**（经典分支保护勾了「不限制管理员」
+就等于没保护，所以用 ruleset）。
+
+为什么没开「必须走 PR」：生产机的 `publish.sh` 会直接推 `main`
+（`push_branch_strict`），定时任务里没有人工合并这一步——开 PR 门槛会当场掐断发布。
+所以这里只挡**破坏性**操作，正常的快进推送照旧。
+
+- 历史保持线性：服务器 `git pull --rebase --autostash`，本地也用 rebase，不产生合并提交。
+- 生成物不进 `main`：`docs/`、`out/` 等由 `publish.sh` 同步到 `artifacts` 分支，
+  GitHub Pages 从 `artifacts:/docs` 发布。
+- 若要「必须过 CI 才能更新 main」，需先改造发布链路（推 bot 分支 → 开 PR → auto-merge），
+  并让服务器改用**非管理员**凭据——否则 bypass 会让 required checks 形同虚设。
+
 <br>
 
 <details>
