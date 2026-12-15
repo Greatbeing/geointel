@@ -151,5 +151,39 @@ class BucketTest(unittest.TestCase):
         self.assertFalse(any(x["n"] for x in review.calibration_buckets([], decisions_dir="nope")))
 
 
+class DirectionVocabularyTest(unittest.TestCase):
+    """方向词必须成对：缺一个词 = 那类触发器永远绑不上序列（静默失效）。
+
+    实测事故：DOWN 有「跌破」而 UP 没有「升破」，于是「美元/日元升破 165.0」
+    判不出方向，infer_series 直接放弃绑定。114 条数值判据触发器里「升破」
+    出现 19 次——这批此前全部无法自动绑定。
+    """
+
+    def test_up_break_binds_upward(self):
+        t = T("美元/日元升破 165.0", 165.0)
+        self.assertEqual((t.get("series"), t.get("op")), ("USDJPY", ">="))
+
+    def test_down_break_binds_downward(self):
+        t = T("美元指数跌破 120.0", 120.0)
+        self.assertEqual((t.get("series"), t.get("op")), ("DTWEXBGS", "<="))
+
+    def test_other_break_variants(self):
+        self.assertEqual(T("美元/人民币涨破 7.20", 7.2).get("op"), ">=")
+        self.assertEqual(T("美元/日元跌穿 150", 150.0).get("op"), "<=")
+
+    def test_bare_comparison_operators(self):
+        self.assertEqual(T("美元指数 > 127", 127).get("op"), ">=")
+        self.assertEqual(T("美元指数 < 118", 118).get("op"), "<=")
+
+    def test_falling_wording_counts_as_down(self):
+        self.assertEqual(T("美元指数回落至 118", 118).get("op"), "<=")
+
+    def test_break_family_is_paired(self):
+        # 「破」字族必须两向都有；少一半就会有一类触发器静默绑不上
+        ups = [w for w in watch.UP_WORDS if "破" in w]
+        downs = [w for w in watch.DOWN_WORDS if "破" in w]
+        self.assertTrue(ups and downs, "破字族方向词不成对：up=%r down=%r" % (ups, downs))
+
+
 if __name__ == "__main__":
     unittest.main()
