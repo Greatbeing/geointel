@@ -155,8 +155,11 @@ class VerifyTranslationTest(unittest.TestCase):
         self.assertTrue(why.startswith("number_mismatch"))
 
     def test_thousand_separator_normalized(self):
-        ok, _ = translate.verify_translation("loan of 1,200 million", "贷款 1200 百万")
-        self.assertTrue(ok)
+        # 1,234 与 1234 是同一个值；顺带验证量级换算走的是同一条路
+        ok, why = translate.verify_translation("1,200 jobs added", "新增 1200 个岗位")
+        self.assertTrue(ok, why)
+        ok, why = translate.verify_translation("loan of 1,200 million", "12 亿美元贷款")
+        self.assertTrue(ok, why)
 
     def test_rejects_empty_and_too_long(self):
         self.assertEqual(translate.verify_translation("x", "")[1], "empty")
@@ -180,6 +183,34 @@ class VerifyTranslationTest(unittest.TestCase):
         ok, why = translate.verify_translation(
             "Q1 GDP growth beats forecasts", "一季度 GDP 增长超出预期")
         self.assertTrue(ok, why)
+
+    def test_million_converted_to_wan_is_accepted(self):
+        # 中文把 million 换算成万：$30 Million 的正确译法是「3000 万美元」，
+        # 按字面比数字会误杀。生产实测有 12 条这种误杀。
+        ok, why = translate.verify_translation(
+            "ADB approves $30 Million financing", "亚行批准 3000 万美元融资")
+        self.assertTrue(ok, why)
+
+    def test_billion_converted_to_yi_is_accepted(self):
+        ok, why = translate.verify_translation(
+            "$650 Million loan to the Philippines", "向菲律宾提供 6.5 亿美元贷款")
+        self.assertTrue(ok, why)
+
+    def test_trillion_converted_to_wanyi_is_accepted(self):
+        ok, why = translate.verify_translation(
+            "assets hit $2 trillion", "资产规模达 2 万亿美元")
+        self.assertTrue(ok, why)
+
+    def test_magnitude_mismatch_still_rejected(self):
+        # 30 million 译成 30 万是数量级错误，必须拒
+        ok, why = translate.verify_translation(
+            "ADB approves $30 Million financing", "亚行批准 30 万美元融资")
+        self.assertFalse(ok)
+        self.assertTrue(why.startswith("number_mismatch"))
+
+    def test_values_normalizes_magnitude(self):
+        self.assertEqual(translate._values("30 Million"), translate._values("3000 万"))
+        self.assertEqual(translate._values("2 trillion"), translate._values("2 万亿"))
 
     def test_tokens_of_ignores_digits_after_letters(self):
         nums, words = translate.tokens_of("Q1 FY27 growth 4.1% amro")

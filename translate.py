@@ -55,6 +55,42 @@ _ABBREV = re.compile(r"\b[A-Z]{2,}\b")
 _NUM_RE = re.compile(r"(?<![A-Za-z0-9])\d+(?:[.,]\d+)*%?")
 _WORD_RE = re.compile(r"[A-Za-z]{2,}")
 
+# 中文把 million/billion 换算成万/亿：$30 Million 的正确译法是「3000 万美元」，
+# 不是「30 百万美元」。所以数字不能按字面比，要按**量级**比。
+# 生产实测：536 条缓存里有 12 条被判「数字不匹配」，抽查全是这种正确换算。
+_SCALE = {
+    "万亿": 1e12, "亿": 1e8, "万": 1e4,
+    "thousand": 1e3, "million": 1e6, "mn": 1e6,
+    "billion": 1e9, "bn": 1e9, "trillion": 1e12, "tn": 1e12,
+}
+# 注意 alternation 顺序：万亿 必须排在 万 前面，否则会先匹配到 万
+_AMOUNT_RE = re.compile(
+    r"(?<![A-Za-z0-9])(\d+(?:[.,]\d+)*)\s*(万亿|亿|万|thousand|million|mn|billion|bn|trillion|tn)",
+    re.I)
+
+
+def _values(text):
+    """把文本里的数字归一成量级值集合：30 Million 与 3000 万 都是 3e+07。
+
+    用 %.6g 做键，规避浮点尾差（650*1e6 与 6.5*1e8 的二进制表示可能不同）。
+    """
+    text = text or ""
+    out = set()
+    masked = text
+    for m in _AMOUNT_RE.finditer(text):
+        try:
+            v = float(m.group(1).replace(",", ""))
+        except ValueError:
+            continue
+        out.add("%.6g" % (v * _SCALE[m.group(2).lower()]))
+        masked = masked.replace(m.group(0), " ")
+    for m in _NUM_RE.finditer(masked):
+        try:
+            out.add("%.6g" % float(m.group(0).rstrip("%").replace(",", "")))
+        except ValueError:
+            continue
+    return out
+
 
 def _has_letters(t):
     return any(c.isalpha() for c in (t or ""))
@@ -87,9 +123,7 @@ def verify_translation(original, translated):
         return False, "too_long"
     if not _mostly_cjk(translated):
         return False, "not_chinese"
-    src_nums, _ = tokens_of(original)
-    dst_nums, _ = tokens_of(translated)
-    missing = src_nums - dst_nums
+    missing = _values(original) - _values(translated)
     if missing:
         return False, "number_mismatch:" + ",".join(sorted(missing)[:3])
     return True, ""
