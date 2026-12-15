@@ -62,6 +62,31 @@ class MarketHealthTest(unittest.TestCase):
         latest["PCEPILFE"] = {"date": "2026-09-01", "value": 130.9}  # 月度，滞后 ~37 个工作日
         self.assertEqual(health.check_market(date(2026, 11, 24), latest), {})
 
+    def test_limit_follows_declared_frequency(self):
+        # 上限按序列声明的频率给：月频 70、周频 15、日频 5；显式 override 取较大者
+        self.assertEqual(health.market_limit("UNRATE", {"freq": "M"}), 70)
+        self.assertEqual(health.market_limit("TP10", {"freq": "W"}), 15)
+        self.assertEqual(health.market_limit("DGS10", {}), 5)
+        self.assertEqual(health.market_limit("DTWEXBGS", {}), 10)
+
+    def test_monthly_series_53_bdays_is_not_an_alarm(self):
+        # 实测事故：DE10Y / JP10Y / COPPER 停更 53 个工作日被当成故障，
+        # 其实月频 FRED 序列滞后两个月是常态。假警报会淹没真警报。
+        latest = self._latest("2026-11-20")
+        latest["DE10Y"] = {"date": "2026-10-01", "value": 3.4}
+        self.assertEqual(health.check_market(date(2026, 11, 24), latest), {})
+
+    def test_weekly_series_7_bdays_is_not_an_alarm(self):
+        latest = self._latest("2026-11-20")
+        latest["TP10"] = {"date": "2026-11-12", "value": 0.9}
+        self.assertEqual(health.check_market(date(2026, 11, 24), latest), {})
+
+    def test_daily_series_still_alarms_after_5_bdays(self):
+        latest = self._latest("2026-11-20")
+        latest["DGS10"] = {"date": "2026-11-10", "value": 4.2}
+        p = health.check_market(date(2026, 11, 24), latest)
+        self.assertIn("market:DGS10", p)
+
     def test_broad_dollar_has_longer_limit(self):
         latest = self._latest("2026-11-20")
         latest["DTWEXBGS"] = {"date": "2026-11-13", "value": 120.0}  # 7 个工作日

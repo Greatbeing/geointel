@@ -39,6 +39,19 @@ MARKET_MAX_BDAYS = 5
 # 月度物价指数发布滞后约 30 天：月末数据到第 ~45 个工作日是常态，放宽到 60
 MARKET_MAX_BDAYS_OVERRIDE = {"DTWEXBGS": 10, "CPILFESL": 60, "PCEPILFE": 60}
 
+# 按序列频率放宽上限：月频序列 FRED 本身就滞后约两个月，用日频的 5 个工作日去卡它，
+# 会让 DE10Y / JP10Y / COPPER / UNRATE 常年挂在 PROBLEM 里（实测分别 53 / 53 / 53 / 32
+# 个工作日）。假警报会淹没真警报——那比没有警报更糟。
+MARKET_MAX_BDAYS_BY_FREQ = {"M": 70, "W": 15}
+
+
+def market_limit(name, spec):
+    """该序列允许的最大滞后（工作日）：显式 override 与频率默认取较大者。"""
+    freq = str((spec or {}).get("freq") or "")
+    by_freq = MARKET_MAX_BDAYS_BY_FREQ.get(freq, MARKET_MAX_BDAYS)
+    return max(MARKET_MAX_BDAYS_OVERRIDE.get(name, 0), by_freq)
+
+
 
 def now_utc():
     return datetime.now(timezone.utc)
@@ -103,7 +116,7 @@ def check_market(today=None, latest=None):
     problems = {}
     for name in mc.SERIES:
         row = (latest or {}).get(name)
-        limit = MARKET_MAX_BDAYS_OVERRIDE.get(name, MARKET_MAX_BDAYS)
+        limit = market_limit(name, mc.SERIES.get(name))
         if not row or not row.get("date"):
             problems[f"market:{name}"] = f"市场序列 {name} 库里没有数据"
             continue
