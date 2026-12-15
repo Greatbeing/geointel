@@ -1,0 +1,37 @@
+feat(lint): 移植 #68 的触发器写法体检，把「永远不触发」变成可数的 error/warn
+
+触发器是「到期对账」的执行部件：系统靠它判断「材料里出现这件事了吗」。
+但触发器是模型写的，写错就永远不触发——不报错、不告警，完全静默。
+
+## 搬什么（取自 #68 analysis/trigger_lint.py，195 行纯函数、零依赖）
+
+四类判据，各有明确的事故来源：
+
+- numeric-as-count（error）：描述含数值判据（「UST 10Y 升破 5.25%」）却标成
+  type=count。扫描器于是去数「提到 5.25% 的文章有几篇」，数出来的东西和
+  收益率毫无关系。这类必须走 value 型 + 行情结算。
+- count-without-keywords（error）：count 型没有关键词，无法执行。
+- single-keyword-never-fires（warn）：只有 1 个词时「两个词同时出现」在结构上
+  不可能成立，永远不触发。
+- too-short-keyword（error）：过短 ASCII 词必然误命中（B 会命中 "plan B"）。
+  只查 count 型——value 型的 keywords 只是注释，对注释报执行错误是误报。
+
+两个刻意的设计：
+
+1. **体检与推断共用同一判据**（numeric_judgement）。早期版本缺 type 时默认
+   count，而扫描器按 suggest_kind 推断成 value，于是「体检测的」和「扫描器
+   执行的」是两件事，问题永远报不出来。
+2. **只记录不阻断**。PR #68 的教训：schema 把 type 设成必填后，一条备忘因
+   缺字段重试三次、整篇报废。一份 triggers 写得不完美但正文完整的备忘录，
+   远比因为触发器不合格而丢掉整篇判断有价值。
+
+## 接入
+
+- decide.py：备忘录落盘前体检，结果进 meta["trigger_lint"]（可追溯）+ 日志
+- bench.py：记分卡新增「触发器写法体检」一行（error/warn 计数 + 前 3 个代码），
+  让静默失效每次都看得见
+- CLI：python3 trigger_lint.py 全量巡检 out/decisions（--json 可机读）
+
+测试：新增 tests/test_trigger_lint.py 20 条，覆盖四类判据、value 型不误报、
+中文短词不误伤、缺 type 的推断一致性、inflation 阈值、目录扫描跳过 .state.json。
+526 测试通过。

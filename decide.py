@@ -388,6 +388,18 @@ def run_question(q, out_dir, now):
         review_fixed = (raw_review, meta["review_date"])
     meta["forecasts"] = clean_forecasts(meta.get("forecasts"), now)
     meta["thesis"] = clean_thesis(meta.get("thesis"))
+    # 触发器写法体检（移植自 PR #68）：只记录、不阻断。一份 triggers 写得不完美、
+    # 但正文完整的备忘录，远比因为触发器不合格而丢掉整篇判断有价值。
+    # 结果同时进 meta（可追溯）与日志（可统计）。
+    try:
+        import trigger_lint
+        _lint = trigger_lint.lint_triggers(meta.get("triggers") or [])
+        meta["trigger_lint"] = _lint.to_dict()
+        if _lint.findings:
+            log.warn("decide.trigger_lint", errors=len(_lint.errors),
+                     warns=len(_lint.warns), codes=_lint.codes())
+    except Exception as exc:  # noqa: BLE001 — 体检失败不影响备忘录本身
+        log.debug("decide.trigger_lint_failed", error=str(exc)[:200])
     meta.update({
         "question": question,
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),

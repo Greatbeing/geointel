@@ -277,6 +277,7 @@ def collect_all():
         "alerts": alert_state(),
         "closure": closure_state(),
         "llm": llm_state(),
+        "trigger_lint": trigger_lint_state(),
     }
 
 
@@ -293,6 +294,36 @@ def llm_state(days=7):
     except Exception:  # noqa: BLE001 — 自检不能因为账本缺失而失败
         return {"days": days, "calls": None, "tokens": None,
                 "avg_latency_ms": None, "failures": None, "by_model": []}
+
+
+# ---------- 8. 触发器写法体检 ----------
+def trigger_lint_state(decisions_dir=DECISIONS):
+    """最近备忘录里触发器的写法体检（移植自 PR #68 trigger_lint）。
+
+    触发器是「到期对账」的执行部件：系统靠它判断「材料里出现这件事了吗」。
+    写错就永远不触发，而且完全静默——不报错、不告警。
+    这里把静默失效变成记分卡上可数的 error / warn。
+    """
+    try:
+        import trigger_lint
+        rep, total = trigger_lint.scan_dir(decisions_dir)
+    except Exception:  # noqa: BLE001 — 自检不能因为体检模块缺失而失败
+        return {"triggers": None, "errors": None, "warns": None, "codes": {}}
+    return {"triggers": total, "errors": len(rep.errors),
+            "warns": len(rep.warns), "codes": rep.codes()}
+
+
+def _lint_cell(state):
+    """触发器体检的单元格：没有备忘录时显示「—」，别显示 0（会被读成「全好」）。"""
+    state = state or {}
+    if state.get("triggers") in (None, 0):
+        return "—"
+    text = "%d error / %d warn（共 %d 个触发器）" % (
+        state.get("errors") or 0, state.get("warns") or 0, state["triggers"])
+    codes = state.get("codes") or {}
+    if codes:
+        text += "；" + "、".join("%s×%d" % (k, v) for k, v in list(codes.items())[:3])
+    return text
 
 
 def markdown(b):
@@ -322,6 +353,7 @@ def markdown(b):
          "| 接地 | 事实行带引用 | %s |" % (("%s%%" % g["cited_ratio"]) if g["cited_ratio"] is not None else "—"),
          "| 接地 | 疑似无出处金额/百分比 | %s |" % (g["unsourced"] if g["unsourced"] is not None else "—"),
          "| 告警 | 在役 / 退役问题触发 | %d / %d |" % (al["active"], al["retired"]),
+         "| 触发告警 | 触发器写法体检 | %s |" % _lint_cell(b.get("trigger_lint")),
          "| 闭环 | 已复盘 / 待复盘 | %d / %d |" % (c["reviewed"], c["pending"]),
          "| 闭环 | 最近复核日 | %s（%s 天） |" % (c["next_due"] or "—",
                                         c["days_to_next"] if c["days_to_next"] is not None else "—")]
