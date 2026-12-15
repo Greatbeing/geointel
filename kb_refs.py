@@ -346,9 +346,12 @@ def formula_html(tex):
         'background:rgba(155,44,31,.05);overflow-x:auto;font-size:1.15em;text-align:center}'
         '.formula code{font-size:.85em;white-space:pre-wrap}</style>'
         '<div class="formula" data-tex="%s"><code>%s</code></div>'
-        '<script defer src="%skatex.min.js" onload="document.querySelectorAll(\'.formula[data-tex]\')'
-        '.forEach(function(e){try{katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false})}catch(_){}})">'
-        '</script>'
+        # 用可哈希的内联脚本代替 onload= 事件属性：CSP 下内联事件属性需要
+        # 'unsafe-hashes'（兼容性不稳），而内联脚本可以按 sha256 精确开白名单。
+        '<script defer src="%skatex.min.js"></script>'
+        '<script>window.addEventListener("load",function(){if(window.__kxDone)return;'
+        'window.__kxDone=1;document.querySelectorAll(".formula[data-tex]").forEach(function(e){'
+        'try{katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false})}catch(_){}});});</script>'
     ) % (KATEX, html.escape(src, quote=True), html.escape(src), KATEX)
 
 

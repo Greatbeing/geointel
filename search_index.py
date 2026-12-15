@@ -4,6 +4,8 @@ Writes docs/search.json: [{t: title, k: kicker, u: url, d: date, x: text, s: sou
 and a docs/search.html page that filters it in the browser. No server,
 no third-party JS. Rebuilt by render.py on every run.
 """
+import csp
+import html
 import jsonio
 import os
 import re
@@ -72,7 +74,7 @@ def build_index(entries):
 
 
 PAGE = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>检索 · geointel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="__CSP__"><title>检索 · geointel</title>
 <style>__CSS__
 /* 搜索结果：卡片式（类别 + 日期 / 标题 / 高亮摘要 / 来源），纯 CSS + 原生 JS */
 .sr-q{width:100%;font:inherit;font-size:18px;padding:12px 14px;margin:14px 0 6px;border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);border-radius:0}
@@ -197,6 +199,9 @@ def write_search(site_dir, entries, css, home, mark, nav):
                      indent=None, separators=(",", ":"))
     page = (PAGE.replace("__CSS__", css).replace("__HOME__", home)
             .replace("__MARK__", mark).replace("__NAV__", nav))
+    # CSP 按成品页现算：检索页有一段内联脚本，必须按它的 sha256 开白名单，
+    # 写死 'unsafe-inline' 等于没有 CSP。占位符本身不影响哈希（只扫 <script>）。
+    page = page.replace("__CSP__", html.escape(csp.policy(page), quote=True))
     with open(os.path.join(site_dir, "search.html"), "w", encoding="utf-8") as f:
         f.write(page)
     return len(idx)
