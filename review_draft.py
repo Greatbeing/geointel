@@ -173,6 +173,12 @@ def render_draft(m, row, items, verdict, error, ahead=0):
                   f"- 引用材料：{', '.join(f'[{e}]' for e in verdict['evidence']) or '无'}"]
     else:
         lines.append(f"- 无建议：{error}")
+    cov = window_coverage(items, row.get("review_date"))
+    if not cov["complete"]:
+        lines += ["", "> ⚠️ 材料只覆盖到 %s，距复核日还有 %s 天——数据尚未到位。"
+                      "此时 unclear 表示「还没法判断」，不等于「没有证据」。"
+                  % (cov["latest_material"] or "（无）",
+                     cov["gap_days"] if cov["gap_days"] is not None else "?")]
     occ = verdict["occurred"] if verdict and verdict["occurred"] != "unclear" else "<情景名或 none>"
     lines += ["", "## 确认命令", "```",
               f'python3 review.py --memo out/decisions/{stem}.md --occurred "{occ}"', "```",
@@ -183,6 +189,31 @@ def render_draft(m, row, items, verdict, error, ahead=0):
     if not items:
         lines.append("（无）")
     return "\n".join(lines) + "\n"
+
+
+def window_coverage(items, review_date, slack_days=7):
+    """材料覆盖到哪天、距复核日还差几天（None 表示复核日不可解析）。
+
+    「证据不足」和「数据还没到」是两件事：前者要人判断，后者等几天就好。
+    材料最新一天离复核日超过 slack_days 就算窗口不完整——草稿里必须写明，
+    否则人看到 unclear 会误以为结论是「没有证据」。
+    """
+    latest = ""
+    for it in items or []:
+        d = (it.get("published") or "")[:10]
+        if d > latest:
+            latest = d
+    rd = scoring._parse_date(review_date)
+    if rd is None:
+        return {"latest_material": latest, "gap_days": None, "complete": True}
+    if not latest:
+        return {"latest_material": "", "gap_days": None, "complete": False}
+    try:
+        ld = date.fromisoformat(latest)
+    except ValueError:
+        return {"latest_material": latest, "gap_days": None, "complete": False}
+    gap = (rd - ld).days
+    return {"latest_material": latest, "gap_days": gap, "complete": gap <= slack_days}
 
 
 def _evidence(items, nums):
@@ -216,6 +247,7 @@ def _write_sidecar(path, m, row, verdict, error, items, due, ahead):
         "error": error or "",
         "evidence": _evidence(items, (verdict or {}).get("evidence")),
         "materials": len(items),
+        "window": window_coverage(items, row.get("review_date")),
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
     jsonio.dump_json(path, payload, indent=1)

@@ -190,5 +190,52 @@ class SidecarTest(Base):
         self.assertEqual(os.path.getmtime(os.path.join(self.out, self.stem + ".json")), before)
 
 
+class WindowCoverageTest(unittest.TestCase):
+    """「证据不足」和「数据还没到」必须分开。
+
+    实测踩到：把 today 设成 2027-02-01 去演练，材料只到 2026-12-15，
+    模型一律答 unclear——那是正确回答，但人看到 unclear 会误以为没有证据。
+    """
+
+    ITEMS = [{"published": "2026-12-10T00:00:00Z"}, {"published": "2026-11-02T00:00:00Z"}]
+
+    def test_window_covers_review_date(self):
+        c = rd.window_coverage(self.ITEMS, "2026-12-14")
+        self.assertEqual((c["latest_material"], c["gap_days"], c["complete"]),
+                         ("2026-12-10", 4, True))
+
+    def test_window_incomplete_when_data_stops_early(self):
+        c = rd.window_coverage(self.ITEMS, "2027-01-09")
+        self.assertEqual(c["gap_days"], 30)
+        self.assertFalse(c["complete"])
+
+    def test_no_materials_is_incomplete(self):
+        self.assertFalse(rd.window_coverage([], "2026-12-14")["complete"])
+
+    def test_unparseable_review_date_does_not_alarm(self):
+        # 复核日不可解析时不能因为算不出差距就报「数据没到」
+        self.assertTrue(rd.window_coverage(self.ITEMS, None)["complete"])
+
+    def test_sidecar_carries_window(self):
+        with tempfile.TemporaryDirectory() as d:
+            dec = os.path.join(d, "dec"); os.makedirs(dec)
+            stem = "2026-11-01-x"
+            for ext in (".md", ".json"):
+                with open(os.path.join(dec, stem + ext), "w", encoding="utf-8") as f:
+                    f.write("# m\n" if ext == ".md" else json.dumps(MEMO, ensure_ascii=False))
+            scores = os.path.join(d, "s.jsonl")
+            with open(scores, "w", encoding="utf-8") as f:
+                f.write(json.dumps({"memo": stem, "review_date": "2026-11-20", "outcome": None}) + "\n")
+            out = os.path.join(d, "rev")
+            rd.run(today=date(2026, 11, 24), out_dir=out, scores_path=scores, decisions_dir=dec,
+                   search=lambda q, limit, days: ITEMS,
+                   chat=lambda *a, **k: '{"occurred":"升级","confidence":"low","reason":"r","evidence":[1]}')
+            with open(os.path.join(out, stem + ".json"), encoding="utf-8") as f:
+                d2 = json.load(f)
+        # 材料只到 11-19，复核日 11-20：相差 1 天，窗口算完整
+        self.assertTrue(d2["window"]["complete"])
+        self.assertEqual(d2["window"]["latest_material"], "2026-11-19")
+
+
 if __name__ == "__main__":
     unittest.main()
