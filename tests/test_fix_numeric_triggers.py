@@ -1,0 +1,105 @@
+"""fix_numeric_triggers：把数值判据的 count 触发器改成 value。
+
+判据要稳：改错方向的自动绑定比「数文章」更危险（会产出假告警），
+所以每条迁移都要能被这条测试复现。
+"""
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import fix_numeric_triggers as fx  # noqa: E402
+import trigger_lint as tl  # noqa: E402
+
+
+def trig(**kw):
+    base = {"id": "t1", "type": "count", "description": "", "threshold": 3,
+            "keywords": ["alpha", "beta"]}
+    base.update(kw)
+    return base
+
+
+class PlanChangesTest(unittest.TestCase):
+    def test_inferable_numeric_becomes_value_with_series(self):
+        changes = fx.plan_changes(trig(description="美元指数跌破 120.0"))
+        self.assertEqual(changes["type"], "value")
+        self.assertEqual(changes["series"], "DTWEXBGS")
+        self.assertEqual(changes["op"], "<=")
+        self.assertEqual(changes["type_fixed_from"], "count")
+
+    def test_direction_follows_description(self):
+        # 方向必须来自描述本身，不能反过来猜
+        up = fx.plan_changes(trig(description="美元/日元升破 165.0"))
+        self.assertEqual((up["series"], up["op"]), ("USDJPY", ">="))
+
+    def test_uninferable_numeric_becomes_manual_value(self):
+        # 2s10s 利差没有直接序列：翻成 value 后走「需人工读数」，不硬猜
+        changes = fx.plan_changes(trig(description="2s10s 期限利差扩大 30bp"))
+        self.assertEqual(changes["type"], "value")
+        self.assertNotIn("series", changes)
+
+    def test_waived_trigger_keeps_count(self):
+        # 「≥150 亿美元主权贷款」数的是宣布次数，150 亿是事件规模门槛
+        d, tid = list(fx.WAIVERS)[0]
+        changes = fx.plan_changes(trig(description="宣布 ≥150 亿美元主权贷款", id=tid), d)
+        self.assertEqual(changes, {"type_reviewed": True})
+        self.assertNotIn("type", changes)
+
+    def test_waiver_is_idempotent(self):
+        d, tid = list(fx.WAIVERS)[0]
+        t = trig(description="宣布 ≥150 亿美元主权贷款", id=tid, type_reviewed=True)
+        self.assertIsNone(fx.plan_changes(t, d))
+
+    def test_already_value_is_untouched(self):
+        self.assertIsNone(fx.plan_changes(trig(type="value",
+                                               description="美元指数跌破 120.0")))
+
+    def test_plain_count_is_untouched(self):
+        self.assertIsNone(fx.plan_changes(trig(description="稀土出口管制升级")))
+
+
+class LintWaiverTest(unittest.TestCase):
+    def test_type_reviewed_suppresses_numeric_as_count(self):
+        t = trig(description="宣布 ≥150 亿美元主权贷款", type_reviewed=True)
+        self.assertEqual([f.code for f in tl.lint_trigger(t)], [])
+
+    def test_without_waiver_still_reported(self):
+        t = trig(description="宣布 ≥150 亿美元主权贷款")
+        self.assertIn("numeric-as-count", [f.code for f in tl.lint_trigger(t)])
+
+
+class ApplyTest(unittest.TestCase):
+    def test_apply_writes_value_and_keeps_backup(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "decisions")
+            os.makedirs(src)
+            memo = {"question": "q", "triggers": [
+                trig(id="t1", description="美元指数跌破 120.0"),
+                trig(id="t2", description="稀土出口管制升级"),
+            ]}
+            path = os.path.join(src, "2026-12-12-demo-90d.json")
+            with io.open(path, "w", encoding="utf-8") as f:
+                json.dump(memo, f, ensure_ascii=False, indent=1)
+
+            plan = fx.scan(src)
+            self.assertEqual(sum(len(t) for _p, _d, t in plan), 1)
+            n, backup = fx.apply(plan, src, stamp="20260101T000000Z")
+            self.assertEqual(n, 1)
+            self.assertTrue(os.path.isdir(backup))
+
+            with io.open(path, encoding="utf-8") as f:
+                after = json.load(f)
+            self.assertEqual(after["triggers"][0]["type"], "value")
+            self.assertEqual(after["triggers"][0]["series"], "DTWEXBGS")
+            self.assertEqual(after["triggers"][1]["type"], "count")  # 未被波及
+            # 幂等：再跑一遍不应再有改动
+            self.assertEqual(fx.scan(src), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

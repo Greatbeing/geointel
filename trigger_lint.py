@@ -131,10 +131,14 @@ def lint_trigger(t):
         out.append(Finding(memo, tid, code, severity, msg))
 
     numeric = numeric_judgement(desc)
+    # 人工判读过的（数值其实是事件规模、判定本就靠计数）不再重复报：
+    # 体检的作用是把「需要人看一眼的」挑出来，人看过了就该停止。
+    reviewed = bool(t.get("type_reviewed")) if isinstance(t, dict) else \
+        bool(getattr(t, "type_reviewed", False))
 
     # V1：数值判据必须是 value 型。标成 count 会让扫描器去数文章条数，
     # 数出来的东西和「收益率是否破 5.25%」毫无关系。
-    if numeric and kind != "value":
+    if numeric and kind != "value" and not reviewed:
         add("numeric-as-count", SEVERITY_ERROR,
             "描述含数值判据但 type=%r；应为 value，系统无法从文本判定" % kind)
 
