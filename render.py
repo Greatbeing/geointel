@@ -14,6 +14,7 @@ import log
 import math
 import os
 import re
+import sys
 from datetime import datetime, timezone
 from typing import Any
 
@@ -2160,6 +2161,58 @@ def build_amro(decision_entries):
     return mat
 
 
+def exit_code(summary):
+    """渲染结果的退出码：有站内死链 → 3，否则 0。
+
+    单独成函数是为了可测：进程退出码没法在单元测试里断言，
+    但「什么情况算失败」这条规则必须被测住。
+    """
+    return 3 if (summary or {}).get("dead_links") else 0
+
+
+def check_links(site_dir=None):
+    """站内一致性门禁：所有本地 href/src 都必须有对应文件。返回 [(页面, 链接)]。
+
+    这是 render 与 bench 共用的**唯一实现**。之前 bench 里有一份、
+    render.py 没有——于是「死链」只有自检能看见，而真正生成站点的那一步
+    退出码永远是 0：run-*.sh 取的是后续 publish.sh 的退出码，
+    systemd 与 health 都不知道这轮渲染其实是坏的。
+
+    判定口径：
+    - 绝对 URL（http:、mailto:、data: 等）不查；
+    - 含 `+` 或 `{` 的跳过（浏览器端拼接的模板串，静态不可校验）；
+    - `/geointel/x` 与 `/x` 都解析到站点根；相对路径按页面所在目录解析；
+    - <script> 内容先剔掉，避免把 JS 里的字符串当成链接。
+    """
+    site_dir = site_dir or SITE
+    if not os.path.isdir(site_dir):
+        return []
+    broken = []
+    for dp, _dirs, files in os.walk(site_dir):
+        for fn in files:
+            if not fn.endswith(".html"):
+                continue
+            path = os.path.join(dp, fn)
+            try:
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+            except OSError:
+                continue
+            text = re.sub(r"<script\b.*?</script>", "", text, flags=re.S)
+            for url in re.findall(r'(?:href|src)="([^"#?]+)', text):
+                if re.match(r"^[a-z]+:", url) or "+" in url or "{" in url:
+                    continue
+                if url.startswith("/geointel/"):
+                    target = os.path.join(site_dir, url[len("/geointel/"):])
+                elif url.startswith("/"):
+                    target = os.path.join(site_dir, url[1:])
+                else:
+                    target = os.path.normpath(os.path.join(dp, url))
+                if not os.path.exists(target):
+                    broken.append((os.path.relpath(path, site_dir), url))
+    return broken
+
+
 def build():
     os.makedirs(SITE, exist_ok=True)
     import kb as _kb
@@ -2483,9 +2536,18 @@ def build():
             if f.endswith(".html") and f not in names:
                 os.remove(os.path.join(d, f))
 
+    broken = check_links()
     return {"digests": len(digests), "decisions": len(decisions), "alerts": len(alerts),
-            "track_records": len(score_rows)}
+            "track_records": len(score_rows), "dead_links": len(broken),
+            "dead_samples": broken[:5]}
 
 
 if __name__ == "__main__":
-    print(build())
+    # 退出码是契约：死链意味着有页面把读者送到 404，这不该是一个「成功」的渲染。
+    # 用 3 而不是 1，便于和「渲染本身崩了」区分。
+    summary = build()
+    print(summary)
+    if summary.get("dead_links"):
+        print("render: %d 处站内死链，例如 %s"
+              % (summary["dead_links"], summary["dead_samples"]), file=sys.stderr)
+    sys.exit(exit_code(summary))

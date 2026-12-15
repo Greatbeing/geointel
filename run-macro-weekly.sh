@@ -13,7 +13,9 @@ fi
 
 python3 render.py 2>&1 | tee -a "$LOG"
 render_rc=${PIPESTATUS[0]}
-if [ "$render_rc" -ne 0 ]; then
+# 同上：死链（rc=3）只告警不阻断——周报刚生成，压着不发更糟。
+python3 health.py record render "$render_rc" --note "$(tail -c 300 "$LOG" 2>/dev/null)" >/dev/null 2>&1
+if [ "$render_rc" -ne 0 ] && [ "$render_rc" -ne 3 ]; then
   exit "$render_rc"
 fi
 ./publish.sh "macro-weekly: $(date -u +%F)" 2>&1 | tee -a "$LOG"

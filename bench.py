@@ -23,6 +23,7 @@ import log
 import jsonio
 import os
 import re
+import render
 import subprocess
 import sys
 from datetime import date
@@ -109,15 +110,10 @@ def site_state(docs=DOCS):
                 items = tuple(re.findall(r">([^<]+)</a>", m.group(1)))
                 navs[items] = navs.get(items, 0) + 1
                 nav_files.setdefault(items, []).append(rel)
-            h = re.sub(r"<script\b.*?</script>", "", h, flags=re.S)
-            for u in re.findall(r'(?:href|src)="([^"#?]+)', h):
-                if re.match(r"^[a-z]+:", u) or "+" in u or "{" in u:
-                    continue
-                t = (os.path.join(docs, u[len("/geointel/"):]) if u.startswith("/geointel/")
-                     else os.path.join(docs, u[1:]) if u.startswith("/")
-                     else os.path.normpath(os.path.join(dp, u)))
-                if not os.path.exists(t):
-                    broken.append((os.path.relpath(path, docs), u))
+            # 死链不在这里扫：判定口径必须和 render 的退出码一致，
+            # 否则「自检说 0 死链」与「渲染认为有死链」会互相矛盾。
+
+    broken = render.check_links(docs)
     kb_pages = len([f for f in os.listdir(os.path.join(docs, "kb"))
                     if f.endswith(".html")]) if os.path.isdir(os.path.join(docs, "kb")) else 0
     sj = os.path.join(docs, "search.json")

@@ -1,0 +1,43 @@
+feat(render): 死链不再“静默成功”——渲染退出码变成契约
+
+## 问题
+
+`render.py` 的 `__main__` 原来只有 `print(build())`，**永远 exit 0**。
+而 `run-decide.sh` 里 render 的输出被丢进 `/dev/null`，
+`run-macro-*.sh` 取的是后续 `publish.sh` 的退出码。
+于是“这轮渲染有死链”这件事，systemd 和 health 完全看不见——
+死链只有跑 `bench.py` 才知道，而 bench 不是发布链路的一部分。
+
+对照：`decide.py` 是 `sys.exit(main())`，退出码一直是对的。
+
+## 改动
+
+1. `render.check_links(site_dir)`：站内一致性检查抽成**唯一实现**，
+   render 与 bench 共用。之前 bench 里有一份、render 没有——
+   两套判定会给出互相矛盾的结论，两个信号都不可信。
+   判定口径：跳过绝对 URL 与含 `+`/`{` 的模板串；`/geointel/x` 与 `/x` 都
+   解析到站点根；相对路径按页面目录解析；`<script>` 内容先剔除。
+
+2. `render.build()` 返回值新增 `dead_links` / `dead_samples`；
+   `render.py` 结尾 `sys.exit(exit_code(summary))`，有死链 → **3**
+   （用 3 而不是 1，便于与“渲染本身崩了”区分）。
+
+3. `exit_code()` 单独成函数：进程退出码没法在单测里断言，
+   但“什么情况算失败”这条规则必须被测住。
+
+4. 三个调度脚本接 health：
+   - `run-decide.sh`：render 输出改成落日志 + `health.py record render $rrc`
+   - `run-macro-daily.sh` / `run-macro-weekly.sh`：**rc=3 不中止发布**，
+     只记 health。这两个脚本是 `set -uo pipefail` 且 render 非 0 就 exit，
+     直接加退出码会阻断周报发布——死链是要修的质量问题，
+     不是拒绝发布刚生成的报告的理由。
+
+## 验证
+
+- 正常站：`dead_links: 0`，exit 0
+- 注入一条死链：`dead_links: 1`，exit **3**，stderr 点名 `('_probe.html','/nope.html')`
+- 同一目录下 bench 报「321 / 1」——与 render 同口径
+- 清理后回到 exit 0；三个脚本 `bash -n` 通过
+
+测试：新增 tests/test_render_links.py 7 条（本地死链检出、外部/模板链接跳过、
+script 内字符串不算链接、exit_code 三档、bench 与 render 计数一致）。
