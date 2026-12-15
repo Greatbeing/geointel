@@ -13,12 +13,51 @@
 > | 静默 `except: pass` | **1 处**（`log.py`，日志模块自身；有测试守卫） | grep |
 > | `print()` / `log.*()` 调用 | 114 / 20 | grep |
 > | `run-*.sh` / systemd unit | 7 / 14 | 文件计数 |
-> | 单元测试 | 493 个（4 skip） | `unittest discover` |
-> | 行覆盖率 | **76.4%**（门禁 70%） | `coverage report` |
-> | mypy（宽松模式） | **0 错误 / 94 文件** | `mypy .` |
+> | 单元测试 | 526 个（4 skip） | `unittest discover` |
+> | 行覆盖率 | **76.5%**（门禁 70%） | `coverage report` |
+> | mypy（宽松模式） | **0 错误 / 98 文件** | `mypy .` |
 >
 > 已在本轮修复：ruff 增加 SIM115（未关闭句柄）、CI 覆盖率门禁、mypy 硬闸门、
 > `out/` 不再吞掉测试 fixture。
+
+---
+
+## 2026-12-15 系统研究 #68 的采纳记录
+
+把 #68 当**设计文档**读了一遍（core / collectors / render / release / cli / pipeline /
+analysis / api / observability 九个域），逐条判断哪些能搬。原则：**搬能力，不搬结构**；
+每一条都先在本仓库实测，不照抄结论。
+
+### 已采纳
+
+| 采纳内容 | 来源 | 实测收益 |
+|---|---|---|
+| `trigger_lint.py`（195 行纯函数） | `analysis/trigger_lint.py` | 生产 202 个触发器里 **31 个 error**（28 个数值判据被标成 count、2 个过短词、1 个无词），全部是静默失效 |
+| `jsonio.dump_json` 原子写 | `core/utils.py::dump_json` | 12 处 JSON 写入改 tmp+replace+fsync，序列化失败不碰旧文件 |
+| `extract_json` 尾逗号容错 | `core/utils.py::extract_json` | 模型常写 `{"a":1,}`，现在能救回；非法输入仍返回 None |
+| 发布前校验 + 代码分支不用 `-X ours` | `release/publish.py` | 生产实测 411 页 / 315 词条页通过校验；代码冲突不再静默丢改动 |
+| `CircuitBreaker` 数据类 / `record_llm_call` / schema 迁移 | `llm/client.py`、`core/store.py` | 上一批已采纳 |
+
+### 实测后**决定不采纳**（附证据）
+
+| 报告建议 | 实测结论 |
+|---|---|
+| 修「日期解析失败 → 旧闻顶到最前」 | 生产 43,217 条里 `published == fetched` 占 2.3%，**全部来自 `nikkei-asia`**。抓原 feed 发现它是 RSS 1.0，条目只有 `title`/`link`，**根本没有日期字段**。所以 `published = fetched` 是合理回落（采集间隔 2 小时，误差有界），不是 bug。 |
+| 修 `check_links` 只扫根目录 | v1 的 `bench.site_state` 用 `os.walk` 递归，**本来就扫子目录**（400 页 0 死链是真的）。报告那条说的是 v2 的实现。 |
+| ETag / 条件请求 | 实测 4 个源里 3 个返回 ETag 或 Last-Modified，`nikkei-asia` 两个都没有。收益只是省带宽（`INSERT OR IGNORE` 本来就不会重复入库），不是能力缺口。**降级为待办**。 |
+| 增量渲染 manifest | 报告自己实测出「页脚构建时刻进哈希 → 跨分钟重建等于全量」，且只省 I/O 不省 CPU。v1 当前渲染 400 页在秒级，**收益不足**。 |
+| `metrics.py` Prometheus 导出 | v1 是 systemd timer 每次起新进程，进程内计数器**永远只有 1 个样本**，导出没有意义。 |
+| `Settings` frozen dataclass 全量替换 | 会把 `GEOINTEL_LLM_CIRCUIT_FAILS`(2) 与 v2 的 `..._CIRCUIT_FAILURES`(5) 混成一套，故障时每轮多打 3 次超时。**改名即静默改行为**，不做。 |
+| `models.py` / `Store` 类 / asyncio 采集 / 向量检索 | 平铺结构下引入是纯增加复杂度；v1 的 `connect()` 每次新建连接在多线程下天然安全。 |
+
+### 仍待办（按价值排序）
+
+1. **`verify_translation` 数字校验**：v1 的 `translate.py` 只校验「解析成功 + 长度」，
+   模型把 `4.1%` 写成 `4%` 也照收——**读者看到的数字是错的**。改动小、影响读者。
+2. **CSP**：v1 无 CSP。检索页有内联脚本，需按脚本 sha256 开白名单，不能用
+   `unsafe-inline` 了事。风险中等（写错会静默拦掉脚本）。
+3. **`urls.py`**：内部 href 散落在各页面构建器里，改一个 URL 要改多处。
+4. ETag 条件请求（见上，收益有限）。
 
 ---
 
