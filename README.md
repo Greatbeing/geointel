@@ -107,19 +107,29 @@ python3 -m unittest discover -s tests
 
 ### 分支与发布
 
-`main` 由仓库 ruleset `protect-main` 保护：**禁止删除分支、禁止强推（force-push）**，
-且 **bypass 列表为空——对仓库管理员同样生效**（经典分支保护勾了「不限制管理员」
-就等于没保护，所以用 ruleset）。
+`main` 有两层保护。
 
-为什么没开「必须走 PR」：生产机的 `publish.sh` 会直接推 `main`
-（`push_branch_strict`），定时任务里没有人工合并这一步——开 PR 门槛会当场掐断发布。
-所以这里只挡**破坏性**操作，正常的快进推送照旧。
+**一、ruleset `protect-main`（GitHub 侧）**：禁止删除分支、禁止强推（force-push）、
+要求线性历史（不许合并提交）。**bypass 列表为空——对仓库管理员同样生效**
+（经典分支保护若勾掉「不限制管理员」，管理员就绕过全部规则，等于没保护）。
 
-- 历史保持线性：服务器 `git pull --rebase --autostash`，本地也用 rebase，不产生合并提交。
-- 生成物不进 `main`：`docs/`、`out/` 等由 `publish.sh` 同步到 `artifacts` 分支，
-  GitHub Pages 从 `artifacts:/docs` 发布。
-- 若要「必须过 CI 才能更新 main」，需先改造发布链路（推 bot 分支 → 开 PR → auto-merge），
-  并让服务器改用**非管理员**凭据——否则 bypass 会让 required checks 形同虚设。
+**二、推送点测试闸门（推送前）**：推 `main` 之前必须先跑通测试套件
+（`prepush_check.sh`，与 CI 同参数、离线模式）。云机实测 3 秒，本机约 10 秒。
+
+为什么 CI 门槛不放在 GitHub 的 required status checks：`main` 上 **100/204 条提交
+由云机身份 `geointel@local` 创建**，云机是一等开发机。required checks 与
+「必须走 PR」会当场掐断它的自动推送；给云机加 bypass 又等于对同一个 admin 身份
+失效（云机用的就是仓库 owner 的凭据）。两条路都不通，所以门槛落在**推送点**。
+
+- **云机**：`publish.sh` 推 `main` 前调 `./prepush_check.sh`；失败则不推、`rc=1`
+  记进 health。生成物在前面的步骤已同步，所以**站点照常更新，只挡代码推送**。
+- **本机**：`git config core.hooksPath hooks` 启用 `hooks/pre-push`，
+  **只在推 `main` 时**触发；推 `artifacts` 或标签不拦（可再生生成物，
+  卡它等于让站点停更）。
+- **紧急跳过**：`PREPUSH_SKIP=1 git push`（会打印「此推送未经测试验证」留痕）。
+- **生成物不进 `main`**：`docs/`、`out/` 由 `publish.sh` 同步到 `artifacts` 分支，
+  GitHub Pages 从 `artifacts:/docs` 发布。`artifacts` 不做非快进保护（云机对它
+  用 rebase 后快进推送）。
 
 <br>
 
