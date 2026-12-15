@@ -24,6 +24,22 @@ class LayoutTest(unittest.TestCase):
         self.assertNotRegex(doc, r"\.body p\{[^}]*max-width:\d+ch",
                             "正文不应再限宽，应与表格同宽")
 
+    def test_nav_renders_from_single_definition(self):
+        doc = render.page("测试", "副标题", "<p>正文</p>", "macro")
+        nav = re.search(r"<nav>(.*?)</nav>", doc, re.S).group(1)
+        labels = re.findall(r">([^<]+)</a>", nav)
+        expected = [label for label, _path, _key in render.NAV_ITEMS] + ["EN"]
+        self.assertEqual(labels, expected)
+
+    def test_nav_list_defined_once_in_source(self):
+        # 导航列表曾经在 render.py 里写了两遍（page() 一份、生成检索页一份），
+        # 加一项要改两处、漏一处就让检索页导航与全站不一致。
+        import io
+        with io.open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertEqual(src.count('("区域宏观研究", "/macro.html"'), 1)
+        self.assertEqual(src.count('"/decisions.html", "decisions")'), 1)
+
     def test_nav_label_is_regional_macro(self):
         doc = render.page("测试", "副标题", "<p>正文</p>", "macro")
         nav = re.search(r"<nav>(.*?)</nav>", doc, re.S).group(1)

@@ -672,6 +672,18 @@ def _meta_text(s, limit=160):
     return s if len(s) <= limit else s[:limit - 1].rstrip() + "…"
 
 
+# 顶栏导航：**唯一定义处**。page() 与检索页都用它。
+# 原来同一份列表在 render.py 里写了两遍（page() 一份、生成检索页一份），
+# 加一个导航项要改两处，漏一处就会让检索页的导航与全站不一致——
+# bench 的「导航一致性」门禁正是为此设的，但那是事后发现，不如根本不留两份。
+NAV_ITEMS = [("简报", "/index.html", "digest"),
+             ("区域宏观研究", "/macro.html", "macro"),
+             ("主线", "/pillars.html", "pillars"),
+             ("决策备忘录", "/decisions.html", "decisions"),
+             ("战绩", "/track-record.html", "track-record"),
+             ("检索", "/search.html", "search")]
+
+
 def page(title, kicker, body, current="", under=None, big=True, tagline=False,
          description=None, urlpath=None, lang="zh-CN"):
     # SEO 基本面（评审 P1-5）：description / urlpath 都可选，老调用点不传照常出页。
@@ -690,16 +702,10 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
         seo += '<link rel="canonical" href="%s">' % html.escape(SITE_ORIGIN + href(urlpath))
     now = datetime.now(timezone.utc)
     # 导航收为 6 项：简报仍是首页主体；告警、校准、知识库、方法论移到页脚，原地址照常生成
-    nav_links = [("简报", "/index.html", "digest"),
-                 ("区域宏观研究", "/macro.html", "macro"),
-                 ("主线", "/pillars.html", "pillars"),
-                 ("决策备忘录", "/decisions.html", "decisions"),
-                 ("战绩", "/track-record.html", "track-record"),
-                 ("检索", "/search.html", "search")]
     if current in ("alerts", "calibration"):
         current = "track-record"
     navs = []
-    for label, path, key in nav_links:
+    for label, path, key in NAV_ITEMS:
         cur = ' aria-current="page"' if key == current else ""
         navs.append('<a href="%s"%s>%s</a>' % (href(path), cur, label))
     en_label = "EN" if lang != "en" else "中文"
@@ -2417,12 +2423,8 @@ def build():
     kb_search, kb_names, kb_links = kb.build_site(write, page, href)
     search_entries += kb_search
     import search_index
-    _nav = "".join('<a href="%s">%s</a>' % (href(pp), ll) for ll, pp in
-                   (("简报", "/index.html"), ("区域宏观研究", "/macro.html"),
-                    ("主线", "/pillars.html"),
-                    ("决策备忘录", "/decisions.html"),
-                    ("战绩", "/track-record.html"),
-                    ("检索", "/search.html")))
+    _nav = "".join('<a href="%s">%s</a>' % (href(path), label)
+                   for label, path, _key in NAV_ITEMS)
     _nav += '<a class="lang-switch" href="%s">EN</a>' % href("/en/")
     search_index.write_search(SITE, search_entries, CSS, href("/index.html"), WORDMARK, _nav)
 
