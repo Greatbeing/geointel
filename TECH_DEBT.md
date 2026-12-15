@@ -14,9 +14,9 @@
 > | 静默 `except: pass` | **1 处**（`log.py`，日志模块自身；有测试守卫） | grep |
 > | `print()` / `log.*()` 调用 | 114 / 20 | grep |
 > | `run-*.sh` / systemd unit | 7 / 14 | 文件计数 |
-> | 单元测试 | 629 个（3 skip） | `unittest discover` |
-> | 行覆盖率 | **77.8%**（门禁 70%） | `coverage report` |
-> | mypy（宽松模式） | **0 错误 / 109 文件** | `mypy .` |
+> | 单元测试 | 658 个（3 skip） | `unittest discover` |
+> | 行覆盖率 | **77.9%**（门禁 70%） | `coverage report` |
+> | mypy（宽松模式） | **0 错误 / 113 文件** | `mypy .` |
 >
 > 已在本轮修复：ruff 增加 SIM115（未关闭句柄）、CI 覆盖率门禁、mypy 硬闸门、
 > `out/` 不再吞掉测试 fixture。
@@ -173,6 +173,61 @@ DGS10≥5 等），19 条转人工读数，1 条保留 count（数值是事件�
 假警报会淹没真警报——那比没有警报更糟。改成按声明频率给上限
 （`M→70`、`W→15`、日频→5，显式 override 与频率默认取较大者）。
 修后 `health: ok`，5 条全部转为「已恢复」。
+
+---
+## 2026-12-15 审计后的执行优化（第 2 轮）
+
+### 先纠正我自己的错判
+
+上一轮我说「Brier 除以情景数 n 有问题」——**这是错的**。复算后
+`(1/n)Σ(pᵢ-oᵢ)²` 是标准的多分类 Brier（n=2 退化为二分类 `(p-o)²`，
+量程 [0,1]，均匀分布期望 `(1-1/n)/n` 与理论逐位吻合）。brier 公式不动。
+
+真正的 bug 在**校准分换算**：`100*(1-brier/2)` 里的 `/2` 来自二分类上界 2，
+套到已归一化的 brier 上，下限卡死在 50 分：
+
+| 情形 | brier | 修前校准分 | 修后 |
+|---|---|---|---|
+| 二分类完全押错 | 1.000 | **50.0** | 0.0 |
+| 5 情景均匀分布（无信息） | 0.160 | **92.0** | 84.0 |
+| 主情景 45% 命中 | 0.155 | 92.2 | 84.5 |
+
+「校准 92 分」既可能是几乎全错也可能是近乎完美——数字失去解释力。
+改为 `100*(1-brier)`，并让 `review.py` **从 brier 现算**而不是读台账里存下的
+旧口径字段，于是**历史数据零迁移**、站上立刻一致。
+
+### 已修（全部实测）
+
+| 项 | 证据 / 验证 |
+|---|---|
+| 校准分下限卡在 50 | 修后二分类押错 = 0 分；线上 `平均校准度` 92.2 → **84.5** |
+| `macro_collect` / `market_collect` 无界 `read()` | 加 8MB 上限（上游被劫持返回 GB 级响应会打爆进程） |
+| `publish.sh` 整块 `cp -a out` | **实测已泄露**：`out/translations.json.bak-*`（93KB，我自己建的备份）进了公开 artifacts 分支。改白名单复制 + 白名单外大声报出；已从 artifacts 清除 |
+| `run-collect.sh` 的 watch 失败不留痕 | 改 tee + `PIPESTATUS`，补 `health.py record watch` |
+| `run-decide.sh` 单题分支无 health | 补齐，与 `--questions` 分支一致 |
+| `logs/*.out` 无限增长 | 云机无 logrotate；每次发布把 >2MB 的日志截到 2MB。必须 `cat >` 同 inode（`mv` 会让正在写的进程继续写旧 inode） |
+| `data/` 与 `out/decisions` 零备份 | 新增 `backup.py` + 挂到每日采集：62MB 库 → **21.2MB gzip，2 秒**；解压后 43,797 条 items / 1,153 条行情；幂等 |
+
+### 备份的诚实边界
+
+默认 `GEOINTEL_BACKUP_DIR=data/backups` **与仓库同盘**，只能防误删/损坏，
+**防不了盘坏**——运行时明确打印这句提示，不假装安全。要防盘坏需指向另一块盘
+或外部存储。当前库快照保留 7 份、状态包 14 份（约 150MB + 7MB）。
+
+### 仍未做（按价值排序）
+
+1. **`store.py` 全部读写函数无 `try/finally`**：`con = connect(); ...; con.close()`，
+   中途抛异常则连接泄漏。同文件的 `record_llm_call` / `add_dead_letter` 已用
+   `try/finally`——说明作者知道怎么做，只是没统一。脚本短命所以影响有界，
+   但 `render.build` 一轮要调十几次。
+2. **7 处日期解析口径**（`score._parse_date` / `forecast._date` /
+   `ledger_view._d` / `decide._parse_memo_date` / `render.cn_date` /
+   `weekly_summary._parse_date` / `macro_weekly_report._parse_published`）。
+3. **URL 规范化两份实现**（`collect.canonical` 与 `digest._canon_url`）：
+   scheme 大小写、空 path 处理不同，同一 URL 两套键。
+4. **`render.build()` 338 行**，I/O 与计算混在一处（已拆出 4 个纯底座，这是第二层）。
+5. `store.search` 的 `except sqlite3.OperationalError: got = []` 已改记日志，
+   但语义仍是「降级为兜底材料」——更好的做法是带 `degraded` 标记落进 memo。
 
 ---
 ## P0 — 可维护性：`render.py` 是上帝文件（**已拆第一层**）
