@@ -58,7 +58,8 @@
    ],
    "threshold": 5,
    "type": "count",
-   "action": "上调情景1概率至 60%，建议锁定管线项目采购时间表"
+   "action": "上调情景1概率至 60%，建议锁定管线项目采购时间表",
+   "type_reviewed": true
   },
   {
    "id": "t2",

@@ -53,8 +53,9 @@
     "停工"
    ],
    "threshold": 1,
-   "type": "count",
-   "action": "触发供应中断预案：启用备选供应商条款，评估从卡塔尔/澳洲调拨可行性"
+   "type": "value",
+   "action": "触发供应中断预案：启用备选供应商条款，评估从卡塔尔/澳洲调拨可行性",
+   "type_fixed_from": "count"
   },
   {
    "id": "t4",

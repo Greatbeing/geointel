@@ -25,8 +25,9 @@
     "10亿美元"
    ],
    "threshold": 2,
-   "type": "count",
-   "action": "上调情景 A 概率至 60%，建议激进配置绿色管线"
+   "type": "value",
+   "action": "上调情景 A 概率至 60%，建议激进配置绿色管线",
+   "type_fixed_from": "count"
   },
   {
    "id": "t2",

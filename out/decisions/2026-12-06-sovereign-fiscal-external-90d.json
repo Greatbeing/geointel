@@ -118,11 +118,12 @@
     "company"
    ],
    "threshold": 3,
-   "type": "count",
+   "type": "value",
    "action": "将「金融稳定冲击」情景概率上调至 30%+，建议建立外债发行绿色通道预案、预置流动性缓冲",
    "series": "",
    "op": "",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count"
   },
   {
    "id": "t5",

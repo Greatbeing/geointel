@@ -24,8 +24,9 @@
     "0.3%"
    ],
    "threshold": 2,
-   "type": "count",
-   "action": "将「加息」情景概率上调至 ≥70%，建议增持短端做空/长美元头寸"
+   "type": "value",
+   "action": "将「加息」情景概率上调至 ≥70%，建议增持短端做空/长美元头寸",
+   "type_fixed_from": "count"
   },
   {
    "id": "t2",

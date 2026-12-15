@@ -109,11 +109,12 @@
     "stable"
    ],
    "threshold": 3,
-   "type": "count",
+   "type": "value",
    "action": "启动应急融资预案，向双边/多边机构申请预防性信贷额度",
    "series": "",
    "op": "",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count"
   },
   {
    "id": "t4",

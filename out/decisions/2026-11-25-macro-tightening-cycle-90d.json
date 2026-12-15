@@ -213,9 +213,13 @@
     "161",
     "weak yen"
    ],
-   "threshold": 3,
-   "type": "count",
-   "action": "评估日元敞口对冲成本、检查跨币种套利头寸、准备应对跨资产波动率飙升"
+   "threshold": 150.0,
+   "type": "value",
+   "action": "评估日元敞口对冲成本、检查跨币种套利头寸、准备应对跨资产波动率飙升",
+   "type_fixed_from": "count",
+   "series": "USDJPY",
+   "op": "<=",
+   "count_threshold": 3
   }
  ],
  "confidence": "medium",

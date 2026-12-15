@@ -63,11 +63,12 @@
     "transitory"
    ],
    "threshold": 3,
-   "type": "count",
+   "type": "value",
    "action": "上调情景 A 概率至 70%+，建议锁定 1 月前提款利率、提高对冲比例至 80% 以上",
    "series": "",
    "op": "",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count"
   },
   {
    "id": "t2",

@@ -41,12 +41,14 @@
     "estimate",
     "projection"
    ],
-   "threshold": 3,
-   "type": "count",
+   "threshold": 5.0,
+   "type": "value",
    "action": "将对冲比例从50%提升至80%，锁定美元融资成本",
-   "series": "",
-   "op": "",
-   "window": 1
+   "series": "DGS10",
+   "op": ">=",
+   "window": 1,
+   "type_fixed_from": "count",
+   "count_threshold": 3
   },
   {
    "id": "t2",
@@ -78,11 +80,12 @@
     "invert"
    ],
    "threshold": 5,
-   "type": "count",
+   "type": "value",
    "action": "延长新发债久期，优先发行10年期以上美元债",
    "series": "",
    "op": "",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count"
   },
   {
    "id": "t3",
@@ -111,11 +114,12 @@
     "drop"
    ],
    "threshold": 2,
-   "type": "count",
+   "type": "value",
    "action": "增加利率互换支付固定端头寸，锁定长端资金成本",
    "series": "",
    "op": "",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count"
   },
   {
    "id": "t4",
@@ -163,11 +167,12 @@
     "higher"
    ],
    "threshold": 3,
-   "type": "count",
+   "type": "value",
    "action": "降低对冲比例至30%，允许部分浮动利率敞口",
    "series": "",
    "op": "",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count"
   }
  ],
  "confidence": "medium",

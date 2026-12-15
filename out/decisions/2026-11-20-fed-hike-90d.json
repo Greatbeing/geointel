@@ -49,8 +49,9 @@
    "description": "连续两周初请失业金人数 ≥ 25 万且 ISM 制造业 < 47",
    "keywords": [],
    "threshold": 2,
-   "type": "count",
-   "action": "切换至「按兵不动/降息」情景，建议买入 5-7 年期国债看涨期权，久延长至基准+1 年"
+   "type": "value",
+   "action": "切换至「按兵不动/降息」情景，建议买入 5-7 年期国债看涨期权，久延长至基准+1 年",
+   "type_fixed_from": "count"
   }
  ],
  "confidence": "medium",

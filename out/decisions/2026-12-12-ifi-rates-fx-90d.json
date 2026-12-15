@@ -104,12 +104,14 @@
     "dovish",
     "ease"
    ],
-   "threshold": 3,
-   "type": "count",
+   "threshold": 165.0,
+   "type": "value",
    "action": "冻结新增日元借款承诺、启动现有日元敞口对冲成本测算、准备触发货币转换条款将日元债转为美元或人民币、计提预算风险准备金",
    "series": "USDJPY",
    "op": ">=",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count",
+   "count_threshold": 3
   },
   {
    "id": "t3",
@@ -154,12 +156,14 @@
     "stable",
     "稳定"
    ],
-   "threshold": 3,
-   "type": "count",
+   "threshold": 6.6,
+   "type": "value",
    "action": "开启人民币计价还款选项谈判、压缩新增外币借款规模、利用汇率窗口提前偿还高成本美元存量债、调整提款货币篮子权重向人民币倾斜",
    "series": "USDCNY",
    "op": "<=",
-   "window": 3
+   "window": 3,
+   "type_fixed_from": "count",
+   "count_threshold": 3
   },
   {
    "id": "t4",
@@ -203,12 +207,14 @@
     "higher",
     "restrictive"
    ],
-   "threshold": 3,
-   "type": "count",
+   "threshold": 3.64,
+   "type": "value",
    "action": "启动美元贷款再融资预案、扩大提款灵活度、降低承诺费预算、评估固定利率锁定时机、适度降低对冲比例至 50-60%",
    "series": "DFF",
    "op": "<=",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count",
+   "count_threshold": 3
   },
   {
    "id": "t5",
@@ -258,12 +264,14 @@
     "上涨",
     "反弹"
    ],
-   "threshold": 3,
-   "type": "count",
+   "threshold": 120.0,
+   "type": "value",
    "action": "加速欧元/日元计价借款转换为美元或人民币、利用美元贬值窗口偿还美元债务本金、重估外币贷款组合货币权重",
-   "series": "",
-   "op": "",
-   "window": 1
+   "series": "DTWEXBGS",
+   "op": "<=",
+   "window": 1,
+   "type_fixed_from": "count",
+   "count_threshold": 3
   }
  ],
  "confidence": "medium",

@@ -64,8 +64,9 @@
     "筹备"
    ],
    "threshold": 3,
-   "type": "count",
-   "action": "加大力度争取政策性贷款窗口，提前准备改革矩阵"
+   "type": "value",
+   "action": "加大力度争取政策性贷款窗口，提前准备改革矩阵",
+   "type_fixed_from": "count"
   },
   {
    "id": "t2",

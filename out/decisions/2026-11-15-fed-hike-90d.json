@@ -25,8 +25,9 @@
     "core"
    ],
    "threshold": 2,
-   "type": "count",
-   "action": "加大做多美元/做空债券久期头寸；若已持有对冲则解除对冲"
+   "type": "value",
+   "action": "加大做多美元/做空债券久期头寸；若已持有对冲则解除对冲",
+   "type_fixed_from": "count"
   },
   {
    "id": "t2",

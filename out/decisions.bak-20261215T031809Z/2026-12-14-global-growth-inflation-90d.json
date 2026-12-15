@@ -1,0 +1,541 @@
+{
+ "scenarios": [
+  {
+   "name": "A｜预期锚定、通胀缓降",
+   "prob": 50
+  },
+  {
+   "name": "B｜供给冲击传导、预期上移但不脱锚",
+   "prob": 35
+  },
+  {
+   "name": "C｜预期脱锚＋衰退信号同时出现",
+   "prob": 15
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "10 年盈亏平衡通胀连续 5 个观测上破 2.45%，视为通胀预期上移（非脱锚）确认，锁定剩余浮动敞口并推迟非紧急提款",
+   "keywords": [
+    "T10YIE",
+    "breakeven inflation",
+    "盈亏平衡通胀",
+    "通胀预期"
+   ],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 2.45,
+   "type": "value",
+   "action": "将剩余浮动利率敞口的 100% 转为固定利率定价，并把非紧急项目的提款推迟一个季度",
+   "series": "T10YIE",
+   "op": ">=",
+   "window": 5
+  },
+  {
+   "id": "t2",
+   "description": "10 年美债收益率连续 3 个观测 ≥5.10%，长端定价进一步恶化，加码固定利率锁定",
+   "keywords": [
+    "DGS10",
+    "10 年美债",
+    "长端收益率",
+    "term premium"
+   ],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 5.1,
+   "type": "value",
+   "action": "将剩余浮动敞口的 50% 立即锁定为固定利率，并把预算风险准备上调（估计）15%–25%",
+   "series": "DGS10",
+   "op": ">=",
+   "window": 3
+  },
+  {
+   "id": "t3",
+   "description": "VIX ≥32 视为美元融资窗口恶化，需前置提款以规避市场关闭风险",
+   "keywords": [
+    "VIX",
+    "波动率",
+    "market volatility"
+   ],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 32,
+   "type": "value",
+   "action": "前置未来两个季度的提款需求，暂缓新增浮动利率提款，改由已提取资金内部调剂",
+   "series": "VIX",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t4",
+   "description": "市场/机构集中讨论「通胀预期脱锚」达到 3 条，说明预期锚定叙事出现裂缝，启动应急评审",
+   "keywords": [
+    "de-anchor",
+    "de-anchoring",
+    "unanchor",
+    "脱锚",
+    "失锚",
+    "unanchored",
+    "inflation expectation",
+    "inflation expectations",
+    "breakeven inflation",
+    "T10YIE",
+    "盈亏平衡通胀",
+    "通胀预期"
+   ],
+   "keyword_groups": [
+    [
+     "de-anchor",
+     "de-anchoring",
+     "unanchor",
+     "unanchored",
+     "脱锚",
+     "失锚"
+    ],
+    [
+     "inflation expectation",
+     "inflation expectations",
+     "breakeven inflation",
+     "T10YIE",
+     "盈亏平衡通胀",
+     "通胀预期"
+    ]
+   ],
+   "exclude_keywords": [
+    "anchor investor",
+    "锚定投资者",
+    "锚定效应",
+    "anchoring effect",
+    "stablecoin",
+    "稳定币"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "暂停新增浮动利率提款，召开应急评审，将对冲比例决策权上收至外贷管理委员会",
+   "series": "",
+   "op": ">=",
+   "window": 1
+  }
+ ],
+ "confidence": "medium",
+ "review_date": "2027-03-13",
+ "thesis": {
+  "state": "T10YIE 2.09%（2026-12-11）比核心 PCE 同比 3.3%[6] 低约 1.2pp，10 年实际利率 2.80%（2026-12-10）处于高位，2Y 4.78% 高于 DFF 4.14% 达 64bp，2–10 利差 +0.15pp——市场同时定价「继续加息」与「预期不脱锚」",
+  "priced": "定价再加息 2–3 次（2Y−DFF = +64bp）[6][21]；长端 4.93% 中实际利率 2.80% 与期限溢价 0.90% 贡献几乎全部，通胀预期仅 2.09%；信用端 USHY 3.76pp 不定价衰退，VIX 26.2 偏高",
+  "view": "未来 90 天 T10YIE 大概率维持在 1.90%–2.45%，核心 PCE 同比从 3.3%[6] 缓降至 2.9%–3.2%；失业率由 4.0% 升至 4.1%–4.4%，12 个月衰退概率约（估计）15%–25%。预期不脱锚，但脱锚尾部（15%）被市场低估",
+  "edge": "市场把「加息 2–3 次」与「T10YIE 仅 2.09%」同时定价，隐含 T10YIE 波动率接近零；但 2.09% 已无下移空间，而 Brent 101.4 提供了向上的非对称。市场从 2–10 正斜率与 3.76pp 高收益利差看只给脱锚尾部（估计）5%–10%，我们给 15%——分歧在尾部而非中枢",
+  "chain": [
+   "Brent 101.4（2026-12-08）→ 总体 CPI 黏性，汽油价格缓解部分抵消 [29]",
+   "总体 CPI 黏性 + 核心 PCE 3.3% [6] → T10YIE 从 2.09% 上移至 2.20%–2.45%",
+   "T10YIE 上破 2.45% → 核心 PCE 二次上行压力 → Fed 加息至 4.30%+ [21]",
+   "加息兑现 + 实际利率 2.80% → 失业率从 4.0% 升至 4.2%–4.4%，2–10 利差（+0.15pp）收窄"
+  ],
+  "drivers": [
+   {
+    "variable": "布伦特原油",
+    "series": "BRENT",
+    "range": "85–115 美元/桶",
+    "scenario": "<90→A；90–110→B；>110→C"
+   },
+   {
+    "variable": "10 年盈亏平衡通胀",
+    "series": "T10YIE",
+    "range": "1.90%–2.60%",
+    "scenario": "≤2.35%→A；2.30–2.55%→B；>2.60%→C"
+   },
+   {
+    "variable": "联邦基金利率",
+    "series": "DFF",
+    "range": "4.14%–4.50%",
+    "scenario": "≤4.25%→A；4.25–4.50%→B"
+   },
+   {
+    "variable": "失业率",
+    "series": "UNRATE",
+    "range": "4.0%–4.5%",
+    "scenario": "≤4.2%→A；4.2–4.4%→B；>4.5%→C"
+   }
+  ]
+ },
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2026-12-20 10 年盈亏平衡通胀（T10YIE）≥ 2.20%",
+   "prob": 30.0,
+   "resolution": {
+    "series": "T10YIE",
+    "op": ">=",
+    "value": 2.2,
+    "date": "2026-12-20"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-12 布伦特原油 ≥ 100 美元/桶",
+   "prob": 57.0,
+   "resolution": {
+    "series": "BRENT",
+    "op": ">=",
+    "value": 100.0,
+    "date": "2027-01-12"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-01-12 联邦基金利率（DFF）≥ 4.30%",
+   "prob": 33.0,
+   "resolution": {
+    "series": "DFF",
+    "op": ">=",
+    "value": 4.3,
+    "date": "2027-01-12"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-03-13 10 年美债收益率 ≥ 4.75%",
+   "prob": 62.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 4.75,
+    "date": "2027-03-13"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-03-13 欧元/美元 ≥ 1.10",
+   "prob": 38.0,
+   "resolution": {
+    "series": "EURUSD",
+    "op": ">=",
+    "value": 1.1,
+    "date": "2027-03-13"
+   }
+  }
+ ],
+ "question": "未来 90 天美国通胀预期是否脱锚：10 年盈亏平衡通胀（T10YIE）与核心 PCE 同比的走向，以及失业率变化对衰退概率的含义",
+ "generated_at": "2026-12-14T00:42:49Z",
+ "horizon_days": 90,
+ "items_used": 40,
+ "previous_memo": null,
+ "previous_scenarios": null,
+ "sources": [
+  "allafrica",
+  "cnbc",
+  "gn-china-macro",
+  "gn-commod",
+  "gn-geopolitics",
+  "gn-reuters-macro",
+  "gn-trade",
+  "lowy",
+  "marketwatch",
+  "scmp",
+  "straits-times"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "Gold struggles near weekly low as Fed bets and geopolitics support USD ahead of US PCE - FXStreet",
+   "source": "gn-geopolitics",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPazJfN0xfN3BadFdDQ3M0U1lZYzRPbnV3aGdjUG5OdFZhTnJVcms4dlIxelpFX2ZCUFpoc0lLc1hsTU0talE3U2JnTTQwTzd0M3d6YVoyQjkwb290WlNLZzZSdkQwdkdaNkR3ZnNVNlZQSjhEVmNPVXh5SFJEYllkUUowVlduSnptd0hrYWJsTllmSl9hMGJ6TFRVZVB1Q19nN0UyRTlzZkxUb2dZQnA3RHFJOXVxekZ5ZmdjZHBiODdVUEp1b0FEMQ?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "Gold struggles near weekly low as Fed bets and geopolitics support USD ahead of US PCE - www.tmgm.com",
+   "source": "gn-geopolitics",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNOU9lZWY5d3BCai1TTU9HcUdEYmQ0bFUwY0NtdjB0WDdTaHNtb0xDbzNEeVZKUDk5ZUdnNGJpZldfZTBMTEhKczc1dExfMVZBenIyQ1V0WGxXbGRCV1JMcUFUY1Q4bzIzVXRXSi1DMDVPRFR2ek5aT1NQS2RpQkstbXVrQ0dVSTdZRmhUWmpSaG41cnNkaWVsRVRfWFI1NDE2cUxtZ2xTZ04yZjhEM1VtMkVtczM4b3NwLVBPRXlpdmNab0Ezc3ZkNEpIRUtFS19TeDZycXM0d0E2OWxhMTVlYmdzS1JTS0E?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "Why is Gold struggling near its weekly low as Fed bets and geopolitics underpin USD ahead of US PCE? - www.tmgm.com",
+   "source": "gn-geopolitics",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQZ3ZfdzM0eWhlb195eko3b3h6NkozaEdPb3RYSHVYbm91LWt2N2R2UWdCLVZ5OWtXazNId0xva3M2STFmZHdUOEJhTGpTWnhXcUxEXy1USGQzYlo5NTdJTFNUV0taaXFUdDRvSHc0eEVZYlVZU21vaTFuSm5hbHQ2YlBKcWVvN1U2bEd5UUhuOVdfZ3A4Tzhla211VzdycEhXRWxGeEtKZG1EVDlURW50WGRjVGxCWF90Z1Zxcl84aUpzQ0pCRDNlby1KbTlyeG5SUVR0Wk1GZF9TTXpCVlJzZk5QaFVlYW5TUFVB?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "China's industrial inflation slows after three months of increases and the CPI falls to its lowest level since July - Demócrata",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPYXJuRFdmcFNqQnlzVHB5RzhfeElaSHpER2JuVlNQelBMWHJLTTVqSEI4cEZTSU05aWR3S2R0dW5vWkZIRXJ2WmFHU0czaFRZNW1heGJUWG5wUFBVMk5pUUV4UEtLS0FVaFFnb3JzYl8wSjVBY0ZHeFVYeDh1S0JwQ0ZIWHl1OXZLeHlhSWhfSXBJeEdDYnZrRFZXbjNsS2Q3ZVdQR0gyQnFwdXNGMG80aHo4Q25uaTZaTThJVHJuTnU2Wk1KQ2NiY2xiVkttcmRMNjFpd2E5alV6cHRzTU1LcWRNdjd1c0nSAewBQVVfeXFMTk1Dd0VHTk0yaGJQZFMxRURnNG90TXluNmFtZDJMNG5yZEd1dFBTZ25vVXFzQjRQVzhJVE4wZWQtcGh5ZVFCdzV6djVDaHFyM0J4ODc0UDk4S2RhWXJoUWMtOVFlSGtVUmpsWFE5c0NqTUdiT3FYbi1TTG4taE0wQ1BBMTlmSGFDNndldk1yemZnMUduZzlJMThoY2hkVkJTVXRyUU9NMTNGcDJWX2VPLWg5c0NObDJFRGFaWTk0YnNNLUdDSFpiNnhMNnAxUEZRcFZJUFY0R2JOeUVNek9aMmNmQW5SR3ZJbHo5dXA?oc=5"
+  },
+  {
+   "n": 5,
+   "title": "VIDEO: Tariffs, Hot PCE and Finding Opportunity in the Pain - RealMoney Pro",
+   "source": "gn-trade",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOcDhsV0xfSVhKT2RuX2FJZ3phWlZRd0pYU1kxbmNySlJpR1dmRDRaWVVZQy1iTzVRdzBxNU1NU0ExWmMtVXRDNlRIS0luU2d3eDlva1lNMmhlVGV6NTZGNGRLcGpCdndoaUZDQWpzTU55RVhnbjIyRGpfRW52a0xDSHo0NEhsTnNRMW5pdVo5NHp1LVlfWFUyUg?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "FX Market Summary: 3.3% Core PCE, Fed Hike Bets Lift Dollar - FinanceFeeds",
+   "source": "gn-geopolitics",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOdGVzZzVfQjFGdU9DdzNYYl9CTmZyMmd1Q0M3U0RIS2xGdGxwV0FNUmtKcHFDOVlRRkxTRE00WTI5LXZzWlEya2Rvd3JJZ2dJdmQtWFBObDJWTGtKcDVrY3pxOWR1VG5pMWJLSXZ4OTd2a2lJcWdWTkZPaEladC1wN3hFcXFLRE1aSThYZXJMR1F5OVNMenFrdUxmSXYxT0tqTWtDdml2QzBORkV6SFhOUnd0d3VSLXE2MFlzZw?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "China’s CPI and PPI inflation ease in November; analysts expect inflation to remain low next year - 联合早报",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQRjFuLWFRTEFXSmJpNWJKVy0zb2ZMZG1KcUZVdy1XT0VlZEJ5cWVtNWt2LVdUNzMxRndOSmxHSURNRHRCQVdiWng3MjYwNFE1NE5KejYxVm0wUDhPbkJiMXhiQVlESFQ5bGFBWVBrV3hEZkRvT3hpOVJlLXVBdnB2LUtzaGp0RHZ5ZndSMEF1NHBLTEVLcHdBS0dwS1FpNW1vem9hdlRDdmZfNVZmVGEyNmZ4UTNHaWVwS3kyMVNLZVN5OUZWNjJnZkd1cko?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "China Inflation in November 2026: CPI 0.6%, PPI 5.3% - Admirals",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPbjFyeDMzSjUxZ2FzR01CdmJLak1lbHgtTUx3U3ItczJQNm5ZSTVWTWs2QXJWS2x2ejUzSWYtMDVSWHdBTmRkLTl6M0Y1N3BTQ010NldyYzV2TW9OVjVyUEY4SFRmcEVRMkhtbnpvT0JtVmpDc05xOUw0NXJLRmd5aDZuNjlFLVRQMWQ0WURFTnM?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "China CPI inflation cools as expected in Nov, PPI growth slows - Investing.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOSEtEUzBrZDRYSkdxMW1NUEQ1UGMxYUZUTVhVQ0tWeVFBOHRfd0hGRTVWTHN2T1R5VFNlbnJPWnI0TzBiQ01VQ25kbzR3NUZWTURtczRDRjJLNnprZXMwY3RRYzcxZ0t5bUFhajFGcEJBU2dwZm5jMlpSTXJZOTRsWTVWTXhESnpQU0FxSk9WOWs4WGdCQUdzVy1JMlN4UlBDQXRhRjQyNVF2dW8xQTlwdkFkN3dKM3Y2S2paYQ?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "China’s CPI inflation eases to 0.6% YoY in November, as expected - FXStreet",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPaGVfYUw2OXlMSjlMOF9EN21xUlBvc0NudDVtaGZNUWZfamdvV3NpMUN0ZlplRVJoUWE4RVhid0VDbk1Kcm9oc24za0loRTYyV2t4ZFNGVkhjYzlsRDQyX1RIOGktU0VaVl9rckR5eVpLWEVpd01yU0RFRXZhTzBtUWZtOVEyY25xZ1pIZFF6cUVDbjduSldYQ2pHcWRzODBCZVNyNVdR?oc=5"
+  },
+  {
+   "n": 11,
+   "title": "China CPI inflation cools as expected in Nov, PPI growth slows - Investing.com Nigeria",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOLVNSajhiRURiUnZDZmU4NjdKY0czV2FPN2ZDem1BY1JHTnV1eDJkbGNTNW9RUWpTdnliYkFjY0puVWVCWGgtU0c2dkxId1E3YS05NG9qTGRRZUdzNjJrMDZWaF8wV0Jvb0pUd0tSdzB2YWJleVp1b25SM2VHMEM2SWo4Q0dyNVpGbktESGcxc1N5YkEwY0dfVk01aVBkWURzVnowVmdPbVRZa3hudXVpTDBESVhBRFlLcjRv?oc=5"
+  },
+  {
+   "n": 12,
+   "title": "China CPI inflation cools as expected in Nov, PPI growth slows - Investing.com India",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQeC0yZDJERU9wX1pkdmlTNmdqczZFcFpwNWhuTWRjaDNWNDVOSk40UHByUzVYX0FqZldnOW11a2pSVzJZN2NUSFhHeXVnbjRRV3d6eV9hb1JFbk1sSnR1UzM0NEN2cTdFakhLZlE5Y3Zrc19Gb0tzZUc3OGdRMGttR1RSZjJEcDVuOUdJZUhmM2xmRlNuZXhfTEl6eHg5c2piQ0thbXJFRFhQNzA0RmM0QXlPbmZLY3Y0ZUI0?oc=5"
+  },
+  {
+   "n": 13,
+   "title": "China’s November CPI inflation moderates to 0.6% YoY, matching forecasts - www.tmgm.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOVFlwZ1M2MzJJWC1WNUtBRUJnUWIzemlUTzhXWjBwSGZObzlmN1dES3NtQy1HVjNXTXpUSTh2OVdLUnU3T0ZHMFhDNWwtdXUwZFM3UlB5WURxMlZEdFhIamZHZHJSU1RzSWlWWmlhZTdEc0tqazY4WmkzWEdlLVZOVTZOWEVtMGRYVkU5Y3FBU3NJX1Z5MExZeFdDX0dHcWhoWXRQVmFvNmxPcmRmLVlxYnFCbWltMlZ4RmVnS2F2aVdUUXZxQTNWMA?oc=5"
+  },
+  {
+   "n": 14,
+   "title": "China inflation: input costs rise 8.4% as CPI slows to 0.6% - CEO Magazyn",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNeGYxM2FQVXhrd1lrT3pyQ0hoZm9QME1pejM3c2Jvb2FoekdMenE4cmRFV0NySWJvbURDaVVJN21VcXhFZWxjQlhLSmJMam9wRVhNeC1wT3lXZjFpMTNhY3hFVm1jdWFKanU4YzZmX2VyN0diMWxEcEpsY2pvQjdxSENpRGg5Q3lHN29jVg?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "China’s November CPI inflation slows to 0.6% YoY, in line with expectations - www.tmgm.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOUy1lYTBuWWJoeVJZdUp3VTlWTF9PQWJRUlY2WllNTHBRM04wMGNMbnNBX0V0UU1JU3Y2T01qZXBoZlNHdkwweGVoUGN4VjFmY3ZOZEJQOE1oZlcwbkI0YW9EUVg3a21xN1NUN1Mxa0FjV3g1ZXMyU1RTSjBpdzFFbk0yUERZRzdpR0wxbzQ3cTZrbm9BMlJoaEZiZzRtWnpBSXBGdEdieUFXV0xRSTVYUnhnSDh2amFoWGNGTFEyYkNvOUg1OUJ5WQ?oc=5"
+  },
+  {
+   "n": 16,
+   "title": "0.6% YoY: China’s CPI inflation slows in November, in line with expectations - www.tmgm.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOZ09Gak9ZeDNDeHZGUHRTdWU4ZjdHeWQ2aWpwVjMyeC14MWhfd2pZYXNlRFBvclE3WXhHWFRqS0J1ejNqZkkyYjZ1S0VkS1J5TTREeUR1TC1aQXE3c2dYVXVBUDZHa2VrU1AtTUNVREZYZnNITGxfUWdjcjdZVlpHMU83SVZpbHBPSW9xOUlnVHJMVEgzelZrTmQxS3dCdmx5ZU9tY1ZtNDdKMzdMMGpJRldtQy1BVFlnRXl0Q1lVdVB2ZDBVQVE?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "China Factory-Gate Inflation Slows to 5.3% as Oil Rally Fades, CPI Up 0.6% - BigGo Finance",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5mbmhhaGJLbkJsTVpGMXFFZ251NnloSFpOSGtnQm5iVlBHTllvV25EOEFfem11el91Wjh4YWVOY2pveGNJR2EzOUZ6dGQzNm9qRXJVOEhUbjZvS3NobDZ2S2k0Mzg2alJtY2NHSENtRW5pTlpPaVE?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "Why Raising Interest Rates Won’t Fix Geopolitical Inflation: UMD's Michael Faulkender on the November CPI Report | Newswise - Newswise",
+   "source": "gn-geopolitics",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOcWdWek5EdVpPSnpBSWh0d1ZWUndTLTVRY1hNMGZoTzBOUXVIWmpQa0tIdGZ6UHZZYmxqdXJiVGdwUkxKLUw0S0NwNlgtT3ZtTTJLd3BSYTlxNF9EQ1BHblB5aUVmSlExaVhlMS10emN2Y3BuMWRWMjRiakhGS3hUVVVrX0I1N1EwVnJxcXVzbjRyc2VLbS1LVTFwRG1xZEVESjRreU91alZCTXFQb0N5cDV1TXNvSGhnTWV5WGpvSVhqdWxwaG5zY2lpLXQtOHlVLTIyTFhjY0RneEh5bnfSAd4BQVVfeXFMTnFnVnpORHVaT0p6QUlodHdWVlJ3Uy01UWNYTTBmaE8wTlF1SFpqUGtLSHRmelB2WWJsanVyYlRncFJMSi1MNEtDcDZYLU92bU0yS3dwUmE5cTRfRENQR25QeWlFZkpRMWlYZTEtdHpjdmNwbjFkVjI0YmpIRkt4VFVVa19CNTdRMFZycXF1c240cnNlS20tS1UxcERtcWRFREo0a3lPdWpWQk1xUG9DeXA1dU1zb0hoZ01leVhqb0lYanVscGhuc2NpaS10LTh5VS0yMkxYY2NEZ3hIeW53?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "Copper price underwhelms ahead of US CPI data - Invezz",
+   "source": "gn-commod",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQM2ZsckJtOXBPTGhGQnd1Y09oZ0phNDFWeV9IaTdQT1UycTZqRDgyZ01XNXMtZTJ1Y2tOY3ZyWVFtLXkzQkRSZnRWMWZOUlBlVEhTT1cwZ0p0b2oyZW1ubkpoSG9MNk53MmZwb0M1N1hVRUVxcEduQ21fQUkzaEd3QTJXZmlkQUlN?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "The closely watched CPI inflation report will be released Thursday. Here's what to expect",
+   "source": "cnbc",
+   "published": "2026-12-09",
+   "link": "https://www.cnbc.com/2026/12/09/cpi-inflation-november-2026.html"
+  },
+  {
+   "n": 21,
+   "title": "One more Fed rate hike or three? Today’s inflation report could be the first test.",
+   "source": "marketwatch",
+   "published": "2026-12-10",
+   "link": "https://www.marketwatch.com/story/one-more-fed-rate-hike-or-three-todays-inflation-report-could-be-the-first-test-2977eb75?mod=mw_rss_topstories"
+  },
+  {
+   "n": 22,
+   "title": "Former Bahamian police chief to be arraigned in US court on money laundering and drug charges, ambassador says",
+   "source": "straits-times",
+   "published": "2026-12-13",
+   "link": "https://www.straitstimes.com/world/former-bahamian-police-chief-to-be-arraigned-in-us-court-on-money-laundering-and-drug-charges"
+  },
+  {
+   "n": 23,
+   "title": "UK inflation hits 12-month high of 3.6% on soaring fuel, tobacco costs",
+   "source": "scmp",
+   "published": "2026-11-18",
+   "link": "https://www.scmp.com/news/world/europe/article/3374912/uk-inflation-hits-12-month-high-36-soaring-fuel-tobacco-costs"
+  },
+  {
+   "n": 24,
+   "title": "Kim’s great power plays, from Beijing to Washington",
+   "source": "lowy",
+   "published": "2026-12-01",
+   "link": "https://www.lowyinstitute.org/the-interpreter/kim-s-great-power-plays-from-beijing-to-washington"
+  },
+  {
+   "n": 25,
+   "title": "European shares rise on consumer boost; markets await US tariffs, inflation - TradingView",
+   "source": "gn-trade",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxPeEU4eGlORjJ6eExDeXZCR2t0Y0RGNnlVZWlJNW9ldnpYZF9TVHdlYlN3WmVFOXlaS084VVFZQjBoV0NzRW9QX2RUVGN4ekk4VmsyTmdjazktekZQeWhDT0tpSXpaMVF6VTJkLWZnSkMxUkoxSjJUeGJHQ3hUcjhIeW9qbC1mVUlPZ0xQLWQzLWZueWUwQWF2Z1lRVF95X0FmQldyenNDOE5RblJfd05LOGMtWmQ0ZVFZN2RfUGhRZ1V5TDNLNnJ2TFBBalZFSFBza1pLXzJvS182ajg?oc=5"
+  },
+  {
+   "n": 26,
+   "title": "Defensive stocks lift FTSE 100 as US inflation data, tariffs loom - Reuters",
+   "source": "gn-trade",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOTW1VcFBpakVFWW8xQ3dPdGNtZFRQRGJuX2tmOTVZOHBsa2hvQ3hkNHMwVmJvNmo1eHlxd0xkV2xDSFpuSGZqX2hUMWxQUV9xdVl5WTNfOXFRYnRYRGlKcF9xajludy1FQjY3R1dFT2pjYkEyXzRnYkd5amRiSDA4QkZyeFR3N0NKUGZsbDV2SW0xS085Qzl4bHdFSW1HNEVrX0hvbE5HUmo1QQ?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "Defensive stocks lift FTSE 100 as US inflation data, tariffs loom - TradingView",
+   "source": "gn-trade",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPMDlTWDhqODQ1ZlR1RVlzbGlIUTFrUkc0eDJQQTh4Wl83UnZPZHhwQzAzbXVnWE5JdFd1SGtMVmR4dGo1ZXZxU0lnei1uMVNQSFlNRTY3NTZ3clRRZnhHb000aGxZRFdNTU9hZUxSTDVieWc1Q2hEb1pvUzhHNlZZX0F3VXc2N1U5dTlpcFFqdzViSnloc05kamkxUW8yN3lYZ3N4enVjUm9NY3RISF9RNTdjTDRsdFU0M050aXBXSmtHcGJYM3luS2tsNXdCQ0k?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "Defensive stocks lift FTSE 100 as US inflation data, tariffs loom - Zawya",
+   "source": "gn-trade",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORFpweFROZHFoTFU3dllfQk5GTXdEMXZoZ2JsY1JyS0dzUW1mbFFqR2k4ZzA5Mk1Qd2NuVFN5UHVaakd1ME9PSjBuZDNJczZzR0pzbXhXNWJIN1NVOXFCc0FuTU5wTDdFazNCSzNwUlVCYXpDREdqVGpJMUFzOFFmdlNFVnZRT0NhQnVYeXV6WGJpbzd2S2RpMnc5eFdLMmJQMFlKaXJSeGhVUDRnMnE2LWdiZw?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "US inflation remains high, but lower gasoline prices offer some relief - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxQM1NuTVZLaTlIcTVKTHl1NFB2TFBiU0k0M3psUmxhbi05OWIyR1Bmb0hVclZIMVB6NUFVdkdSa2FaTVItUFh4eUtFdWhjSlhwZjhBNl9HRFNjNGIwZ0thTThuZk1kSm5vazMyZDNiaFlNSmdrYmwzWEdUQ0J5cURKXzlOMWU4VTlYUS16eG5VZGRFU0pJSTlQU2ZVNmhPa0tuR0F6OS1ReFl1VzhyellfTldLSG1jejg?oc=5"
+  },
+  {
+   "n": 30,
+   "title": "UN's Turk wants to visit US to raise human rights issues",
+   "source": "straits-times",
+   "published": "2026-11-27",
+   "link": "https://www.straitstimes.com/world/europe/uns-turk-wants-to-visit-us-to-raise-human-rights-issues"
+  },
+  {
+   "n": 31,
+   "title": "Why South Korea’s chip boom is now a US tariff trap as a US$350b pledge looms",
+   "source": "scmp",
+   "published": "2026-11-27",
+   "link": "https://www.scmp.com/week-asia/politics/article/3376053/why-south-koreas-chip-boom-now-us-tariff-trap-us350b-pledge-looms"
+  },
+  {
+   "n": 32,
+   "title": "European shares rise on consumer boost; markets await US tariffs, inflation - Sacramento Bee",
+   "source": "gn-trade",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE8wWWxHRnFFS2Z1Vm16V3FnMWNzQnFGc1ZLdTVnWXgwM0gyTERzOV8wN1piNGltb0gyQ0FrcW1vdkZLbV9JcHRPdTV2TmdFaUJwRkMybHZUSGZnZzN2UnZUY2JDQWhFN2JwOExVZ3pSQVBjRXd1V1AwRXg0dw?oc=5"
+  },
+  {
+   "n": 33,
+   "title": "Video: Trump tariffs, Anthropic shares and US inflation data | Morning Bid - livetube.tv",
+   "source": "gn-trade",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPX2JUVTg3SUxjUWZlRHpwOTVzUmRvZjF0bWdhaFo4RHByY2x4d1JDNFU2U0cwdkwtYXVodExiMlktVXBBRE5wRllaOUM1ZGp6NEV1NGRaYzFDTmVoSG9QMzR6WVgydmFNdlloSFdwa1hnS1cyMlEtb0x6bjJTRkpUTGpVMGt3ZTFHQ1puS002NTdVWml1cmMzRWFpSnotSXp1?oc=5"
+  },
+  {
+   "n": 34,
+   "title": "Brazil's Embraer criticizes new US tariffs, warns of air travel inflation - Reuters",
+   "source": "gn-trade",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQY25OMnN4NU9UMkpqZXcxWk5oMkdHRnR3alJpWVZfMnZVOEN2U1k3Z0xkVTdEZTFoSm9KdXExUnVReGhGeDl5SnprUncxOXpzSGpOazRVOEMzREczYzF2ODNaTkh4b2l4Q1dCU1JhekJIVXFNX1J1eTdlNmFpbTVSYU5BRUQwRmZzU3BvMjEyTmhOd3JXZlRjY1cwUjV0LWl0QkhVTVUzQmFKYmlJaEtQdXZORUdnZ25GZnZHcU04UEMtWDg?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "Canadian dollar hits 20-month low as US inflation data boosts greenback - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQemVyc082d2NVODlPeUhxWnJJQkh5U2lISVZieFdnYVdjT05saW5OdU9OS1NEUWxoUGYzSmhwY1c3amN4OTZFUDMwcExxb3VpZFNFVlJzZUphRzZkOEY3eEF6eVVwRE8tTzZzZ0dOUi1taWVFdUp4OHF4aHpzd2VlYUw1M01kWjRSZ3FyMG5Rclk4TXRwZDZnRlZyRUp5QjZoWEhUbmFZaUYyMFRjVFlwRUl3QmpUZw?oc=5"
+  },
+  {
+   "n": 36,
+   "title": "US Navy pushes ahead with submarine-launched nuclear cruise missile programme",
+   "source": "scmp",
+   "published": "2026-11-28",
+   "link": "https://www.scmp.com/news/china/military/article/3376032/us-navy-pushes-ahead-submarine-launched-nuclear-cruise-missile-programme"
+  },
+  {
+   "n": 37,
+   "title": "East Africa: Washington's Indian Ocean Misread",
+   "source": "allafrica",
+   "published": "2026-12-03",
+   "link": "https://allafrica.com/stories/202612030029.html"
+  },
+  {
+   "n": 38,
+   "title": "China CPI up 0.6pc last month - 香港電台新聞網",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMib0FVX3lxTE15OUZmOTZ6LTVsRldPMzc1eGp2RERId3doZ0FFZVJldDlIRGZKcU02QVUwdDZ4eVRrMFgyS2lmWV9qcE9DYzJqb2hkVzlVWWZaVEpBVWsyT0RjY281NEd1WlJSbFVLMHVxNHlEYlpWMA?oc=5"
+  },
+  {
+   "n": 39,
+   "title": "China CPI up 0.6pc last month - 香港電台",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNam9sdjRnMmlBQ21YZmVOUHFMRDF3bnBVcHFaMnJkT2pEdGlkOVhWekxWeUVvcjNqaXlONkhNMnoxa2ctZUJieE9iZzUwWVFtN21fcFlBcW9wNVB0NXRkTGVULXRPQUJCZElWbzVfbXVTR0hYaGNaZ09YYVdPdjhWMmdrT214TFJCbWRz?oc=5"
+  },
+  {
+   "n": 40,
+   "title": "China's CPI up 0.6% in November - China Daily",
+   "source": "gn-china-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBFaHJWRVZzZXpYOWs2Nmw5c2pvcFhFNnZ0V0pWMnNEQzZUZk9VZU15OC1aRVZZLVhCOVAtXzRramw1N1c1cTFGb2VOQnlzYmNxS3EtUTNDRHhuMWRDSWoydzJyUnRxczhlSlFMOU1RWlBhNnAxT0tCdExmOUpxUQ?oc=5"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [
+   0.84,
+   1.2,
+   4.3,
+   4.4,
+   4.5,
+   45.0,
+   46.0
+  ],
+  "checked": 128,
+  "allowed_count": 108
+ },
+ "analysis": {
+  "score": 91,
+  "deductions": [
+   {
+    "points": 9,
+    "reason": "驱动变量少于 2 个或未对应情景"
+   }
+  ]
+ }
+}

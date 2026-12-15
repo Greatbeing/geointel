@@ -105,12 +105,14 @@
     "monitor",
     "watch"
    ],
-   "threshold": 2,
-   "type": "count",
+   "threshold": 165.0,
+   "type": "value",
    "action": "平仓日元套息头寸，评估日元计价债务再融资风险",
-   "series": "",
-   "op": "",
-   "window": 1
+   "series": "USDJPY",
+   "op": ">=",
+   "window": 1,
+   "type_fixed_from": "count",
+   "count_threshold": 2
   },
   {
    "id": "t4",
@@ -160,11 +162,12 @@
     "sovereign"
    ],
    "threshold": 3,
-   "type": "count",
+   "type": "value",
    "action": "激活应急流动性预案，动用备用信贷额度，削减非核心外币敞口",
    "series": "",
    "op": "",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count"
   }
  ],
  "confidence": "medium",

@@ -64,8 +64,9 @@
     "feasibility study"
    ],
    "threshold": 1,
-   "type": "count",
-   "action": "上调情景1概率至60%，建议锁定管线项目尽早入库"
+   "type": "value",
+   "action": "上调情景1概率至60%，建议锁定管线项目尽早入库",
+   "type_fixed_from": "count"
   },
   {
    "id": "t2",

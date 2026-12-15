@@ -61,8 +61,9 @@
     "1.6"
    ],
    "threshold": 1,
-   "type": "count",
-   "action": "Accelerate Option A pipeline alignment; brief board on policy-lending window"
+   "type": "value",
+   "action": "Accelerate Option A pipeline alignment; brief board on policy-lending window",
+   "type_fixed_from": "count"
   },
   {
    "id": "t2",

@@ -49,11 +49,12 @@
     "dovish"
    ],
    "threshold": 3,
-   "type": "count",
+   "type": "value",
    "action": "启动外币债务对冲加速计划，将美元敞口对冲比例从 60% 提至 85%",
    "series": "",
    "op": "",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count"
   },
   {
    "id": "t2",
@@ -156,11 +157,12 @@
     "dovish"
    ],
    "threshold": 3,
-   "type": "count",
+   "type": "value",
    "action": "评估日元套息交易平仓对亚洲信贷利差的冲击，准备回购日元债券头寸",
    "series": "",
    "op": "",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count"
   }
  ],
  "confidence": "medium",

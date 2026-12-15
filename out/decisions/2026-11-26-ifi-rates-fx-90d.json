@@ -47,11 +47,12 @@
     "priced in"
    ],
    "threshold": 3,
-   "type": "count",
+   "type": "value",
    "action": "锁定美元贷款成本上行分支，启动美元敞口对冲",
    "series": "",
    "op": "",
-   "window": 1
+   "window": 1,
+   "type_fixed_from": "count"
   },
   {
    "id": "t2",
