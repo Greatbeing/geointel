@@ -114,9 +114,18 @@ python3 -m unittest discover -s tests
 （经典分支保护若勾掉「不限制管理员」，管理员就绕过全部规则，等于没保护）。
 
 **二、推送点检查闸门（推送前）**：推 `main` 之前先过 `prepush_check.sh`——
-ruff、mypy、单元测试，与 CI 对齐但**按可用性分级**：测试必过；ruff/mypy
-有就跑、没装就明示跳过（云机只有 python3，硬要求会把自动推送卡死）。
-云机实测 3 秒，本机约 15 秒。
+ruff、mypy、单元测试，与 CI 同版本同参数。本机与云机都已装齐（云机实测 3 秒，
+本机约 15 秒）。三项**按可用性分级**：测试必过；ruff/mypy 有就跑、没装就明示
+跳过——新机器上漏装工具不该把自动推送卡死。
+
+云机一次性准备（版本必须与 CI 一致，见 `.github/workflows/test.yml`）：
+
+```bash
+python3 -m pip install --user --break-system-packages "ruff==0.15.11" "mypy==2.4.1"
+```
+
+（Ubuntu 的 PEP 668 会拒绝普通 `--user` 安装；`--break-system-packages` 配 `--user`
+只写 `~/.local`，不碰系统包。）
 
 为什么 CI 门槛不放在 GitHub 的 required status checks：`main` 上 **100/204 条提交
 由云机身份 `geointel@local` 创建**，云机是一等开发机。required checks 与
