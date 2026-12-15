@@ -208,6 +208,34 @@ class VerifyTranslationTest(unittest.TestCase):
         self.assertFalse(ok)
         self.assertTrue(why.startswith("number_mismatch"))
 
+    def test_scale_aliases_accepted(self):
+        # 生产审计里被误杀的真实写法：trln / B 后缀
+        ok, why = translate.verify_translation(
+            "SOEs to invest 1.1 trln yuan in 2026", "国企计划 2026 年投资 1.1 万亿元研发")
+        self.assertTrue(ok, why)
+        ok, why = translate.verify_translation(
+            "AIIB agrees $1.6B climate financing", "亚投行同意 16 亿美元气候融资")
+        self.assertTrue(ok, why)
+
+    def test_chinese_numerals_accepted(self):
+        # 中文把序数与量词写成汉字：5th→第五届、4-month→四个月。
+        # 只比阿拉伯数字会把这些正确译文判成漏数字（生产审计里 3 条）。
+        ok, why = translate.verify_translation(
+            "Opening Remarks at the 5th AMRO Forum", "在第五届 AMRO 论坛上的开幕致辞")
+        self.assertTrue(ok, why)
+        ok, why = translate.verify_translation(
+            "Yen hits 4-month low against dollar", "日元兑美元跌至四个月低点")
+        self.assertTrue(ok, why)
+        ok, why = translate.verify_translation(
+            "Yuan's 4-year high", "人民币升至四年新高")
+        self.assertTrue(ok, why)
+
+    def test_cn_to_int(self):
+        self.assertEqual(translate._cn_to_int("四"), 4)
+        self.assertEqual(translate._cn_to_int("十五"), 15)
+        self.assertEqual(translate._cn_to_int("二十"), 20)
+        self.assertEqual(translate._cn_to_int("一百二十"), 120)
+
     def test_values_normalizes_magnitude(self):
         self.assertEqual(translate._values("30 Million"), translate._values("3000 万"))
         self.assertEqual(translate._values("2 trillion"), translate._values("2 万亿"))

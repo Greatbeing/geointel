@@ -60,13 +60,44 @@ _WORD_RE = re.compile(r"[A-Za-z]{2,}")
 # 生产实测：536 条缓存里有 12 条被判「数字不匹配」，抽查全是这种正确换算。
 _SCALE = {
     "万亿": 1e12, "亿": 1e8, "万": 1e4,
-    "thousand": 1e3, "million": 1e6, "mn": 1e6,
-    "billion": 1e9, "bn": 1e9, "trillion": 1e12, "tn": 1e12,
+    "thousand": 1e3, "k": 1e3, "million": 1e6, "mn": 1e6, "m": 1e6,
+    "billion": 1e9, "bn": 1e9, "b": 1e9,
+    "trillion": 1e12, "trln": 1e12, "tn": 1e12,
 }
 # 注意 alternation 顺序：万亿 必须排在 万 前面，否则会先匹配到 万
 _AMOUNT_RE = re.compile(
-    r"(?<![A-Za-z0-9])(\d+(?:[.,]\d+)*)\s*(万亿|亿|万|thousand|million|mn|billion|bn|trillion|tn)",
+    r"(?<![A-Za-z0-9])(\d+(?:[.,]\d+)*)\s*"
+    r"(万亿|亿|万|thousand|million|billion|trillion|trln|bn|tn|mn|k|m|b)(?![A-Za-z])",
     re.I)
+
+# 中文把序数与量词写成汉字：「5th」→「第五届」、「4-month」→「四个月」。
+# 只比阿拉伯数字会把这些正确译文判成漏数字，所以先把汉字数字还原成阿拉伯数字。
+_CN_DIGIT = {"零": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4,
+             "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+_CN_UNIT = {"十": 10, "百": 100, "千": 1000}
+_CN_RUN_RE = re.compile(r"[零一二两三四五六七八九十百千]{1,6}")
+
+
+def _cn_to_int(run):
+    """把「十五」「二十」「一百二十」「四」还原成整数；无法解析返回 None。"""
+    total, num = 0, 0
+    for ch in run:
+        if ch in _CN_DIGIT:
+            num = _CN_DIGIT[ch]
+        elif ch in _CN_UNIT:
+            total += (num or 1) * _CN_UNIT[ch]
+            num = 0
+        else:
+            return None
+    return total + num
+
+
+def _arabize(text):
+    """把汉字数字替换成阿拉伯数字，便于与英文侧比对。"""
+    def repl(m):
+        v = _cn_to_int(m.group(0))
+        return str(v) if v is not None and v > 0 else m.group(0)
+    return _CN_RUN_RE.sub(repl, text or "")
 
 
 def _values(text):
@@ -74,7 +105,7 @@ def _values(text):
 
     用 %.6g 做键，规避浮点尾差（650*1e6 与 6.5*1e8 的二进制表示可能不同）。
     """
-    text = text or ""
+    text = _arabize(text)
     out = set()
     masked = text
     for m in _AMOUNT_RE.finditer(text):
