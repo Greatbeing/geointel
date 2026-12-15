@@ -3,6 +3,7 @@
 
 零依赖，只用标准库。数据库默认 <仓库>/data/intel.db，可用 GEOINTEL_DB 覆盖。
 """
+import log
 import os
 import sqlite3
 from datetime import datetime, timedelta, timezone
@@ -236,7 +237,11 @@ def search(query, limit=40, days=30, categories=None):
                     " ORDER BY rank LIMIT ?",
                     (match, since, limit),
                 ).fetchall()
-            except sqlite3.OperationalError:
+            except sqlite3.OperationalError as exc:
+                # 不能把「检索坏了」伪装成「没搜到」：调用方（decide）会拿兜底材料
+                # 照样写出一份备忘录，事后无法分辨是材料少还是 FTS 坏了。
+                # MATCH 语法不会因词而错，能走到这里的只有库损坏/FTS 表缺失。
+                log.error("store.fts_failed", error=str(exc)[:200], chunk=len(chunk))
                 got = []
             for r in got:
                 if r[0] not in seen_ids:

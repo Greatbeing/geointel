@@ -319,9 +319,20 @@ def _read_scores(path):
 
 
 def _write_scores(rows, path):
-    with open(path, "w", encoding="utf-8") as f:
+    """原子写台账：先写 .tmp、fsync、再 os.replace。
+
+    原来直接 open(path,"w") 逐行写：任务被 systemd 杀掉（超时/重启很常见）时
+    scores.jsonl 会变成半截文件，_read_scores 只跳过坏行——已写的行直接消失。
+    这个文件是复盘计分与校准页的唯一依据，丢了就不可再生。
+    与 forecast._write_ledger 保持同一套做法。
+    """
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         for row in rows:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
 
 
 def record_structural(m, score, deductions, path=SCORES_PATH):

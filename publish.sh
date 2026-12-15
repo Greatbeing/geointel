@@ -11,6 +11,26 @@ cd "$(dirname "$0")" || exit 1
 MSG="${1:-update}"
 ART="${GEOINTEL_ARTIFACTS_DIR:-$(dirname "$PWD")/geointel-artifacts}"
 
+# 互斥锁：7 个 run-*.sh 都会调本脚本，多个 timer 可能同时触发。
+#
+# 实测证据：2026-12-15 云机上 geointel-market 与 geointel-macro-daily 都在
+# 00:23:39 启动（Persistent=true 的补跑让它们撞在一起），重叠 68 秒，两者都会
+# 走 rm -rf "$ART/docs" → cp -a → git add -A。后果是 A 的产物被 B 的 rm 清掉、
+# 提交出残缺站点，或在 $ART 的 rebase 中间态里互相污染。
+#
+# flock -n：拿不到锁就**跳过本次发布**（不排队）。生成物下轮会重新同步，
+# 而排队会让 timer 堆叠；health 记 rc=0 表示「没坏，只是这轮让别人发」。
+LOCK="${GEOINTEL_PUBLISH_LOCK:-$PWD/.publish.lock}"
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$LOCK" || { echo "publish: 无法创建锁 $LOCK"; exit 1; }
+  if ! flock -n 9; then
+    echo "publish: 另一个 publish 正在运行，跳过本轮（锁：$LOCK）"
+    exit 0
+  fi
+else
+  echo "publish: 未找到 flock，跳过互斥保护（并发发布有风险）" >&2
+fi
+
 # 生成物分支：带防线地 rebase 后推送。2026-12-10 事故教训——pull --rebase 冲突后
 # 无人处理，仓库卡死在 rebase 中间态，后续所有推送全部失败。两条防线：
 # 1) -X ours：生成物冲突自动取远端（本地反正马上重渲染覆盖）；
@@ -112,6 +132,20 @@ rc=0
 python3 score.py --backfill-missing >/dev/null 2>&1
 
 # 2) 生成物同步到 artifacts 分支
+# $ART 护栏：下面有 rm -rf "$ART/docs"，环境变量误设（例如指到代码仓库本身）
+# 会连正在渲染的 docs/ 与不可再生的 out/decisions 一起删掉。
+if [ -d "$ART" ]; then
+  ART_REAL=$(cd "$ART" && pwd -P) || ART_REAL=""
+  REPO_REAL=$(pwd -P)
+  if [ "$ART_REAL" = "$REPO_REAL" ]; then
+    echo "publish: 拒绝——ART 指向代码仓库自身（$ART_REAL）" >&2
+    exit 1
+  fi
+  case "$ART_REAL" in
+    "$REPO_REAL"/*) echo "publish: 拒绝——ART 在代码仓库内部（$ART_REAL）" >&2; exit 1;;
+  esac
+fi
+
 if [ ! -d "$ART/.git" ]; then
   git clone -q -b artifacts --single-branch "$(git remote get-url origin)" "$ART" 2>/dev/null
 fi
