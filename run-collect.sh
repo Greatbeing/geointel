@@ -11,8 +11,13 @@ python3 health.py record collect $rc --note "$(tail -c 400 /tmp/geointel-collect
 # 触发条件是纯 SQLite 统计，没有 LLM 成本，跟着每次抓取一起跑
 WATCH_SEND=()
 [ -n "$GEOINTEL_ALERT_WEBHOOK" ] && WATCH_SEND=(--send)
-python3 watch.py --hours 24 --questions questions.json --llm-verify "${WATCH_SEND[@]}"
-if [ $? -eq 0 ]; then
+python3 watch.py --hours 24 --questions questions.json --llm-verify "${WATCH_SEND[@]}" 2>&1 \
+  | tee -a /tmp/geointel-collect.log
+wrc=${PIPESTATUS[0]}
+# 原来这里用 `if [ $? -eq 0 ]` 直接判断 watch 的退出码，但失败完全不留痕：
+# health 里看不到 watch，出问题时只能翻 /tmp 日志。补上记录。
+python3 health.py record watch $wrc --note "$(tail -c 300 /tmp/geointel-collect.log 2>/dev/null)" >/dev/null 2>&1
+if [ $wrc -eq 0 ]; then
   ./publish.sh "collect+watch: $(date -u +%F)"
 fi
 exit $rc

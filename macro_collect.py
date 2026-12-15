@@ -173,7 +173,12 @@ def get_json(url, timeout=30, attempts=2):
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT,
                                                         "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
-                return json.loads(resp.read().decode("utf-8", "replace"))
+                # 上限 8MB：走 HTTPS 固定域，但仍不该对「上游被劫持/DNS 投毒返回
+                # GB 级响应」毫无防备——那会直接把进程打爆。与 collect.py 的 4MB 上限同思路。
+                raw = resp.read(8_000_000)
+                if len(raw) >= 8_000_000:
+                    raise RuntimeError("response too large (>8MB)")
+                return json.loads(raw.decode("utf-8", "replace"))
         except Exception as exc:  # noqa: BLE001 - one source must not stop the whole board
             last_error = exc
             if attempt + 1 < attempts:

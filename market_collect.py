@@ -98,7 +98,10 @@ DASHBOARD_ROWS = [
 def _get(url, timeout=TIMEOUT):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+        raw = r.read(8_000_000)
+        if len(raw) >= 8_000_000:
+            raise RuntimeError("response too large (>8MB)")
+        return raw
 
 
 def parse_fred_csv(text):

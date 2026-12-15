@@ -28,7 +28,9 @@ if [ "$1" = "--questions" ]; then
   exit $rc
 fi
 
-python3 decide.py "$@"
-rc=$?
+python3 decide.py "$@" 2>&1 | tee /tmp/geointel-decide.log
+rc=${PIPESTATUS[0]}
+# 与 --questions 分支保持一致：失败必须进 health，否则定时任务挂了没人知道
+python3 health.py record decide $rc --note "$(tail -c 400 /tmp/geointel-decide.log 2>/dev/null)" >/dev/null 2>&1
 ./publish.sh "decision: $1"
 exit $rc

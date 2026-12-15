@@ -128,6 +128,22 @@ fi
 
 rc=0
 
+# 0) 日志自轮转：云机上没有 logrotate，而 service 用 StandardOutput=append:
+#    会无限增长（collect 每 2 小时一次，实测 35 天已到 588KB）。这里每次发布
+#    顺手把超过 2MB 的日志截到最近 2MB。
+#    必须用 `cat > 同一文件` 而不是 mv：mv 会换 inode，正在写日志的进程
+#    仍指向旧 inode，后续输出会静默丢失。
+for f in logs/*.out logs/*.err; do
+  [ -f "$f" ] || continue
+  size=$(wc -c < "$f" 2>/dev/null || echo 0)
+  if [ "${size:-0}" -gt 2097152 ]; then
+    if tail -c 2097152 "$f" > "$f.trim" 2>/dev/null && cat "$f.trim" > "$f"; then
+      echo "publish: 日志已截断 $f（$size → 2MB）"
+    fi
+    rm -f "$f.trim"
+  fi
+done
+
 # 1) rebase 掉行时可能丢掉 scores 行（-X ours 取远端），同步前补登，幂等
 python3 score.py --backfill-missing >/dev/null 2>&1
 
@@ -153,7 +169,28 @@ if [ -d "$ART/.git" ]; then
   if validate_docs docs; then
     rm -rf "$ART/docs" "$ART/out"
     cp -a docs "$ART/docs"
-    [ -d out ] && cp -a out "$ART/out"
+    # 白名单复制 out/，不再整块 cp -a。
+    #
+    # 原因（实测）：整块复制把 out/translations.json.bak-20261215T015019Z
+    # 一起推进了 artifacts 分支——备份文件、调试转储、将来任何临时产物都会
+    # 顺着这条无过滤通道公开出去（Pages 只发 docs/，但 artifacts 分支人人可 clone）。
+    # 白名单之外的东西**不复制但大声报出来**，避免「新加的目录被静默漏发」。
+    if [ -d out ]; then
+      mkdir -p "$ART/out"
+      for d in digest decisions alerts macro macro-weekly review-rehearsal reviews; do
+        [ -d "out/$d" ] && cp -a "out/$d" "$ART/out/$d"
+      done
+      for f in translations.json; do
+        [ -f "out/$f" ] && cp -a "out/$f" "$ART/out/$f"
+      done
+      for entry in out/*; do
+        base=$(basename "$entry")
+        case "$base" in
+          digest|decisions|alerts|macro|macro-weekly|review-rehearsal|reviews|translations.json) ;;
+          *) echo "publish: 跳过 out/$base（不在发布白名单；如需发布请加进 publish.sh）" >&2 ;;
+        esac
+      done
+    fi
     for f in scores.jsonl forecasts.jsonl questions.json.state.json; do
       [ -f "$f" ] && cp -a "$f" "$ART/$f"
     done
