@@ -35,7 +35,8 @@ class LayoutTest(unittest.TestCase):
         # 导航列表曾经在 render.py 里写了两遍（page() 一份、生成检索页一份），
         # 加一项要改两处、漏一处就让检索页导航与全站不一致。
         import io
-        with io.open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+        # 导航已搬到 site_shell.py（页面身份的唯一处）
+        with io.open(os.path.join(ROOT, "site_shell.py"), encoding="utf-8") as f:
             src = f.read()
         self.assertEqual(src.count('("区域宏观研究", "/macro.html"'), 1)
         self.assertEqual(src.count('"/decisions.html", "decisions")'), 1)

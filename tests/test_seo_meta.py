@@ -12,7 +12,8 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import render  # noqa: E402
+import render
+import site_paths  # noqa: E402
 
 BODY = "<p>正文</p>"
 
@@ -44,7 +45,7 @@ def _canonicals(doc):
 class SeoMetaTest(unittest.TestCase):
     def setUp(self):
         # 固定 BASE：canonical 断言不受本机 GEOINTEL_BASE 环境变量影响
-        patcher = mock.patch.object(render, "BASE", "/geointel")
+        patcher = mock.patch.object(site_paths, "BASE", "/geointel")
         patcher.start()
         self.addCleanup(patcher.stop)
 

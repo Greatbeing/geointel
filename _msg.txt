@@ -1,43 +1,41 @@
-feat(render): 死链不再“静默成功”——渲染退出码变成契约
+refactor(render): 抽出 4 个纯底座模块，产物逐字节不变
 
-## 问题
+render.py 从 2554 行降到 1912 行。切分按**依赖方向**，单向无环：
 
-`render.py` 的 `__main__` 原来只有 `print(build())`，**永远 exit 0**。
-而 `run-decide.sh` 里 render 的输出被丢进 `/dev/null`，
-`run-macro-*.sh` 取的是后续 `publish.sh` 的退出码。
-于是“这轮渲染有死链”这件事，systemd 和 health 完全看不见——
-死链只有跑 `bench.py` 才知道，而 bench 不是发布链路的一部分。
+  site_paths.py   15 行  BASE + href()            只拼前缀，不碰路径
+  site_style.py  372 行  CSS（含可选模块追加）     纯字符串常量
+  md.py          197 行  SRC_RE + inline + md2html 纯函数，无 I/O
+  site_shell.py  129 行  品牌/导航 + _meta_text + page()  页面身份与骨架
 
-对照：`decide.py` 是 `sys.exit(main())`，退出码一直是对的。
+## 为什么按这个边界切
 
-## 改动
+不是按页面切、也不是按输出类型切，而是按**变化频率**：版式（CSS）一周一次、
+markdown 几乎不动、页面骨架随 SEO/导航变、页面逻辑常改。v1 里这三样和
+11 个页面构建器挤在同一个文件里，改任何一页都要通读全文。
 
-1. `render.check_links(site_dir)`：站内一致性检查抽成**唯一实现**，
-   render 与 bench 共用。之前 bench 里有一份、render 没有——
-   两套判定会给出互相矛盾的结论，两个信号都不可信。
-   判定口径：跳过绝对 URL 与含 `+`/`{` 的模板串；`/geointel/x` 与 `/x` 都
-   解析到站点根；相对路径按页面目录解析；`<script>` 内容先剔除。
+## 一个必须避开的坑
 
-2. `render.build()` 返回值新增 `dead_links` / `dead_samples`；
-   `render.py` 结尾 `sys.exit(exit_code(summary))`，有死链 → **3**
-   （用 3 而不是 1，便于与“渲染本身崩了”区分）。
+`CSS` 在导入时会被可选模块 `ledger_view` 追加一段（`CSS += _lv.CSS`）。
+所以 site_shell 里必须**调用时**读 `site_style.CSS`，不能写
+`from site_style import CSS`——那样拿到的是追加前的值，样式会静默缺一段。
+这条有专门的测试守着（临时给 CSS 加标记，断言 page() 输出里能看到）。
 
-3. `exit_code()` 单独成函数：进程退出码没法在单测里断言，
-   但“什么情况算失败”这条规则必须被测住。
+## 行为等价性验证（这是硬要求）
 
-4. 三个调度脚本接 health：
-   - `run-decide.sh`：render 输出改成落日志 + `health.py record render $rrc`
-   - `run-macro-daily.sh` / `run-macro-weekly.sh`：**rc=3 不中止发布**，
-     只记 health。这两个脚本是 `set -uo pipefail` 且 render 非 0 就 exit，
-     直接加退出码会阻断周报发布——死链是要修的质量问题，
-     不是拒绝发布刚生成的报告的理由。
+重构前先渲染一份快照（323 个文件），重构后重新渲染并全量比对：
 
-## 验证
+  逐字节比对：9 个页面不同
+  定位首个差异：`02:38 UTC` vs `02:40 UTC` —— 只有页脚构建时刻
+  归一化时间戳后全量比对：323 个文件，**0 处不同**
 
-- 正常站：`dead_links: 0`，exit 0
-- 注入一条死链：`dead_links: 1`，exit **3**，stderr 点名 `('_probe.html','/nope.html')`
-- 同一目录下 bench 报「321 / 1」——与 render 同口径
-- 清理后回到 exit 0；三个脚本 `bash -n` 通过
+## 兼容性
 
-测试：新增 tests/test_render_links.py 7 条（本地死链检出、外部/模板链接跳过、
-script 内字符串不算链接、exit_code 三档、bench 与 render 计数一致）。
+- 生产代码只有 `review.py` 用 `render.page`，走的是再导出，不受影响
+- `render.page` / `render.md2html` / `render.href` / `render.NAV_ITEMS`
+  仍是同一批对象（有测试断言 `assertIs`）
+- 两处测试原本 patch/读取 `render.BASE`、`render.CSS`、`render.WORDMARK`，
+  已改为指向真正的属主模块——测试应指向拥有该名字的模块，而不是转发者
+
+测试：新增 tests/test_render_split.py 9 条（底座不许反向依赖 render、
+再导出的对象同一性、CSS 追加时序、md 基本渲染、href 只拼前缀、导航路径唯一）。
+578 测试通过，覆盖率 77.7%，mypy 106 文件 0 错误。

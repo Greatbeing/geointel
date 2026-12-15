@@ -6,6 +6,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import search_index as si  # noqa: E402
+import site_shell  # noqa: E402
+import site_style  # noqa: E402
 
 
 class TokenTest(unittest.TestCase):
@@ -50,10 +52,9 @@ class IndexTest(unittest.TestCase):
         self.assertEqual(idx2[0]["s"], "")
 
     def test_write_search_outputs(self):
-        import render
         with tempfile.TemporaryDirectory() as d:
             n = si.write_search(d, [{"title": "t", "kicker": "k", "url": "/u", "date": "2026-01-01", "text": "x"}],
-                                render.CSS, "/geointel/index.html", render.WORDMARK, "<a>x</a>")
+                                site_style.CSS, "/geointel/index.html", site_shell.WORDMARK, "<a>x</a>")
             self.assertEqual(n, 1)
             with open(os.path.join(d, "search.json"), encoding="utf-8") as f:
                 self.assertEqual(json.load(f)[0]["u"], "/u")
