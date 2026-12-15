@@ -52,15 +52,15 @@
   "slug": "oil-gas-commodities-90d",
   "question": "未来 90 天布伦特原油是否跌破 60 美元：地缘风险溢价回吐与 OPEC+ 供给政策哪一个主导，对全球通胀的传导有多大",
   "latest_memo": "2026-12-14",
-  "generated_today": true,
-  "detail": "written: 2026-12-14-oil-gas-commodities-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 5 个数字在材料里找不到出处（前 3 个：17.2, 85.0, 89.0）  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "credit-financial-conditions-90d",
   "question": "未来 90 天美国高收益债利差（USHY）是否走阔到 4pp 以上：利率高位下的再融资压力会否引发违约周期",
-  "latest_memo": "",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-15",
+  "generated_today": true,
+  "detail": "written: 2026-12-15-credit-financial-conditions-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 2 个数字在材料里找不到出处（前 3 个：0.2, 1070.0）  structural=100/100"
  },
  {
   "slug": "tariffs-trade-geopolitics-90d",
