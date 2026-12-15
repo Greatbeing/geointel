@@ -8,6 +8,14 @@ python3 collect.py "$@" 2>&1 | tee /tmp/geointel-collect.log
 rc=${PIPESTATUS[0]}
 python3 health.py record collect $rc --note "$(tail -c 400 /tmp/geointel-collect.log 2>/dev/null)" >/dev/null 2>&1
 
+# 每日一次状态备份：data/ 与 out/decisions 既不进 git 也不进 artifacts，
+# 磁盘坏了就真丢（intel.db 62MB 可部分重建，决策备忘录是 LLM 产物、不可再生）。
+# backup.py 自带幂等：当天已有备份就直接跳过，所以每 2 小时跑一次也只做一次。
+python3 backup.py > /tmp/geointel-backup.log 2>&1
+brc=$?
+[ "$brc" -ne 0 ] && tail -3 /tmp/geointel-backup.log
+python3 health.py record backup "$brc" --note "$(tail -c 300 /tmp/geointel-backup.log 2>/dev/null)" >/dev/null 2>&1
+
 # 触发条件是纯 SQLite 统计，没有 LLM 成本，跟着每次抓取一起跑
 WATCH_SEND=()
 [ -n "$GEOINTEL_ALERT_WEBHOOK" ] && WATCH_SEND=(--send)
