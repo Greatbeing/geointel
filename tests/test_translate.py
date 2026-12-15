@@ -8,6 +8,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -36,7 +37,16 @@ class ChatStub:
         return self.reply
 
 
-class TranslateTitlesTest(unittest.TestCase):
+class _QuietLogs(unittest.TestCase):
+    """translate 每批都会打 INFO 日志；压到 off 免得污染 CI 输出。"""
+
+    def setUp(self):
+        env = mock.patch.dict(os.environ, {"GEOINTEL_LOG_LEVEL": "off"})
+        env.start()
+        self.addCleanup(env.stop)
+
+
+class TranslateTitlesTest(_QuietLogs):
     def test_translates_and_caches(self):
         with tempfile.TemporaryDirectory() as d:
             cache = os.path.join(d, "translations.json")
@@ -100,6 +110,132 @@ class ItemRowsTranslationTest(unittest.TestCase):
         out = render._item_rows([self._it(TITLES[1])], {})
         self.assertIn(TITLES[1], out)
         self.assertIn('lang="en"', out)
+
+
+# ---- 以下为「分批 + 译文校验」的回归（实现取自 PR #68 analysis/i18n.py）----
+
+import re  # noqa: E402
+
+
+def _echo_stub(fail_on=None, translate=None):
+    translate_tokens = __import__("translate").tokens_of
+    """按 prompt 里的条目数返回等长数组；可指定第 N 次调用抛错。"""
+    def chat(prompt, system=None, model=None, timeout=None, max_tokens=None):
+        titles = re.findall(r"^\d+\. (.+)$", prompt, re.M)
+        chat.calls.append(len(titles))
+        if fail_on is not None and len(chat.calls) == fail_on:
+            raise RuntimeError("batch boom")
+        out = []
+        for i, t in enumerate(titles, 1):
+            if translate:
+                out.append(translate(t, i))
+            else:
+                # 默认译文保留原题数字：新的数字校验会（正确地）拒掉改了数字的译文，
+                # 桩数据必须守规矩，否则测的是桩而不是被测逻辑
+                nums, _ = translate_tokens(t)
+                out.append(("译文%d" % i) + ((" " + " ".join(sorted(nums))) if nums else ""))
+        return json.dumps(out, ensure_ascii=False)
+    chat.calls = []
+    return chat
+
+
+EN = ["Fed holds rates as inflation cools %d" % i for i in range(1, 46)]
+
+
+class VerifyTranslationTest(unittest.TestCase):
+    def test_accepts_faithful_translation(self):
+        ok, why = translate.verify_translation(
+            "GDP grows 4.1% in 2026", "2026 年 GDP 增长 4.1%")
+        self.assertTrue(ok, why)
+
+    def test_rejects_changed_number(self):
+        # 4.1% 被译成 4% 是事实层面的错误，不是风格问题
+        ok, why = translate.verify_translation("GDP grows 4.1%", "GDP 增长 4%")
+        self.assertFalse(ok)
+        self.assertTrue(why.startswith("number_mismatch"))
+
+    def test_thousand_separator_normalized(self):
+        ok, _ = translate.verify_translation("loan of 1,200 million", "贷款 1200 百万")
+        self.assertTrue(ok)
+
+    def test_rejects_empty_and_too_long(self):
+        self.assertEqual(translate.verify_translation("x", "")[1], "empty")
+        ok, why = translate.verify_translation("x", "中" * 300)
+        self.assertFalse(ok)
+        self.assertEqual(why, "too_long")
+
+    def test_rejects_english_output(self):
+        ok, why = translate.verify_translation("Fed holds rates", "Fed holds rates")
+        self.assertFalse(ok)
+        self.assertEqual(why, "not_chinese")
+
+    def test_abbreviation_does_not_break_cjk_ratio(self):
+        # 剔掉 AMRO 之后剩下的都是中文，不能因为开头有缩写就判成不是中文
+        ok, why = translate.verify_translation(
+            "AMRO sees 4.3% growth in 2026", "AMRO 预计 2026 年增长 4.3%")
+        self.assertTrue(ok, why)
+
+    def test_ordinal_abbreviation_numbers_ignored(self):
+        # Q1 译成「一季度」时数字 1 消失，这是正确译文，不能误杀
+        ok, why = translate.verify_translation(
+            "Q1 GDP growth beats forecasts", "一季度 GDP 增长超出预期")
+        self.assertTrue(ok, why)
+
+    def test_tokens_of_ignores_digits_after_letters(self):
+        nums, words = translate.tokens_of("Q1 FY27 growth 4.1% amro")
+        self.assertEqual(nums, {"4.1%"})
+        self.assertIn("growth", words)
+
+
+class BatchingTest(_QuietLogs):
+    def _run(self, titles, **kw):
+        d = tempfile.mkdtemp()
+        cache = os.path.join(d, "translations.json")
+        got = translate.translate_titles(titles, cache_path=cache, **kw)
+        return got, cache
+
+    def test_long_backlog_is_split(self):
+        stub = _echo_stub()
+        got, cache = self._run(EN, chat=stub)
+        self.assertEqual(stub.calls, [20, 20, 5])      # 45 条 → 3 批
+        self.assertEqual(len(got), 45)
+        self.assertEqual(len(translate.load_cache(cache)), 45)  # 每批落盘
+
+    def test_one_failed_batch_keeps_the_rest(self):
+        stub = _echo_stub(fail_on=2)
+        got, _ = self._run(EN, chat=stub)
+        self.assertEqual(len(stub.calls), 3)           # 第 2 批失败不中断后续
+        self.assertEqual(len(got), 25)                 # 20 + 5，只损失中间一批
+
+    def test_max_batches_limits_calls(self):
+        stub = _echo_stub()
+        got, _ = self._run(EN, chat=stub, max_batches=1)
+        self.assertEqual(len(stub.calls), 1)
+        self.assertEqual(len(got), 20)
+
+    def test_pure_numeric_titles_not_sent(self):
+        stub = _echo_stub()
+        got, _ = self._run(["2026-12-14", "12/14", "---"], chat=stub)
+        self.assertEqual(stub.calls, [])               # 不含字母，不必翻译
+        self.assertEqual(got, {})
+
+    def test_partial_acceptance_only_caches_good_ones(self):
+        def tr(t, i):
+            return "GDP 增长 4%" if i == 1 else "译文%d" % i
+        stub = _echo_stub(translate=tr)
+        got, cache = self._run(["GDP grows 4.1% in 2026", "Fed holds rates"],
+                               chat=stub)
+        self.assertEqual(len(stub.calls), 1)
+        self.assertEqual(got, {"Fed holds rates": "译文2"})   # 数字被改的那条被拒
+        self.assertEqual(translate.load_cache(cache), {"Fed holds rates": "译文2"})
+
+    def test_all_rejected_writes_no_cache(self):
+        def tr(_t, i):
+            return "英文 unchanged %d" % i
+        stub = _echo_stub(translate=tr)
+        got, cache = self._run(["Fed holds rates", "ECB cuts rates"], chat=stub)
+        self.assertEqual(got, {})
+        self.assertFalse(os.path.exists(cache))
 
 
 if __name__ == "__main__":

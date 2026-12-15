@@ -8,6 +8,15 @@
 - LLM 不可用或返回损坏时，只影响新标题（保持英文显示），绝不让建站失败
   ——宁缺毋滥，和触发告警同一套纪律。
 
+两道改进（实现取自 PR #68 analysis/i18n.py）：
+
+1. **分批**（BATCH_SIZE=20）。原来把所有待译标题拼成一个 prompt，一次调用。
+   首次上线或积压上百条时，单请求会到几万 token，模型几乎必然返回不完整，
+   而失败又被 except 静默吞掉——功能看起来存在、实际跑不通。
+   分批之后单批失败只损失这一批，且每批落盘，中断可续。
+2. **译文校验**。原来只查「能解析 + 长度 ≤200」，模型把 4.1% 写成 4% 也照收，
+   显示层于是把假数字给读者看。现在要求原题里的每个数字都逐字出现在译文里。
+
 用法（render.build_amro 内部调用）：
   from translate import translate_titles
   tr = translate_titles([it.get("title") for it in items])
@@ -23,6 +32,13 @@ import llm
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(HERE, "out", "translations.json")
 
+# 单条译文的长度上限：标题不是摘要，超过这个长度基本是模型在解释
+MAX_TRANSLATION_CHARS = 200
+
+# 单批标题条数。20 条约 1.8k 字符，一次请求几十秒内可完成；
+# 既不会因为太长而返回不完整，也不会因为太碎而把调用次数放大。
+BATCH_SIZE = 20
+
 SYSTEM = (
     "你是新闻标题翻译器。把给定的英文标题逐条译成简体中文，严格只译不改："
     "数字、百分比、货币、机构缩写（AMRO、IMF、AIIB、ADB 等）保留原文；"
@@ -30,12 +46,53 @@ SYSTEM = (
     "每项是一个字符串（对应输入的译文），不要输出别的内容。"
 )
 
+# 机构缩写：判「是不是中文」之前先剔掉，否则「AMRO 预计增长 4.3%」这种
+# 正常译文会被判成不是中文。
+_ABBREV = re.compile(r"\b[A-Z]{2,}\b")
 
-def _mostly_cjk(t):
-    letters = [c for c in (t or "") if c.isalpha()]
+# 需要守住原样的数字。紧跟字母或数字的整段都不算：Q1 / H2 / FY27 这类序数缩写
+# 译成「一季度」「下半年」时数字本来就会消失，当硬约束会误杀正确译文。
+_NUM_RE = re.compile(r"(?<![A-Za-z0-9])\d+(?:[.,]\d+)*%?")
+_WORD_RE = re.compile(r"[A-Za-z]{2,}")
+
+
+def _has_letters(t):
+    return any(c.isalpha() for c in (t or ""))
+
+
+def _mostly_cjk(t, ratio=0.5):
+    body = _ABBREV.sub(" ", t or "")
+    letters = [c for c in body if c.isalpha()]
     if not letters:
         return False
-    return sum(1 for c in letters if "\u4e00" <= c <= "\u9fff") / len(letters) > 0.5
+    return sum(1 for c in letters if "\u4e00" <= c <= "\u9fff") / len(letters) > ratio
+
+
+def tokens_of(text):
+    """抽出要守住的内容：数字集合 + 拉丁词集合。"""
+    nums = {m.group(0).replace(",", "") for m in _NUM_RE.finditer(text or "")}
+    words = {m.group(0).lower() for m in _WORD_RE.finditer(text or "")}
+    return nums, words
+
+
+def verify_translation(original, translated):
+    """译文是否可信。返回 (是否接受, 拒绝原因)。
+
+    数字逐字比对是这里的核心：标题里的数字是读者最可能直接引用的部分，
+    4.1% 被译成 4% 是事实层面的错误，不是风格问题。
+    """
+    if not translated or not translated.strip():
+        return False, "empty"
+    if len(translated) > MAX_TRANSLATION_CHARS:
+        return False, "too_long"
+    if not _mostly_cjk(translated):
+        return False, "not_chinese"
+    src_nums, _ = tokens_of(original)
+    dst_nums, _ = tokens_of(translated)
+    missing = src_nums - dst_nums
+    if missing:
+        return False, "number_mismatch:" + ",".join(sorted(missing)[:3])
+    return True, ""
 
 
 def load_cache(path=CACHE_PATH):
@@ -67,41 +124,84 @@ def _parse_list(text):
     return [str(x).strip() for x in arr if isinstance(x, str) and x.strip()]
 
 
-def translate_titles(titles, cache_path=CACHE_PATH, chat=None):
-    """批量翻译标题（带缓存）。返回 {原题: 中文} 映射，含全部历史缓存。
+def _prompt_for(batch):
+    return ("把下面 %d 条英文标题译成简体中文，输出 JSON 字符串数组"
+            "（顺序一致，只要译文）：\n%s"
+            % (len(batch), "\n".join("%d. %s" % (i, t)
+                                     for i, t in enumerate(batch, 1))))
 
-    只翻缓存里没有、且不是以中文为主的标题；一次 LLM 调用翻完这批。
+
+def _translate_batch(batch, chat, cache, cache_path):
+    """翻一批，返回接受条数。单批失败只损失这一批。"""
+    try:
+        got = _parse_list(chat(_prompt_for(batch), system=SYSTEM, max_tokens=8000))
+    except Exception as exc:  # noqa: BLE001 — LLM 挂了不影响建站
+        log.warn("translate.llm_failed", error=str(exc)[:200], pending=len(batch))
+        return 0
+
+    if len(got) != len(batch):
+        # 条数对不上就整批不用：错位会把 A 的译文安到 B 头上，
+        # 显示层看到的是「每条都译好了」，实际全是错的——比不翻更危险。
+        log.warn("translate.count_mismatch", expected=len(batch), got=len(got))
+        return 0
+
+    accepted, rejects = 0, {}
+    for original, zh in zip(batch, got):
+        ok, why = verify_translation(original, zh)
+        if ok:
+            cache[original] = zh.strip()
+            accepted += 1
+        else:
+            key = why.split(":", 1)[0]
+            rejects[key] = rejects.get(key, 0) + 1
+
+    if accepted:
+        try:
+            save_cache(cache, cache_path)  # 每批落盘 → 中断可续
+        except Exception as exc:  # noqa: BLE001 — 缓存写失败只影响下次重译
+            log.warn("translate.cache_write_failed", error=str(exc)[:200])
+    log.info("translate.batch", pending=len(batch), accepted=accepted,
+             rejected=rejects, cache_size=len(cache))
+    return accepted
+
+
+def translate_titles(titles, cache_path=CACHE_PATH, chat=None,
+                     batch_size=BATCH_SIZE, max_batches=None):
+    """批量翻译标题（带缓存、分批、断点续传）。返回 {原题: 中文}，含全部历史缓存。
+
+    只翻缓存里没有、以英文为主、且确实含字母的标题；
+    max_batches 用于限制单次跑几批（积压很多时可以分几次推进）。
     chat 可注入（测试用），默认 llm.chat。
     """
     chat = chat or llm.chat
     cache = load_cache(cache_path)
+
     todo, seen = [], set()
     for t in titles or []:
         t = (t or "").strip()
         if not t or t in cache or t in seen or _mostly_cjk(t):
             continue
+        # 纯数字/符号标题（如 "2026-12-14"）不需要翻译，送进模型只是白烧 token
+        if not _has_letters(t):
+            continue
         seen.add(t)
         todo.append(t)
-    if todo:
-        prompt = ("把下面 %d 条英文标题译成简体中文，输出 JSON 字符串数组"
-                  "（顺序一致，只要译文）：\n%s"
-                  % (len(todo), "\n".join("%d. %s" % (i, t)
-                                          for i, t in enumerate(todo, 1))))
-        try:
-            got = _parse_list(chat(prompt, system=SYSTEM, max_tokens=8000))
-        except Exception:  # noqa: BLE001 — LLM 挂了不影响建站
-            got = []
-        n = 0
-        if len(got) == len(todo):
-            for t, zh in zip(todo, got):
-                if zh and len(zh) <= 200:
-                    cache[t] = zh
-                    n += 1
-        if n:
-            try:
-                save_cache(cache, cache_path)
-            except Exception as exc:  # noqa: BLE001 — 缓存写失败只影响下次重译
-                log.warn("translate.cache_write_failed", error=str(exc)[:200])
+
+    if not todo:
+        return cache
+
+    batches = [todo[i:i + batch_size] for i in range(0, len(todo), batch_size)]
+    if max_batches is not None:
+        batches = batches[:max_batches]
+
+    total = 0
+    for idx, batch in enumerate(batches, 1):
+        total += _translate_batch(batch, chat, cache, cache_path)
+        log.info("translate.progress", batch="%d/%d" % (idx, len(batches)),
+                 accepted=total)
+    if total:
+        log.info("translate.done", batches=len(batches), accepted=total,
+                 cache_size=len(cache))
     return cache
 
 
