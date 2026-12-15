@@ -95,37 +95,41 @@ def connect():
 def upsert_many(items):
     """items: list of dict(id, source, region, category, title, link, summary, published, weight)"""
     con = connect()
-    fetched = iso(now_utc())
-    new = 0
-    with con:
-        for it in items:
-            cur = con.execute(
-                "INSERT OR IGNORE INTO items"
-                "(id,source,region,category,title,link,summary,published,fetched,weight)"
-                " VALUES(?,?,?,?,?,?,?,?,?,?)",
-                (it["id"], it["source"], it.get("region", ""), it.get("category", ""),
-                 it["title"], it.get("link", ""), it.get("summary", ""),
-                 it.get("published") or fetched, fetched, float(it.get("weight", 1.0))),
-            )
-            if cur.rowcount:
-                new += 1
-                con.execute(
-                    "INSERT INTO items_fts(id,title,summary) VALUES(?,?,?)",
-                    (it["id"], it["title"], it.get("summary", "")),
+    try:
+        fetched = iso(now_utc())
+        new = 0
+        with con:
+            for it in items:
+                cur = con.execute(
+                    "INSERT OR IGNORE INTO items"
+                    "(id,source,region,category,title,link,summary,published,fetched,weight)"
+                    " VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    (it["id"], it["source"], it.get("region", ""), it.get("category", ""),
+                     it["title"], it.get("link", ""), it.get("summary", ""),
+                     it.get("published") or fetched, fetched, float(it.get("weight", 1.0))),
                 )
-    con.close()
+                if cur.rowcount:
+                    new += 1
+                    con.execute(
+                        "INSERT INTO items_fts(id,title,summary) VALUES(?,?,?)",
+                        (it["id"], it["title"], it.get("summary", "")),
+                    )
+    finally:
+        con.close()
     return new
 
 
 def recent(hours=24, limit=400):
     since = iso(now_utc() - timedelta(hours=hours))
     con = connect()
-    rows = con.execute(
-        "SELECT id,source,region,category,title,link,summary,published,weight"
-        " FROM items WHERE published >= ? ORDER BY published DESC LIMIT ?",
-        (since, limit),
-    ).fetchall()
-    con.close()
+    try:
+        rows = con.execute(
+            "SELECT id,source,region,category,title,link,summary,published,weight"
+            " FROM items WHERE published >= ? ORDER BY published DESC LIMIT ?",
+            (since, limit),
+        ).fetchall()
+    finally:
+        con.close()
     return [dict(zip(("id", "source", "region", "category", "title", "link",
                       "summary", "published", "weight"), r)) for r in rows]
 
@@ -138,13 +142,15 @@ def by_category(category, limit=80, days=180):
     """
     since = iso(now_utc() - timedelta(days=days))
     con = connect()
-    rows = con.execute(
-        "SELECT id,source,region,category,title,link,summary,published,weight"
-        " FROM items WHERE category=? AND published >= ?"
-        " ORDER BY published DESC LIMIT ?",
-        (category, since, limit),
-    ).fetchall()
-    con.close()
+    try:
+        rows = con.execute(
+            "SELECT id,source,region,category,title,link,summary,published,weight"
+            " FROM items WHERE category=? AND published >= ?"
+            " ORDER BY published DESC LIMIT ?",
+            (category, since, limit),
+        ).fetchall()
+    finally:
+        con.close()
     return [dict(zip(("id", "source", "region", "category", "title", "link",
                       "summary", "published", "weight"), r)) for r in rows]
 
@@ -161,8 +167,10 @@ def window(days=30, limit=800, categories=None):
     sql += " ORDER BY published DESC LIMIT ?"
     params.append(limit)
     con = connect()
-    rows = con.execute(sql, tuple(params)).fetchall()
-    con.close()
+    try:
+        rows = con.execute(sql, tuple(params)).fetchall()
+    finally:
+        con.close()
     return [dict(zip(("id", "source", "region", "category", "title", "link",
                       "summary", "published", "weight"), r)) for r in rows]
 
@@ -220,72 +228,74 @@ def rerank(rows, terms):
 def search(query, limit=40, days=30, categories=None):
     since = iso(now_utc() - timedelta(days=days))
     con = connect()
-    wterms = weighted_terms(query)
-    terms = [t for t, _w, _s in wterms]
-    rows, seen_ids = [], set()
-    if terms:
-        # 不再截断到 24 个词：真实问题常扩出 28–38 个词，硬截断会把排在后面的
-        # 核心词（FX、USD、climate finance）静默丢掉。分块查询再合并，绕开 FTS 限制。
-        for i in range(0, len(terms), 40):
-            chunk = terms[i:i + 40]
-            match = " OR ".join(f'"{t}"' for t in chunk)
-            try:
-                got = con.execute(
-                    "SELECT i.id,i.source,i.region,i.category,i.title,i.link,i.summary,i.published,i.weight"
-                    " FROM items_fts f JOIN items i ON i.id=f.id"
-                    " WHERE items_fts MATCH ? AND i.published >= ?"
-                    " ORDER BY rank LIMIT ?",
-                    (match, since, limit),
-                ).fetchall()
-            except sqlite3.OperationalError as exc:
-                # 不能把「检索坏了」伪装成「没搜到」：调用方（decide）会拿兜底材料
-                # 照样写出一份备忘录，事后无法分辨是材料少还是 FTS 坏了。
-                # MATCH 语法不会因词而错，能走到这里的只有库损坏/FTS 表缺失。
-                log.error("store.fts_failed", error=str(exc)[:200], chunk=len(chunk))
-                got = []
-            for r in got:
-                if r[0] not in seen_ids:
-                    seen_ids.add(r[0])
-                    rows.append(dict(zip(("id", "source", "region", "category", "title",
-                                            "link", "summary", "published", "weight"), r)))
-    rows = rerank(rows, wterms)[:limit]
-    for r in rows:
-        r["fallback"] = False
-        r["matched"] = True
-    # 相关性兜底：只有 FTS 命中太少时才补，且只从白名单分类、且必须共享至少一个
-    # 非泛词的检索词。宁可少给材料，也不拿无关高权重条目凑数——那会污染备忘录输入，
-    # 模型还会一本正经地引用它们。补进来的条目打 fallback=True 便于事后审计。
-    if len(rows) < min(limit, 12):
-        cats = tuple(categories) if categories else FALLBACK_CATEGORIES
-        strong = [t.lower() for t, w, _s in wterms if w >= 1.0]
-        have = {r["id"] for r in rows}
-        per_source = {}
+    try:
+        wterms = weighted_terms(query)
+        terms = [t for t, _w, _s in wterms]
+        rows, seen_ids = [], set()
+        if terms:
+            # 不再截断到 24 个词：真实问题常扩出 28–38 个词，硬截断会把排在后面的
+            # 核心词（FX、USD、climate finance）静默丢掉。分块查询再合并，绕开 FTS 限制。
+            for i in range(0, len(terms), 40):
+                chunk = terms[i:i + 40]
+                match = " OR ".join(f'"{t}"' for t in chunk)
+                try:
+                    got = con.execute(
+                        "SELECT i.id,i.source,i.region,i.category,i.title,i.link,i.summary,i.published,i.weight"
+                        " FROM items_fts f JOIN items i ON i.id=f.id"
+                        " WHERE items_fts MATCH ? AND i.published >= ?"
+                        " ORDER BY rank LIMIT ?",
+                        (match, since, limit),
+                    ).fetchall()
+                except sqlite3.OperationalError as exc:
+                    # 不能把「检索坏了」伪装成「没搜到」：调用方（decide）会拿兜底材料
+                    # 照样写出一份备忘录，事后无法分辨是材料少还是 FTS 坏了。
+                    # MATCH 语法不会因词而错，能走到这里的只有库损坏/FTS 表缺失。
+                    log.error("store.fts_failed", error=str(exc)[:200], chunk=len(chunk))
+                    got = []
+                for r in got:
+                    if r[0] not in seen_ids:
+                        seen_ids.add(r[0])
+                        rows.append(dict(zip(("id", "source", "region", "category", "title",
+                                                "link", "summary", "published", "weight"), r)))
+        rows = rerank(rows, wterms)[:limit]
         for r in rows:
-            per_source[r["source"]] = per_source.get(r["source"], 0) + 1
-        extra = []
-        q = ",".join("?" * len(cats))
-        for tup in con.execute(
-            "SELECT id,source,region,category,title,link,summary,published,weight"
-            " FROM items WHERE published >= ? AND category IN (%s)"
-            " ORDER BY weight DESC, published DESC LIMIT ?" % q,
-            (since, *cats, limit * 8),
-        ):
-            row = dict(zip(("id", "source", "region", "category", "title",
-                            "link", "summary", "published", "weight"), tup))
-            if row["id"] in have or per_source.get(row["source"], 0) >= 3:
-                continue
-            blob = ((row.get("title") or "") + " " + (row.get("summary") or "")).lower()
-            if not any(t in blob for t in strong):
-                continue
-            row["fallback"] = True
-            row["matched"] = False
-            per_source[row["source"]] = per_source.get(row["source"], 0) + 1
-            extra.append(row)
-            have.add(row["id"])
-            if len(rows) + len(extra) >= limit:
-                break
-        rows = rows + extra
-    con.close()
+            r["fallback"] = False
+            r["matched"] = True
+        # 相关性兜底：只有 FTS 命中太少时才补，且只从白名单分类、且必须共享至少一个
+        # 非泛词的检索词。宁可少给材料，也不拿无关高权重条目凑数——那会污染备忘录输入，
+        # 模型还会一本正经地引用它们。补进来的条目打 fallback=True 便于事后审计。
+        if len(rows) < min(limit, 12):
+            cats = tuple(categories) if categories else FALLBACK_CATEGORIES
+            strong = [t.lower() for t, w, _s in wterms if w >= 1.0]
+            have = {r["id"] for r in rows}
+            per_source = {}
+            for r in rows:
+                per_source[r["source"]] = per_source.get(r["source"], 0) + 1
+            extra = []
+            q = ",".join("?" * len(cats))
+            for tup in con.execute(
+                "SELECT id,source,region,category,title,link,summary,published,weight"
+                " FROM items WHERE published >= ? AND category IN (%s)"
+                " ORDER BY weight DESC, published DESC LIMIT ?" % q,
+                (since, *cats, limit * 8),
+            ):
+                row = dict(zip(("id", "source", "region", "category", "title",
+                                "link", "summary", "published", "weight"), tup))
+                if row["id"] in have or per_source.get(row["source"], 0) >= 3:
+                    continue
+                blob = ((row.get("title") or "") + " " + (row.get("summary") or "")).lower()
+                if not any(t in blob for t in strong):
+                    continue
+                row["fallback"] = True
+                row["matched"] = False
+                per_source[row["source"]] = per_source.get(row["source"], 0) + 1
+                extra.append(row)
+                have.add(row["id"])
+                if len(rows) + len(extra) >= limit:
+                    break
+            rows = rows + extra
+    finally:
+        con.close()
     return rows
 
 
@@ -423,13 +433,15 @@ def expand(query):
 
 def stats():
     con = connect()
-    total = con.execute("SELECT COUNT(*) FROM items").fetchone()[0]
-    since = iso(now_utc() - timedelta(hours=24))
-    day = con.execute("SELECT COUNT(*) FROM items WHERE published >= ?", (since,)).fetchone()[0]
-    by_cat = con.execute(
-        "SELECT category, COUNT(*) FROM items WHERE published >= ? GROUP BY category"
-        " ORDER BY 2 DESC", (since,)).fetchall()
-    con.close()
+    try:
+        total = con.execute("SELECT COUNT(*) FROM items").fetchone()[0]
+        since = iso(now_utc() - timedelta(hours=24))
+        day = con.execute("SELECT COUNT(*) FROM items WHERE published >= ?", (since,)).fetchone()[0]
+        by_cat = con.execute(
+            "SELECT category, COUNT(*) FROM items WHERE published >= ? GROUP BY category"
+            " ORDER BY 2 DESC", (since,)).fetchall()
+    finally:
+        con.close()
     return {"total": total, "last_24h": day, "by_category": by_cat}
 
 
@@ -439,18 +451,20 @@ def upsert_market(rows):
     """写入市场序列行。rows: list of dict(series, date, value, source)。
     返回写入/更新的行数。"""
     con = connect()
-    fetched = iso(now_utc())
-    n = 0
-    with con:
-        for r in rows:
-            cur = con.execute(
-                "INSERT OR REPLACE INTO market_series"
-                "(series,date,value,source,fetched_at) VALUES(?,?,?,?,?)",
-                (r["series"], r["date"], float(r["value"]),
-                 r.get("source", ""), fetched),
-            )
-            n += cur.rowcount
-    con.close()
+    try:
+        fetched = iso(now_utc())
+        n = 0
+        with con:
+            for r in rows:
+                cur = con.execute(
+                    "INSERT OR REPLACE INTO market_series"
+                    "(series,date,value,source,fetched_at) VALUES(?,?,?,?,?)",
+                    (r["series"], r["date"], float(r["value"]),
+                     r.get("source", ""), fetched),
+                )
+                n += cur.rowcount
+    finally:
+        con.close()
     return n
 
 
@@ -458,17 +472,19 @@ def latest_market(series_ids=None):
     """每个序列的最新一行：{series: {"date":..., "value":..., "source":...}}。
     不传 series_ids 则返回全部序列的最新值。"""
     con = connect()
-    if series_ids:
-        q = ",".join("?" for _ in series_ids)
-        rows = con.execute(
-            f"SELECT series,date,value,source FROM market_series"
-            f" WHERE series IN ({q}) ORDER BY date DESC",
-            tuple(series_ids)).fetchall()
-    else:
-        rows = con.execute(
-            "SELECT series,date,value,source FROM market_series"
-            " ORDER BY date DESC").fetchall()
-    con.close()
+    try:
+        if series_ids:
+            q = ",".join("?" for _ in series_ids)
+            rows = con.execute(
+                f"SELECT series,date,value,source FROM market_series"
+                f" WHERE series IN ({q}) ORDER BY date DESC",
+                tuple(series_ids)).fetchall()
+        else:
+            rows = con.execute(
+                "SELECT series,date,value,source FROM market_series"
+                " ORDER BY date DESC").fetchall()
+    finally:
+        con.close()
     out = {}
     for s, d, v, src in rows:
         if s not in out:
@@ -479,10 +495,12 @@ def latest_market(series_ids=None):
 def market_history(series, limit=60):
     """某序列最近 limit 条 (date, value)，按日期从新到旧。"""
     con = connect()
-    rows = con.execute(
-        "SELECT date,value FROM market_series WHERE series=? ORDER BY date DESC LIMIT ?",
-        (series, limit)).fetchall()
-    con.close()
+    try:
+        rows = con.execute(
+            "SELECT date,value FROM market_series WHERE series=? ORDER BY date DESC LIMIT ?",
+            (series, limit)).fetchall()
+    finally:
+        con.close()
     return [(d, v) for d, v in rows]
 
 
@@ -498,22 +516,24 @@ def prune_market(days=180, monthly_days=None):
     它们一年只有 12 行，但同比要回看 12 个月，按日线阈值裁会把去年同期删掉。"""
     monthly_days = monthly_days or MONTHLY_KEEP_DAYS
     con = connect()
-    n = 0
-    with con:
-        cutoff = (now_utc() - timedelta(days=days)).strftime("%Y-%m-%d")
-        if len(MONTHLY_SERIES) == 1:
-            not_monthly = "series <> ?"
-            params = (MONTHLY_SERIES[0], cutoff)
-        else:
-            not_monthly = "series NOT IN (%s)" % ",".join("?" * len(MONTHLY_SERIES))
-            params = MONTHLY_SERIES + (cutoff,)
-        cur = con.execute("DELETE FROM market_series WHERE " + not_monthly + " AND date < ?", params)
-        n = cur.rowcount
-        cutoff_m = (now_utc() - timedelta(days=monthly_days)).strftime("%Y-%m-%d")
-        cur = con.execute("DELETE FROM market_series WHERE series IN (%s) AND date < ?"
-                          % ",".join("?" * len(MONTHLY_SERIES)), MONTHLY_SERIES + (cutoff_m,))
-        n += cur.rowcount
-    con.close()
+    try:
+        n = 0
+        with con:
+            cutoff = (now_utc() - timedelta(days=days)).strftime("%Y-%m-%d")
+            if len(MONTHLY_SERIES) == 1:
+                not_monthly = "series <> ?"
+                params = (MONTHLY_SERIES[0], cutoff)
+            else:
+                not_monthly = "series NOT IN (%s)" % ",".join("?" * len(MONTHLY_SERIES))
+                params = MONTHLY_SERIES + (cutoff,)
+            cur = con.execute("DELETE FROM market_series WHERE " + not_monthly + " AND date < ?", params)
+            n = cur.rowcount
+            cutoff_m = (now_utc() - timedelta(days=monthly_days)).strftime("%Y-%m-%d")
+            cur = con.execute("DELETE FROM market_series WHERE series IN (%s) AND date < ?"
+                              % ",".join("?" * len(MONTHLY_SERIES)), MONTHLY_SERIES + (cutoff_m,))
+            n += cur.rowcount
+    finally:
+        con.close()
     return n
 
 

@@ -27,12 +27,13 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
 import store
+import urlnorm
 
 UA = "Mozilla/5.0 (compatible; geointel/1.0; +https://github.com/Greatbeing)"
 HERE = os.path.dirname(os.path.abspath(__file__))
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
-TRACKING = ("utm_", "fbclid", "gclid", "ref=", "cmpid", "ocid")
+TRACKING = urlnorm.TRACKING  # 兼容旧引用；判定逻辑在 urlnorm 里
 RETRY_CODES = (429, 500, 502, 503, 504)
 
 
@@ -72,14 +73,13 @@ def parse_date(value):
 
 
 def canonical(url):
-    if not url:
-        return ""
-    url = url.strip()
-    parts = urllib.parse.urlsplit(url)
-    query = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query)
-             if not any(k.lower().startswith(t) or k.lower() == t for t in TRACKING)]
-    return urllib.parse.urlunsplit((parts.scheme, parts.netloc.lower(),
-                                    parts.path.rstrip("/"), urllib.parse.urlencode(query), ""))
+    """URL 规范化（实现见 urlnorm.canonical）。
+
+    **这个函数的输出决定条目 id（sha1(canonical(link))），不能随便改**：
+    改了历史条目会和新条目算出不同 id，同一篇新闻会入库两次。
+    要换实现，先跑 tests/test_urlnorm.py 的差分测试。
+    """
+    return urlnorm.canonical(url)
 
 
 ENTITY_RE = re.compile(rb"&([A-Za-z][A-Za-z0-9]{1,31});")

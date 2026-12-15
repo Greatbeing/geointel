@@ -13,13 +13,13 @@ import jsonio
 import os
 import re
 import sys
-import urllib.parse
 from datetime import datetime, timezone
 
 import llm
 import market_collect
 import render
 import store
+import urlnorm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -57,23 +57,17 @@ TEMPLATE = """下面是过去 {hours} 小时抓取到的 {n} 条材料（编号�
 """
 
 
-_TRACKING_PARAMS = ("utm_", "fbclid", "gclid", "ref=", "cmpid", "ocid")
+_TRACKING_PARAMS = urlnorm.TRACKING  # 兼容旧引用；判定逻辑在 urlnorm 里
 _WORD_RE = re.compile(r"[a-z0-9]+")
 
 
 def _canon_url(url):
-    """规范化 URL 用于判重：去跟踪参数、去尾斜杠、小写域名。解析失败返回原串小写。"""
-    if not url:
-        return ""
-    try:
-        parts = urllib.parse.urlsplit(url.strip())
-    except Exception:  # noqa: BLE001
-        return url.strip().lower()
-    query = [(k, v) for k, v in urllib.parse.parse_qsl(parts.query)
-             if not any(k.lower().startswith(t) or k.lower() == t for t in _TRACKING_PARAMS)]
-    return urllib.parse.urlunsplit((parts.scheme.lower(), parts.netloc.lower(),
-                                     parts.path.rstrip("/") or "/",
-                                     urllib.parse.urlencode(query), ""))
+    """URL 规范化（实现见 urlnorm.canonical，digest 侧用更激进的参数）。
+
+    与 collect 侧的差异只有一处（刻意的）：这里把空 path 补成 `/`，
+    因为 digest 只做单轮内判重；而 collect 那侧要保证条目 id 逐字节稳定。
+    """
+    return urlnorm.canonical(url, root_path=True)
 
 
 def _title_key(title):
