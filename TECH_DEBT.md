@@ -14,9 +14,9 @@
 > | 静默 `except: pass` | **1 处**（`log.py`，日志模块自身；有测试守卫） | grep |
 > | `print()` / `log.*()` 调用 | 114 / 20 | grep |
 > | `run-*.sh` / systemd unit | 7 / 14 | 文件计数 |
-> | 单元测试 | 658 个（3 skip） | `unittest discover` |
-> | 行覆盖率 | **77.9%**（门禁 70%） | `coverage report` |
-> | mypy（宽松模式） | **0 错误 / 113 文件** | `mypy .` |
+> | 单元测试 | 674 个（3 skip） | `unittest discover` |
+> | 行覆盖率 | **78.0%**（门禁 70%） | `coverage report` |
+> | mypy（宽松模式） | **0 错误 / 116 文件** | `mypy .` |
 >
 > 已在本轮修复：ruff 增加 SIM115（未关闭句柄）、CI 覆盖率门禁、mypy 硬闸门、
 > `out/` 不再吞掉测试 fixture。
@@ -216,18 +216,24 @@ DGS10≥5 等），19 条转人工读数，1 条保留 count（数值是事件�
 
 ### 仍未做（按价值排序）
 
-1. **`store.py` 全部读写函数无 `try/finally`**：`con = connect(); ...; con.close()`，
-   中途抛异常则连接泄漏。同文件的 `record_llm_call` / `add_dead_letter` 已用
-   `try/finally`——说明作者知道怎么做，只是没统一。脚本短命所以影响有界，
-   但 `render.build` 一轮要调十几次。
-2. **7 处日期解析口径**（`score._parse_date` / `forecast._date` /
+1. **7 处日期解析口径**（`score._parse_date` / `forecast._date` /
    `ledger_view._d` / `decide._parse_memo_date` / `render.cn_date` /
    `weekly_summary._parse_date` / `macro_weekly_report._parse_published`）。
-3. **URL 规范化两份实现**（`collect.canonical` 与 `digest._canon_url`）：
-   scheme 大小写、空 path 处理不同，同一 URL 两套键。
-4. **`render.build()` 338 行**，I/O 与计算混在一处（已拆出 4 个纯底座，这是第二层）。
-5. `store.search` 的 `except sqlite3.OperationalError: got = []` 已改记日志，
+   有的按 UTC、有的按本地时区，日界附近会差一天。风险高于前两项，动之前
+   要先写清「哪个函数该用哪个时区」。
+2. **`render.build()` 338 行**，I/O 与计算混在一处（已拆出 4 个纯底座，这是第二层）。
+3. `store.search` 的 `except sqlite3.OperationalError: got = []` 已改记日志，
    但语义仍是「降级为兜底材料」——更好的做法是带 `degraded` 标记落进 memo。
+
+### 已关闭
+
+- ~~`store.py` 11 个函数无 `try/finally`~~ ✅ 2026-12-15 全部包裹，
+  `tests/test_store_conn.py` 用 AST 断言 + 真实异常路径验证连接被关闭。
+- ~~URL 规范化两份实现~~ ✅ 2026-12-15 收敛到 `urlnorm.py`，
+  差异（空 path）做成显式参数，`tests/test_urlnorm.py` 把两份旧实现逐字冻结做差分；
+  生产库 5000 条抽样重算 `sha1(canonical(link))` **全部一致**，条目 id 未变。
+  顺带纠正一处误判：`urlsplit` 本身就小写 scheme，原先以为的「scheme 大小写差异」
+  是假的，那个参数已删。
 
 ---
 ## P0 — 可维护性：`render.py` 是上帝文件（**已拆第一层**）
