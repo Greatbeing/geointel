@@ -144,11 +144,34 @@ fi
 
 # 3) 代码改动走 main（生成物已被 .gitignore 排除，不会误入）
 git add -A 2>/dev/null
-if git diff --cached --quiet; then
-  echo "publish: main nothing to commit"
-else
+if ! git diff --cached --quiet; then
   git -c user.name="geointel" -c user.email="geointel@local" commit -q -m "$MSG" || rc=1
-  push_branch_strict main || rc=1
+fi
+
+# 推 main 之前先过测试闸门：main 上不能留跑不过 CI 的提交。
+#
+# 闸门为什么放这里、而不放 GitHub 分支保护：main 上 100/204 条提交是云机
+# 身份 geointel@local 创建的，云机是一等开发机。required status checks /
+# 「必须走 PR」会当场掐断它的自动推送，而给云机加 bypass 又等于对同一个
+# admin 身份失效。所以门槛只能落在推送点上。
+#
+# 判断「有没有未推送的提交」而不是「这一轮有没有新提交」：被闸门拒绝过的
+# 提交会留在本地，下一轮 git diff --cached 是空的，只按新提交判断就永远推不出去。
+git fetch -q origin main 2>/dev/null
+if git rev-parse --verify -q origin/main >/dev/null; then
+  ahead=$(git rev-list --count origin/main..HEAD 2>/dev/null || echo 0)
+else
+  ahead=1   # 还没有 origin/main（首次发布）：直接推
+fi
+if [ "${ahead:-0}" -gt 0 ]; then
+  if ./prepush_check.sh; then
+    push_branch_strict main || rc=1
+  else
+    echo "publish: 测试未通过，main 未推送（本地领先 ${ahead} 条；生成物已按前面步骤同步）"
+    rc=1
+  fi
+else
+  echo "publish: main nothing to push"
 fi
 
 if [ "$rc" -eq 0 ]; then

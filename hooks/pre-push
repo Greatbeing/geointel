@@ -1,0 +1,21 @@
+#!/bin/bash
+# hooks/pre-push — 只有推 main 时才跑测试闸门。
+#
+# 安装（每个克隆各做一次，不随仓库分发）：
+#     git config core.hooksPath hooks
+#
+# 为什么只拦 main：artifacts 分支承载的是可再生生成物（站点、备忘 JSON），
+# 云机每两小时就要推一次；用代码测试去卡它，只会让站点停更。
+#
+# git 通过 stdin 传入待推引用：<local ref> <local sha> <remote ref> <remote sha>
+set -u
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main)
+      exec "$ROOT/prepush_check.sh"
+      ;;
+  esac
+done
+exit 0
