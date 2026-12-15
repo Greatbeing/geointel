@@ -4,7 +4,7 @@
   python3 kb_enrich.py draft --groups statistics,derivatives   # 生成草稿 data/kb_enrich_drafts.jsonl
   python3 kb_enrich.py apply                                    # 人工抽查后写入数据库
 """
-import argparse, json, os, re, sys
+import argparse, json, os, sys
 
 import kb_refs
 
@@ -27,19 +27,17 @@ def prompt_for(ref, want_formula):
          if want_formula else "固定为空字符串")
 
 
-def parse_reply(text):
-    """从模型回复里取出 JSON 对象；失败返回 None。"""
-    if not text:
-        return None
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
-        return None
-    try:
-        d = json.loads(m.group(0))
-    except ValueError:
-        return None
+def _check(d):
+    """chat_json 的领域判据：至少给出 caveat 或 formula 之一。"""
     if not isinstance(d, dict):
-        return None
+        return False, "需要一个 JSON 对象"
+    if not any(isinstance(d.get(k), str) for k in ("caveat", "formula")):
+        return False, "至少要有 caveat 或 formula 字段，且为字符串"
+    return True, ""
+
+
+def _normalize(d):
+    """把模型给的字段收敛成两个字符串（缺失或非字符串一律置空）。"""
     out = {}
     for k in ("caveat", "formula"):
         v = d.get(k)
@@ -57,10 +55,10 @@ def targets(refs, groups):
             yield r, need_cav, need_f
 
 
-def draft(groups, chat=None, limit=None, path=DRAFTS):
-    if chat is None:
+def draft(groups, chat_json=None, limit=None, path=DRAFTS):
+    if chat_json is None:
         import llm
-        chat = llm.chat
+        chat_json = llm.chat_json
     done = set()
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -74,13 +72,12 @@ def draft(groups, chat=None, limit=None, path=DRAFTS):
             if limit is not None and n >= limit:
                 break
             try:
-                reply = chat(prompt_for(r, need_f), system=SYSTEM)
+                # 解析失败会把校验原因回灌让模型改一次；修不好才跳过该词条
+                d = _normalize(chat_json(
+                    prompt_for(r, need_f), system=SYSTEM, check=_check,
+                    kind="kb.enrich", max_tokens=1200, repair_attempts=1))
             except Exception as e:  # 单条失败不影响整体
                 print("skip", r["slug"], e, file=sys.stderr)
-                continue
-            d = parse_reply(reply if isinstance(reply, str) else str(reply))
-            if d is None:
-                print("unparsable", r["slug"], file=sys.stderr)
                 continue
             rec = {"slug": r["slug"], "title_zh": r["title_zh"],
                    "caveat": d["caveat"] if need_cav else "",

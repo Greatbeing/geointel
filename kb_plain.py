@@ -7,6 +7,8 @@
 """
 import argparse, json, os, re, sys
 
+import log
+
 # 审校用另一个模型：同一模型看不出自己的错
 REVIEW_MODEL = os.environ.get("GEOINTEL_REVIEW_MODEL", "auto/nemotron-3-ultra-550b-a55b:free")
 
@@ -86,15 +88,27 @@ def verify_prompt(r, text):
             "只有全部过关才 ok=true；否则 ok=false，problem 用一句话说清最严重的错。")
 
 
-def parse_verdict(text):
-    m = re.search(r"\{.*\}", text or "", re.S)
-    if not m:
-        return None
-    try:
-        d = json.loads(m.group(0))
-    except ValueError:
-        return None
+def _verdict_check(d):
+    """chat_json 的领域判据：ok 必须是布尔值。"""
     if not isinstance(d, dict) or not isinstance(d.get("ok"), bool):
+        return False, "需要一个 JSON 对象，且 ok 字段必须是 true 或 false"
+    return True, ""
+
+
+def ask_verdict(chat_json, ref, text, model):
+    """让审校模型判定；解析不出来返回 None（调用方只看硬规则）。
+
+    原来 JSON 解析失败就直接丢弃这次审校，一次完整调用白花且没有线索；
+    现在把校验原因回灌让模型改一次，仍不行才返回 None。
+    """
+    try:
+        d = chat_json(verify_prompt(ref, text), system=VERIFY_SYSTEM,
+                      model=model, check=_verdict_check,
+                      kind="kb.plain.verdict", max_tokens=800,
+                      repair_attempts=1)
+    except Exception as exc:  # noqa: BLE001 — 审校失败不阻断该词条
+        log.warn("kb_plain.verdict_failed", slug=ref.get("slug"),
+                 error=str(exc)[:200])
         return None
     return d["ok"], str(d.get("problem") or "").strip()
 
@@ -121,14 +135,17 @@ def check(text, title="", title_en=""):
     return t, issues
 
 
-def write_one(r, chat, review_model=None):
+def write_one(r, chat, review_model=None, chat_json=None):
     """写 -> 用另一个模型核对 -> 必要时重写一次。返回 (文本, 问题列表)。"""
+    if chat_json is None:
+        import llm
+        chat_json = llm.chat_json
     rm = review_model or REVIEW_MODEL
     text = chat(prompt_for(r), system=SYSTEM)
     t, issues = check(str(text), r["title_zh"], r.get("title_en", ""))
     for attempt in range(2):
         try:
-            v = parse_verdict(str(chat(verify_prompt(r, t), system=VERIFY_SYSTEM, model=rm)))
+            v = ask_verdict(chat_json, r, t, rm)
         except Exception:
             v = None
         problem = ""
@@ -147,10 +164,14 @@ def write_one(r, chat, review_model=None):
     return t, issues
 
 
-def draft(groups, chat=None, limit=None, redo=(), path=DRAFTS, review_model=None):
+def draft(groups, chat=None, limit=None, redo=(), path=DRAFTS, review_model=None,
+          chat_json=None):
     if chat is None:
         import llm
         chat = llm.chat
+    if chat_json is None:
+        import llm
+        chat_json = llm.chat_json
     have = load()
     redo = set(redo)
     done = set()
@@ -174,7 +195,7 @@ def draft(groups, chat=None, limit=None, redo=(), path=DRAFTS, review_model=None
             if limit is not None and n >= limit:
                 break
             try:
-                t, issues = write_one(r, chat, review_model)
+                t, issues = write_one(r, chat, review_model, chat_json)
             except Exception as e:
                 print("skip", r["slug"], e, file=sys.stderr)
                 continue

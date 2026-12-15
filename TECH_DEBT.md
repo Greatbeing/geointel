@@ -13,9 +13,9 @@
 > | 静默 `except: pass` | **1 处**（`log.py`，日志模块自身；有测试守卫） | grep |
 > | `print()` / `log.*()` 调用 | 114 / 20 | grep |
 > | `run-*.sh` / systemd unit | 7 / 14 | 文件计数 |
-> | 单元测试 | 479 个（4 skip） | `unittest discover` |
-> | 行覆盖率 | **74.6%**（门禁 70%） | `coverage report` |
-> | mypy（宽松模式） | **0 错误 / 93 文件** | `mypy .` |
+> | 单元测试 | 493 个（4 skip） | `unittest discover` |
+> | 行覆盖率 | **76.4%**（门禁 70%） | `coverage report` |
+> | mypy（宽松模式） | **0 错误 / 94 文件** | `mypy .` |
 >
 > 已在本轮修复：ruff 增加 SIM115（未关闭句柄）、CI 覆盖率门禁、mypy 硬闸门、
 > `out/` 不再吞掉测试 fixture。
@@ -90,8 +90,10 @@
 - **死信队列**：修复重试用尽时写 `dead_letters`（原始输出 + 原因留证），
   `python3 llm.py --days N` 会显示条数。表不再空转。
 
-**剩余**：`kb_enrich.py` / `kb_plain.py` 的 JSON 解析仍是「失败返回 None 就跳过」，
-可以接 `chat_json`；目前优先级低（知识库条目失败可重跑）。
+- **知识库批处理**：`kb_enrich.py` / `kb_plain.py` 已接 `chat_json`。
+  原来 JSON 解析失败就丢弃该词条（一次完整调用白花且无线索），现在校验原因
+  回灌让模型改一次；仍不行才跳过（词条可重跑，失败语义不变）。
+  顺带把这两个原本零测试覆盖的模块补上 14 条用例——覆盖率 74.6% → 76.4%。
 
 **顺带加固**：`GEOINTEL_LLM_OFFLINE=1` 时 `_post` 直接报错，CI 已开启。
 此前有 3 个测试实际在真连网关（本机有网关所以侥幸过），一旦网关不可用
