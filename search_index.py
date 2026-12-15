@@ -4,7 +4,7 @@ Writes docs/search.json: [{t: title, k: kicker, u: url, d: date, x: text, s: sou
 and a docs/search.html page that filters it in the browser. No server,
 no third-party JS. Rebuilt by render.py on every run.
 """
-import json
+import jsonio
 import os
 import re
 import urllib.parse
@@ -193,8 +193,8 @@ fetch('search.json').then(r=>r.json()).then(d=>{data=d;run();}).catch(()=>{$('hi
 def write_search(site_dir, entries, css, home, mark, nav):
     os.makedirs(site_dir, exist_ok=True)
     idx = build_index(entries)
-    with open(os.path.join(site_dir, "search.json"), "w", encoding="utf-8") as f:
-        json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
+    jsonio.dump_json(os.path.join(site_dir, "search.json"), idx,
+                     indent=None, separators=(",", ":"))
     page = (PAGE.replace("__CSS__", css).replace("__HOME__", home)
             .replace("__MARK__", mark).replace("__NAV__", nav))
     with open(os.path.join(site_dir, "search.html"), "w", encoding="utf-8") as f:

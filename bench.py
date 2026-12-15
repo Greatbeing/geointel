@@ -20,6 +20,7 @@
 import argparse
 import json
 import log
+import jsonio
 import os
 import re
 import subprocess
@@ -353,9 +354,7 @@ def main(argv=None):
     if args.no_tests:
         b["tests"] = {"count": -1, "ok": True, "failures": 0}
     if args.save:
-        os.makedirs(os.path.dirname(args.save), exist_ok=True)
-        with open(args.save, "w", encoding="utf-8") as f:
-            json.dump(b, f, ensure_ascii=False, indent=1)
+        jsonio.dump_json(args.save, b, indent=1)
     if args.json:
         print(json.dumps(b, ensure_ascii=False, indent=1))
     else:

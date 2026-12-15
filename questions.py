@@ -13,7 +13,7 @@ questions.json 格式：
 用法：
   run-decide.sh --questions questions.json
 """
-import json
+import jsonio
 import os
 import sys
 
@@ -108,9 +108,7 @@ QUESTIONS = [
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "questions.json")
     if not os.path.exists(path):
-        with open(path, "w", encoding="utf-8") as _f:
-            json.dump({"questions": QUESTIONS}, _f,
-                      ensure_ascii=False, indent=1)
+        jsonio.dump_json(path, {"questions": QUESTIONS}, indent=1)
         print(f"created {path} with {len(QUESTIONS)} questions", flush=True)
         return 0
     return decide.run_questions(path)

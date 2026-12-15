@@ -404,10 +404,15 @@ def _scan_json(text):
         elif ch in "}]" and depth > 0:
             depth -= 1
             if depth == 0 and start is not None:
+                chunk = text[start:i + 1]
                 try:
-                    return json.loads(text[start:i + 1])
+                    return json.loads(chunk)
                 except ValueError:
-                    start = None
+                    # 模型常写尾逗号（{"a": 1,}）：去掉再试一次，仍失败才放弃
+                    try:
+                        return json.loads(re.sub(r",\s*([}\]])", r"\1", chunk))
+                    except ValueError:
+                        start = None
     return None
 
 

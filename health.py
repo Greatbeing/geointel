@@ -14,6 +14,7 @@ Webhook：--webhook，或环境变量 GEOINTEL_HEALTH_WEBHOOK，没有则回退 
 import argparse
 import json
 import log
+import jsonio
 import os
 import sys
 from datetime import date, datetime, timezone
@@ -61,8 +62,7 @@ def record(job, rc, note="", health_dir=None, now=None):
         "note": note[-500:],
         "last_ok": now.isoformat(timespec="seconds") if int(rc) == 0 else prev.get("last_ok"),
     }
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(row, f, ensure_ascii=False, indent=1)
+    jsonio.dump_json(path, row, indent=1)
     return row
 
 
@@ -125,9 +125,10 @@ def diff_state(problems, state_path=None):
     new = {k: v for k, v in problems.items() if k not in old}
     fixed = {k: v for k, v in old.items() if k not in problems}
     os.makedirs(os.path.dirname(state_path), exist_ok=True)
-    with open(state_path, "w", encoding="utf-8") as f:
-        json.dump({"active": problems, "at": now_utc().isoformat(timespec="seconds")},
-                  f, ensure_ascii=False, indent=1)
+    jsonio.dump_json(
+        state_path,
+        {"active": problems, "at": now_utc().isoformat(timespec="seconds")},
+        indent=1)
     return new, fixed
 
 

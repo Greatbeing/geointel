@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import html
 import json
+import jsonio
 import os
 import random
 import re
@@ -214,8 +215,7 @@ def main(argv=None):
     runs = os.path.join(HERE, "data", "runs")
     os.makedirs(runs, exist_ok=True)
     path = os.path.join(runs, summary["at"].replace(":", "") + ".json")
-    with open(path, "w", encoding="utf-8") as _f:
-        json.dump(summary, _f, ensure_ascii=False, indent=1)
+    jsonio.dump_json(path, summary, indent=1)
     # 失败源汇总日志：一眼看到哪些源坏了、坏因是什么（逐源行在 49 行输出里会被淹没）
     failed = [r for r in report if not r["ok"]]
     if failed:

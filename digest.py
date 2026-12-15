@@ -9,6 +9,7 @@
 """
 import argparse
 import json
+import jsonio
 import os
 import re
 import sys
@@ -267,9 +268,7 @@ def main():
                    "published": it["published"], "category": it.get("category")}
                   for it in items],
     }
-    with open(os.path.join(args.out_dir, f"{day}.json"), "w", encoding="utf-8") as _f:
-        json.dump(meta, _f,
-                  ensure_ascii=False, indent=1)
+    jsonio.dump_json(os.path.join(args.out_dir, f"{day}.json"), meta, indent=1)
     print(f"written: {path}", flush=True)
     render.build()
     return 0

@@ -126,6 +126,13 @@ class ChatJsonRepairTest(unittest.TestCase):
         self.assertEqual(llm.extract_json_block('{"t": "a{b}c"}'), {"t": "a{b}c"})
         self.assertIsNone(llm.extract_json_block("没有 JSON"))
 
+    def test_extract_tolerates_trailing_comma(self):
+        # 模型常写 {"a": 1,}；尾逗号容错不能让真正非法的输入也被「救活」
+        self.assertEqual(llm.extract_json_block('{"a": 1,}'), {"a": 1})
+        self.assertEqual(llm.extract_json_block("[1, 2, ]"), [1, 2])
+        self.assertEqual(llm.extract_json_block('{"a": [1,]}'), {"a": [1]})
+        self.assertIsNone(llm.extract_json_block("{oops}"))
+
 
 class OfflineGuardTest(unittest.TestCase):
     def test_offline_blocks_http_immediately(self):

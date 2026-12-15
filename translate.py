@@ -14,6 +14,7 @@
 """
 import json
 import log
+import jsonio
 import os
 import re
 
@@ -49,8 +50,7 @@ def load_cache(path=CACHE_PATH):
 
 def save_cache(cache, path=CACHE_PATH):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(cache, f, ensure_ascii=False, indent=0, sort_keys=True)
+    jsonio.dump_json(path, cache, indent=0, sort_keys=True)
 
 
 def _parse_list(text):

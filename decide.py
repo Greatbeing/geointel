@@ -25,6 +25,7 @@ import forecast
 import frameworks
 import llm
 import log
+import jsonio
 import memo
 import render
 import score as scoring
@@ -421,9 +422,7 @@ def run_question(q, out_dir, now):
     except Exception as exc:  # noqa: BLE001
         # 分析分算不出来不阻断落盘，但要留痕：否则读者会以为这份 memo 是 0 分
         log.warn("decide.analysis_score_failed", error=str(exc)[:200])
-    with open(os.path.join(out_dir, name + ".json"), "w", encoding="utf-8") as _f:
-        json.dump(meta, _f,
-                  ensure_ascii=False, indent=1)
+    jsonio.dump_json(os.path.join(out_dir, name + ".json"), meta, indent=1)
 
     header = ("---\n"
               f"question: {question}\n"
@@ -468,9 +467,7 @@ def run_questions(path):
         slug, ok, detail = run_question(q, out_dir, now)
         results.append({"slug": slug, "question": q["question"], "ok": ok, "detail": detail})
         print(f"  {slug}: {detail}", flush=True)
-    with open(path + ".state.json", "w", encoding="utf-8") as _f:
-        json.dump(results, _f,
-                  ensure_ascii=False, indent=1)
+    jsonio.dump_json(path + ".state.json", results, indent=1)
     bad = [r for r in results if not r["ok"]]
     if bad:
         print(f"{len(results) - len(bad)}/{len(results)} ok, {len(bad)} failed", file=sys.stderr)
@@ -505,8 +502,7 @@ def write_rotation_state(path, out_dir, qs, latest, today_slug=None, detail=""):
                      "latest_memo": latest.get(slug) or "",
                      "generated_today": slug == today_slug, "detail": detail if slug == today_slug else ""})
     try:
-        with open(path + ".state.json", "w", encoding="utf-8") as _f:
-            json.dump(rows, _f, ensure_ascii=False, indent=1)
+        jsonio.dump_json(path + ".state.json", rows, indent=1)
     except OSError as exc:
         # 静默写失败 = 轮转状态丢失，下次会误判「今天已生成」，必须留痕
         log.error("decide.rotation_state_write_failed",

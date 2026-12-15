@@ -12,6 +12,7 @@
 import argparse
 import hashlib
 import json
+import jsonio
 import math
 import os
 import time
@@ -326,9 +327,7 @@ def collect_snapshot(out_path=DEFAULT_OUT, start_year=2018, end_year=None,
         print(f"{key}: {len(rows)} economies ({status['status']})")
     snapshot = build_snapshot(fetched, statuses, previous, retrieved_at)
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(snapshot, f, ensure_ascii=False, indent=2, sort_keys=True)
-        f.write("\n")
+    jsonio.dump_json(out_path, snapshot, indent=2, sort_keys=True, newline=True)
     if run_log_path is None:
         run_log_path = os.path.join(os.path.dirname(os.path.abspath(out_path)),
                                     "collection_runs.jsonl")
