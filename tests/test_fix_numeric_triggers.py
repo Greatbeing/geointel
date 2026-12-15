@@ -97,6 +97,65 @@ class ExplicitFieldTest(unittest.TestCase):
         self.assertEqual((c["series"], c["op"]), ("DTWEXBGS", "<="))
 
 
+class ExtractLevelTest(unittest.TestCase):
+    """价位必须从描述里解析：count 型的 threshold 是文章条数，不是价位。
+
+    第一版没做这一步，直接拿行情值去比条数阈值，一上线就产出 4 条假告警
+    （美元/日元 161.33 >= 3、10 年期美债 4.88 >= 3 ……）。
+    """
+
+    def test_plain_level(self):
+        self.assertEqual(fx.extract_level("美元/日元升破 165.0"), 165.0)
+        self.assertEqual(fx.extract_level("美元指数跌破 120.0"), 120.0)
+
+    def test_persistence_and_change_units_are_skipped(self):
+        # "3 个交易日" 是持续性要求、"10 年期" 是期限、"25bp" 是变动幅度
+        self.assertEqual(fx.extract_level("10年期美债收益率突破3个交易日、5.00%"), 5.0)
+        self.assertEqual(fx.extract_level("美联储再次加息 25bp，联邦基金利率上限 4.0% 以下"), 4.0)
+
+    def test_no_level(self):
+        self.assertIsNone(fx.extract_level("稀土出口管制升级"))
+        self.assertIsNone(fx.extract_level("2s10s 期限利差扩大 30bp"))
+
+
+class GuardTest(unittest.TestCase):
+    """转换后立刻 fired 的一律不转：历史触发器不该在迁移当天就报警。"""
+
+    def test_fires_immediately_is_blocked(self):
+        t = trig(description="美元/日元升破 165.0")
+        changes, note = fx.plan_for(t, eval_fn=lambda _t: ("fired", "USDJPY 170"))
+        self.assertIsNone(changes)
+        self.assertIn("立刻触发", note)
+
+    def test_not_fired_is_allowed(self):
+        t = trig(description="美元/日元升破 165.0")
+        changes, note = fx.plan_for(t, eval_fn=lambda _t: ("not-fired", "161"))
+        self.assertEqual(changes["series"], "USDJPY")
+        self.assertEqual(note, "")
+
+    def test_stale_series_is_blocked(self):
+        t = trig(description="美元/日元升破 165.0")
+        changes, note = fx.plan_for(t, eval_fn=lambda _t: ("stale", "30 天前"))
+        self.assertIsNone(changes)
+        self.assertIn("过期", note)
+
+
+class ThresholdSemanticsTest(unittest.TestCase):
+    def test_level_replaces_count_threshold_and_old_one_is_kept(self):
+        t = trig(description="美元/日元升破 165.0", threshold=3)
+        c = fx.plan_changes(t)
+        self.assertEqual(c["threshold"], 165.0)      # 价位
+        self.assertEqual(c["count_threshold"], 3)    # 原条数阈值留档
+
+    def test_without_level_threshold_is_untouched(self):
+        # 没有价位就只改 type，绝不能把条数阈值当价位用
+        t = trig(description="2s10s 期限利差扩大 30bp", threshold=5)
+        c = fx.plan_changes(t)
+        self.assertEqual(c["type"], "value")
+        self.assertNotIn("threshold", c)
+        self.assertNotIn("series", c)
+
+
 class LintWaiverTest(unittest.TestCase):
     def test_type_reviewed_suppresses_numeric_as_count(self):
         t = trig(description="宣布 ≥150 亿美元主权贷款", type_reviewed=True)
