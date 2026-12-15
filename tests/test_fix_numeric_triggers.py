@@ -181,7 +181,8 @@ class ApplyTest(unittest.TestCase):
 
             plan = fx.scan(src)
             self.assertEqual(sum(len(t) for _p, _d, t in plan), 1)
-            n, backup = fx.apply(plan, src, stamp="20260101T000000Z")
+            bdir = os.path.join(d, "backups")
+            n, backup = fx.apply(plan, src, stamp="20260101T000000Z", backup_root=bdir)
             self.assertEqual(n, 1)
             self.assertTrue(os.path.isdir(backup))
 

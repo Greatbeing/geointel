@@ -220,12 +220,18 @@ def scan(decisions_dir=DECISIONS, eval_fn=None):
     return out
 
 
-def apply(plan, decisions_dir=DECISIONS, stamp=None):
-    """整目录备份后写回。返回 (改动触发器数, 备份目录)。"""
+def apply(plan, decisions_dir=DECISIONS, stamp=None, backup_root=None):
+    """整目录备份后写回。返回 (改动触发器数, 备份目录)。
+
+    备份默认落在 `data/`（gitignore、不随发布推上去），**不要放 out/**：
+    publish.sh 会把整个 out/ 同步到 artifacts 分支，两次备份就让仓库多 2.8MB。
+    """
     import jsonio
 
     stamp = stamp or datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    backup = os.path.join(os.path.dirname(decisions_dir), "decisions.bak-" + stamp)
+    root = backup_root or os.path.join(HERE, "data")
+    os.makedirs(root, exist_ok=True)
+    backup = os.path.join(root, "decisions.bak-" + stamp)
     shutil.copytree(decisions_dir, backup)
     n = 0
     for path, data, todo in plan:
