@@ -18,7 +18,7 @@ import math
 import os
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -182,6 +182,108 @@ def _fmt_brier(v):
     return "%.3f" % v if isinstance(v, (int, float)) else "—"
 
 
+def _memo_scenarios(stem):
+    """从备忘录 JSON 读情景（名字 + 概率）；读不到返回空列表。"""
+    path = os.path.join(OUT, "decisions", stem + ".json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    out = []
+    for s in (data.get("scenarios") or []):
+        if isinstance(s, dict) and s.get("name"):
+            out.append((str(s["name"]), s.get("prob")))
+    return out
+
+
+def _due_reviews_block(rows):
+    """到期待复盘区块：复核日已过、还没登记结果的备忘 + 自动建议。
+
+    提醒必须落在**站面**上：这台部署没配 webhook，飞书推送那条路是关的，
+    只靠「人会自己去看 out/reviews/」等于没有提醒。
+    建议只作参考、不计分——确认仍走 review.py --occurred，否则等于自我打分。
+    """
+    try:
+        import review
+        import review_draft
+
+        today = datetime.now(timezone.utc).date()
+        due = review.due_reviews(rows, today)
+        drafts = review_draft.load_drafts()
+        nxt = review.next_review(rows, today)
+    except Exception as exc:  # noqa: BLE001 — 站面提示失败不能阻断建站
+        log.warn("render.due_reviews_failed", error=str(exc)[:200])
+        return ""
+
+    if not due:
+        if not nxt:
+            return ""
+        return ('<h2 id="due">到期待复盘</h2><p class="lede">当前没有已过复核日的备忘录；'
+                "最近一份将在 %s 到期。</p>" % cn_date(nxt[0].isoformat()))
+
+    parts = ['<h2 id="due">到期待复盘（%d 份）</h2>' % len(due),
+             '<p class="lede">复核日已到、还没登记实际走向的备忘录。'
+             "下面是系统按库内材料给的建议，<strong>只作参考、不计分</strong>："
+             "确认或改一个词之后才进台账。</p>"]
+    muted = 'style="text-indent:0;color:var(--ink-3);font-size:13px;margin:4px 0 10px"'
+    for row in due:
+        stem = str(row.get("memo") or "")
+        d = drafts.get(stem) or {}
+        q = html.escape(str(d.get("question") or row.get("question") or stem))
+        meta = "复核日 %s" % cn_date(str(row.get("review_date") or "")[:10])
+        scen = _memo_scenarios(stem)
+        if scen:
+            meta += " · 当时情景：" + " / ".join(
+                "%s %s%%" % (html.escape(name),
+                             ("%g" % prob) if isinstance(prob, (int, float)) else "—")
+                for name, prob in scen)
+        parts.append('<p style="margin:14px 0 0"><strong><a href="%s">%s</a></strong></p>'
+                     % (href("/decisions/" + stem + ".html"), q))
+        parts.append("<p %s>%s</p>" % (muted, meta))
+
+        suggested = d.get("suggested")
+        reason = html.escape(str(d.get("reason") or ""))
+        if suggested and suggested != "unclear":
+            parts.append("<p>自动建议：<strong>%s</strong>（置信度 %s）%s</p>"
+                         % (html.escape(str(suggested)),
+                            html.escape(str(d.get("confidence") or "—")),
+                            ("　理由：" + reason) if reason else ""))
+        elif suggested == "unclear":
+            parts.append("<p>自动建议：<strong>无法判断</strong>%s</p>"
+                         % (("　" + reason) if reason else ""))
+        else:
+            parts.append("<p %s>还没有自动建议——每日任务会按库内材料生成草稿。</p>" % muted)
+
+        window = d.get("window") or {}
+        if window and window.get("complete") is False:
+            gap = window.get("gap_days")
+            parts.append("<p %s>⚠️ 材料只覆盖到 %s，距复核日还有 %s 天。"
+                         "此时的「无法判断」是数据没到，不是没有证据。</p>"
+                         % (muted, html.escape(str(window.get("latest_material") or "（无）")),
+                            gap if gap is not None else "?"))
+
+        evidence = d.get("evidence") or []
+        if evidence:
+            items = []
+            for e in evidence[:6]:
+                link = str(e.get("link") or "")
+                title = html.escape(str(e.get("title") or ""))
+                label = ('<a href="%s" rel="nofollow">%s</a>'
+                         % (html.escape(link), title)) if link else title
+                items.append("<li>%s %s｜%s</li>"
+                             % (html.escape(str(e.get("published") or "")),
+                                html.escape(str(e.get("source") or "")), label))
+            parts.append('<ul class="plain-list">' + "".join(items) + "</ul>")
+
+        occurred = (str(suggested) if suggested and suggested != "unclear"
+                    else "<情景名或 none>")
+        parts.append('<p %s>确认：<code>python3 review.py --memo out/decisions/%s.md '
+                     '--occurred &quot;%s&quot;</code></p>'
+                     % (muted, html.escape(stem), html.escape(occurred)))
+    return "".join(parts)
+
+
 def build_track_record(rows, question_map, unscored=0):
     """生成战绩页正文（render.build 调用；导航 key 为 track-record）。
 
@@ -220,6 +322,9 @@ def build_track_record(rows, question_map, unscored=0):
             '<p class="note" style="text-indent:0;color:var(--ink-3);font-size:13px">'
             "本页只列已入台账的备忘录；另有 %d 份已有页面但尚未入账，"
             "补评后会自动进入本表，计数以台账为准。</p>" % unscored)
+
+    # 到期未复盘：复核日已过的备忘 + 自动建议（提醒必须落在站面上）
+    parts.append(_due_reviews_block(rows))
 
     # 每条备忘录：预测 vs 结果
     parts.append("<h2>预测 vs 结果</h2>")
@@ -1857,6 +1962,17 @@ def build():
             '<p class="note" style="margin:6px 0 0;color:var(--ink-3);text-indent:0">'
             "每条备忘录都在复核日对答案，预测准不准，看这一页。</p></a></div>"
             % (href("/track-record.html"), reviewed_n, pending_n, mean_brier))
+        try:
+            import review as _rv
+            _due_n = len(_rv.due_reviews(score_rows, datetime.now(timezone.utc).date()))
+        except Exception:  # noqa: BLE001 — 提示卡失败不能阻断建站
+            _due_n = 0
+        if _due_n:
+            track_card += (
+                '<div class="track-card" style="border-color:var(--accent)">'
+                '<a href="%s#due"><p class="kicker" style="margin:0 0 6px">待复盘</p>'
+                "<p><strong>%d 份</strong>备忘已到复核日，待登记实际走向</p></a></div>"
+                % (href("/track-record.html"), _due_n))
         if _lv:
             try:
                 track_card = _lv.home_strip(_lv_rows, href("/track-record.html")) + track_card

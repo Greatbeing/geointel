@@ -253,6 +253,30 @@ def _write_sidecar(path, m, row, verdict, error, items, due, ahead):
     jsonio.dump_json(path, payload, indent=1)
 
 
+def load_drafts(out_dir=None):
+    """读 out/reviews/*.json（sidecar），返回 {memo: payload}。读不了的跳过。
+
+    站面（render）据此显示自动建议，不用解析 markdown，也不用重跑 LLM。
+    """
+    out_dir = out_dir or REVIEWS
+    out = {}
+    try:
+        names = os.listdir(out_dir)
+    except OSError:
+        return out
+    for name in names:
+        if not name.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(out_dir, name), encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and data.get("memo"):
+            out[data["memo"]] = data
+    return out
+
+
 def run(today=None, ahead=0, out_dir=None, scores_path=None, decisions_dir=None,
         search=None, chat=None, force=False, limit=None):
     today = today or date.today()

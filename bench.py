@@ -246,9 +246,17 @@ def closure_state(scores=SCORES, today=None):
                     except ValueError:
                         continue
     except OSError:
-        return {"total": 0, "reviewed": 0, "pending": 0, "next_due": None, "days_to_next": None}
+        return {"total": 0, "reviewed": 0, "pending": 0, "next_due": None,
+                "days_to_next": None, "suggested": 0}
     reviewed = [r for r in rows if r.get("outcome")]
     pending = [r for r in rows if not r.get("outcome") and r.get("review_date")]
+    # 有多少待复盘已经有自动建议（review_draft 的 sidecar）：人只需确认，不用翻新闻
+    try:
+        import review_draft
+        drafts = review_draft.load_drafts()
+    except Exception:  # noqa: BLE001 — 自检不能因为建议模块缺失而失败
+        drafts = {}
+    suggested = sum(1 for r in pending if r.get("memo") in drafts)
     due = sorted((r["review_date"] for r in pending))
     nxt = due[0] if due else None
     days = None
@@ -258,7 +266,7 @@ def closure_state(scores=SCORES, today=None):
         except ValueError:
             log.debug("bench.review_date_unparseable", value=nxt)
     return {"total": len(rows), "reviewed": len(reviewed), "pending": len(pending),
-            "next_due": nxt, "days_to_next": days}
+            "next_due": nxt, "days_to_next": days, "suggested": suggested}
 
 
 # ---------- 汇总 ----------
@@ -351,6 +359,8 @@ def markdown(b):
          "| 告警 | 在役 / 退役问题触发 | %d / %d |" % (al["active"], al["retired"]),
          "| 触发告警 | 触发器写法体检 | %s |" % _lint_cell(b.get("trigger_lint")),
          "| 闭环 | 已复盘 / 待复盘 | %d / %d |" % (c["reviewed"], c["pending"]),
+         "| 闭环 | 待复盘已有自动建议 | %s |" % (
+             ("%d / %d" % (c.get("suggested") or 0, c["pending"])) if c["pending"] else "—"),
          "| 闭环 | 最近复核日 | %s（%s 天） |" % (c["next_due"] or "—",
                                         c["days_to_next"] if c["days_to_next"] is not None else "—")]
     if si.get("broken"):
