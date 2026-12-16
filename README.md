@@ -12,6 +12,8 @@
   <a href="https://greatbeing.github.io/geointel/track-record.html">预测战绩</a>
   &nbsp;·&nbsp;
   <a href="https://greatbeing.github.io/geointel/search.html">检索</a>
+  &nbsp;·&nbsp;
+  <a href="https://greatbeing.github.io/geointel/feed.xml">Atom 订阅</a>
 </p>
 
 <p align="center">
@@ -29,6 +31,9 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/loop-dark.png"><img src=".github/assets/loop-light.png" alt="采集 → 简报 → 研究 → 判断 → 对账"></picture>
 
 <br>
+
+> 更新可通过 [Atom feed](https://greatbeing.github.io/geointel/feed.xml) 订阅（60 条最新简报+备忘录）；
+> 站点的 [sitemap](https://greatbeing.github.io/geointel/sitemap.xml) 列出全部页面。
 
 ### 五条原则
 
