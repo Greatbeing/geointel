@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://greatbeing.github.io/geointel/sitemap.xml
