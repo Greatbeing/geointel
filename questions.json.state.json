@@ -59,14 +59,14 @@
   "slug": "credit-financial-conditions-90d",
   "question": "未来 90 天美国高收益债利差（USHY）是否走阔到 4pp 以上：利率高位下的再融资压力会否引发违约周期",
   "latest_memo": "2026-12-15",
-  "generated_today": true,
-  "detail": "written: 2026-12-15-credit-financial-conditions-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 2 个数字在材料里找不到出处（前 3 个：0.2, 1070.0）  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "tariffs-trade-geopolitics-90d",
   "question": "未来 90 天美国关税与出口管制是否升级：中美贸易摩擦与地缘冲突通过人民币汇率、油价和供应链转移对亚洲经济体的冲击",
-  "latest_memo": "",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-16",
+  "generated_today": true,
+  "detail": "written: 2026-12-16-tariffs-trade-geopolitics-90d.md  scenarios=3 triggers=6 forecasts=5  grounding: 1 个数字在材料里找不到出处（前 3 个：60.0）  structural=100/100"
  }
 ]
