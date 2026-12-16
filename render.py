@@ -2018,6 +2018,48 @@ def build():
             if f.endswith(".html") and f not in names:
                 os.remove(os.path.join(d, f))
 
+    # 订阅与发现：Atom feed / sitemap / robots（原来三者在线上都是 404）
+    try:
+        import feeds as _feeds
+        from site_shell import SITE_ORIGIN as _origin
+        entries = []
+        for _d, _meta in digest_entries:
+            entries.append({
+                "title": "每日简报 · " + cn_date(_d),
+                "link": _origin + href("/digest/" + _d + ".html"),
+                "updated": _meta.get("generated_at") or (_d + "T00:00:00Z"),
+            })
+        for _p in decisions:
+            _name = os.path.basename(_p)[:-3]
+            _meta = frontmatter(_p)[0]
+            entries.append({
+                "title": _meta.get("question") or _name,
+                "link": _origin + href("/decisions/" + _name + ".html"),
+                "updated": _meta.get("generated_at") or (_name[:10] + "T00:00:00Z"),
+            })
+        entries.sort(key=lambda e: e.get("updated") or "", reverse=True)
+        write("feed.xml", _feeds.atom(
+            entries[:60],
+            feed_url=_origin + href("/feed.xml"),
+            site_url=_origin + href("/index.html"),
+            title="geointel · 每日简报与决策备忘录",
+            subtitle="判断留痕，到期对账。",
+            updated=entries[0]["updated"] if entries else None))
+        _pages = []
+        for _dp, _dirs, _fs in os.walk(SITE):
+            for _f in _fs:
+                if not _f.endswith(".html"):
+                    continue
+                _full = os.path.join(_dp, _f)
+                _rel = os.path.relpath(_full, SITE).replace(os.sep, "/")
+                _mod = datetime.fromtimestamp(os.path.getmtime(_full), timezone.utc).strftime("%Y-%m-%d")
+                _pages.append((_origin + href("/" + _rel), _mod))
+        _pages.sort()
+        write("sitemap.xml", _feeds.sitemap(_pages))
+        write("robots.txt", _feeds.robots(_origin + href("/sitemap.xml")))
+    except Exception as exc:  # noqa: BLE001 — 订阅入口失败不阻断建站
+        log.warn("render.feeds_failed", error=str(exc)[:200])
+
     broken = check_links()
     return {"digests": len(digests), "decisions": len(decisions), "alerts": len(alerts),
             "track_records": len(score_rows), "dead_links": len(broken),

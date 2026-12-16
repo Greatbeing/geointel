@@ -304,6 +304,25 @@ def calibration_from_brier(brier):
     return max(0.0, 100.0 * (1.0 - brier))
 
 
+def uniform_brier(n):
+    """无信息基准：n 个情景等概率时的期望 Brier = (1 - 1/n) / n。
+
+    原始 Brier 随情景数变化（3 情景最坏 2/3，5 情景最坏 0.4），
+    跨备忘比较需要这个基准来归一。
+    """
+    if not isinstance(n, int) or n < 2:
+        return None
+    return (1.0 - 1.0 / n) / n
+
+
+def brier_skill_score(brier, n):
+    """Brier Skill Score：1 - Brier / 均匀基准。>0 好于无信息，0 相同，<0 更差。"""
+    base = uniform_brier(n)
+    if brier is None or base is None:
+        return None
+    return 1.0 - float(brier) / base
+
+
 def brier_score(probs, occurred_idx):
     """Brier 分数。probs 为 0-1 的概率列表；occurred_idx 为实际发生的情景下标，
     None 表示实际走向不在列出的情景里。返回 (brier, calibration 0-100 分)。

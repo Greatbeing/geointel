@@ -102,6 +102,7 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
         '<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta http-equiv="Content-Security-Policy" content="{csp}">'
+        '<link rel="alternate" type="application/atom+xml" title="geointel · 更新" href="{feed}">'
         '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2730%27 cy=%2734%27 r=%2722%27 fill=%27none%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Cpath d=%27M8 34H52%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Crect x=%2740%27 y=%276%27 width=%2714%27 height=%2714%27 fill=%27%239b2c1f%27/%3E%3C/svg%3E">'
         "<title>{doc_title}</title>{seo}<style>main h2{{margin:1.6em 0 .55em;padding-bottom:.35em;border-bottom:1px solid var(--line,#e5e5e5)}}main h3{{margin:1.1em 0 .35em}}main p{{line-height:1.55;margin:.4em 0}}main li{{line-height:1.5;margin:.2em 0}}ul.items{{list-style:none;padding:0;margin:.4em 0}}ul.items>li{{padding:.15em .75em;border-left:2px solid var(--line,#e2e2e2);margin:.3em 0}}.src{{display:inline-block;font-size:.85em;opacity:.65;margin-left:.2em}}.signal{{border:1px solid var(--line,#ddd);border-left:3px solid var(--accent,#b5651d);border-radius:6px;padding:.5em .9em;margin:.7em 0}}.sig-row{{margin:.3em 0}}.sig-label{{font-size:.82em;font-weight:600;opacity:.7;margin-bottom:.05em}}.sig-val p{{margin:0}}.sig-val ul{{margin:.2em 0 0 1.2em;padding:0}}.sig-val li{{margin:.15em 0}}{css}</style></head><body>"
         '<div class="top"><a class="brand" href="{home}">{mark}</a>'
@@ -118,7 +119,7 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
     ).format(
         lang=html.escape(lang), title=html.escape(title), css=site_style.CSS, home=href("/index.html"), mark=WORDMARK,
         doc_title=html.escape(doc_title), seo=seo,
-        csp=html.escape(csp.policy(body), quote=True),
+        csp=html.escape(csp.policy(body), quote=True), feed=href("/feed.xml"),
         method=href("/methodology.html"), alerts=href("/alerts.html"),
         calib=href("/calibration.html"), kbh=href("/kb.html"),
         nav="".join(navs), kicker=html.escape(kicker),

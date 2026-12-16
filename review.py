@@ -130,6 +130,16 @@ def calibration_stats(rows):
         hits = [r for r in formal if r["outcome"].get("top_hit")]
         stats["mean_brier"] = round(sum(briers) / len(briers), 4) if briers else None
         stats["mean_calibration"] = round(sum(calibs) / len(calibs), 1) if calibs else None
+        # 相对「均匀猜测」基准的 Brier Skill Score：跨情景数可比的技能指标。
+        # 无信息基准 = (1-1/n)/n（n 个情景等概率时的期望 Brier）。
+        _bss = []
+        for r in formal:
+            b = (r.get("outcome") or {}).get("brier")
+            n = len(r.get("scenarios") or [])
+            v = scoring.brier_skill_score(b, n)
+            if v is not None:
+                _bss.append(v)
+        stats["mean_bss"] = round(100.0 * sum(_bss) / len(_bss), 1) if _bss else None
         stats["top_hit_rate"] = round(100.0 * len(hits) / len(formal), 1)
         stats["coverage_failures"] = sum(
             1 for r in formal if r["outcome"].get("coverage_failure"))
@@ -222,8 +232,12 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
     if s["n_reviewed"]:
         summary.append(f"平均 Brier {s['mean_brier']}（越低越好）")
         summary.append(f"平均校准度 {s['mean_calibration']}/100")
+        if s.get("mean_bss") is not None:
+            summary.append("相对均匀猜测 Brier Skill Score %+.1f%%" % s["mean_bss"])
         summary.append(f"最高概率情景命中率 {s['top_hit_rate']}%")
         summary.append(f"覆盖失败 {s['coverage_failures']} 次")
+        if s.get("n_reviewed", 0) < 10:
+            summary.append("⚠ 样本仅 %d 份，尚不足以说明校准能力" % s["n_reviewed"])
     else:
         earliest = min(
             (r.get("review_date") for r in rows if r.get("review_date")),

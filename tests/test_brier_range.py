@@ -97,5 +97,42 @@ class BrierNormalizationTest(unittest.TestCase):
         self.assertIsNotNone(calib)
 
 
+class SkillScoreTest(unittest.TestCase):
+    """Brier Skill Score：相对「均匀猜测」基准的可比技能指标。"""
+
+    def test_uniform_baseline_matches_expected(self):
+        # n 个情景等概率时的期望 Brier = (1-1/n)/n
+        for n in (2, 3, 5, 7):
+            self.assertAlmostEqual(score.uniform_brier(n), (1 - 1.0 / n) / n, places=12)
+
+    def test_uniform_forecast_has_zero_skill(self):
+        # 均匀猜测本身：brier == 基准 → BSS == 0
+        for n in (2, 3, 5):
+            brier, _ = score.brier_score([1.0 / n] * n, 0)
+            self.assertAlmostEqual(score.brier_skill_score(brier, n), 0.0, places=9)
+
+    def test_perfect_forecast_is_100_percent(self):
+        brier, _ = score.brier_score([0.0, 1.0], 1)
+        self.assertEqual(score.brier_skill_score(brier, 2), 1.0)
+
+    def test_worse_than_uniform_is_negative(self):
+        # 全押错（二元）：brier 1.0 vs 基准 0.25 → BSS = -3
+        self.assertAlmostEqual(score.brier_skill_score(1.0, 2), -3.0)
+
+    def test_none_or_bad_n_returns_none(self):
+        self.assertIsNone(score.brier_skill_score(None, 3))
+        self.assertIsNone(score.brier_skill_score(0.1, 1))
+        self.assertIsNone(score.brier_skill_score(0.1, 0))
+
+    def test_review_stats_include_bss(self):
+        import review
+        rows = [{"memo": "a", "review_date": "2026-12-15",
+                 "scenarios": [{"name": "x", "prob": 60}, {"name": "y", "prob": 40}],
+                 "outcome": {"brier": 0.16, "top_hit": True, "coverage_failure": False}}]
+        st = review.calibration_stats(rows)
+        # 基准 0.25，brier 0.16 → 1 - 0.64 = 36%
+        self.assertAlmostEqual(st["mean_bss"], 36.0, places=1)
+
+
 if __name__ == "__main__":
     unittest.main()
