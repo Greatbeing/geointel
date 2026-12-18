@@ -5,8 +5,14 @@
   <link rel="self" type="application/atom+xml" href="https://greatbeing.github.io/geointel/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/index.html"/>
   <id>https://greatbeing.github.io/geointel/feed.xml</id>
-  <updated>2026-12-17T01:30:38Z</updated>
+  <updated>2026-12-18T01:10:44Z</updated>
   <author><name>geointel</name></author>
+  <entry>
+    <title>未来 90 天世界银行、亚行、亚投行的气候与政策性贷款是否加速，以及 ESF/采购规则调整会否实质改变主权借款国的融资成本与准入条件</title>
+    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-12-18-mdb-lending-policy-90d.html"/>
+    <id>https://greatbeing.github.io/geointel/decisions/2026-12-18-mdb-lending-policy-90d.html</id>
+    <updated>2026-12-18T01:10:44Z</updated>
+  </entry>
   <entry>
     <title>每日简报 · 2026 年 12 月 17 日</title>
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-12-17.html"/>
@@ -360,11 +366,5 @@
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-11-21-chips-export-control.html"/>
     <id>https://greatbeing.github.io/geointel/decisions/2026-11-21-chips-export-control.html</id>
     <updated>2026-11-21T04:11:02Z</updated>
-  </entry>
-  <entry>
-    <title>未来 90 天美联储加息的概率与应对</title>
-    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-11-20-fed-hike-90d.html"/>
-    <id>https://greatbeing.github.io/geointel/decisions/2026-11-20-fed-hike-90d.html</id>
-    <updated>2026-11-20T01:00:15Z</updated>
   </entry>
 </feed>

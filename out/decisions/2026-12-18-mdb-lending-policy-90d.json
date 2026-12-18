@@ -1,0 +1,601 @@
+{
+ "scenarios": [
+  {
+   "name": "中介化加速：转贷与信用增强扩容，主权级成本与准入基本不变",
+   "prob": 45
+  },
+  {
+   "name": "高实际利率约束下的碎片化推进：承诺落地但准入筛选更严、项目级规则成本上升",
+   "prob": 33
+  },
+  {
+   "name": "风险溢价高企催生工具切换：担保/保险与进入资本市场优先，直接主权贷款节奏放缓",
+   "prob": 22
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "10 年期美债收益率连续 3 个观测日 ≥ 4.90%，确认外部实际融资成本进一步上行",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 4.9,
+   "type": "value",
+   "action": "将尚未提款部分的分期提款节奏后移，并把新增提款的定价基准协商窗口推迟至 10 年期回落至 4.50% 以下或与本币利率差收窄后再启动；同期把该批敞口的预算风险准备计提上调（估计 5–15 个百分点）",
+   "series": "DGS10",
+   "op": ">=",
+   "window": 3
+  },
+  {
+   "id": "t2",
+   "description": "VIX 升至 30 及以上，确认融资窗口收紧与美元避险端定位",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 30,
+   "type": "value",
+   "action": "暂停按市价择机的货币转换操作，冻结已获批的货币转换窗口至 VIX 回落至 25 以下；对冲比例一次性上调至覆盖未来 12 个月到期本金利息（估计 80–100%）",
+   "series": "VIX",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t3",
+   "description": "三大 MDB 在 90 天内对气候/政策性贷款作出新的批准或签署动作达到 3 条以上，确认供给端加速",
+   "keywords": [
+    "World Bank",
+    "ADB",
+    "AIIB",
+    "Asian Development Bank",
+    "Asian Infrastructure Investment Bank",
+    "世界银行",
+    "亚行",
+    "亚投行",
+    "signs",
+    "approves",
+    "commits",
+    "loan agreement",
+    "批准",
+    "签署",
+    "承诺",
+    "贷款协议",
+    "climate finance",
+    "climate mitigation",
+    "development policy loan",
+    "气候融资",
+    "气候减缓",
+    "政策性贷款"
+   ],
+   "keyword_groups": [
+    [
+     "World Bank",
+     "ADB",
+     "AIIB",
+     "Asian Development Bank",
+     "Asian Infrastructure Investment Bank",
+     "世界银行",
+     "世行",
+     "亚行",
+     "亚投行"
+    ],
+    [
+     "signs",
+     "approves",
+     "commits",
+     "loan agreement",
+     "financing agreement",
+     "批准",
+     "签署",
+     "承诺",
+     "贷款协议"
+    ],
+    [
+     "climate finance",
+     "climate mitigation",
+     "climate",
+     "development policy loan",
+     "policy-based",
+     "气候融资",
+     "气候减缓",
+     "气候",
+     "政策性贷款"
+    ]
+   ],
+   "exclude_keywords": [
+    "sports",
+    "festival"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "维持情景 A 为主假设，加快向转贷中介（省级平台对应的中介额度）申请转贷分配，同时按现有协议基准利率条款锁定中长期定价基准",
+   "series": "",
+   "op": ">=",
+   "window": 90
+  },
+  {
+   "id": "t4",
+   "description": "出现 2 条以上主权评级下调或负面展望动作，确认准入条件在成本之外进一步收紧",
+   "keywords": [
+    "Moody's",
+    "S&P",
+    "Fitch",
+    "AfCRA",
+    "Africa Credit Rating Agency",
+    "穆迪",
+    "标普",
+    "惠誉",
+    "downgrade",
+    "negative outlook",
+    "下调评级",
+    "负面展望",
+    "sovereign rating",
+    "主权评级"
+   ],
+   "keyword_groups": [
+    [
+     "Moody's",
+     "S&P",
+     "Fitch",
+     "AfCRA",
+     "Africa Credit Rating Agency",
+     "穆迪",
+     "标普",
+     "惠誉"
+    ],
+    [
+     "downgrade",
+     "negative outlook",
+     "下调评级",
+     "负面展望",
+     "评级下调"
+    ],
+    [
+     "sovereign",
+     "sovereign rating",
+     "主权",
+     "主权评级"
+    ]
+   ],
+   "exclude_keywords": [],
+   "threshold": 2,
+   "type": "count",
+   "action": "切换至情景 B 的操作口径：把新增项目的准入合规审查（ESF 模板、采购资格预审文件）工作量按项目级估算上调（估计 1.2–1.5 倍），并把该项目群的对冲比例与预算风险准备各上调一档",
+   "series": "",
+   "op": ">=",
+   "window": 90
+  }
+ ],
+ "thesis": {
+  "state": "10 年期美债 4.84%、10 年期 TIPS 实际利率 2.77%（2026-12-15），政策利率 DFF 4.14%、2 年期 4.67%，2–10 年利差仅 +0.17pp，高收益债利差 3.91pp、VIX 25.4（2026-12-15）、美元广义指数 125.2（2026-12-11）：外部实际 r 高企、风险偏好偏紧、长端由期限溢价而非降息预期支撑",
+  "priced": "2 年期 4.67% 高出政策利率 53bp，市场已定价「更高更久」；美元广义指数 125.2、USD/JPY 162.0（2026-12-16）定价强美元延续；USHY 3.91pp 与 VIX 25.4 定价风险偏好中性偏紧而非危机",
+  "view": "90 天内 MDB 的「加速」主要是中介化加速（转贷机构、部分信用增强、主权敞口交换等风险转移工具），主权借款国的融资成本与准入只获边际改善，不改变 r−g 格局，也不会因 ESF/采购规则调整出现准入阶跃",
+  "edge": "分歧：通行解读与市场把 MDB 承诺扩容读作主权风险缓释；从传导链看，新增承诺集中在印度这类市场准入国的中介与担保工具（[6][13][19][31]），而无市场准入主权国的成本仍由 DGS10 4.84% 与 USHY 3.91pp 决定，规则类动作目前只看到采购能力建设培训 [10]，故我们认为「主权级成本下降」被高估",
+  "chain": [
+   "10Y 4.84%、DFII10 2.77%、DFF 4.14%（硬数据，2026-12-15）→ 外部实际 r 处于高位 → 对高债务国 r−g 趋正或接近零",
+   "r−g 趋正 + 美元广义指数 125.2（2026-12-11）→ 原罪渠道下外币债务按本币计价膨胀 → 准入由风险溢价而非优惠额度决定 [5]",
+   "MDB 侧扩容以中介转贷与信用增强为主（印度 $1.25bn [6][13]、NaBFID $500m 部分信用增强 [31]、NABFARD/IIFCL 各 $200m [8][16]）→ 降低的是中介零售端利差，不是主权预算融资成本",
+   "唯一可见规则类动作是采购培训类技术援助 [10] → ESF/采购规则在 90 天内表现为流程口径微调，构成项目级时间成本上升，不构成额度与定价阶跃",
+   "IMF 侧在下行侧扩容（赞比亚 $1.43bn [33][34]、尼日尔 $203m [38]、尼泊尔约 $105m [40]）→ 提供政策锚、部分抵消总融资需求 → 支持「中介化加速」而非「主权成本下降」"
+  ],
+  "drivers": [
+   {
+    "variable": "10 年期美债收益率",
+    "series": "DGS10",
+    "range": "4.6–5.1%",
+    "scenario": "中介化加速：转贷与信用增强扩容，主权级成本与准入基本不变"
+   },
+   {
+    "variable": "10 年期 TIPS 实际利率",
+    "series": "DFII10",
+    "range": "2.6–3.1%",
+    "scenario": "高实际利率约束下的碎片化推进：承诺落地但准入筛选更严、项目级规则成本上升"
+   },
+   {
+    "variable": "美元广义指数",
+    "series": "DTWEXBGS",
+    "range": "122–130",
+    "scenario": "高实际利率约束下的碎片化推进：承诺落地但准入筛选更严、项目级规则成本上升"
+   },
+   {
+    "variable": "VIX",
+    "series": "VIX",
+    "range": "22–32",
+    "scenario": "风险溢价高企催生工具切换：担保/保险与进入资本市场优先，直接主权贷款节奏放缓"
+   },
+   {
+    "variable": "美国高收益债利差",
+    "series": "USHY",
+    "range": "3.6–4.6pp",
+    "scenario": "风险溢价高企催生工具切换：担保/保险与进入资本市场优先，直接主权贷款节奏放缓"
+   }
+  ]
+ },
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2026-12-23 10 年期美债收益率 ≥ 4.50%",
+   "prob": 85.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 4.5,
+    "date": "2026-12-23"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-15 10 年期 TIPS 实际利率 ≥ 2.50%",
+   "prob": 80.0,
+   "resolution": {
+    "series": "DFII10",
+    "op": ">=",
+    "value": 2.5,
+    "date": "2027-01-15"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-01-15 美国高收益债利差 ≤ 4.50pp",
+   "prob": 78.0,
+   "resolution": {
+    "series": "USHY",
+    "op": "<=",
+    "value": 4.5,
+    "date": "2027-01-15"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-03-16 10 年期美债收益率 ≥ 4.50%",
+   "prob": 68.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 4.5,
+    "date": "2027-03-16"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-03-16 美元广义指数 ≥ 124",
+   "prob": 70.0,
+   "resolution": {
+    "series": "DTWEXBGS",
+    "op": ">=",
+    "value": 124.0,
+    "date": "2027-03-16"
+   }
+  }
+ ],
+ "confidence": "medium",
+ "review_date": "2027-03-16",
+ "trigger_lint": {
+  "errors": 0,
+  "warns": 0,
+  "codes": {},
+  "findings": []
+ },
+ "question": "未来 90 天世界银行、亚行、亚投行的气候与政策性贷款是否加速，以及 ESF/采购规则调整会否实质改变主权借款国的融资成本与准入条件",
+ "generated_at": "2026-12-18T01:10:44Z",
+ "horizon_days": 90,
+ "items_used": 40,
+ "previous_memo": "2026-12-09-mdb-lending-policy-90d.json",
+ "previous_scenarios": [
+  {
+   "name": "气候主流化加速：政策性贷款与中介融资扩容，ESF 协同趋同",
+   "prob": 45
+  },
+  {
+   "name": "碎片化推进与保障政策回撤：财政约束与项目级争议放缓新增承诺",
+   "prob": 35
+  },
+  {
+   "name": "资本市场转向与私营部门撬动：高利率倒逼担保/证券化工具优先于直接放款",
+   "prob": 20
+  }
+ ],
+ "sources": [
+  "adb-news",
+  "allafrica",
+  "gn-aiib-ndb",
+  "gn-climate",
+  "gn-fx-rates",
+  "gn-imf-debt",
+  "gn-mdb-policy"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "AIIB Advances Climate Finance and Partnerships at COP31 - Asian Infrastructure Investment Bank (AIIB)",
+   "source": "gn-mdb-policy",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPeUpLanpMWm9CeThLRkphWFRNZGlIc0dDSGMxVF9sZl91cks5a3cwdlpUbWlmSkx6YlhyUEVzQ09aQnRZVmhiMzNzRHk1bGU4bXZzSWZ6cFRhaEk1MHE4c2ZYRU9rVlg3WUFHZ2lQWjVkR3lmaDVSQ1hVdFdsTlgzQnVqM2stWGJZanR2ZmVHOTJIS29URjNOOF9jazhhTjZMLVRsUW45SVZfZjRLRUpjZDM2YlAzdjU4Rk40?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "Pricing climate risks in European sovereign credit ratings and borrowing costs - CEPR",
+   "source": "gn-climate",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQcWFjdXhoNnVhMWJFRXBMbW9acHd2cXhXd1B5aGNpQVd2QnpQMFQyNEV5a1dZYjdDeUVXOHJDZEFIQ0VVc0h0NXRUT0hGbHhtc3dYMVV5WWZtNV9fQVVMSXNOMk9YV0tFZjdfVmtsblM0eGFwdGppRlV4RzJpaWxaVFVqbEhseDVjcHZ5S1dqTWZDU3lXbkIyR2NwaEV6bUFSb1NLR0lheXA3Zw?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "USD/COP Rises 9.2% As Colombian Peso Faces Sovereign Debt Risks - EBC Financial Group",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5WSVNkN2kyTDZJX09aN0Rvc295ZWNMMkhUUzFETE9QRGF6azRKaXo5MWdHYWJQNTJpT2RneDNTVDBHbjd3ZEREMGxUc0Q3b203MW9iRDJEbktzbWszWkwxQVMzLVY3aGgxd2VQbm1TVkdrTzcwYjNjdA?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "Banks in Ghana, South Africa exposed to sovereign debt, impaired solvency – World Bank - MyJoyOnline",
+   "source": "gn-imf-debt",
+   "published": "2026-11-29",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPNkh2WEItX0N1MjlHRXBwcTRmbm9STlhPUk1SNHZwOGNMajJmQ3doTV9hdnB6dThVNGRJSmtGSExUN1Fnd3lVdkkyX1lSb1hfa1QzRThkZVZsd0VwTjBkS3ExekdPQWhYLTZmSnROVUdJUnlhcVRMVUQtNk5BNHBsUWgyN2lyX29vOEhnNVZCb2FrVWQ3M25HMkJOQl80SmtGcnBNSFd2a25PUzRfMVVCMg?oc=5"
+  },
+  {
+   "n": 5,
+   "title": "ADB, World Bank Group Sign Second Sovereign Exposure Exchange Agreement",
+   "source": "adb-news",
+   "published": "2026-11-25",
+   "link": "https://www.adb.org/news/adb-world-bank-group-sign-second-sovereign-exposure-exchange-agreement"
+  },
+  {
+   "n": 6,
+   "title": "AIIB Commits USD1.25 Billion to Advance Climate Mitigation in India - Asian Infrastructure Investment Bank (AIIB)",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQWHhBSU9XcHhVM2pOQ0d6WFhmMjllMHpmclhkaEdtZHhuT2dZaExUS1gtMngyU09udWlPSXZNX2Q4MWpYU1BNaEtFbmt5VF9oQnZxUzQ5SzBJdkVnSW9fa1RiWUlYVDhaWXhpTndPNGEtRms1ejYxa3l4N2VBeXNYeTIwRXM2QjdBby1FVDRLVEZIS19rWVhWMmFGem5Gay1ZOEJlRFNYQ2tidEVMVE9hdkM1YXI?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "AIIB and UN Joint SDG Fund Strengthen Collaboration to Advance Climate Finance and Sustainable Infrastructure Investment - Asian Infrastructure Investment Bank (AIIB)",
+   "source": "gn-mdb-policy",
+   "published": "2026-11-19",
+   "link": "https://news.google.com/rss/articles/CBMi9wFBVV95cUxQaWoxa0Y1T1hqQzRCSjRvazNSbW1PSXdTcHM1STk0OFMwazFlRTRHYTF6aUtMbnJkanhHeXZDeTFfRVZRa3BYTFFFVDJ6SGZibVRQQ2dMZmpNa0o0amVjWDhkcEo1LTl1WDhTaHlIaXdtc3VTVlFtcXZqSTdsdUM5NzhPLVV5a252RGRVMW5Sc3lYclFkQjJqdExIOVE0Z2RjaFJBVE9wTXFIOXBGeWlHUGtUZmcxM3pleHJrUWNFWXAxZWczcTdBV2pOTHUwZWo0M2JjaFdCREhTRE81YnFXV05vdm14dHUzQ0dWU2V0WWdTQ0NtMFM0?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "NABARD secures USD 200 million AIIB loan to fund climate-linked lending - Power Peak Digest",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFByQ2tpM3VzODZkSVFkazdOVXpfNVNFVE43Y2VPQ28zMGQ1U05RVXlKOTJ4bHRuWWtiOWF2VUpVNElyMWFmN3pSNWFjSHduNkVZVS1qc3c4N2RwUW83TExNSllJMHhncU9WWXhPckZWTDVjX0F6TC04aWlZZy1udnM?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "CAM advises AIIB on seven financings under India Climate Mitigation On-lending Program | SCC Times - SCC Online",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxObHpJWUZlRG9IekFTcHRmQUtZQS1ybk5ycHJLUXQzUGh0TUVsOFVfVV9TTDhON0FtdTRHYlE4ZlFYNkdPd0NUNEtnZVc0QWdyY29QbmtfTGN4WGZCZ0tmRVI3dk1RVmFHTkdoZEFwTTNRT2tRd25MUGVCMVlTZzBJejdQZjVtVG03LVozNnd6enprUmszanZ0MGxJUTkzX0NzalFYRnhEQWxNLXV2OWR3bkNYZEM?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "Uzbekistan, ADB agree on grant funding for procurement training - trend.az",
+   "source": "gn-mdb-policy",
+   "published": "2026-11-21",
+   "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9BN2w2QmFtQkszQkxJUVlWaGFlUTlWc0RZRW04MnJ6Z0hkLWlZM0R6V050NldnN3oxTWxOT3NsSU81dklVU3JCdmtLVmlSdkZheW8tSkFSYTlHY1RBM1hv?oc=5"
+  },
+  {
+   "n": 11,
+   "title": "AI Corporate Bonds Reach $167 Billion... Will This Increase Funding Pressures for Vulnerable Nations' Sovereign Debt? - 재경일보",
+   "source": "gn-imf-debt",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1UWExXOXlfNERCcjFJUHNmalI5azdIMmFabjQxeGhCZFAyeTN0dFdkT2FZbXZtd3k1Rmx1Mmgyblc0TlllcDJKQk5ZTzRjR1c5VlpxUG1XOV9QY1kxZTlPal9R?oc=5"
+  },
+  {
+   "n": 12,
+   "title": "Indonesia: Proyek Hijaunesia Staple Financing – Gajahmungkur 100 MW Floating Solar PV Project - Asian Infrastructure Investment Bank (AIIB)",
+   "source": "gn-aiib-ndb",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOaXdheU13UVhjZ2hRcDU0UEJBQjFKWkxSdUNFV2dhLW92ZUNxR1NRTVJiVU9hczNQMHFvVzFIeXh1S3pMOFJHMGFOV3RXWTNISWp5d0I4ZVQzZWhZZVNxZkliRGUtRGZyeDdTbXVPVklHVHU1Vlh3Nk9FcjhVT0dKN2ZTUWplcTBIajFxcHhmaWczOFQtaUxLazllTGt2Wll4UHFYMzdKUmltaWZVU3ZvWFA0ck9KdFN5UGxTdlBKRkNJcDdHUWVwSWk0T2lPNGJYM1hiczI3ZllrLUhidGxmTDA1dGc?oc=5"
+  },
+  {
+   "n": 13,
+   "title": "AIIB backs India climate projects with $1.25 billion lending push - climate.economictimes.indiatimes.com",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPcTI2eXRqOS1acWVGczh6TmhjdnBkMXNBQjZRT3ZBQW4tNks0NnRKWHg5b25rUnNiVG1ldXNzbFkwNFN1X1FzOU9PVjJJWV9yTUFxZkxOTldZODBkNlJVRDhZWmd0U0ttS3JOSnFtYnNoSUtXWTctejdtNGpzTDltazhvOWlsWWNkQkZ4dkxjZ3U4ckE5R0lOVGw5ZktsWkVFVHQ1ZFphNklWOTNKTzc5TWIwbVZybXg5anhLZm9IUENIV1M3bEJvbWdZLTRXcnRNSFluNU5zcmtuUTYy?oc=5"
+  },
+  {
+   "n": 14,
+   "title": "AIIB backs NaBFID, AU Small Finance Bank with $400 million for climate lending - climate.economictimes.indiatimes.com",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxPX1U5bktlTEZiN3VFdHZ1N2Z5TmdQWDJxNGU0QlRpcU5SSUtqS0RUS3VvdWNxNDBGbFpJakZ0ajhCRHFUTFFRR2g0ZktZSDFxUFBzcExOMEJEbTBIdkdMYmttbzFEY1RTaVhEcDc0R3ZzNjhZRUhEc3liWmMzZkttcDBxb1I0MDRNVUdsRGd5OTI1MU9Ua3J0b0xwaTRQcEdWQlJYdFJCZkptS2l6MEY4OE8yT2ZTbHUxNzZydnJmcFdHSE0zZ0k3Z1dnazNpZm91RjY1RTF5Y1ltQTBnMHZWeGRNelNJaGdqdlZjag?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "NABARD, AIIB sign $200 million loan agreement for climate mitigation - BusinessLine",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxPMHUyQmpoaU54bTZsLWVnWXpoUkJiVGo5bnhjZ3pMT2NQeTB4LXBYeXV6bDlDYi1oZFV5WjNGZE1ESG1qejJYcS13MG8zcmttN3pKWjNaV09FWHhHbUp4RXdfZ2twbi15R2ZFV0xNR2tNU3VJZ2lQVEQ1WVQ5M3dLSG1JS1NYT0dEd1d0cUtvbWxyTk1EcDdJaEEtd0pBcld3TVV4SWQwcl9mUUQxNTIzOVhEZWoyTTJCdlRjWjNFWEplV1FwQy1mVUtkLUhWSU1lV3BZMEFiNUFpOFNMdGfSAeQBQVVfeXFMTklKbHRNYWZlcFhUNFJuSE1McFNsRWNieXZUUG1yYktySFJzakIxczdpOHpuYnpQYnJfNXozYm8zN2tMdjU4ZWtjYzJ0YWVSYTJ4MVNEYmN0Vk5DU0NUcG1ydW4xUUVTT0pFTWQ0XzdfOUIwbUhIM0lXUm0xQlpmQUZIZF9jVXFNMUMtMEMwN3YxUmNRSjBMcGFRa1dIZWF1djBfSHppTXlWVFFzSUMyaDI1Zi04YjhtTG1WOVBaLVBlLUd1cWJFRG9mRzZwVFV1TEZ3MmtlblItX2I1cVFsMkJTYWFx?oc=5"
+  },
+  {
+   "n": 16,
+   "title": "IIFCL signs USD 200 million AIIB loan to fund climate mitigation projects - PropNewsTime",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQVEZFWFQ5WlV6SEFNYXhLMzJNSkJ2UFo3cDJzRXVRclpkc3dWTEptTjFMNlIxOVo2NmxnZmhfRVkwT3NyaFluR3h2djY1c3VoVExnZFRVUm5FeGpCdFROeHdRcTZQWlZGUDV4NU5FR1FDN2JTS2pDTTRvQ19Hd3VNMG5YdjF4dzNHTzJrUUg5RWNJMzBQdW80LW9KRFFWQkdUdUZFQlA1RWd6eFVpVGVKR1FtX1NhMUdiMGNhM2E3emFqYjQ?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "NABARD, AIIB sign $200 million loan agreement for climate-focused investments - PSU Watch",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNMmNlMUlxYVdTbXF0X3lYTDNnaHJCSlp4OFd3cTFtd0xHdDlnX3JqRDVoR0dIaUlDSnlyWjlROHVYVDYyc1gtUkJ6VklBemJwRVFKc1JXNHZqZ0sxZ3JSYVExZERqd3g4NTNUNWtyVXF4SV9wOTdSUHg2VFZMQlBrTnA2VWVZU1V1aE9RLVpzQjA4S2M4NndJbVJmUWxxVDlsTXlILWlnVGdXeHR00gG6AUFVX3lxTE5CMFo1bDBDel9tZlNxazc0cTR3dWNMWnVHWUVsYWNhSzROTVhoR1RyUjZ5VnpwOTJPVHNUOFZJOGQxWTFsV3F6bG5aRHhWaXN1bGRETS0xeXUwZF9jVVNjREo3dnZqRi1zcjlDemkwNWdLamtMdnNOeUJQQm1WbUE2bEhUZU1DcjJtdFI3c3ZYc2Jib3ZQUW1hR3NIVFBhM3d4UlBZQ2w3WXR3LXZsdmYtSGl1YWNQblZnZw?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "IIFCL secures $200 million AIIB financing for climate projects - climate.economictimes.indiatimes.com",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxOLWk0alVIWHpDLTc0VnZERW9pdWM5dzJIOGl2UTJYdDBsbkxEX3g4Y2xxOXBoWEJlUnAyWjlBY1VudTNSSWoxUDgxcERtQXQyLVVOY1Y2VVRFNGhhYzJBOUNyM3JaTTQ2QjBPWk9EbFNJRi1ZbDJfTG9yWk1mbEw0eE5Bd3BWdVZpSjNqakRSZVZjTWVIUjl5Tl9iT18tbW13SnRmc1loNE94cWlfVXczajloVXZvbVpEVW8xdXFlNDRiY280WFBRb0hjOUZLQlhzclpWZ3libFk?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "AIIB signs climate financing agreements with seven Indian financial institutions - PropNewsTime",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQTU02QVp2SzlueFY5aW1yWGlpYTF5MXNkTXRndmNmZEs3N0c4RHpuTFNuNGR4YnFxRFJCNkRSYW9Fa2pNWV9odURJRzNubmYwSUNuVERTdUV2dmY5eWxhMnJLeEhtUG51VmVHWUZmaHcyMExwYXRDbTdXM2phYWdjSEFFbjhhQ0RqUG93Q0QwWmk0TTY5emxXMlhrbDlnQm13cTZhSHRmaFRkWEJNX280NldmSjFaTW5oVTAxQ3RQVFA0XzVFUnROMzBsX3Q?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "ADB, Louis Dreyfus Company Sign $100 Million Loan Deal to Strengthen Resilience for 46,000 Smallholder Farmers in Asia",
+   "source": "adb-news",
+   "published": "2026-12-14",
+   "link": "https://www.adb.org/news/adb-louis-dreyfus-company-sign-100-million-loan-deal-strengthen-resilience-46000-smallholder-farmers"
+  },
+  {
+   "n": 21,
+   "title": "The Canada Strong Fund: Sovereign wealth or sovereign debt? - Varsity",
+   "source": "gn-imf-debt",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNNGRCelNyVzN4cTVVNjlQMVlqekV1U1gwcHM3OUVxd0pqRUlBYzVYSkFiTzcxdC1HU3FJenVscTdIRV9Ld2pFTXk3R2MzREtSRWhXd0N5VUFyZmV0Tkhrem1ycUdPLWxqMEtHQlRpeUdUNDlfcEEySjBWdUFiXzAwazBYQlpQMEd1dF9MT0tLZF9iUFFnT0E?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "Latin America sovereign debt outlook - OMFIF",
+   "source": "gn-imf-debt",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE96R1VqcDktV3M0OHNLd3B6NmtBZXN6SmZfX0xfakF4enl2b3M0VEpVcjZNbFFYQnFGS09TT2tmeVZxaXJvMXd4XzJ4TzJldnhoT2NVdUV0c3lObnFMSGUwOHNkTHcyRzhjTHVlbDFKS0ZyVGV1LUlvOWVB?oc=5"
+  },
+  {
+   "n": 23,
+   "title": "Sovereign debt: H2O AM’s view - Paperjam.lu",
+   "source": "gn-imf-debt",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBpaWdadm5aOGYteXJpWFZ0Z2k5X2NEQ1RkbnJURHg1aWZmRjdKUWVyS1RQREtZRnpaczJldGdaT05kTEJtTlBjZ1AxUGNEZGVtVlBJSms5Y0Z1Uml6MHY4Vk1HN3A1Zw?oc=5"
+  },
+  {
+   "n": 24,
+   "title": "Sovereign debt, leverage and AI top FSB agenda - Investment Executive",
+   "source": "gn-imf-debt",
+   "published": "2026-11-18",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNdjJxRVNXMWZQak1tMHNmNW43cXlOamphUDBubjdnUVNzeTZJRlVlWG5VQUNuOUhYOXpCa2VqbXhOYVZaVVRSbzkzVUhXM1RyaVA1NzlobVoxLUVDVWl1VUtzNVozOFRmbzk1VUNrQVNnTmczV005RU9SM2N5bGtQOXkteUNrazdZZ2MtT3RKNUQ4bHZjSVJZSEU4WnNCNGc?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "ECB warns hedge funds could amplify European sovereign debt volatility - Hedgeweek",
+   "source": "gn-imf-debt",
+   "published": "2026-11-19",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPTHpBTlh1NjNkaEg0TUhvWTJmWUR1VzRja3ZzTTNYdjhuTm1uQXpIamhjWHFldVlXa1NxME91VTJ3M2ZEeXVMbldrV1pqMkI4bnNHRGl2NmgtbG9kZzZQem5XekxaS3VBTW1jNkgwZmVZeEVtTjFJLW9ZMkJWY0I0LXdaelp1MUlXV1dwOGVLcjlwZnZPQ2tmWGhONkRzUQ?oc=5"
+  },
+  {
+   "n": 26,
+   "title": "ORYNBAYEV: Europe risks lighting the next global sovereign debt crisis - IntelliNews",
+   "source": "gn-imf-debt",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPTm1pVzJaNDc2bmphbmxqY0VDQVRaTlJoQkpCODhEWkk4RU9HOFNPbWNJODNraHI2SEE2QnRiNy0xbHdjdWdFQlZ0UklXLXZNR2hYc25IUkltMFdBNVNCYVgtTE5XZnU1SU1lWGtIUnZvSHBxVGVlaWRuWEZUY19sMXJSV2puLUtRVEhUX0FQVjZGWTUteXNJYzNBbmVCM0dWdW5PR2NUZ3k?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "African sovereign debt costs strain fiscal capacity, OECD says - Traders Union",
+   "source": "gn-imf-debt",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNbUIxQWZjdEI1V0wySWdwbGEwdjdlSG5jNzJlR3VxSndWdk5PaUwyTFZZcGFTbmNVcVNhLW0zRmtKT2FKbmYtRVJPQXhfMWtkcXZZXzViU1JmUk80Wm1sakhKLVkwUzg1allRMnV2ZkJPRC1kRFFBbXFSZUlpSWxtSE1RTmRLTXV4TlRaV2JHVno1NVFEckhKYXVwSkl0SDg?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "Indonesia Sovereign Debt Sees Fastest Foreign Demand in 18 Months - TradingView",
+   "source": "gn-imf-debt",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOQU1xZFhscDBlVElFMEI0MDYxNklORUR1cGUyR0hmbWpKZEhLUldqZnFaQnNaSzBsRkJ2RU5tQVZKZ0hFa3dMYTlzZFVwYTNiQ0RYeVZqZ1M0YzdMZFVualg1aUxnVndtSllHVlBIbUVZaHBMQlNnSnhVVG00dlM3cUJvQUR5OU82TVB3eVR3ZUdnTHNUTndYOGhXQnRWRkllanhpNW1iSnhkcmVQSmdiSWVWNk1BRDkwcVdXeFd5TkxWQzRmbldn?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "ADB Approves $200 Million Loan to Boost MSME Financing and Resilience in Sri Lanka",
+   "source": "adb-news",
+   "published": "2026-11-20",
+   "link": "https://www.adb.org/news/adb-approves-200-million-loan-boost-msme-financing-and-resilience-sri-lanka"
+  },
+  {
+   "n": 30,
+   "title": "AIIB’s Baku Metro financing would reach $1 billion with Green Line loan - Railway Supply",
+   "source": "gn-aiib-ndb",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOc2ptRFJCUGJTS0RKS09XOFNGTXRiQzRRZkVDVXFRQVRMakJ2dzYydjRJSV9uWFNwQjlVYlJQLU5nMjQ2Y2FaWTVIanBvUWNIZ2RJRHQzNmFMQnppdHZqSE9sWWNSazkzdmZLazFQTnlIRzhhanhpeTZJbG1sWlVfdVVjQWJ2QmVCbHE0NFpHbHVnTG5nSmhtWTlWWW9qQQ?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "ADB Approves $500 Million Partial Credit Enhancement Financing for India’s NaBFID",
+   "source": "adb-news",
+   "published": "2026-12-10",
+   "link": "https://www.adb.org/news/adb-approves-500-million-partial-credit-enhancement-financing-india-nabfid"
+  },
+  {
+   "n": 32,
+   "title": "Africa: Togo to Become First Rated By Africa's New Credit Rating Agency",
+   "source": "allafrica",
+   "published": "2026-12-11",
+   "link": "https://allafrica.com/stories/202612110742.html"
+  },
+  {
+   "n": 33,
+   "title": "IMF Approves $1.43 Billion Credit Facility for Zambia - TradingView",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQektqZEFsRVJDSVN5V1dvTkVhX3JRNU1NQ1VaamYtWVFzX1lEOWl2VlVfUUlYMmlvdzJoUFVPeS1tYXFVb0lyczg1YmtTSGgxZkRyVFM1WVNQSEZkYkQ5SFZyZW1DR25TQTJWNkFZckp6ejN2aTU5ZGtaNEdHM0N6LXBZNHZZTTdOeU02clNaazNVUW9ReUF2czNFV2ZEQlBLY0NPLV9VNVl5OFY3M0F2QzhwSkhkQQ?oc=5"
+  },
+  {
+   "n": 34,
+   "title": "IMF approves new $1.43 billion credit facility for Zambia - Reuters",
+   "source": "gn-imf-debt",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPV1RrbTQ2WXFYZjdsRFJ2eU1HVHJlNHhnMlh0M0JZV0E1aEhqU1ZqUDFGRENuS2paeE9EaThrOVBicm5CbnE0NDFLYnF4MlhwSVc1bVVPYlg2NG9DSS00VWZiV3JtaVpOYzQ5eUN2SDFBNURNRFVkX3RHaWFsN2dOWUFIUmhnTllYNEFNd0dwWUdPZjJhUjZQOERaNWdTS0JrbUE?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "IMF Approves New 36-Month Credit Facility for Zambia - Mirage News",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPTUpPaUt1ZWotVlBvczd6bC1JWGQ4Mm1wSWRVSkZBaXpLOV9pRHIwOXFNSVBPUS0wOXFmVXI0eGFmWEpPTlBfQVI1YzRmaVZYV0dPVGMzRlVDcXpKNUlHWHhwQTVxVTNXYnV0Ti1jSkJJOXdaV2szdU5XTEprcXdKT2JZQ190SDR2?oc=5"
+  },
+  {
+   "n": 36,
+   "title": "IMF approves new $1.43 billion credit facility for Zambia - TradingView",
+   "source": "gn-imf-debt",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNVHl1RE5qRFVFM1dmcW9KM0ZBal8yQndlYVUtQlVMeTVGUGJtR0taeENSS0RLT2ExSEVSVzVSTXF4bEhVZU1Yc05RbUtMeS1MQmNRbndFcTVQRDJPUXhDLUVlR014b01kbXIxcHhGLTU2Ui1hTWZKT19hblpTNmFjMkpidDVaNzBORkM4aVpZeWRMTFBUMDRwYkFLbUdMSHRlRzBZVnhreUFsU0I2XzRVYVJDRVd1NmxuR0ZDa2dxZ3JPZzVw?oc=5"
+  },
+  {
+   "n": 37,
+   "title": "IMF approves new $1.43bn credit facility for Zambia - Engineering News",
+   "source": "gn-imf-debt",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNNWh4ckw5S0FmM0xrZ0lhaDJyYnNqU2JVRmMtemZZVFZ4T3VWSVpENHdRdFVybmIweGxqdE93QjhTZVd1X25XSUhNLTc2UjIxazllZVlSM3ZFQ1FBalVBdVZSc0JmWG9taUNaNE13UnBGSFVTUjZLSkJxS2pxdE12aU13aW5qbUtkNjRZdy1mV2VldFA0elhNTTIzRWo0SktVbkNUUg?oc=5"
+  },
+  {
+   "n": 38,
+   "title": "Niger Secures $203 Million IMF Extended Credit Facility, $3 Million Upfront - Securities.io",
+   "source": "gn-imf-debt",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOdkl2SkNZUXNhQ1NQZ0lJeklyWkZQc0luNWMxVlctcXl4bEJTZjhDNURUdEtCOFJCSjVnUDJNaHRxQVMxeFM3VGp3dEwxbDY0elFHZVBwc09xLWRBZDh5SDB2UEd6MXRiTi05aFNXX3p4OGNaQWxPeFVDU1Iwd3cwVUlFcVJPUGRuSHJnLWo5bkE2SzFYMll1T3ZFWkp6MTZw?oc=5"
+  },
+  {
+   "n": 39,
+   "title": "Kunlun Tech to Apply for 70 Million Yuan Credit Facility - www.marketscreener.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPbVBIZzNoTE5xQXM5bHY5eUtKbS02SUpKLW5iSS1oM1Rld3JHNXNYNFdqRzRTcXpQRFktc0swMTh2NXR3RjNxdjdQbTFPcVhPdUdkQmhSbWFwOXhMSmhwWUxkbENDWUFKX2hoc082dl9MellfWmZmdG5MSHNPbzR0R0VRSWh0cnNBV1Q3dE1Lckd1cVpWcHlydkJjdFB6NlpxZm9TdjMwYUhDY2NEUHc?oc=5"
+  },
+  {
+   "n": 40,
+   "title": "Nepal Secures About US$105 Million Via IMF Rapid Credit Facility - Securities.io",
+   "source": "gn-imf-debt",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxORnF0WFdUU3dfUWtYem0xUjREUkRmS1Z4WW10M0hsZjJEOGp0WXQxUHNlc1paTGVVTlI2N0tSV0NBUXJWZkc1dWJvcFdXeEFjeWhEN29WUm84aTJNYkRja1VtV2pobi1zcGdFcC1uUTZmR1U4SXJTQTF2b3NIc2RJdFZnYURtOUdFVHl4SmZOTlBVeWctaUE?oc=5"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [
+   53.0,
+   90.0
+  ],
+  "checked": 101,
+  "allowed_count": 104
+ },
+ "analysis": {
+  "score": 100,
+  "deductions": []
+ }
+}

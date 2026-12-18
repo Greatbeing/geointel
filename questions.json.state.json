@@ -9,9 +9,9 @@
  {
   "slug": "mdb-lending-policy-90d",
   "question": "未来 90 天世界银行、亚行、亚投行的气候与政策性贷款是否加速，以及 ESF/采购规则调整会否实质改变主权借款国的融资成本与准入条件",
-  "latest_memo": "2026-12-09",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-18",
+  "generated_today": true,
+  "detail": "written: 2026-12-18-mdb-lending-policy-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 2 个数字在材料里找不到出处（前 3 个：53.0, 90.0）  structural=100/100"
  },
  {
   "slug": "sovereign-fiscal-external-90d",
@@ -66,7 +66,7 @@
   "slug": "tariffs-trade-geopolitics-90d",
   "question": "未来 90 天美国关税与出口管制是否升级：中美贸易摩擦与地缘冲突通过人民币汇率、油价和供应链转移对亚洲经济体的冲击",
   "latest_memo": "2026-12-16",
-  "generated_today": true,
-  "detail": "written: 2026-12-16-tariffs-trade-geopolitics-90d.md  scenarios=3 triggers=6 forecasts=5  grounding: 1 个数字在材料里找不到出处（前 3 个：60.0）  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  }
 ]
