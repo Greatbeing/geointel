@@ -36,15 +36,15 @@
               "year": 2023
             },
             {
-              "value": 14.5341402117213,
+              "value": 14.5341402303265,
               "year": 2024
             },
             {
-              "value": 18.0115861720402,
+              "value": 18.0535087636515,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/BN/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -82,17 +82,17 @@
               "year": 2023
             },
             {
-              "value": 4.05251709306727,
+              "value": 4.0525171132972,
               "year": 2024
             },
             {
-              "value": 0.66956214816436,
+              "value": 0.983993094612146,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/BN/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -117,39 +117,39 @@
           "label": "CPI 通胀",
           "observations": [
             {
-              "value": 0.150523489779373,
+              "value": 1.02505179290212,
               "year": 2018
             },
             {
-              "value": -0.371372135873153,
+              "value": -0.390522069165529,
               "year": 2019
             },
             {
-              "value": 1.94030623416938,
+              "value": 1.94031996607183,
               "year": 2020
             },
             {
-              "value": 1.73341388450595,
+              "value": 1.73341388450593,
               "year": 2021
             },
             {
-              "value": 3.68225030604214,
+              "value": 3.68225030604215,
               "year": 2022
             },
             {
-              "value": 0.357064311536945,
+              "value": 0.35706431153689,
               "year": 2023
             },
             {
-              "value": -0.388674165036514,
+              "value": -0.38867416503646,
               "year": 2024
             },
             {
-              "value": -0.302994414446814,
+              "value": -0.302994414446761,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/BN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -195,7 +195,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/BN/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -241,7 +241,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/BN/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -293,7 +293,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/CN/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -307,41 +307,41 @@
           "label": "实际 GDP 增速",
           "observations": [
             {
-              "value": 6.757806142324,
+              "value": 6.75780614239527,
               "year": 2018
             },
             {
-              "value": 6.06737806333672,
+              "value": 6.06737806330284,
               "year": 2019
             },
             {
-              "value": 2.33950385203023,
+              "value": 2.33950385202921,
               "year": 2020
             },
             {
-              "value": 8.57038414981781,
+              "value": 8.57038414986226,
               "year": 2021
             },
             {
-              "value": 3.13385438394069,
+              "value": 3.13385438389491,
               "year": 2022
             },
             {
-              "value": 5.41600334492955,
+              "value": 5.41600334493752,
               "year": 2023
             },
             {
-              "value": 4.95830378788091,
+              "value": 4.95830378787745,
               "year": 2024
             },
             {
-              "value": 4.95994886240992,
+              "value": 4.95994886238805,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/CN/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -398,7 +398,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/CN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -444,7 +444,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/CN/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -490,7 +490,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/CN/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -534,15 +534,15 @@
               "year": 2023
             },
             {
-              "value": 13.1367715745178,
+              "value": 13.1380701934671,
               "year": 2024
             },
             {
-              "value": 12.2452523936474,
+              "value": 12.2523535039316,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -556,41 +556,41 @@
           "label": "实际 GDP 增速",
           "observations": [
             {
-              "value": 2.84690922660509,
+              "value": 2.8469047404412,
               "year": 2018
             },
             {
-              "value": -1.67242865968056,
+              "value": -1.67239219324921,
               "year": 2019
             },
             {
-              "value": -6.54479640529367,
+              "value": -6.54477081172426,
               "year": 2020
             },
             {
-              "value": 6.45443038333934,
+              "value": 6.45440522601506,
               "year": 2021
             },
             {
-              "value": -3.68528359281325,
+              "value": -3.68532465475282,
               "year": 2022
             },
             {
-              "value": 3.15034461759902,
+              "value": 3.150306119635,
               "year": 2023
             },
             {
-              "value": 2.62936861207362,
+              "value": 2.63925519263748,
               "year": 2024
             },
             {
-              "value": 3.48764886355949,
+              "value": 3.60731404670791,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -603,7 +603,7 @@
           "observations": [],
           "retrieved_at": null,
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
-          "status": "unavailable",
+          "status": "no-data",
           "unit": "% GDP"
         },
         "inflation": {
@@ -647,7 +647,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -685,7 +685,7 @@
               "year": 2023
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -731,7 +731,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/HK/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -779,11 +779,11 @@
               "year": 2024
             },
             {
-              "value": -0.0866434374916221,
+              "value": -0.0865973611518088,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/ID/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -829,9 +829,9 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/ID/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -888,7 +888,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/ID/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -930,11 +930,11 @@
               "year": 2024
             },
             {
-              "value": 5.51422229377152,
+              "value": 5.51422466619129,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/ID/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -980,7 +980,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/ID/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1028,11 +1028,11 @@
               "year": 2024
             },
             {
-              "value": 4.86496093471918,
+              "value": 4.86496093471917,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/JP/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1078,9 +1078,9 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/JP/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -1137,7 +1137,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/JP/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1183,7 +1183,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/JP/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -1229,7 +1229,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/JP/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1261,15 +1261,15 @@
               "year": 2020
             },
             {
-              "value": -29.5745150389482,
+              "value": -29.5745150389543,
               "year": 2021
             },
             {
-              "value": -18.9521042763782,
+              "value": -18.9521238131118,
               "year": 2022
             },
             {
-              "value": 1.30486018790951,
+              "value": 1.30486018790988,
               "year": 2023
             },
             {
@@ -1277,11 +1277,11 @@
               "year": 2024
             },
             {
-              "value": -3.71585120005856,
+              "value": -3.71585120005855,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1319,17 +1319,17 @@
               "year": 2023
             },
             {
-              "value": 6.0158145735202,
+              "value": 6.0158145735446,
               "year": 2024
             },
             {
-              "value": 5.34932084572877,
+              "value": 5.34932084570453,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -1353,7 +1353,7 @@
               "year": 2023
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1399,7 +1399,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1441,11 +1441,11 @@
               "year": 2024
             },
             {
-              "value": 7.91368593630944,
+              "value": 7.91368593630946,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -1491,7 +1491,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KH/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1523,27 +1523,27 @@
               "year": 2020
             },
             {
-              "value": 4.31851487245382,
+              "value": 4.31500563715196,
               "year": 2021
             },
             {
-              "value": 1.29147917850335,
+              "value": 1.28904534964656,
               "year": 2022
             },
             {
-              "value": 1.76334472698699,
+              "value": 1.76415887954597,
               "year": 2023
             },
             {
-              "value": 5.33081628105267,
+              "value": 5.3155427544538,
               "year": 2024
             },
             {
-              "value": 6.57207036660681,
+              "value": 6.53933566288349,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1569,29 +1569,29 @@
               "year": 2020
             },
             {
-              "value": 4.61296795454287,
+              "value": 4.6965253017234,
               "year": 2021
             },
             {
-              "value": 2.72756456708991,
+              "value": 2.90863775204883,
               "year": 2022
             },
             {
-              "value": 1.58301467403629,
+              "value": 1.48249535288623,
               "year": 2023
             },
             {
-              "value": 2.00361101838986,
+              "value": 2.19314603044359,
               "year": 2024
             },
             {
-              "value": 1.00701840291242,
+              "value": 1.13903989041719,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -1631,7 +1631,7 @@
               "year": 2024
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1677,7 +1677,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1723,7 +1723,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -1769,7 +1769,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/KR/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1817,11 +1817,11 @@
               "year": 2024
             },
             {
-              "value": 11.0738899074397,
+              "value": 11.0738899076245,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -1863,13 +1863,13 @@
               "year": 2024
             },
             {
-              "value": 4.53760564766725,
+              "value": 4.82892256504223,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -1882,7 +1882,7 @@
           "observations": [],
           "retrieved_at": null,
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
-          "status": "unavailable",
+          "status": "no-data",
           "unit": "% GDP"
         },
         "inflation": {
@@ -1926,7 +1926,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -1968,11 +1968,11 @@
               "year": 2024
             },
             {
-              "value": 3.42736924810047,
+              "value": 3.42736924810049,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -2018,7 +2018,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/LA/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2046,7 +2046,7 @@
               "year": 2019
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MM/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2072,29 +2072,29 @@
               "year": 2020
             },
             {
-              "value": -12.0163724829177,
+              "value": -12.0163724829117,
               "year": 2021
             },
             {
-              "value": 4.0374934360085,
+              "value": 4.03749343593624,
               "year": 2022
             },
             {
-              "value": 0.958446625126115,
+              "value": 0.958446625192025,
               "year": 2023
             },
             {
-              "value": -0.97204641363362,
+              "value": -0.972046413612759,
               "year": 2024
             },
             {
-              "value": -2.01184475795665,
+              "value": -2.0118447579798,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MM/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -2127,7 +2127,7 @@
               "year": 2019
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MM/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2149,7 +2149,7 @@
               "year": 2019
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MM/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -2195,7 +2195,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MM/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2235,19 +2235,19 @@
               "year": 2022
             },
             {
-              "value": 1.10369256683842,
+              "value": 1.10290259547874,
               "year": 2023
             },
             {
-              "value": 1.41180244361875,
+              "value": 1.41113239560013,
               "year": 2024
             },
             {
-              "value": 1.60888340679903,
+              "value": 1.60705365272383,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2281,21 +2281,21 @@
               "year": 2022
             },
             {
-              "value": 3.5370638041057,
+              "value": 3.57872261404412,
               "year": 2023
             },
             {
-              "value": 5.10545921024041,
+              "value": 5.1629704626524,
               "year": 2024
             },
             {
-              "value": 5.17127082911057,
+              "value": 5.15054685918102,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -2335,7 +2335,7 @@
               "year": 2024
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2381,7 +2381,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2423,11 +2423,11 @@
               "year": 2024
             },
             {
-              "value": 4.27565652363604,
+              "value": 4.27565652363605,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -2473,7 +2473,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/MY/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2493,39 +2493,39 @@
           "label": "经常账户余额",
           "observations": [
             {
-              "value": -2.55939306312468,
+              "value": -2.55939309930472,
               "year": 2018
             },
             {
-              "value": -0.808557862529766,
+              "value": -0.808557869642706,
               "year": 2019
             },
             {
-              "value": 3.20065009232564,
+              "value": 3.20065001565941,
               "year": 2020
             },
             {
-              "value": -1.50797765976295,
+              "value": -1.50797769753501,
               "year": 2021
             },
             {
-              "value": -4.51605763317132,
+              "value": -4.51605770240383,
               "year": 2022
             },
             {
-              "value": -2.83412113848199,
+              "value": -2.83412116119357,
               "year": 2023
             },
             {
-              "value": -4.0212789718349,
+              "value": -4.02127897654362,
               "year": 2024
             },
             {
-              "value": -3.45957773375444,
+              "value": -3.45957770805105,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2539,41 +2539,41 @@
           "label": "实际 GDP 增速",
           "observations": [
             {
-              "value": 6.34148557153473,
+              "value": 6.34148460134266,
               "year": 2018
             },
             {
-              "value": 6.11852566221303,
+              "value": 6.11852928986778,
               "year": 2019
             },
             {
-              "value": -9.51829474045297,
+              "value": -9.51829799598623,
               "year": 2020
             },
             {
-              "value": 5.71473313185116,
+              "value": 5.71473356216042,
               "year": 2021
             },
             {
-              "value": 7.58098212785563,
+              "value": 7.58098506997055,
               "year": 2022
             },
             {
-              "value": 5.51894967856043,
+              "value": 5.51895016471047,
               "year": 2023
             },
             {
-              "value": 5.71474526128652,
+              "value": 5.71474171369888,
               "year": 2024
             },
             {
-              "value": 4.40240158710621,
+              "value": 4.40240386819445,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -2586,7 +2586,7 @@
           "observations": [],
           "retrieved_at": null,
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
-          "status": "unavailable",
+          "status": "no-data",
           "unit": "% GDP"
         },
         "inflation": {
@@ -2630,7 +2630,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2672,11 +2672,11 @@
               "year": 2024
             },
             {
-              "value": 7.30646444214584,
+              "value": 7.30646444214586,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -2722,7 +2722,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/PH/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2770,11 +2770,11 @@
               "year": 2024
             },
             {
-              "value": 16.7132387250529,
+              "value": 16.7132387250527,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2820,9 +2820,9 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -2862,7 +2862,7 @@
               "year": 2024
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -2908,7 +2908,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -2954,7 +2954,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -3000,7 +3000,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/SG/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3040,19 +3040,19 @@
               "year": 2022
             },
             {
-              "value": 1.64003832144024,
+              "value": 3.01855934562166,
               "year": 2023
             },
             {
-              "value": 2.19482817825998,
+              "value": 4.30950651736623,
               "year": 2024
             },
             {
-              "value": 3.020571304444,
+              "value": 5.02874713946924,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -3098,7 +3098,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3140,7 +3140,7 @@
               "year": 2024
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -3186,7 +3186,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3220,19 +3220,19 @@
               "year": 2022
             },
             {
-              "value": 7.56658893215614,
+              "value": 7.71627920097698,
               "year": 2023
             },
             {
-              "value": 7.45570372627256,
+              "value": 7.67052068019529,
               "year": 2024
             },
             {
-              "value": 8.05111379219367,
+              "value": 8.23848274198264,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -3278,7 +3278,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/TH/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3326,11 +3326,11 @@
               "year": 2024
             },
             {
-              "value": 6.43776554908569,
+              "value": 6.45350295686057,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/VN/indicator/BN.CAB.XOKA.GD.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "% GDP"
@@ -3376,9 +3376,9 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-17T01:00:51Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/VN/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026",
-          "status": "stale",
+          "status": "current",
           "unit": "%"
         },
         "government_debt": {
@@ -3435,7 +3435,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/VN/indicator/FP.CPI.TOTL.ZG?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3477,11 +3477,11 @@
               "year": 2024
             },
             {
-              "value": 2.08102376091032,
+              "value": 2.08158054753674,
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/VN/indicator/FI.RES.TOTL.MO?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "个月进口"
@@ -3527,7 +3527,7 @@
               "year": 2025
             }
           ],
-          "retrieved_at": "2026-12-18T01:18:18Z",
+          "retrieved_at": "2026-12-19T07:13:25Z",
           "source_url": "https://api.worldbank.org/v2/country/VN/indicator/SL.UEM.TOTL.ZS?format=json&per_page=1000&date=2018:2026",
           "status": "current",
           "unit": "%"
@@ -3593,7 +3593,7 @@
     }
   },
   "refresh": {
-    "attempted_at": "2026-12-18T01:18:18Z",
+    "attempted_at": "2026-12-19T07:13:25Z",
     "failed_indicators": [],
     "indicator_status": {
       "current_account": {
@@ -3603,52 +3603,12 @@
       },
       "gdp_growth": {
         "error": null,
-        "failed_countries": [
-          "BN",
-          "CN",
-          "HK",
-          "ID",
-          "JP",
-          "KH",
-          "KR",
-          "LA",
-          "MM",
-          "MY",
-          "PH",
-          "SG",
-          "VN"
-        ],
-        "partial_errors": [
-          "ID: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "KH: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "BN: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "MY: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "LA: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "MM: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "PH: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "SG: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "VN: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "CN: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "HK: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "JP: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "KR: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out"
-        ],
-        "status": "partial",
+        "status": "ok",
         "url": "https://api.worldbank.org/v2/country/BN;KH;ID;LA;MY;MM;PH;SG;TH;VN;CN;HK;JP;KR/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=1000&date=2018:2026"
       },
       "government_debt": {
         "error": null,
-        "failed_countries": [
-          "HK",
-          "LA",
-          "PH"
-        ],
-        "partial_errors": [
-          "LA: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "PH: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out",
-          "HK: RuntimeError: World Bank API request failed: TimeoutError: The read operation timed out"
-        ],
-        "status": "partial",
+        "status": "ok",
         "url": "https://api.worldbank.org/v2/country/BN;KH;ID;LA;MY;MM;PH;SG;TH;VN;CN;HK;JP;KR/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=1000&date=2018:2026"
       },
       "inflation": {
@@ -3669,17 +3629,14 @@
     },
     "indicators_succeeded": 6,
     "indicators_total": 6,
-    "partial_indicators": [
-      "gdp_growth",
-      "government_debt"
-    ],
-    "status": "partial"
+    "partial_indicators": [],
+    "status": "ok"
   },
   "schema_version": 1,
   "scope": "10+3：东盟十国加中国、日本、韩国（13 个成员），另单列中国香港经济体",
   "source": {
     "name": "World Bank Indicators API",
-    "retrieved_at": "2026-12-18T01:18:18Z",
+    "retrieved_at": "2026-12-19T07:13:25Z",
     "url": "https://api.worldbank.org/v2"
   }
 }
