@@ -1,0 +1,567 @@
+{
+ "scenarios": [
+  {
+   "name": "A 高实际利率+强美元延续，选择性准入",
+   "prob": 50
+  },
+  {
+   "name": "B 实际利率回落+美元见顶，EM融资窗口重开",
+   "prob": 25
+  },
+  {
+   "name": "C 风险偏好骤降，融资窗口局部关闭",
+   "prob": 25
+  }
+ ],
+ "thesis": {
+  "state": "10年实际利率2.81%（2026-12-16）显著高于多数EM实际增长，美元广义指数125.2（2026-12-11）处高位，r−g在多数高负债EM已转正或接近转正，债务动态进入发散区间。",
+  "priced": "2年期4.71%高于联邦基金4.14%（2026-12-16），2–10年利差仅+0.19pp，市场定价政策利率高位维持而非快速宽松；VIX 23.8、美国高收益利差3.89pp（2026-12-16）显示风险偏好中性偏紧但未冻结。",
+  "view": "未来90天r−g转正范围扩大而非收窄；总融资需求与评级最先承压的是外债占比高、外储覆盖薄、短期外债集中且已处高利差/负面展望的主权（非洲前沿与拉美高负债国），而非印尼等有外资回流迹象的市场。",
+  "edge": "市场定价的是美国利率高位维持，但未充分定价美元强+实际利率高对EM外币债务的动态放大效应；材料[1][18][20][29]显示哥伦比亚、非洲、加纳/南非银行体系已出现压力信号，市场对此定价不足。",
+  "chain": [
+   "DFII10 2.81% + DGS10 4.90%（2026-12-16）→ 全球r外部部分高企 → EM r−g转正 [硬数据]",
+   "美元广义指数125.2（2026-12-11）+ USD/COP升9.2% [1] → 外币债务本币计价膨胀 → 偿债率上升",
+   "偿债率上升 + 美国高收益利差3.89pp（2026-12-16）→ 融资窗口收窄 → 总融资需求承压 [18][20]",
+   "非洲最高利息负担 [20] + 加纳/南非银行主权敞口 [29] → 评级与利差最先承压"
+  ],
+  "drivers": [
+   {
+    "variable": "10年实际利率DFII10",
+    "series": "DFII10",
+    "range": "2.5–3.0%",
+    "scenario": "A"
+   },
+   {
+    "variable": "美元广义指数DTWEXBGS",
+    "series": "DTWEXBGS",
+    "range": "123–127",
+    "scenario": "A"
+   },
+   {
+    "variable": "美国高收益利差USHY",
+    "series": "USHY",
+    "range": "3.5–4.5pp",
+    "scenario": "C"
+   },
+   {
+    "variable": "VIX",
+    "series": "VIX",
+    "range": "20–28",
+    "scenario": "C"
+   }
+  ]
+ },
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2026-12-24 10年美债收益率 ≥ 4.50%",
+   "prob": 80.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 4.5,
+    "date": "2026-12-24"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-16 10年实际利率DFII10 ≥ 2.50%",
+   "prob": 70.0,
+   "resolution": {
+    "series": "DFII10",
+    "op": ">=",
+    "value": 2.5,
+    "date": "2027-01-16"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-01-16 美元广义指数DTWEXBGS ≥ 123",
+   "prob": 65.0,
+   "resolution": {
+    "series": "DTWEXBGS",
+    "op": ">=",
+    "value": 123.0,
+    "date": "2027-01-16"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-03-17 美国高收益利差USHY ≥ 4.00pp",
+   "prob": 45.0,
+   "resolution": {
+    "series": "USHY",
+    "op": ">=",
+    "value": 4.0,
+    "date": "2027-03-17"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-03-17 VIX ≥ 25",
+   "prob": 40.0,
+   "resolution": {
+    "series": "VIX",
+    "op": ">=",
+    "value": 25.0,
+    "date": "2027-03-17"
+   }
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "美国10年期实际利率持续高于2.5%，r−g转正压力加大",
+   "keywords": [
+    "DFII10",
+    "实际利率",
+    "TIPS"
+   ],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 2.5,
+   "type": "value",
+   "action": "将新增外贷定价基准的美元实际利率假设上调至2.5%以上，并压缩新增美元提款节奏",
+   "series": "DFII10",
+   "op": ">=",
+   "window": 3
+  },
+  {
+   "id": "t2",
+   "description": "美元广义指数持续高于125，外币债务本币计价膨胀压力加大",
+   "keywords": [
+    "DTWEXBGS",
+    "美元指数",
+    "美元广义"
+   ],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 125,
+   "type": "value",
+   "action": "启动货币转换窗口评估，将新增提款币种向本币或低息货币倾斜，对冲比例上调",
+   "series": "DTWEXBGS",
+   "op": ">=",
+   "window": 3
+  },
+  {
+   "id": "t3",
+   "description": "美国高收益利差扩至4.0pp以上，EM融资窗口收窄",
+   "keywords": [
+    "USHY",
+    "高收益利差",
+    "信用利差"
+   ],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 4.0,
+   "type": "value",
+   "action": "暂停新增美元计价提款，启动预算风险准备追加，重新评估承诺费节奏",
+   "series": "USHY",
+   "op": ">=",
+   "window": 2
+  },
+  {
+   "id": "t4",
+   "description": "主权评级下调或负面展望行动集中出现",
+   "keywords": [
+    "downgrade",
+    "negative outlook",
+    "评级下调",
+    "负面展望",
+    "sovereign rating"
+   ],
+   "keyword_groups": [
+    [
+     "downgrade",
+     "下调",
+     "negative outlook",
+     "负面展望"
+    ],
+    [
+     "sovereign",
+     "主权",
+     "rating",
+     "评级"
+    ]
+   ],
+   "exclude_keywords": [
+    "corporate",
+    "企业"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "对涉及主权重新测算r−g与总融资需求，调整转贷定价与风险准备",
+   "series": "",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t5",
+   "description": "IMF规划审查或共同框架重组进展出现不利信号",
+   "keywords": [
+    "IMF program",
+    "review",
+    "restructuring",
+    "共同框架",
+    "债务重组"
+   ],
+   "keyword_groups": [
+    [
+     "IMF",
+     "World Bank",
+     "common framework",
+     "共同框架"
+    ],
+    [
+     "review",
+     "审查",
+     "restructuring",
+     "重组",
+     "delay",
+     "推迟"
+    ]
+   ],
+   "exclude_keywords": [
+    "tokenization",
+    "tokenized"
+   ],
+   "threshold": 2,
+   "type": "count",
+   "action": "对相关主权转贷项目启动提款暂停与重新评估",
+   "series": "",
+   "op": ">=",
+   "window": 1
+  }
+ ],
+ "confidence": "medium",
+ "review_date": "2027-03-17",
+ "trigger_lint": {
+  "errors": 0,
+  "warns": 0,
+  "codes": {},
+  "findings": []
+ },
+ "question": "未来 90 天全球实际利率（DFII10）与美元走势会否使主要新兴市场的 r−g 转正，哪些主权的总融资需求与评级最先承压",
+ "generated_at": "2026-12-19T01:10:11Z",
+ "horizon_days": 90,
+ "items_used": 40,
+ "previous_memo": "2026-12-10-sovereign-fiscal-external-90d.json",
+ "previous_scenarios": [
+  {
+   "name": "US Rate Plateau & Selective EM Access",
+   "prob": 45
+  },
+  {
+   "name": "Fed Cut Signal & Broad EM Relief",
+   "prob": 30
+  },
+  {
+   "name": "Risk-Off Spike & Funding Freeze",
+   "prob": 25
+  }
+ ],
+ "sources": [
+  "allafrica",
+  "gn-climate",
+  "gn-fx-rates",
+  "gn-geopolitics",
+  "gn-imf-debt",
+  "gn-pboc"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "USD/COP Rises 9.2% As Colombian Peso Faces Sovereign Debt Risks - EBC Financial Group",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5WSVNkN2kyTDZJX09aN0Rvc295ZWNMMkhUUzFETE9QRGF6azRKaXo5MWdHYWJQNTJpT2RneDNTVDBHbjd3ZEREMGxUc0Q3b203MW9iRDJEbktzbWszWkwxQVMzLVY3aGgxd2VQbm1TVkdrTzcwYjNjdA?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "Why Hedged Emerging Sovereign Debt Differentiates the iShares J.P. Morgan USD Emerging Markets Bond Hedged ETF (ASX:IHEB)? - Kalkine",
+   "source": "gn-imf-debt",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxOUVZ0VEd5eTROUmRxQjhJWlM0NllmeUl6MjZxdE1mbUxETHN0bzdTMFcwbkNIV1J5amZGUUM0VmVseU0xVFg3MEFyOGNpUWc0eDFRRUE4Yy03amtMbUZIMEF2dVh4dUYtTTBFdE9IdUR5OFFQVVZ2NVBvLTJiYmZLa01IZ01INEVmOFZwUXlPVElXc0xYcjRvaE13SF9Ual8yOHlpeHd3ZkhCM1UzWlVEdXVGZ0lCUGx3NXpZZ3ZWdl82eDEzOUJ1VHRETVhFRTZKejN2M0dmSnBWREN6clVNeV9BOU55alk5TlNNektnSHVTUjBD?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "SIX Maps How to Build a Tokenized Market: Why Sovereign Debt Collateral, Central Bank Money and One Hybrid License Come First - https://genfinity.io/",
+   "source": "gn-imf-debt",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPLWZUWEJzTmVfQXk2dE4wR0MxblZKUU1Wc0E5MUtoaDZmQ1NFS0pVMkFOSmtkeDNuYW9VdG12NDlvRXcwUEFETUI1SWo5a3czeGwyQjBadjlObkVEUmN0U2w1YWhjX0xhX3poNWRuUUlEVHhaVS14czNFSW1PdGlBb3FPYjZQTGM2bGJrbGt4bzg0T2s4TWRQUTdiQ2E?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "Pricing climate risks in European sovereign credit ratings and borrowing costs - CEPR",
+   "source": "gn-climate",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQcWFjdXhoNnVhMWJFRXBMbW9acHd2cXhXd1B5aGNpQVd2QnpQMFQyNEV5a1dZYjdDeUVXOHJDZEFIQ0VVc0h0NXRUT0hGbHhtc3dYMVV5WWZtNV9fQVVMSXNOMk9YV0tFZjdfVmtsblM0eGFwdGppRlV4RzJpaWxaVFVqbEhseDVjcHZ5S1dqTWZDU3lXbkIyR2NwaEV6bUFSb1NLR0lheXA3Zw?oc=5"
+  },
+  {
+   "n": 5,
+   "title": "AI Corporate Bonds Reach $167 Billion... Will This Increase Funding Pressures for Vulnerable Nations' Sovereign Debt? - 재경일보",
+   "source": "gn-imf-debt",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1UWExXOXlfNERCcjFJUHNmalI5azdIMmFabjQxeGhCZFAyeTN0dFdkT2FZbXZtd3k1Rmx1Mmgyblc0TlllcDJKQk5ZTzRjR1c5VlpxUG1XOV9QY1kxZTlPal9R?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - Fana News -",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPc3BtaVFGS19JTzF4VmdzbXJtcXNnRTBpdHFtdFJqRkM3WWlqbWdzTmJGS3g0QVY1UjBpRlc3eVNOMDlBOFJiYW9wSFBqbjllMVFfb0hBZEw3SUNZSm1Vb3U0eVpIbDZETGRZTFotRm1TNWZfOWtEVTdCQ1ZxSXNUbVFKaUxPLXpaTFEtQTlKempSSXlRVU1TVmlBNm1wU204VVByaUJFckV5bjZ4RnJJ?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "US dollar hits record high as markets watch global central bank rates - IDNFinancials",
+   "source": "gn-fx-rates",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNbUVUNklFc2xrb1didFRkZVJHU1dTVjlzdElHU3RkQnVZblhYV2JCX1NhT2txeEhBUmJTRjhBamlDbEJ6U1NVSDkydUl0YWZkUS1mRXE4azE3bXRWMzJvY1BVbHNMY3hMbWhOSjB1S2hnR0UxVE9LSlQxUEt0Vk1Ua1p1VE5VWVhJczJoZ250bk9PZFZjYkw3eXgxV2NyMWNmU0cwNlNXX1NkcFdBQzBv?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - وكالة الانباء الاردنية",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOSy1BeDZxd0NuUzExNW5TZlliOXYtUUplQUhRLWFZUnJMYlI4UDkteW01UW15YjZkOS0xM043ckd3UVg5Q1VEZ2p6bFRnc2oxVlV5eUEtdGhXWWQ4bEJVaWpjRWFEZ3NNSzk1M3Z1ZDYtdmNsbVZJbTh0TjUxcDltVFRIekpReFl0VjVQMTBwbXJYQUR0MjRZajJrMVA4VDhIci1F?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "Federal Reserve Raises Rates Another 25 Basis Points; China's Central Bank Doesn't Follow, Pivots to Interest Rate Corridor Reform - BigGo Finance",
+   "source": "gn-pboc",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5LWEFUdTNpdWNIenBycXVzLTVkeTNYSmpaQ1BpRWxXTF9GT1o4X2VZM3FUMVFuUlBtcUJhdXlma2JfaDJwWlhIRkFGNzlUaGduVWo5MGc0d2dxdmFURHE1N0xsUXBMNHZXVVB3Njk3LVR0M3hfbmc?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "US Dollar Index (DXY) prolongs uptrend amid Fed bets, geopolitics - FXStreet",
+   "source": "gn-geopolitics",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPWEhzdm9hQVhVcHUxbHAxU0dvUHNlTnFLeE8wdEpMc2tkM05ZTkk2R1lrbDVtNjIwU1diSVpFb0VqMFBFS05rYm4yOFRETUZ3ZlVfdGc2dnNOODlHc05rbElfbGdmZl9QaVhtRFNkN2I0SEgyM1RxSTU1Z0R1MTFxWDlleWo4aVJoLURCU1N6LUpadTd1WHJjdWIwbVRRZnBrcERGZzVZM1UwNk0xMV84TkduY2toVW9pQlM3eE11clc4bzJiUDkw?oc=5"
+  },
+  {
+   "n": 11,
+   "title": "The Canada Strong Fund: Sovereign wealth or sovereign debt? - Varsity",
+   "source": "gn-imf-debt",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNNGRCelNyVzN4cTVVNjlQMVlqekV1U1gwcHM3OUVxd0pqRUlBYzVYSkFiTzcxdC1HU3FJenVscTdIRV9Ld2pFTXk3R2MzREtSRWhXd0N5VUFyZmV0Tkhrem1ycUdPLWxqMEtHQlRpeUdUNDlfcEEySjBWdUFiXzAwazBYQlpQMEd1dF9MT0tLZF9iUFFnT0E?oc=5"
+  },
+  {
+   "n": 12,
+   "title": "Latin America sovereign debt outlook - OMFIF",
+   "source": "gn-imf-debt",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE96R1VqcDktV3M0OHNLd3B6NmtBZXN6SmZfX0xfakF4enl2b3M0VEpVcjZNbFFYQnFGS09TT2tmeVZxaXJvMXd4XzJ4TzJldnhoT2NVdUV0c3lObnFMSGUwOHNkTHcyRzhjTHVlbDFKS0ZyVGV1LUlvOWVB?oc=5"
+  },
+  {
+   "n": 13,
+   "title": "Sovereign debt: H2O AM’s view - Paperjam.lu",
+   "source": "gn-imf-debt",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBpaWdadm5aOGYteXJpWFZ0Z2k5X2NEQ1RkbnJURHg1aWZmRjdKUWVyS1RQREtZRnpaczJldGdaT05kTEJtTlBjZ1AxUGNEZGVtVlBJSms5Y0Z1Uml6MHY4Vk1HN3A1Zw?oc=5"
+  },
+  {
+   "n": 14,
+   "title": "US Dollar Index (DXY) dips to 103.75 as Fed bets and geopolitical risks limit losses - FXStreet",
+   "source": "gn-geopolitics",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNYm55b0xCUWQzbEhiWGVXVHhsZHhlMDFvdzQ4QXpiUk5EczVNZnYyYTc2TFFDcXlXZmtVd01xYUFtMGs3ZmZUZ0FEX2ZwMHg5SFJkYWN5bm4wOEJVNWlZLWNSU1Y5WGs1ci1IRllHY2xmb01HQ0x6ajJMQTJoU2VuMzhmOHRNSHM4NVpyalgyajNJVVhPTFVmMjdBYXhqbzRnYjM5am11V1A3RHBtU1pWZUFDejN2cFdTcmRJUGpyNWcxZw?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "Sovereign debt: how to counter a coming crisis - OMFIF",
+   "source": "gn-imf-debt",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOSHh0WUNUcGFaSWlMSl9JTnRicjRjSUtfZkdLS0lHUXpMdEw0VTJ1VFNaY3FhX3B1SUpwUnlNSVhzeldqU01qakM3dWhFNVRiN1R4ZjZ2UTRLN0VUcXM0cTgwZUtMSUFRVE51NGI5LW9CWExkS1hvX2poWnhCa1hTbUZB?oc=5"
+  },
+  {
+   "n": 16,
+   "title": "ECB warns hedge funds could amplify European sovereign debt volatility - Hedgeweek",
+   "source": "gn-imf-debt",
+   "published": "2026-11-19",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPTHpBTlh1NjNkaEg0TUhvWTJmWUR1VzRja3ZzTTNYdjhuTm1uQXpIamhjWHFldVlXa1NxME91VTJ3M2ZEeXVMbldrV1pqMkI4bnNHRGl2NmgtbG9kZzZQem5XekxaS3VBTW1jNkgwZmVZeEVtTjFJLW9ZMkJWY0I0LXdaelp1MUlXV1dwOGVLcjlwZnZPQ2tmWGhONkRzUQ?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "ORYNBAYEV: Europe risks lighting the next global sovereign debt crisis - IntelliNews",
+   "source": "gn-imf-debt",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPTm1pVzJaNDc2bmphbmxqY0VDQVRaTlJoQkpCODhEWkk4RU9HOFNPbWNJODNraHI2SEE2QnRiNy0xbHdjdWdFQlZ0UklXLXZNR2hYc25IUkltMFdBNVNCYVgtTE5XZnU1SU1lWGtIUnZvSHBxVGVlaWRuWEZUY19sMXJSV2puLUtRVEhUX0FQVjZGWTUteXNJYzNBbmVCM0dWdW5PR2NUZ3k?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "African sovereign debt costs strain fiscal capacity, OECD says - Traders Union",
+   "source": "gn-imf-debt",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNbUIxQWZjdEI1V0wySWdwbGEwdjdlSG5jNzJlR3VxSndWdk5PaUwyTFZZcGFTbmNVcVNhLW0zRmtKT2FKbmYtRVJPQXhfMWtkcXZZXzViU1JmUk80Wm1sakhKLVkwUzg1allRMnV2ZkJPRC1kRFFBbXFSZUlpSWxtSE1RTmRLTXV4TlRaV2JHVno1NVFEckhKYXVwSkl0SDg?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "Indonesia Sovereign Debt Sees Fastest Foreign Demand in 18 Months - TradingView",
+   "source": "gn-imf-debt",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOQU1xZFhscDBlVElFMEI0MDYxNklORUR1cGUyR0hmbWpKZEhLUldqZnFaQnNaSzBsRkJ2RU5tQVZKZ0hFa3dMYTlzZFVwYTNiQ0RYeVZqZ1M0YzdMZFVualg1aUxnVndtSllHVlBIbUVZaHBMQlNnSnhVVG00dlM3cUJvQUR5OU82TVB3eVR3ZUdnTHNUTndYOGhXQnRWRkllanhpNW1iSnhkcmVQSmdiSWVWNk1BRDkwcVdXeFd5TkxWQzRmbldn?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "African countries face world's highest sovereign debt interest burden - Financial Nigeria",
+   "source": "gn-imf-debt",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQMTFqR1k3enhaaHRRUUFEQkE5YmlJaktiaDZ1OHNRc3lsTXBwRHlyZnY3TXItdnVoUXRRUjA2c05nNEw0V0lmakRPMjVpT0ZRUjFSRlR1VzFTMHBmRkVlMVQtMWV5WkVudnd1TlZZeGdqQWQ5ekhLQlhzcUY5ZXFGaDdDV3dQUTZwaWstSEFMRGJKc2d3VV9UbUdWY2x1eHlnSFh2SDBhXzhpU2M0SWY0YUZMS0J1Qi0x?oc=5"
+  },
+  {
+   "n": 21,
+   "title": "African Equities Diverge As Sovereign Debt Yields Dictate Capital Flows - MarketForces Africa",
+   "source": "gn-imf-debt",
+   "published": "2026-12-05",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOYzJOQ05SQlg4aS1xcG93U251a2QzUVU5azBPQ3FoN09XUnc3a3BQQ3lHem1SRDJCbWgtMXp5MldWUXcwT1ktX3RUS0c3RDlKRVItdnVNUXlWV3NNNGZUa2prWmhVSTZibUpUcnNUZUJ1V0Q1VkMyaXRYeWFyaTVXS1R6M09oeVdoUVZqV0JvbTFKVXZoMlBXZEJiSW4zQUE?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "Sovereign Debt Risks Return as Fiscal and Inflation Concerns Converge - kalkine.ca",
+   "source": "gn-imf-debt",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPZ3NnMGhGS1VyOE9aWV9sQ054M0VNbGo2NXpadkhER3FGTzdCME81OS1zQ19jMUJJSlFzOHE3M2NvcTlWOEI4MWxnTGxpbWg0ZnA0cUtLanhpQ09yT3AyNnBvcmpfSGJYWTRlaWloc1N5RXd1MV9FVzVJZ1pnaHhwS19QTEVjdGpIRE5BVEMyZzZiTzg0X0JUQzc5NGpfbHR1bVNqYndpTVA1UQ?oc=5"
+  },
+  {
+   "n": 23,
+   "title": "Use of snapback clauses in sovereign debt restructuring requires some thought - Pinsent Masons",
+   "source": "gn-imf-debt",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNWk5BM04yT2xwTWNjblRLZWNMUWhmVnFIMHBhTk1BQl9WRGVfV2dONUZtWGNzZVlLaTQ1Wl9JU2ZyTWFGa0pwTzU5eEtuQ3lKZ1FVNnF2NmZuZ09vM0dVWHNPR1hVT0lBX20tZlFKMWlFMFdfTnhDTUtUY0dtcHptMkxrcjhBYXJ4UkhmWEFpNDlmbTctVnVz?oc=5"
+  },
+  {
+   "n": 24,
+   "title": "Rethinking sovereign debt: The strategic case for innovative bonds in Africa - TRT Afrika",
+   "source": "gn-imf-debt",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE41RFJEeHpxV1JtR3Jkd0hOVTFaMFZVUTNmNVZEaDRrNjJXT3Y0OERxN2ItWGFxZncxQkhCSlVRTEFtcjVQM0Nzek9RRGM1M0lzUlI4bFpXdWlPQzdLRHJXNjlsbzM?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "Demand for long-term sovereign debt marginally declines: RBI Dy Guv Jain - BusinessLine",
+   "source": "gn-imf-debt",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPX3lxaWNEYlZFcG5fbU9Vbk15dHE4QlJ3bDlBSFhjcWoyV0EyTUdoSWpPMThBa2ZPakJabFlFQkxfRzZRbXc2N3I4eDlrX2p1N2dqbDZXb2ZiQ0VacEJ1dU4tUVBOb1dNS3RmWVA1OHE4UjZ2ZjNxVnh2a2Y5bWxkRmprYTVxOVpadGdHZ2hScEV0NjRtdVN3N3B5eW5MVFQ1SkM0a0FWUlFqWENlMUJCLWtWdk16Y2hvTWFFdElFZjJWT0pjVmU3SFJtcjJhQ0pyRmZ6b3JacGM4SzBtOGFJ0gHmAUFVX3lxTE1vQzhqSEw1cENNd1VqRHJqZ3pPM0htelFDMTlDb2MxQmEtMGIxRHFlUGFsdmJlODVMS0ZVU3JBM3JfOWJjV3BzNG81SGZUbG9ack1ZZXNPQ3FpaUJNMEhWSGgwbXJBUTdkc3FwQ0ZOQW9aWnhabC1qWVduTXMxRk15OEwtaUtTZEJHN050QS1vLVpWQUR3ZFF4TWxWZDMySXM0YVg0a29pUUo2UHhkcGMycVB3alhJNER3Y3JIR3dDWkpGNUd2bFV4UEpqRVhtZi0zWXFwcEJyTzRMUDZ5THdUalM3YTBB?oc=5"
+  },
+  {
+   "n": 26,
+   "title": "Luxembourg banks hold €12.1bn in French sovereign debt, minister says - Luxembourg Times",
+   "source": "gn-imf-debt",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPbEN2Z2lOVkdCdEV6NkE4M3c1enluTGhtUF9XOUNzS1hxc0NpSzdWYXNjcHRTMmNzQnpGQ2hzWGxndHo3V2kzTmh2eXQ5cExiamlCdVdqd2dBSllCcDJFUDRoZC02eExYZ1MzTFh2eW5VOW1ObUxCQURsVGVyMnpDNUtPY2dRd1JRNGxXbHdob0pIbkFrUGowZmFTQVh6cHdJMjNVUmF1cDJNMGkwdWdxd2s5Z1pIdU9HQWNHd3FEWktySTA?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "The Tokenization Land Grab: Who Wins When Sovereign Debt Goes On-Chain? - FinanceFeeds",
+   "source": "gn-imf-debt",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBWaTBtN2ZpdWVDTEM3cnN1RVlGbm0wRXREZjlmamFHVy04aE1NeE5RSjdCTTBBekVENVJ0OUs2cThtSFozWkFCcXEwVWloVDlsNm5xRURvcXk5Z0NoOU5jVTFzaEswUk5aZGFqZVBn?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "BankThink A sovereign debt crisis in the US would quickly go global - American Banker",
+   "source": "gn-imf-debt",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOMGRZTVNIc1loWXpVYkE3TDZldGRxUTQ5MnBIVWpQVEJaSGJ1N1hJSUlsZGRFM3E4VE5PVVhWTnhGRFBQYXJKT3V0YVdZQkh2OG9jUUhPdU9SSnJrTFYxd2k5SlI2RW85S20weVlkSndCd1dIZjVPbGYwazBFaEM5dHQ0ZzNYNjU2ZG0wN00zZWVRZUJBMFc2ODB5ZEM?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "Banks in Ghana, South Africa exposed to sovereign debt, impaired solvency – World Bank - MyJoyOnline",
+   "source": "gn-imf-debt",
+   "published": "2026-11-29",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPNkh2WEItX0N1MjlHRXBwcTRmbm9STlhPUk1SNHZwOGNMajJmQ3doTV9hdnB6dThVNGRJSmtGSExUN1Fnd3lVdkkyX1lSb1hfa1QzRThkZVZsd0VwTjBkS3ExekdPQWhYLTZmSnROVUdJUnlhcVRMVUQtNk5BNHBsUWgyN2lyX29vOEhnNVZCb2FrVWQ3M25HMkJOQl80SmtGcnBNSFd2a25PUzRfMVVCMg?oc=5"
+  },
+  {
+   "n": 30,
+   "title": "What Junior Lawyers Do on a Sovereign Debt Restructuring at Cleary Gottlieb - JDJournal.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOb05lcVczN0FnVFEta0ZjTEkycm1pR0pTYUxrZzhvOVp6Nk5odzNZZlA1dDJIWXM3c09xSEhPRE5QWVZMYWltRW5rSHNpMFJuVFhzTnl4LUV1N29zUEd6S2U1Ry12cG90UVVfUmpQaXNhdUZ2ZVd5eGR5aVZYV3JFeWphSXVKN1M3dTloa19rRmRXMjJaUTdTamRYMEphZXhSZTJSVk1SVW81M3VXeGZxWDA4TQ?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "The Global Sovereign Debt Crisis: How Can Governments Fix It?｜小Lin说 - finance.biggo.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9jaG1HbTZsYnBmYTA1WVBQZDNvMUhSeFhtRXk1a1N0OVpWNTczR1dDcm01LWNNZkNkd0w4cUFyTDRQLVlya2RJYVhkeTY1TXA0TVBYQVFabjFuVHphN1B3?oc=5"
+  },
+  {
+   "n": 32,
+   "title": "Eurozone faces dual threat of sovereign debt shifts and AI market turmoil - The Brussels Times",
+   "source": "gn-imf-debt",
+   "published": "2026-11-19",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOOVZRTHdZYzVPb3pDZThrRHRXV0RVUmhVSEVtM1JtUXJTOHRKd0tRRV9vR3RfS1l5UDM1THFFMnBSenRvWHZSa2VVcVJ4b2lHWEt1aXlnUWh5LTI1dDFSYjU2aDk5RXN6S3RjOGY1X0hjUGhocjlzb3V1NTJKTTlkaDFrcUVnWG4yR0F6YmRSNlZCNC1TeVQwU3pnX29oU2FFdUwwcVYxbVFtN2FXU00yQTdPbHVlUWxoc3ZGSjJxRQ?oc=5"
+  },
+  {
+   "n": 33,
+   "title": "How Invesco Emerging Markets Sovereign Debt Etf (PCY) Affects Rotational Strategy Timing - Stock Traders Daily",
+   "source": "gn-imf-debt",
+   "published": "2026-11-29",
+   "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxNRkFqQUJTMGlNc3p1YTNtenlEVDF4SFhJekZmRVBTZXRESzZPTHcybXpzT05NdXEtRUxmczVkTGJlTHdCSXpoM0ZKaUhBMDRwYTduckxTTUZtNlJyTW95dFVRWDR2U01UUjFZZ1dOLUlvZ0tnb19PcEJXY2RaV2R2U2J2UWh3ZmZLS0NGWDRqWWg4WXZOMTVGYnlSVnViRUhwcElmS01XTzNHSnhrMDhBNzhoNHlyMDM3RHctcEVxR2xuYnpzbENZdjJiOUdMNnVoSnVVRkZpRTZzZy1EM2l3X19wZk9ZVk9PZ0Y3ZEdldEItVm1xN1N6eklB?oc=5"
+  },
+  {
+   "n": 34,
+   "title": "Global Sovereign Debt Risks Move Higher on Government Agendas as Fiscal Pressures Persist - kalkine.ca",
+   "source": "gn-imf-debt",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNdkRTXzBMSnpiXzBoWDlmTjRjYWl3T0JsUVVmbVZ0TDRKVUpIQ01sMDRVaC12cl9kRlNjblhiRkFHcVhWckhraGZoWkEyZHFScmlJUVlocmZxWUJqLWJiTzYxZi1BZVpTOUFwUEstU3M0a0FvU1BySnZkVjZJYkV4Uy03bmkwdXhfWlcwamFNQkdFMGxVWGI5alFtYW1PNUMwVF9WTzNVMW9fNElreC0teDRDQTNyYzdxalY0aWhpRGdKUUhOYWc?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "The Next Sovereign Debt Crisis Could Begin with a Margin Call - Australian Institute of International Affairs",
+   "source": "gn-imf-debt",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQQlFOUzU1b2lheURaTmFXOGFLb3l6dTJ4aDE2QkJ6RWVtYmJMbXZnNDl0MjNJVHpULUt2RUxVbVNWcVhOWXYtZ3p4OWhBM2VNUUNGdVVxR0dEVFljRUJGazg4Y0NiVE5OZ2VDQ0FIZDc0Qm1yelM1MExvUkluYkRDSUpjNnBDaFA1UkNDeXZpN3RBd2w1MFpmT2VLLXVYbVlUUk0wZkY1ckJGT2pJZUN0VDluNUtZUVVIeVFfcw?oc=5"
+  },
+  {
+   "n": 36,
+   "title": "Full AI Crash, Sovereign Debt Crisis, a Cyberattack Storm… Ten Potential “Black Swans” for 2027 - PANews",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFB0VTItOUhhaDd3NG4zQ05fVldsZERvQmNfS2JMNTlWQVNvTGVKazBXRTFyVmJhMDRmX2ZGRDVLQWotSF83TmwzU29ta21MaklHRURtU19fZzB4WV9IVXF1cDhqMVI1STBaMlhDWmNmR3I3RTI1bzU1YXBPMmZFRHM?oc=5"
+  },
+  {
+   "n": 37,
+   "title": "Govenor Signe Krogstrup: Denmark is well equipped to withstand turmoil in international sovereign debt markets - Danmarks Nationalbank",
+   "source": "gn-imf-debt",
+   "published": "2026-11-19",
+   "link": "https://news.google.com/rss/articles/CBMiqgJBVV95cUxQcDRoUldULVRodXNVcnAtdHdjV3B2V0llcGNsQ2ViekcwTEpGT2JjelpLQ2UwZzBieldyVXZndWlzbzliU2ozVXJKVGl6QS1WWmg0R0RrZzlRWnVpai1tdkVBTVlPbWNHY3ZJZkJYN3czZ3VPNXNlS3c2bDhDcF9ONzVMU3JsdkVUQ1RqNmZmdmlFZlVjRXdtanprVGszMXdTV3VkRERYSlR4NmxHVU14VW1wQm1qWWZ0Ni1UOVZ2UkdsbFExQ1NVUXRKRXNRMkVSYjRtdThGMzNVZC1oanR3d2hSQ1pZZzBSMXF5bnU3bUVXQXRYWWJqeVdiM20tT3B3T2l5MkR4NDI2VnZNVGRubjh1bFRsTFg3MGFSQTVWdlphS1NlRDdPUFR3?oc=5"
+  },
+  {
+   "n": 38,
+   "title": "Global Sovereign Debt Risks Becomes a Major Global Macro Focus as Investors Reassess 2027 Risks - kalkine.ca",
+   "source": "gn-imf-debt",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQYmhkbjhTVGFnR2doMFlLSTJkeEpfMVdBUUVXMUhYUE1vRW9tVVl3QWdGWnpzbTE1UWo4MXE5bzloVVJCQ1kyby15MTc2d2RUNDl6bjlMdUx4elF1NlFtaVFhWDFHR29xY0E4b0M5aVRQZ1BTNzJLVXpzZ2h0Vk9hbXJ3eVg3OFRrWHByd1NDczRQTWxPT3ZUOGI0WWtCT1lmTjF4dGJPSkJ3S0pSMTMzSmNHNlNKbnJyWVVWRGNlRlhTZ3QyQUs3Mmtpdi1adw?oc=5"
+  },
+  {
+   "n": 39,
+   "title": "Africa: Togo to Become First Rated By Africa's New Credit Rating Agency",
+   "source": "allafrica",
+   "published": "2026-12-11",
+   "link": "https://allafrica.com/stories/202612110742.html"
+  },
+  {
+   "n": 40,
+   "title": "To Stop a Global Sovereign-Debt Crisis, the U.S. Needs Fiscal Reforms - Treasury & Risk",
+   "source": "gn-imf-debt",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNSzdlNW9YUjZ3WXdUamY0TVB2UVZkbDZtR0R5OFcyLVkxTGFwZkwySDJlU2hGbjUzZnoyWFNWQjJVZndIR3dPNWROd2JmaVN4SmxVei1Va3NaNlB2S09waUlGTUVZU1RSd3BiZDEzZmpMNnZNNUFrRFZEYlc1aVBqVmNUV256NWV6cjR0R0FONlZ2RFhIaE9LcGp0ZlVRQlJDZTFFbjhvakxEUQ?oc=5"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [],
+  "checked": 56,
+  "allowed_count": 100
+ },
+ "analysis": {
+  "score": 92,
+  "deductions": [
+   {
+    "points": 8,
+    "reason": "传导链部分环节无依据（4/6）"
+   }
+  ]
+ }
+}

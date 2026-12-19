@@ -10,15 +10,15 @@
   "slug": "mdb-lending-policy-90d",
   "question": "未来 90 天世界银行、亚行、亚投行的气候与政策性贷款是否加速，以及 ESF/采购规则调整会否实质改变主权借款国的融资成本与准入条件",
   "latest_memo": "2026-12-18",
-  "generated_today": true,
-  "detail": "written: 2026-12-18-mdb-lending-policy-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 2 个数字在材料里找不到出处（前 3 个：53.0, 90.0）  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "sovereign-fiscal-external-90d",
   "question": "未来 90 天全球实际利率（DFII10）与美元走势会否使主要新兴市场的 r−g 转正，哪些主权的总融资需求与评级最先承压",
-  "latest_memo": "2026-12-10",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-19",
+  "generated_today": true,
+  "detail": "written: 2026-12-19-sovereign-fiscal-external-90d.md  scenarios=3 triggers=5 forecasts=5  structural=100/100"
  },
  {
   "slug": "macro-tightening-cycle-90d",
