@@ -45,7 +45,7 @@ class DecisionIndexScopeTest(unittest.TestCase):
         start = src.find("def build_amro(")
         end = src.find("\ndef ", start + 10)
         body = src[start:end]
-        for keep in ("10+3 宏观研究报告", "区域汇率", "硬数据与年度指标", "口径"):
+        for keep in ("区域汇率与风险信号", "年度指标", "口径"):
             self.assertIn(keep, body, "缺少应有小节：" + keep)
         for gone in ("当前判断与结局", "情报材料（"):
             self.assertNotIn(gone, body, "不应再出现的旧小节：" + gone)

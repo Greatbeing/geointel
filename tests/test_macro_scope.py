@@ -18,10 +18,14 @@ class MacroPageScopeTest(unittest.TestCase):
         start = src.find("def build_amro(")
         end = src.find("\ndef ", start + 10)
         body = src[start:end]
-        for keep in ("10+3 宏观研究报告", "区域汇率", "硬数据与年度指标", "口径"):
+        for keep in ("区域汇率与风险信号", "年度指标", "口径"):
             self.assertIn(keep, body, "缺少应有小节：" + keep)
         for gone in ("当前判断与结局", "情报材料（"):
             self.assertNotIn(gone, body, "不应再出现的旧小节：" + gone)
+        # 2026-12-19 去重重构：宏观页不再重复首页的「核心利率 / 汇率」，
+        # 也不再另起一张与区域汇率同数据的「宏观风险信号」表。
+        for gone in ("_macro_market_panel", "_macro_risk_panel"):
+            self.assertNotIn(gone, body, "宏观页不应再调用：" + gone)
 
     def test_report_excerpt_keeps_judgement_only(self):
         # 报告摘录只留核心判断；事实段与年度指标表重复，不应再上页面

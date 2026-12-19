@@ -355,8 +355,12 @@ def fx_changes(series, windows=(7, 30, 90)):
     return out
 
 
-def regional_panel(max_age_days=5):
-    """10+3 区域汇率面板（markdown 表）。过期数据标（旧），全空只返回一句暂无更新。"""
+def regional_rows(max_age_days=5):
+    """10+3 区域汇率的结构化行（供渲染层直接用，不再从 markdown 反解析）。
+
+    每行：series / ccy / label / value / date / stale / chg（{"7d","30d","90d"}，
+    百分比，正=美元升值=本币贬值）。无数据的货币不返回；日期坏了按过期标。
+    """
     latest = store.latest_market()
     today = date.today()
     rows = []
@@ -364,16 +368,29 @@ def regional_panel(max_age_days=5):
         row = latest.get(name)
         if not row:
             continue
-        stale = ""
         try:
-            if _age(row["date"], today) > max_age_days:
-                stale = "（旧）"
+            stale = _age(row["date"], today) > max_age_days
         except Exception:  # noqa: BLE001 — 日期坏了也别让面板崩
-            stale = "（旧）"
-        ch = fx_changes(name)
+            stale = True
+        rows.append({
+            "series": name, "ccy": info.get("ccy", ""), "label": info["label"],
+            "value": row["value"], "value_text": info["fmt"].format(row["value"]),
+            "date": row["date"], "stale": stale,
+            "chg": fx_changes(name),
+        })
+    return rows
+
+
+def regional_panel(max_age_days=5):
+    """10+3 区域汇率面板（markdown 表）。过期数据标（旧），全空只返回一句暂无更新。"""
+    rows = []
+    for r in regional_rows(max_age_days=max_age_days):
+        info = REGIONAL_FX[r["series"]]
+        ch = r["chg"]
         fmt = lambda x: "—" if x is None else "%+.2f%%" % x  # noqa: E731
         rows.append("| %s%s | %s | %s | %s | %s | %s |" % (
-            info["label"], stale, info["fmt"].format(row["value"]), row["date"],
+            r["label"], "（旧）" if r["stale"] else "",
+            info["fmt"].format(r["value"]), r["date"],
             fmt(ch.get("7d")), fmt(ch.get("30d")), fmt(ch.get("90d"))))
     if not rows:
         return "区域汇率暂无更新。"
@@ -455,13 +472,9 @@ def dashboard_strip(max_age_days=5):
         if parts:
             lines.append("- " + " · ".join(parts))
     lines.append("")
-    # 10+3 区域汇率面板：只有真抓到区域数据才贴整节；没有数据就不加，
-    # 免得在「暂无更新」的仪表条下面再挂一遍同样的空话。
-    panel = regional_panel(max_age_days=max_age_days)
-    if panel != "区域汇率暂无更新。":
-        lines.append("## 10+3 区域汇率")
-        lines.append(panel)
-        lines.append("")
+    # 10+3 区域汇率不在这里贴：它是宏观页的栏目，首页再贴一遍就是同质化。
+    # （2026-12-19 之前这里会追加「## 10+3 区域汇率」；老简报 md 里的那一段
+    # 由 render.strip_regional_panel 在渲染时剥掉，不用重写历史文件。）
     return "\n".join(lines)
 
 

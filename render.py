@@ -84,6 +84,22 @@ def strip_ops(text):
     return "\n".join(l for l in text.split("\n") if not OPS_LINE.match(l.strip()))
 
 
+def strip_regional_panel(text):
+    """剥掉旧版简报里贴的「## 10+3 区域汇率」整段。
+
+    2026-12-19 之前 digest.py 会把区域汇率表贴进每份简报，于是首页与宏观页
+    同质化（宏观页内部还出现了三次）。现在该栏目只归宏观页；历史简报 md 里
+    那一段在渲染时剥掉，不必重写历史文件。
+    """
+    out, skip = [], False
+    for line in (text or "").split("\n"):
+        if line.startswith("## "):
+            skip = line.strip().startswith("## 10+3 区域汇率")
+        if not skip:
+            out.append(line)
+    return "\n".join(out)
+
+
 def strip_data_blocks(text):
     """备忘录末尾常带一段 JSON（情景/触发条件的机读版），页面上已有正文化表达，不再重复展示。"""
     def drop(m):
@@ -1258,96 +1274,137 @@ def _normalize_scope(text):
     return _SCOPE_OLD_RE.sub(SCOPE_ZH_CANON, text or "")
 
 
-def _macro_risk_panel():
-    """区域宏观风险信号：把汇率变动翻译成判定，不是又一张水平表。
+# 汇率信号阈值（确定性、公开，页面脚注与这里同源）：
+#   1 个月 |Δ|≥2% → 波动；3 个月对美元贬值 ≥4% → 本币压力；≥6% → 贬值压力。
+FX_ABS_1M = 2.0
+FX_DEP_3M = 4.0
+FX_DEP_3M_HIGH = 6.0
 
-    判定规则（明示、确定性）：
-    - 1月变动 |Δ|>=2% 且方向一致：标记「波动」；
-    - 3月变动 |Δ|>=4% 且为贬值方向：标记「压力」；
-    - 3月变动 |Δ|>=6%：标记「贬值压力」。
-    证据列引用当期报告的核心判断编号（[E#]），读的人能顺着查依据。
+
+def _fx_signals(chg):
+    """把一条汇率变动翻成信号，返回 (labels, meanings)。
+
+    chg 来自 market_collect.fx_changes：正 = 美元升值 = 本币贬值（对本国是压力）。
+    先判 ≥6% 再判 ≥4%——原实现把 ≥4% 写在前面，让「贬值压力」永远不可达。
     """
-    try:
-        import market_collect
-        latest = market_collect.regional_panel()
-    except Exception:  # noqa: BLE001 — 数据缺失不阻断页面
-        return ""
-    if not latest or "区域汇率" in latest and "|" not in latest:
-        return ""
-    rows = []
-    for line in latest.split("\n"):
-        if not line.startswith("|") or "---" in line or "货币" in line:
-            continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        if len(cells) < 6:
-            continue
-        name, val, day, w1, m1, m3 = cells[:6]
+    labels, meanings = [], []
+    m1 = (chg or {}).get("30d")
+    m3 = (chg or {}).get("90d")
+    if m1 is not None and abs(m1) >= FX_ABS_1M:
+        labels.append("波动")
+        meanings.append("1 个月变动 ≥2%")
+    if m3 is not None and m3 >= FX_DEP_3M_HIGH:
+        labels.append("贬值压力")
+        meanings.append("3 个月对美元贬值 ≥6%")
+    elif m3 is not None and m3 >= FX_DEP_3M:
+        labels.append("本币压力")
+        meanings.append("3 个月对美元贬值 ≥4%")
+    return labels, meanings
 
-        def pct(x):
-            try:
-                return float(x.replace("%", "").replace("+", ""))
-            except ValueError:
-                return None
-        m1v, m3v = pct(m1), pct(m3)
-        signals, meanings = [], []
-        if m1v is not None and abs(m1v) >= 2:
-            signals.append("波动")
-            meanings.append("1 个月变动超 2%")
-        # regional_panel 的变动是 USD/X：正值=美元升值=本币贬值（对本国是压力）
-        if m3v is not None and m3v >= 4:
-            signals.append("本币压力")
-            meanings.append("3 个月对美元贬值超 4%")
-        elif m3v is not None and m3v >= 6:
-            signals.append("贬值压力")
-            meanings.append("3 个月对美元贬值超 6%")
-        rows.append((name, val, day, w1, m1, m3, signals, meanings))
-    if not rows:
-        return ""
-    out = ['<div class="macro-table-wrap" role="region" aria-label="区域宏观风险信号" tabindex="0">',
-           '<table><thead><tr><th>经济体</th><th>最新</th><th>1周</th><th>1月</th>'
-           '<th>3月</th><th>信号</th><th>含义</th></tr></thead><tbody>']
-    for name, val, day, w1, m1, m3, signals, meanings in rows:
-        sig = " ".join(signals) if signals else "—"
-        mean = "；".join(meanings) if meanings else "变动在阈值内"
-        cls = ' class="risk-high"' if signals else ""
-        out.append("<tr%s><th scope=\"row\">%s</th><td>%s</td><td>%s</td><td>%s</td>"
-                   "<td>%s</td><td>%s</td><td>%s</td></tr>"
-                   % (cls, html.escape(name), html.escape(val), html.escape(w1),
-                      html.escape(m1), html.escape(m3), html.escape(sig),
-                      html.escape(mean)))
-    out.append("</tbody></table></div>")
-    out.append('<p class="note">信号由确定性阈值判定（1月 |Δ|≥2%、3月贬值 ≥4% 记压力、'
-               '≥6% 记贬值压力），不是主观判断；依据见当期报告核心判断的证据编号。'
-               '区域汇率数据截至各序列最新观测日。</p>')
-    return "".join(out)
+
+def _pct_text(x):
+    return "—" if x is None else "%+.2f%%" % x
 
 
 def _macro_fx_panel():
-    """10+3 区域汇率：六种区域货币对美元的最新值与前 1 周/1 月/3 月变动。
+    """10+3 区域汇率 + 风险信号：**一张表**。
 
-    区域监测里最该有的高频数据；原先只在每日简报里，宏观页反而看不到。
-    数据缺失或过期时由采集层标注，绝不编数。
+    原来这里是两张表（「区域汇率」与「宏观风险信号」），列的是同样的六个数字；
+    信号表还把 1周/1月/3月 重列一遍，无触发时六行全是「—」。现在信号并成
+    最后一列，无触发显示「—」，下面一行写明本期触发数。
+    无数据时返回空串（调用方整节隐藏，不留空标题）。
     """
     try:
         import market_collect
-        md = market_collect.regional_panel()
-    except Exception:  # noqa: BLE001 — 面板缺失不阻断页面，也不留空标题
+        rows = market_collect.regional_rows()
+    except Exception:  # noqa: BLE001 — 数据缺失不阻断页面
         return ""
-    if not md or md.strip() in ("区域汇率暂无更新。", ""):
-        return ""  # 无数据就整节不出现，不留一个空标题
-    return md2html(md)
+    if not rows:
+        return ""
+    out = ['<div class="macro-table-wrap" role="region" '
+           'aria-label="10+3 区域汇率与风险信号" tabindex="0">',
+           '<table class="mh-fx"><thead><tr>'
+           '<th scope="col">货币</th><th scope="col">最新</th><th scope="col">日期</th>'
+           '<th scope="col">1周</th><th scope="col">1月</th><th scope="col">3月</th>'
+           '<th scope="col">信号</th></tr></thead><tbody>']
+    fired = []
+    for r in rows:
+        ch = r.get("chg") or {}
+        labels, _meanings = _fx_signals(ch)
+        if labels:
+            fired.append((r.get("label") or "", " ".join(labels)))
+        cls = ' class="risk-high"' if labels else ""
+        out.append(
+            '<tr%s><th scope="row">%s%s</th><td>%s</td><td>%s</td>'
+            '<td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+            % (cls, html.escape(r.get("label") or ""),
+               "（旧）" if r.get("stale") else "",
+               html.escape(str(r.get("value_text") or r.get("value") or "")),
+               html.escape(str(r.get("date") or "")),
+               _pct_text(ch.get("7d")), _pct_text(ch.get("30d")), _pct_text(ch.get("90d")),
+               html.escape(" ".join(labels) if labels else "—")))
+    out.append("</tbody></table></div>")
+    if fired:
+        out.append('<p class="mh-fx-sum">本期 <strong>%d</strong> / %d 个货币触发阈值信号：%s。</p>'
+                   % (len(fired), len(rows),
+                      "、".join("%s（%s）" % (html.escape(n), html.escape(t))
+                                for n, t in fired)))
+    else:
+        out.append('<p class="mh-fx-sum">本期 %d 个货币均未触发阈值信号。</p>' % len(rows))
+    out.append(
+        '<p class="note">信号由确定性阈值判定：1 个月 |Δ|≥2%% 记「波动」，'
+        '3 个月对美元贬值 ≥4%% 记「本币压力」、≥6%% 记「贬值压力」；— 表示在阈值内。'
+        '变动为正 = 美元升值、本币贬值。数据截至各序列最新观测日。'
+        '全球利率与美元指数见 <a href="%s">每日简报「核心利率 / 汇率」</a>。</p>'
+        % href("/index.html"))
+    return "".join(out)
 
 
-def _macro_market_panel():
-    """硬数据面板：复用简报同款仪表条，过期数据由采集层标注，不编数字。"""
+def _macro_fx_pointer():
+    """首页指向宏观页的汇率栏目（首页不再重复那张 10+3 区域汇率表）。"""
+    return ('<p class="note mh-fx-pointer">10+3 区域汇率与风险信号 → '
+            '<a href="%s#fx">区域宏观研究</a></p>' % href("/macro.html"))
+
+
+def _macro_kpi_strip():
+    """宏观页「关键读数」：三块一眼能看的数。
+
+    - 3 个月最大变动（哪个货币、多少）
+    - 触发阈值信号的货币数
+    - 有实际 GDP 增速的经济体数
+    """
     try:
         import market_collect
-        md = market_collect.dashboard_strip()
-    except Exception:  # noqa: BLE001 — 数据缺失不阻断研究台
-        return '<p class="note">市场数据暂无更新。</p>'
-    if "暂无更新" in md:
-        return '<p class="note">市场数据暂无更新。</p>'
-    return md2html(md, demote=True)
+        rows = market_collect.regional_rows()
+    except Exception:  # noqa: BLE001 — 缺数据就不出这一条
+        rows = []
+    tiles = []
+    best = None
+    for r in rows:
+        v = (r.get("chg") or {}).get("90d")
+        if v is None:
+            continue
+        if best is None or abs(v) > abs(best[0]):
+            best = (v, r.get("label") or "")
+    if best:
+        tiles.append('<div class="mh-kpi"><b>%+.2f%%</b>'
+                     '<span>3 个月最大变动 · %s</span></div>'
+                     % (best[0], html.escape(best[1])))
+    if rows:
+        n_fired = sum(1 for r in rows if _fx_signals(r.get("chg"))[0])
+        tiles.append('<div class="mh-kpi"><b>%d<small> / %d</small></b>'
+                     '<span>货币触发风险信号</span></div>' % (n_fired, len(rows)))
+    snapshot = load_json(os.path.join(OUT, "macro", "indicators.json")) or {}
+    countries = snapshot.get("countries") or {}
+    have_gdp = sum(1 for c in countries.values()
+                   if ((c.get("indicators") or {}).get("gdp_growth") or {}).get("observations"))
+    if countries:
+        tiles.append('<div class="mh-kpi"><b>%d<small> / %d</small></b>'
+                     '<span>经济体有实际 GDP 增速</span></div>'
+                     % (have_gdp, len(countries)))
+    if not tiles:
+        return ""
+    return '<div class="mh-kpis">%s</div>' % "".join(tiles)
 
 
 def _macro_indicator_panel(path=None):
@@ -1507,6 +1564,54 @@ def _macro_country_coverage_panel(material):
             '未命中表示当前筛选窗口内没有可识别条目。</p>')
 
 
+def _md_ol_items(block):
+    """把 markdown 有序列表拆成条目文本（支持跨行；空行止）。"""
+    items, cur = [], None
+    for line in (block or "").splitlines():
+        m = re.match(r"^\s*\d+\.\s+(.*)$", line)
+        if m:
+            if cur is not None:
+                items.append(cur.strip())
+            cur = m.group(1)
+        elif cur is not None:
+            if not line.strip():
+                items.append(cur.strip())
+                cur = None
+            else:
+                cur += " " + line.strip()
+    if cur is not None:
+        items.append(cur.strip())
+    return items
+
+
+def _cite_html(text):
+    """转义 + 把 [E4] / [D21] 这类证据编号做成弱化样式。"""
+    return re.sub(r"\[([ED]\d+)\]", r'<span class="mh-cite">[\1]</span>',
+                  html.escape(text or ""))
+
+
+def _split_chain(text):
+    """拆周报的传导机制条目。
+
+    原文形如：
+      **冲击：… → 变量：… → 经济体/区域影响：… → 可观察后果：…**。理论框架：…；关键假设：…
+    返回 (steps, tail) 或 None；steps = [(label, text), ...]。
+    """
+    m = re.match(r"^\*\*(.+?)\*\*\s*[。.]?\s*(.*)$", text or "", re.S)
+    if not m:
+        return None
+    steps = []
+    for seg in m.group(1).split("→"):
+        seg = seg.strip()
+        if not seg:
+            continue
+        mm = re.match(r"^([^：:]{1,24})[：:]\s*(.+)$", seg, re.S)
+        steps.append((mm.group(1).strip(), mm.group(2).strip()) if mm else ("", seg))
+    if len(steps) < 2:
+        return None
+    return steps, m.group(2).strip()
+
+
 def _macro_weekly_panel():
     """Render latest weekly report excerpt, archive index and dated static report pages."""
     source_dir = os.path.join(OUT, "macro-weekly")
@@ -1550,23 +1655,66 @@ def _macro_weekly_panel():
                 '归档入口：<a href="%s">周报列表</a>。</p>' % href("/macro-weekly/index.html"))
 
     # 研究台读两节：核心判断（结论）+ 传导机制（链条），全文进单期页面。
-    # 事实段不摘——它与下方「硬数据与年度指标」表是同一批数据，避免读两遍。
+    # 事实段不摘——它与「年度指标」表是同一批数据，避免读两遍。
+    #
+    # 2026-12-19：摘录从「整段 markdown 直出」改成结构化——核心判断做成
+    # 带「事实/推断」徽标的卡片；传导机制拆成 冲击 → 变量 → 影响 → 可观察后果
+    # 四段链。原文不动（全文页照旧），只是不再把四段长句堆成一段。
     latest_day = os.path.basename(latest_path)[:-3]
     blocks = re.split(r"(?m)^## ", latest_raw)
     head = blocks[0] if blocks else ""
-    picked = []
+    judge_blk = chain_blk = ""
     for blk in blocks[1:]:
         title = blk.splitlines()[0].strip() if blk.splitlines() else ""
-        if title.startswith("本周核心判断") or title.startswith("传导机制与宏观含义"):
-            picked.append("## " + blk)
-    excerpt = head + "".join(picked) if picked else latest_raw
-    report_html = md2html(_normalize_scope(excerpt))
+        if title.startswith("本周核心判断"):
+            judge_blk = blk
+        elif title.startswith("传导机制与宏观含义"):
+            chain_blk = blk
+
     links = ('<p class="macro-report-links">'
-             '<a href="%s">阅读 %s 全文（含传导机制、情景与证据索引）→</a>'
+             '<a href="%s">阅读 %s 全文（含风险情景与证据索引）→</a>'
              '<a href="%s">全部报告</a></p>'
              % (href("/macro-weekly/%s.html" % latest_day), html.escape(latest_day),
                 href("/macro-weekly/index.html")))
-    return '<div class="macro-report-brief">%s</div>%s' % (report_html, links)
+
+    judgments = []
+    for it in _md_ol_items(judge_blk):
+        m = re.match(r"^\*\*(.{1,10}?)\*\*\s*[:：]\s*(.+)$", it, re.S)
+        judgments.append((m.group(1).strip(), m.group(2).strip()) if m else ("", it))
+    chains = [c for c in (_split_chain(it) for it in _md_ol_items(chain_blk)) if c]
+
+    if not judgments or not chains:
+        # 解析不出来就退回旧渲染，页面不至于空白
+        excerpt = head + "".join("## " + b for b in (judge_blk, chain_blk) if b)
+        report_html = md2html(_normalize_scope(excerpt or latest_raw))
+        return '<div class="macro-report-brief">%s</div>%s' % (report_html, links)
+
+    mrange = re.search(r"监测区间[：:]\s*([^·\n]+)", head)
+    range_text = mrange.group(1).strip() if mrange else latest_day
+    range_text = range_text.replace(" 至 ", " → ")
+
+    judge_html = "".join(
+        '<li><span class="mh-b%s">%s</span><p>%s</p></li>'
+        % (" mh-infer" if lab == "推断" else "", html.escape(lab) if lab else "·",
+           _cite_html(txt))
+        for lab, txt in judgments)
+    chain_html = "".join(
+        '<div class="mh-chain"><div class="mh-chain-grid">%s</div>%s</div>'
+        % ("".join('<div class="mh-step"><span class="mh-k">%s</span>'
+                   '<span class="mh-v">%s</span></div>' % (html.escape(k), _cite_html(v))
+                   for k, v in steps),
+           ('<p class="mh-chain-note">%s</p>' % _cite_html(tail)) if tail else "")
+        for steps, tail in chains)
+
+    hero = (
+        '<section class="mh-hero">'
+        '<div class="mh-hero-top"><h2>本周核心判断</h2>'
+        '<span class="mh-range">%s</span></div>'
+        '<ol class="mh-judge">%s</ol></section>'
+        % (html.escape(range_text), judge_html))
+    return (hero + links
+            + '<h2>传导机制与宏观含义</h2>'
+            + '<div class="mh-chains">%s</div>' % chain_html)
 
 
 def _evidence_rows(rows, tr, limit=10):
@@ -1592,37 +1740,37 @@ def _evidence_rows(rows, tr, limit=10):
 
 
 def build_amro(decision_entries):
+    """10+3 区域宏观研究页。
+
+    2026-12-19 信息架构（去重重构）：
+      首页 = 每日简报（今日要点 / 区域动态 / …）+ 核心利率/汇率；
+      本页 = 本周核心判断 → 关键读数 → 传导机制 → 区域汇率与风险信号 → 年度指标 → 口径。
+    区域汇率只在本页出现一次；核心利率/汇率只在简报出现（本页只给链接）。
+    """
     mat = amro_material(_load_items(), decision_entries)
     n_src = _source_count()
-    # 页面只呈现报告与数据：判断留痕在「决策备忘录」页，证据索引在每期报告末尾，
-    # 这里不再搬运链接清单，也不为此多跑一次翻译。
+    fx_panel = _macro_fx_panel()
+    kpi = _macro_kpi_strip()
     body = (
-        '<p class="lede">这里直接发布 10+3 宏观研究报告：面向东盟十国加中国、日本、韩国，'
-        '另单列中国香港经济体，承担区域宏观与金融稳定监测职能。报告基于公开情报与'
-        '结构化指标构建带编号的证据包，逐段标注证据、区分事实与推断、给出传导机制与'
-        '可证伪条件；下方是区域汇率与年度宏观指标底表。</p>'
-
-        '<div class="section-head">10+3 宏观研究报告</div>'
+        '<p class="lede">覆盖东盟十国与中国、日本、韩国（另单列中国香港）的 10+3 区域宏观监测：'
+        '周度研究判断、区域汇率与风险信号、年度结构指标。</p>'
         + _macro_weekly_panel()
-        + (('<div class="section-head">区域汇率</div>' + _macro_fx_panel())
-           if _macro_fx_panel() else '') +
-        (('<div class="section-head">宏观风险信号</div>' + _macro_risk_panel())
-           if _macro_risk_panel() else '') +
-
-        '<div class="section-head">硬数据与年度指标</div>'
-        + _macro_market_panel()
-        + _macro_indicator_panel() +
-
-        '<div class="section-head">口径</div>'
-        '<ul class="caliber">'
-        '<li><b>证据</b>报告逐段标注编号（E# 情报 / D# 结构化数据）；无出处不写数，'
-        '材料不足写「材料不足」，引用校验不通过则拒绝发布。</li>'
-        '<li><b>数据</b>年度指标来自 World Bank，标注观测年份，各经济体最新年份不同、'
-        '不可当同年横截面；区域汇率来自公开行情接口，过期标注日期。</li>'
-        '<li><b>范围</b>10+3 十三个成员（东盟十国加中国、日本、韩国），'
-        '另单列中国香港经济体；本期证据包取自上述经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源。</li>'
-        '</ul>'
-        % n_src
+        + kpi
+        + (('<h2 id="fx">区域汇率与风险信号</h2>' + fx_panel) if fx_panel else '')
+        + '<h2>年度指标</h2>'
+        + '<details class="mh-details"><summary>展开年度指标表 · 14 个经济体 × 6 项（World Bank）</summary>'
+        + _macro_indicator_panel()
+        + '</details>'
+        + '<h2>口径</h2>'
+        + '<ul class="caliber">'
+        + '<li><b>证据</b>报告逐段标注编号（E# 情报 / D# 结构化数据）；无出处不写数，'
+          '材料不足写「材料不足」，引用校验不通过则拒绝发布。</li>'
+        + '<li><b>数据</b>年度指标来自 World Bank，标注观测年份，各经济体最新年份不同、'
+          '不可当同年横截面；区域汇率来自公开行情接口，过期标注日期。</li>'
+        + '<li><b>范围</b>10+3 十三个成员（东盟十国加中国、日本、韩国），'
+          '另单列中国香港经济体；本期证据包取自上述经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源。</li>'
+          % n_src
+        + '</ul>'
     )
     write("macro.html", page("10+3 宏观研究", "研究报告 · 判断 · 数据 · 情报", body, "macro",
                              urlpath="/macro.html"))
@@ -1630,7 +1778,6 @@ def build_amro(decision_entries):
     if os.path.exists(stale):
         os.remove(stale)
     return mat
-
 
 def exit_code(summary):
     """渲染结果的退出码：有站内死链 → 3，否则 0。
@@ -1703,9 +1850,11 @@ def build():
     for path in digests:
         day = os.path.splitext(os.path.basename(path))[0]
         _meta, body = frontmatter(path)
+        _digest_html = _localize_citations(
+            _kbl(md2html(strip_ops(strip_lede(strip_regional_panel(body))))))
         write(os.path.join("digest", day + ".html"),
               page(cn_date(day), "每日简报",
-                   _localize_citations(_kbl(md2html(strip_ops(strip_lede(body))))), "digest"))
+                   _digest_html + _macro_fx_pointer(), "digest"))
         digest_entries.append((day, _meta))
 
     decision_entries = []
@@ -1956,7 +2105,8 @@ def build():
     if digests:
         day = digest_entries[0][0]
         _meta, body = frontmatter(digests[0])
-        body_html = _localize_citations(_kbl(md2html(strip_ops(strip_lede(body)))))
+        body_html = _localize_citations(
+            _kbl(md2html(strip_ops(strip_lede(strip_regional_panel(body))))))
         # 显著入口：战绩卡（在最新简报正文之前）
         reviewed_n = sum(1 for r in score_rows if r.get("outcome"))
         pending_n = len(score_rows) - reviewed_n
@@ -1986,7 +2136,7 @@ def build():
                 track_card = _lv.home_strip(_lv_rows, href("/track-record.html")) + track_card
             except Exception as exc:  # noqa: BLE001
                 log.warn("render.track_card_failed", error=str(exc)[:200])
-        body_html = track_card + pillar_card + body_html
+        body_html = track_card + pillar_card + body_html + _macro_fx_pointer()
         archive = []
         for d, _m in digest_entries[1:31]:
             archive.append('<li><a href="%s">%s</a></li>'
