@@ -17,15 +17,15 @@
   "slug": "sovereign-fiscal-external-90d",
   "question": "未来 90 天全球实际利率（DFII10）与美元走势会否使主要新兴市场的 r−g 转正，哪些主权的总融资需求与评级最先承压",
   "latest_memo": "2026-12-19",
-  "generated_today": true,
-  "detail": "written: 2026-12-19-sovereign-fiscal-external-90d.md  scenarios=3 triggers=5 forecasts=5  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "macro-tightening-cycle-90d",
   "question": "未来 90 天全球金融条件是收紧还是放松：美国高收益利差（USHY）与 VIX 能否维持低位，美元外币债务的再融资窗口是否收窄",
-  "latest_memo": "2026-12-11",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-21",
+  "generated_today": true,
+  "detail": "written: 2026-12-21-macro-tightening-cycle-90d.md  scenarios=3 triggers=8 forecasts=5  grounding: 3 个数字在材料里找不到出处（前 3 个：3.4, 48.0, 57.0）  structural=100/100"
  },
  {
   "slug": "global-policy-rates-90d",

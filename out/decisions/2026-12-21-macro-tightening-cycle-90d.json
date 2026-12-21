@@ -1,0 +1,657 @@
+{
+ "thesis": {
+  "state": "USHY 3.89pp（2026-12-16）处极窄位、VIX 23.8（2026-12-16）偏高、DTWEXBGS 125.2（2026-12-11）与 USDJPY 161.5（2026-12-18）显示利率与汇率渠道已收紧——信用端松、汇率端紧的裂口就是当前状态。",
+  "priced": "2 年期 4.71% 高于联邦基金利率 4.14%（2026-12-16，派生差约 +57bp），市场定价进一步加息；10 年 4.90% 配 10 年实际利率 2.81%（2026-12-16）、2–10 利差 +0.19pp，定价「高实际利率＋熊陡」；USHY 3.89pp 定价非美借款人无违约上行；VIX 23.8 定价「有扰动但非危机」。",
+  "view": "未来 90 天边际收紧为主，但收紧主要走美元与外币再融资渠道，而非美国信用利差渠道。USHY 与 VIX 大概率维持低位（USHY 90 天内触及 4.50pp 我给 30%），美元外币债务再融资窗口已经收窄、并将在 90 天内温和继续收窄。",
+  "edge": "与市场分歧：信用市场（USHY 3.89pp）定价「无风险」，但外币端压力已先于美国利差显形——中国地方国企推迟发债 [5]、美元 21 个月新高与亚洲货币走弱 [29]、日元 162 逼近干预位 [38]。USHY 低位是滞后指标，不是宽松证据。",
+  "chain": [
+   "DFF 4.14% 且 2 年期 4.71% → 市场定价再加息、美元资产收益率优势扩大 [34][29]",
+   "美元走强（DTWEXBGS 125.2、USDJPY 161.5、USDCNY 6.70）→ 非美借款人本币计价的偿债与抵押品价值恶化，金融加速器启动 [29][38][15]",
+   "外币再融资成本上升 → 边际发行人推迟或取消发行（地方国企推迟发债）[5]，年末美元融资市场出现温和压力 [22]",
+   "发行推迟累积为到期滚动缺口 → 一旦 USHY 由 3.89pp 上行突破 4.5–4.8pp，信用渠道与汇率渠道共振，VIX 由 23.8 上台阶 [38][22]"
+  ],
+  "drivers": [
+   {
+    "variable": "美国高收益利差",
+    "series": "USHY",
+    "range": "3.6–4.4pp",
+    "scenario": "同步收紧与美元霸权延续（信用利差维持低位）"
+   },
+   {
+    "variable": "VIX",
+    "series": "VIX",
+    "range": "22–29",
+    "scenario": "同步收紧与美元霸权延续（信用利差维持低位）"
+   },
+   {
+    "variable": "美元广义指数",
+    "series": "DTWEXBGS",
+    "range": "125–129",
+    "scenario": "政策分化与碎片化压力（美元渠道收紧）"
+   },
+   {
+    "variable": "10 年美债收益率",
+    "series": "DGS10",
+    "range": "4.7–5.3%",
+    "scenario": "政策分化与碎片化压力（美元渠道收紧）"
+   },
+   {
+    "variable": "美国高收益利差",
+    "series": "USHY",
+    "range": "4.8–6.5pp",
+    "scenario": "金融事故与无序重新定价"
+   }
+  ]
+ },
+ "scenarios": [
+  {
+   "name": "同步收紧与美元霸权延续（信用利差维持低位）",
+   "prob": 52
+  },
+  {
+   "name": "政策分化与碎片化压力（美元渠道收紧）",
+   "prob": 33
+  },
+  {
+   "name": "金融事故与无序重新定价",
+   "prob": 15
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "美国高收益利差走阔至 4.75pp 以上（自 3.89pp 起约 +86bp），信用渠道确认收紧",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 4.75,
+   "type": "value",
+   "action": "30 天内完成下一期外币提款的货币转换窗口，新增外债对冲比例由 50% 提至 70%（估计区间 60–80%），并冻结新增非优惠性质外币承诺",
+   "series": "USHY",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t2",
+   "description": "VIX 升至 32 以上，风险资产抛售启动、新兴市场资本外流风险上升",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 32,
+   "type": "value",
+   "action": "暂停新增外币提款、改用已到位资金；按外币敞口的 3–5%（估计）补提预算风险准备",
+   "series": "VIX",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t3",
+   "description": "美元广义指数升破 128，外币债务本币负担进一步加重",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 128,
+   "type": "value",
+   "action": "对存量美元敞口启动分批转换（未来 6 个月到期/重定价敞口的 30–50%，估计），并复核转贷利率重定价条款的对称性",
+   "series": "DTWEXBGS",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t4",
+   "description": "10 年美债收益率升破 5.25%，长端定价基准与再融资成本同步抬升",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 5.25,
+   "type": "value",
+   "action": "对剩余提款锁定固定利率定价，暂停新增浮动利率敞口，并向项目单位下发利率重定价告知",
+   "series": "DGS10",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t5",
+   "description": "美国高收益利差回落至 3.50pp 以下，信用渠道明确转松",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 3.5,
+   "type": "value",
+   "action": "对冲比例可回调至 40–50%（估计），恢复原定提款节奏，暂缓补提风险准备",
+   "series": "USHY",
+   "op": "<=",
+   "window": 1
+  },
+  {
+   "id": "c1",
+   "description": "主要央行进一步紧缩信号：≥3 条材料同时出现「央行主体＋加息/紧缩动作」",
+   "keywords": [
+    "Fed",
+    "Federal Reserve",
+    "FOMC",
+    "ECB",
+    "Bank of Japan",
+    "hike",
+    "raises rates",
+    "rate increase",
+    "tightening",
+    "tightens"
+   ],
+   "keyword_groups": [
+    [
+     "Fed",
+     "Federal Reserve",
+     "FOMC",
+     "ECB",
+     "Bank of Japan"
+    ],
+    [
+     "hike",
+     "raises rates",
+     "rate increase",
+     "tightening",
+     "tightens"
+    ]
+   ],
+   "exclude_keywords": [
+    "rate cut",
+    "cuts rates",
+    "cutting rates",
+    "easing"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "外币提款窗口整体后移一个季度，优先动用已提款资金；预算风险准备上调 1–2pp（估计）"
+  },
+  {
+   "id": "c2",
+   "description": "非美主权/准主权外币债务压力事件：≥3 条材料同时出现「发行人主体＋违约/重组/推迟发行动作」",
+   "keywords": [
+    "Sri Lanka",
+    "Pakistan",
+    "Egypt",
+    "Nigeria",
+    "Kenya",
+    "Argentina",
+    "Ecuador",
+    "Ghana",
+    "Zambia",
+    "Maldives",
+    "Huafa",
+    "LGFV",
+    "local government financing",
+    "state firms",
+    "default",
+    "restructur",
+    "missed payment",
+    "delays bond sales",
+    "debt swap",
+    "moratorium"
+   ],
+   "keyword_groups": [
+    [
+     "Sri Lanka",
+     "Pakistan",
+     "Egypt",
+     "Nigeria",
+     "Kenya",
+     "Argentina",
+     "Ecuador",
+     "Ghana",
+     "Zambia",
+     "Maldives",
+     "Huafa",
+     "LGFV",
+     "local government financing",
+     "state firms"
+    ],
+    [
+     "default",
+     "restructur",
+     "missed payment",
+     "delays bond sales",
+     "debt swap",
+     "moratorium"
+    ]
+   ],
+   "exclude_keywords": [
+    "default rate falls",
+    "avoided default"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "对转贷项目中同类主体做偿付能力复核，冻结对其新增外币承诺，并向省级财政部门报告敞口"
+  },
+  {
+   "id": "c3",
+   "description": "美日联合干预日元：≥2 条材料同时出现「官方主体＋干预动作＋日元对象」",
+   "keywords": [
+    "Japan",
+    "Ministry of Finance",
+    "Bank of Japan",
+    "US Treasury",
+    "intervention",
+    "intervenes",
+    "joint response",
+    "yen",
+    "JPY"
+   ],
+   "keyword_groups": [
+    [
+     "Japan",
+     "Ministry of Finance",
+     "Bank of Japan",
+     "US Treasury"
+    ],
+    [
+     "intervention",
+     "intervenes",
+     "joint response"
+    ],
+    [
+     "yen",
+     "JPY"
+    ]
+   ],
+   "exclude_keywords": [
+    "interventionism"
+   ],
+   "threshold": 2,
+   "type": "count",
+   "action": "日元计价敞口在干预后 5 个交易日内重估转换窗口，不在干预后追涨换汇；同步复核日元贷款的重定价基准"
+  }
+ ],
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2026-12-25 VIX ≥ 26.0",
+   "prob": 30.0,
+   "resolution": {
+    "series": "VIX",
+    "op": ">=",
+    "value": 26.0,
+    "date": "2026-12-25"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-17 10 年美债收益率 ≥ 5.10%",
+   "prob": 32.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 5.1,
+    "date": "2027-01-17"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-01-17 美元/日元 ≥ 163.0",
+   "prob": 45.0,
+   "resolution": {
+    "series": "USDJPY",
+    "op": ">=",
+    "value": 163.0,
+    "date": "2027-01-17"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-03-18 美国高收益利差 ≥ 4.50pp",
+   "prob": 30.0,
+   "resolution": {
+    "series": "USHY",
+    "op": ">=",
+    "value": 4.5,
+    "date": "2027-03-18"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-03-18 VIX ≥ 30.0",
+   "prob": 26.0,
+   "resolution": {
+    "series": "VIX",
+    "op": ">=",
+    "value": 30.0,
+    "date": "2027-03-18"
+   }
+  }
+ ],
+ "confidence": "low",
+ "review_date": "2027-03-18",
+ "trigger_lint": {
+  "errors": 0,
+  "warns": 0,
+  "codes": {},
+  "findings": []
+ },
+ "question": "未来 90 天全球金融条件是收紧还是放松：美国高收益利差（USHY）与 VIX 能否维持低位，美元外币债务的再融资窗口是否收窄",
+ "generated_at": "2026-12-21T01:01:00Z",
+ "horizon_days": 90,
+ "items_used": 40,
+ "previous_memo": "2026-12-11-macro-tightening-cycle-90d.json",
+ "previous_scenarios": [
+  {
+   "name": "同步收紧与美元霸权延续",
+   "prob": 48
+  },
+  {
+   "name": "政策分化与碎片化压力",
+   "prob": 27
+  },
+  {
+   "name": "金融事故与无序重新定价",
+   "prob": 25
+  }
+ ],
+ "sources": [
+  "adb-news",
+  "aljazeera",
+  "ecb",
+  "gn-aiib-ndb",
+  "gn-energy",
+  "gn-fx-rates",
+  "gn-geopolitics",
+  "gn-imf-debt",
+  "gn-reuters-macro",
+  "nikkei-asia",
+  "scmp"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "US Dollar Index (DXY) prolongs uptrend amid Fed bets, geopolitics - FXStreet",
+   "source": "gn-geopolitics",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPWEhzdm9hQVhVcHUxbHAxU0dvUHNlTnFLeE8wdEpMc2tkM05ZTkk2R1lrbDVtNjIwU1diSVpFb0VqMFBFS05rYm4yOFRETUZ3ZlVfdGc2dnNOODlHc05rbElfbGdmZl9QaVhtRFNkN2I0SEgyM1RxSTU1Z0R1MTFxWDlleWo4aVJoLURCU1N6LUpadTd1WHJjdWIwbVRRZnBrcERGZzVZM1UwNk0xMV84TkduY2toVW9pQlM3eE11clc4bzJiUDkw?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "US Dollar Index (DXY) dips to 103.75 as Fed bets and geopolitical risks limit losses - FXStreet",
+   "source": "gn-geopolitics",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNYm55b0xCUWQzbEhiWGVXVHhsZHhlMDFvdzQ4QXpiUk5EczVNZnYyYTc2TFFDcXlXZmtVd01xYUFtMGs3ZmZUZ0FEX2ZwMHg5SFJkYWN5bm4wOEJVNWlZLWNSU1Y5WGs1ci1IRllHY2xmb01HQ0x6ajJMQTJoU2VuMzhmOHRNSHM4NVpyalgyajNJVVhPTFVmMjdBYXhqbzRnYjM5am11V1A3RHBtU1pWZUFDejN2cFdTcmRJUGpyNWcxZw?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "Why Hedged Emerging Sovereign Debt Differentiates the iShares J.P. Morgan USD Emerging Markets Bond Hedged ETF (ASX:IHEB)? - Kalkine",
+   "source": "gn-imf-debt",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxOUVZ0VEd5eTROUmRxQjhJWlM0NllmeUl6MjZxdE1mbUxETHN0bzdTMFcwbkNIV1J5amZGUUM0VmVseU0xVFg3MEFyOGNpUWc0eDFRRUE4Yy03amtMbUZIMEF2dVh4dUYtTTBFdE9IdUR5OFFQVVZ2NVBvLTJiYmZLa01IZ01INEVmOFZwUXlPVElXc0xYcjRvaE13SF9Ual8yOHlpeHd3ZkhCM1UzWlVEdXVGZ0lCUGx3NXpZZ3ZWdl82eDEzOUJ1VHRETVhFRTZKejN2M0dmSnBWREN6clVNeV9BOU55alk5TlNNektnSHVTUjBD?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "Fed tightening dims outlook for another US-Japan yen intervention",
+   "source": "nikkei-asia",
+   "published": "2026-12-15",
+   "link": "https://asia.nikkei.com/business/markets/currencies/fed-tightening-dims-outlook-for-another-us-japan-yen-intervention"
+  },
+  {
+   "n": 5,
+   "title": "In Depth: China’s Local State Firms Delay Bond Sales as Huafa Debt Worries Spread - Caixin Global",
+   "source": "gn-fx-rates",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOYVlWOGg2c2puSW1LbTZJZ05OcXFKMjZ6U0NvTTVvNi1RdWxZVmxaYy1KV20zVi1nSVY0cHF5ZF9wNXdDWk55R01YUmdQeFRVVW1wM01uSm5FQmdBbjJCUVpvUHlxd09iVFVVQmk0SUFtLWQ0aHpYN3VTYXVUcUhjZTQ3T2pBZ2V1aGc2bzFYQ0xteUY2UVI3UTBtajRFTko0Y0tXWUpjTFdGMWJtdGxBR3ZhRXoxLVRBME5hT2tZQTFUaUk?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "Rubel drops against US dollar, euro, yuan at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9UaHNOckVyaWI5RU1fekNoUWx3dG1meHJJbzR5NktfS01NS1h3ZTVmSGpuOUUyYi1rTFdYQzlYQXowc2QwUmJ2dlZwOW9Ldw?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "Rubel down against US dollar, euro, yuan at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9BTU1hUTZlZVFKUlRJOXVrbUZ6cFFMWDI0Ml90d0llOWtTNUlvU29ULWdnYXVxZ1JtRWFmWHJfbnRjOEJIanJsWkJGUFF3QQ?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "Rubel down against US dollar, euro, yuan at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBxUEVGOWJMZEoyZFI5ZjR6NzlyRHhlRkRldE1QV21nLWlBa1FNMURuX2tuNnIzRnotd29PeU1KdUZjRFRvY3JRcnUyNVpOQQ?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "Rubel drops against US dollar, euro, yuan at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5qWU9ZMmN3bGVKTmVnZDA2ZFZuZlFwckVmZ2ktc1V4Q21YdThuVHpfdzctZXQwRnBKa2tFaUJ4dkhScGh0bFVtNUJzMWZvZw?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "Rubel climbs against US dollar, euro, yuan on December 9 - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1JUlJ4QnNvQXZ0bVhpeHlsOXJYZmhteEVLREktLWN4eW1Td3haSk5KMENZSGdkWjUzM0VuYXdhaFc3OEhGRGx1UTg4UnNWZw?oc=5"
+  },
+  {
+   "n": 11,
+   "title": "Rubel keeps rising against US dollar, euro, yuan at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE44VnN6UDhhUDd6UWcycVpnZl9aZ0MwY0ZrVW9zdkVLanp4VkUwZ29ubm9nX1FVY2tZYXhQN2hiOGxTRTNsdU5rS0E5SWZMdw?oc=5"
+  },
+  {
+   "n": 12,
+   "title": "US dollar set for eighth straight weekly gain against euro - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOQXV1Q3Q2R3JNLUpITFdVN05OTFJNcHVkOXdpV2VFNVFQTi1tVzhRVjBMaTgza3RnT3NsT3dKelNwdDBfdGFWbjRSbkZuSV96UExVcEctWnE0YmExOUdQdjBaSDF1ZUo2MmlYQjU4QXN4OGRNWThLTEZ0cy1HNmR5Zzlvb0VoR3dzclUxZFRqeFE?oc=5"
+  },
+  {
+   "n": 13,
+   "title": "Rubel up against US dollar, euro, yuan on December 15 - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBQS2dwTG1qLVR0UE1Fc1l6NXoxNzBWWjVvTWs0RVA0eFRDTWJIN1cwYzdtZkU3bDlYb25KSjBLVFk0RHdsN1RCaVQ4bUFnQQ?oc=5"
+  },
+  {
+   "n": 14,
+   "title": "US Dollar, Euro and Chinese Yuan Rise on BCSE on December 14 - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNdWtFTGFqek9MX2gtTldpQ0JTbUZUcWRXMnBPMXhMb1BoZlJFWmRvTkM1NW1va3UwV1llMmxfZWNwZXZkdjAtZ3dDMHR3S3o0TFd6VlZDZGxzNmlZZ182RjhLekkxT2l3eEcySUdYV3U3RlFHcF8yc3c1VEFCSmpKaVYta1RBandiaWVF0gGQAUFVX3lxTFBhbW5HNXVkcmNEWkR0WnUyWXcwNjFpRlU0N1NKdVh1U1c3azk4d1l5M2xTT25yQW9SRjZydEFLc0Z1VnJiRHRkWW5jTEZvTkFPamUzaE9mLWxVb0pQejhBOXdYbHQ2dVFlbi1Nc0Q4WkQ1ZzNQWXhPallZcEkwRnk4cVpacXJiWnF0R2Fzc3hRMA?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "Yen falls past 161 to dollar as strong US economy bolsters greenback-buying",
+   "source": "nikkei-asia",
+   "published": "2026-12-02",
+   "link": "https://asia.nikkei.com/business/markets/currencies/yen-falls-past-161-to-dollar-as-strong-us-economy-bolsters-greenback-buying"
+  },
+  {
+   "n": 16,
+   "title": "US Dollar, Euro And Chinese Yuan Rise In First Winter Trading Session On BCSE - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNbk5GMWg4V1ItYTdwY00yLVU3QnBlY2E3VW92M0hWT1Vad0pBQVpkLTl4REpEQWh5S2NBR0JRa3JqUS1OMWczay1MNVRRVUM1MG0ycTlNSkFjSml0UGdqLUtnRGYwNDh0dWxaM1hJalhlQlMwUC1jM0Jzd29TMk4xUWxlSjJpNExTNzJfNGtWNHMzdkpSTndDcHZuVXo0VXowNWfSAacBQVVfeXFMTUhaRWxZOVRJQmtuU3IzdEl3eW9Qa2hnTEdvQmhtRVpjd0JfRUthT2ZtSnAzNDQ0RUw3ay1jVVo3TTFrOUFyakh0dDhfT09qWUJMVTVaY19OTkhoQnhyaFU1dGVnS0VFcGRuZHdQVHBnSlNjdldoRzZsOHUyeFQyQ1BtQVgwWFhJNUFpUHM5cXBjT3NRVmFyaXdlMzdxN1g4d1NlYzc0Nzg?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "US Dollar, Euro and Yuan Rise on Belarusian Currency and Stock Exchange on 4 December - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOa2QxbEVJbVVJMWo5R09nSGJaVUFnX3ItRURVNUFOQ0hsbEtQYkRIeDJSeTIwLXoxMXgzTG5jTXIwdDJVZGlRbHhnVXItY3A0R1pUbk1pVHNkZTVQdGR4TmNUSVVPNFJNc0x4dkVrai1NNnNhMWFOcTBRTk1rRUxCd1RTQVhNdmRMV0QtTHpfQXZOSWpvN2gxN2NQQVZEbEFVZ00zSmJSRlVVU3Nm0gGyAUFVX3lxTE9nYTZKTlpZeURZM0Ywd2tscTc0cXNBcEFlVEtvYURFS0lmNzR2QmdpRGgxcW1OdWZuZWQ2UGFRT3hmWUh0Vzd1bHJVMVVPX0h5TF9wQy00al82NXVjYk93N2NtdEpTVFhpUzF3cWFiUFMzdnU4cHo2VE5ZSVRqR25WVmtKdl93M2EyaFBIc2JLTm9zZ0Z5akVtQnBnYzVaSDdwbnFOSUx2UzRKVWRHR1Z2T0E?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "Offshore Yuan Eclipses US Dollar in Hong Kong Bond Listings - Thailand Business News",
+   "source": "gn-fx-rates",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQWWlHTDhjLWk3U2RSX0RxaXNFS0RHWTlneUlNdDNBeDhhbG1KVXV2dFRZdHo2ZzZXQzI2U3RHRTF2ZTFWWFpJbU9CN2hVc2VNSTFLRk0wRlZUTGk4NFIzam1fSnpBSG0tQUFzVTBLT2g1enpYOG1aRkZIT2FoazJYdThrY3NJVkUzdlU5RmhyYTVScGxnYjE5YVNHNTBmbzNFcUgtR0F3OEVZN3E1NHFyNzhkZ2NtUQ?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "Philip R. Lane: The euro yield curve: 2026 versus 2019",
+   "source": "ecb",
+   "published": "2026-12-02",
+   "link": "https://www.ecb.europa.eu//press/key/date/2026/html/ecb.sp261202_1~29936d0754.en.html"
+  },
+  {
+   "n": 20,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - Fana News -",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPc3BtaVFGS19JTzF4VmdzbXJtcXNnRTBpdHFtdFJqRkM3WWlqbWdzTmJGS3g0QVY1UjBpRlc3eVNOMDlBOFJiYW9wSFBqbjllMVFfb0hBZEw3SUNZSm1Vb3U0eVpIbDZETGRZTFotRm1TNWZfOWtEVTdCQ1ZxSXNUbVFKaUxPLXpaTFEtQTlKempSSXlRVU1TVmlBNm1wU204VVByaUJFckV5bjZ4RnJJ?oc=5"
+  },
+  {
+   "n": 21,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - وكالة الانباء الاردنية",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOSy1BeDZxd0NuUzExNW5TZlliOXYtUUplQUhRLWFZUnJMYlI4UDkteW01UW15YjZkOS0xM043ckd3UVg5Q1VEZ2p6bFRnc2oxVlV5eUEtdGhXWWQ4bEJVaWpjRWFEZ3NNSzk1M3Z1ZDYtdmNsbVZJbTh0TjUxcDltVFRIekpReFl0VjVQMTBwbXJYQUR0MjRZajJrMVA4VDhIci1F?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "US funding markets face modest year-end stress, but debt ceiling risks loom - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNYXR3RzdZX0ZVeUZJaVU5RlNSbS1nZUFDUmkwMXlfbDVVcjNkMkZqd01CZldpa2RCeWdyVEJ2ZFhpS1VoUlkzMndtNTBZbnBwZDB3aHAwc1czTVp3YXlTb0ZTbF9FUnVCbjIzWmFJWEp6N3htUjRFckp2N1d2MGNQSU9kdnFXeS16UTdBQUEzU1FjMk5SNWExU1Bmd0hhX3VlUnlVaWJLUGpYSVpvZVRmdXFzQmtUNldERjZVdXktRU5vSEtN?oc=5"
+  },
+  {
+   "n": 23,
+   "title": "IMF approves USD 340 million funding for Sri Lanka under USD 2.9 billion bailout programme - PropNewsTime",
+   "source": "gn-imf-debt",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxQTTRheVA5TmNBQjdndlRpeGd0bUp3bEMzMmpWVm9uX2U1bzRQc0FzMlNvR1R2cHFBR19fMjliUjVPMS1tajJmektHZ1puSHhmR1o5dlBXT0ZzQzFFaUtnNHF5YUJkSmIyQ2lPekg3MkFUeEZJX2dVTW9YTUVSSVA2YkZBQ0JxY1UwVTNkZzhZV3F5cndvU1RlWFp0MGpMZ3ZUR3g3VF8xOWtSZmZNc3dadWVMT2NXY29ueGxETkJUWDdNS29ORWU5cUJlOFZOTDl4OXRHc3Y5NXhPdw?oc=5"
+  },
+  {
+   "n": 24,
+   "title": "Dollar strength dominates FX markets - Kuwait Times",
+   "source": "gn-energy",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNWmUxTDdhNWJacU5VMllLbWsyUDc2bHRPMGQwUmVlZGxjaFJ5eDJCR0JvMzVrNDFnbDdmNXB0MGZ3WjNzaEM5cENKSDV6dmxxZGdralN2TEk3QVhzWjBpc3R1d3RFSlowd1hhLVFEMWRGWk5wbVBmZ3QtOXlGRGlYMHFXZi1zZS1JTkpuTtIBkAFBVV95cUxObDNMLUVyNkJFVDliazdHMk5LZWlRRTAxV204WG9sT2xaczJtTmY1ODI2SHhVQnVlSWhTcGpmTlNvc2pYbHNSTXhFMHRiZko5ckx2SVltMUlETnNGMUhOaGZtb1B6Q1JCa21qdndHR1BRRXNwSGNQb3hiR2FoUXdiUmxJMU00QWI3UjJaUnJDZmw?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "Stocks mixed as AI concerns persist; ECB, BoJ briefly lift euro, yen - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPSW1rQW01YVFydjN3WE9fZHBiNGhCSE5qbXRLbDEtU0trYjFNU0pFM2xmSWY2U2xPQ1Iwd2N0Uk5qNWdnaHdkNzlXcmxuU2JTYUpuM1JsdklEbC1UcUVwUWhocGp4Nmc5am1uUG1vbVhvQW5ER0x0UWRIbmw0ZENqNzI4RQ?oc=5"
+  },
+  {
+   "n": 26,
+   "title": "Higher oil prices support Canadian dollar amid geopolitical risks: FX - Crypto Briefing",
+   "source": "gn-geopolitics",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPRnlEMmJHMUk4aXdSc2hDLVRlRHJsa0RrQnB4cUNUZVlGYkVDcThoNy13Nmo0VmlyR3MwNUJZVXUzS1FFaVMxT0ZQSkxhZ3IxcWJSc1pfSzhSeV9EMFgwY29OY3Q0U2FqdUFNLVZIanVVN3dBdDV3djQ4cm1zZUdNSFBmR0Z6YlFESGJGRFh0SmdEekVRdWU0LTdxeWU?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "FX Market Summary: 3.3% Core PCE, Fed Hike Bets Lift Dollar - FinanceFeeds",
+   "source": "gn-geopolitics",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOdGVzZzVfQjFGdU9DdzNYYl9CTmZyMmd1Q0M3U0RIS2xGdGxwV0FNUmtKcHFDOVlRRkxTRE00WTI5LXZzWlEya2Rvd3JJZ2dJdmQtWFBObDJWTGtKcDVrY3pxOWR1VG5pMWJLSXZ4OTd2a2lJcWdWTkZPaEladC1wN3hFcXFLRE1aSThYZXJMR1F5OVNMenFrdUxmSXYxT0tqTWtDdml2QzBORkV6SFhOUnd0d3VSLXE2MFlzZw?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "China's yuan eases as dollar gains on Fed tightening bets - marketscreener.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOczRBdUtERWR2eDFSLWRia3hEUHU1QVVmTUlSLXE1djBwQkxwZlFXVXMwdU5PRS1FY0pvX3FIMUkyT0FqQS1YWlZISzhkaE4zOXlGOUtGM1JFUEVRakFkNzU4OTFlTnlobFhRdkoxZ21DRW9SbDVMV3JrbVNEeW5nS0JvVjg5MzV4V2JfMkxNYzVoVTJFOTBUaTRqaGpEWERDUWRCUWcweVlQYldrWURr?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "Asia FX weakens as yuan falls on soft data; dollar hits 21-mth high - Investing.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNNEo2cUtUeXZYSGY0UF94eDBsTG0xcmNoWXprRFpuMnc0aEl6RnY3U0lhQ2lVZjBLOGxXbzVGYjhoNnFxQnl5M25NWFRXTWFTMmxFdmZLRXY1WFI4cnI4cnZKbFRMMklkRXBtQnFRNksyLUprWUYxWGNoU1JKb0lDRkxZajFNM3lrVUo2aEplTXp6YTV5SWpsbmZQRl82dHBwRzFYb2t1WFk1ZWhFaFhxWEc5cEhQZw?oc=5"
+  },
+  {
+   "n": 30,
+   "title": "Why Japan may wait before stepping in as yen weakens beyond key level",
+   "source": "scmp",
+   "published": "2026-12-02",
+   "link": "https://www.scmp.com/economy/global-economy/article/3376550/why-japan-may-wait-stepping-yen-weakens-beyond-key-level"
+  },
+  {
+   "n": 31,
+   "title": "Top 10 African countries with the highest debt to the IMF in November 2026 - Yen News",
+   "source": "gn-imf-debt",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxPWEJGTHI0cjBRcnhXTjJGdngzaG1sbGo4Qzk0aE1jRXJZOU1QQXRaV2p1YVhIazBmanFPVkZoYTVxOFllekxIUDdtNkYtd25lOE1rZWlUaW1NbFRRejQwc0ZqSmJRQmZSd3k0ZUY5d1k5c2lPaEFPMHBXWVRzTWpZeDVVRXVBXzJIVUlUag?oc=5"
+  },
+  {
+   "n": 32,
+   "title": "Rupee trips on dollar rally; extends gains against euro, pound - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPYy1sTmFRd2dITHowRHdqelhtYnhJVGVKWmlLUXpXRDR0MGhndTl2TFdlMWxGMEtrUUFlbEJTRTJ1MEZMMnNqcjdJQjJHMGRqZm9jRW8xRE43dEhxWjY0bGVXTGVqbExvZ1hqZUZyMW55Q3I1UWhCNjFfb2lXYTdfNDdLTmk3OUkxS0tkR1kyRUY0dnVlSDJ3MXNhSHVSYm12djB6T3Rwd2pPSG5qSVloSg?oc=5"
+  },
+  {
+   "n": 33,
+   "title": "Korean won strengthens against dollar, yen on rising chip exports",
+   "source": "nikkei-asia",
+   "published": "2026-12-08",
+   "link": "https://asia.nikkei.com/business/markets/currencies/korean-won-strengthens-against-dollar-yen-on-rising-chip-exports"
+  },
+  {
+   "n": 34,
+   "title": "Yen hits 4-month low against dollar after Fed rate hike",
+   "source": "nikkei-asia",
+   "published": "2026-12-10",
+   "link": "https://asia.nikkei.com/business/markets/currencies/yen-hits-4-month-low-against-dollar-after-fed-rate-hike"
+  },
+  {
+   "n": 35,
+   "title": "Dollar, Euro and Yuan Rise on the BCSE on December 8 - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPZWN3U1Zja2lQZUdSb3F6MEZyZXJPaXNLVkFiVzBlV3lwWk1HLXZJeDF3bVFyOWFPQWFJUUQxZ0VDRlJEMWhJWVhvSG45N3JrYU9JU2RtUlJIUjF2b0tBOHhtUkRyYUMwUW1WMmh5VjFhZjdfdGRCbm5xeFZxcVFkMtIBhgFBVV95cUxNVDZOMEd6VkZqLVRLMTlVU29zbzFRdlBxMThka3V3aGZzNU1xamdYTTBYZDNjN2g2bDBLb3IyMlZ0NmJKVjZ1QllJLTdWR0p0NjNxRFNkRlJ1V0s0bEFqdGwyeC1BYWw0OHJQRWZyTHo2b1NaZTdIWEM0Z0lmNkRRaC1sSHliQQ?oc=5"
+  },
+  {
+   "n": 36,
+   "title": "Dollar, Euro and Yuan Fall for Second Consecutive Day on BCSE - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOYmhfQ2VvQUFUQnNTM0VYam9makFjczBhYkhNel9TSnJMTV9mTEo2UGhpUDVYYTN3N2RHQTJWVHVjUzlHeVpfT2taaWFWelA4THduTE9jYk9TQUNVVU5YVU12RXFEU2RoeE1TSDY4eFZybmRIRzBxZ09FOFNDS1RQVFhyOVE3a09Md2JJX9IBkgFBVV95cUxQUWoyZ2d1a2pvWjNIdkYxdGZMR0ZWRmZHak1KTDVyUFN6SXNSVFd3Ukxna3UxX2NIWTVNYlcxUkRtYzlPNEpDbno5Sk5iRnRFdmp4WWNVQVdKZlJ4b1A3VnNqVW5GMUhTSTBkaFgxempSZHM4LXNaRF9YUi1aNTdpekVwUjBWX0NuVXhSaU9TOVptdw?oc=5"
+  },
+  {
+   "n": 37,
+   "title": "Dollar, Euro and Yuan Rise on the BCSE on December 16 - REFORM.news",
+   "source": "gn-fx-rates",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNNXdlRHlqQUdWeG9KNzZxLWxsOEJYUjl4WWJWaTB0Z1lHdHk1bTRoQkdqNkxoNGhDY2g5cHh2dG1SbzJOOXp0TFFFRnZaZG55bDhKMXhSU0t0Unk2T2I0TnRRTFlxX3N0STU3SE9qMVlrVGNkaGQ1VDEtbW1yM0o0S3Nn0gGHAUFVX3lxTE55Tm45c01hV0JiVTR5SnNLZnJFajZlcWZTVWZQRmhwWnozU1J3VjNyc1lfR3J6UEJqb2RvRG9MREYtenFHVHNremYtRnVCTjNwcnFqNVlGMGxwZ3lnR1dPcjBVMnZFMEhLQVZzQ0ZXakpSaFlXcFRjZjNWeHJnTjNzZnA2NlQ3aw?oc=5"
+  },
+  {
+   "n": 38,
+   "title": "Japan’s yen continues slide, nearing low that triggered intervention",
+   "source": "aljazeera",
+   "published": "2026-12-16",
+   "link": "https://www.aljazeera.com/economy/2026/12/16/japans-yen-continues-slide-nearing-low-that-triggered-intervention?traffic_source=rss"
+  },
+  {
+   "n": 39,
+   "title": "AIIB expands 2027 bond funding program, reflecting growing financing activities - Azərtac",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxONW1odmFndEhzeW1NVXNLcE9CV2RhQVM0UHpGMTZXV2oxMzJyNTg1Z1NWSzNTWEl4SlgtVDJENGFkZUZfNzZwdHNpSE9mTGthMlFRb0RoUzJjd0pDLWQ1T3FJaFpLSEF4ZUVPQlUtQ2xMUnZ1YmVETjJTYVR1VjFpQWV5cmt5c0FqOXFfQ0hqaE1LNnJjcjJzR3VZMk1iUWxKcndjcTFxejk1UlUxalBuaGYwdmQ?oc=5"
+  },
+  {
+   "n": 40,
+   "title": "ADB Approves $500 Million Partial Credit Enhancement Financing for India’s NaBFID",
+   "source": "adb-news",
+   "published": "2026-12-10",
+   "link": "https://www.adb.org/news/adb-approves-500-million-partial-credit-enhancement-financing-india-nabfid"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [
+   3.4,
+   48.0,
+   57.0
+  ],
+  "checked": 107,
+  "allowed_count": 103
+ },
+ "analysis": {
+  "score": 100,
+  "deductions": []
+ }
+}

@@ -5,8 +5,14 @@
   <link rel="self" type="application/atom+xml" href="https://greatbeing.github.io/geointel/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/index.html"/>
   <id>https://greatbeing.github.io/geointel/feed.xml</id>
-  <updated>2026-12-20T01:31:01Z</updated>
+  <updated>2026-12-21T01:01:00Z</updated>
   <author><name>geointel</name></author>
+  <entry>
+    <title>未来 90 天全球金融条件是收紧还是放松：美国高收益利差（USHY）与 VIX 能否维持低位，美元外币债务的再融资窗口是否收窄</title>
+    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-12-21-macro-tightening-cycle-90d.html"/>
+    <id>https://greatbeing.github.io/geointel/decisions/2026-12-21-macro-tightening-cycle-90d.html</id>
+    <updated>2026-12-21T01:01:00Z</updated>
+  </entry>
   <entry>
     <title>每日简报 · 2026 年 12 月 20 日</title>
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-12-20.html"/>
@@ -359,12 +365,6 @@
     <title>未来 90 天全球利率中枢、主权信用评级与跨境资本流动变化对主权及地方财政外部融资约束的影响</title>
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-11-21-sovereign-fiscal-external-90d.html"/>
     <id>https://greatbeing.github.io/geointel/decisions/2026-11-21-sovereign-fiscal-external-90d.html</id>
-    <updated>2026-11-21T23:24:00Z</updated>
-  </entry>
-  <entry>
-    <title>未来 90 天世界银行、亚行、亚投行贷款重点投向（气候融资与绿色基建）及采购/环社框架（ESF）规则演变趋势</title>
-    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-11-21-mdb-lending-policy-90d.html"/>
-    <id>https://greatbeing.github.io/geointel/decisions/2026-11-21-mdb-lending-policy-90d.html</id>
     <updated>2026-11-21T23:24:00Z</updated>
   </entry>
 </feed>
