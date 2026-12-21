@@ -220,5 +220,19 @@ class MacroPanelV2Test(unittest.TestCase):
         self.assertIn("4.90%", html)
 
 
+class MdListGapTest(unittest.TestCase):
+    def test_numbered_items_separated_by_blank_line_stay_one_ol(self):
+        # 模型常写「1. …\n\n2. …」；旧 md2html 每个空行都 close_list()，
+        # 每条各起一个 <ol>、CSS counter 全变 01。这里钉住修复。
+        html = render.md2html("1. 第一条\n\n2. 第二条\n\n3. 第三条\n\n普通段落。")
+        self.assertEqual(html.count("<ol>"), 1)
+        self.assertEqual(html.count("<li>"), 3)
+        self.assertIn("<p>普通段落。</p>", html)
+
+    def test_list_still_closes_before_non_list(self):
+        html = render.md2html("- 甲\n\n正文\n\n- 乙")
+        self.assertEqual(html.count("<ul>"), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

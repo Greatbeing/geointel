@@ -124,7 +124,16 @@ def md2html(text, demote=False, preserve_alert_links=False):
 
         if not s:
             flush()
-            close_list()
+            # 空行后若下一条仍是同类列表项，保持列表打开：模型常写「1. …\n\n2. …」，
+            # 旧逻辑每个空行都 close_list()，导致每条各起一个 <ol>、CSS counter 全变 01。
+            j = i + 1
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            nxt = lines[j].strip() if j < len(lines) else ""
+            keep_ol = list_mode == "ol" and bool(re.match(r"^\d+[.)]\s+", nxt))
+            keep_ul = list_mode == "ul" and bool(re.match(r"^[-*]\s+", nxt))
+            if not (keep_ol or keep_ul):
+                close_list()
             i += 1
             continue
 
