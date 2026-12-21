@@ -1586,7 +1586,7 @@ def _md_ol_items(block):
 
 def _cite_html(text):
     """转义 + 把 [E4] / [D21] 这类证据编号做成弱化样式。"""
-    return re.sub(r"\[([ED]\d+)\]", r'<span class="mh-cite">[\1]</span>',
+    return re.sub(r"\[([EDM]\d+)\]", r'<span class="mh-cite">[\1]</span>',
                   html.escape(text or ""))
 
 
@@ -1611,6 +1611,66 @@ def _split_chain(text):
         return None
     return steps, m.group(2).strip()
 
+
+
+def _md_list_items(block):
+    """markdown 列表条目（有序 `1. ` 与无序 `- ` 都认；支持跨行；空行止）。"""
+    items, cur = [], None
+    for line in (block or "").splitlines():
+        m = re.match(r"^\s*(?:\d+[.)]|[-*+])\s+(.*)$", line)
+        if m:
+            if cur is not None:
+                items.append(cur.strip())
+            cur = m.group(1)
+        elif cur is not None:
+            if not line.strip():
+                items.append(cur.strip())
+                cur = None
+            else:
+                cur += " " + line.strip()
+    if cur is not None:
+        items.append(cur.strip())
+    return items
+
+
+def _judge_parts(item):
+    """一条判断 → [(label, text), ...]。支持一条里同时含「事实」+「推断」两段。"""
+    m = re.match(r"^\*\*(.{1,10}?)\*\*\s*[:：]\s*(.+)$", item or "", re.S)
+    if not m:
+        return [("", item or "")]
+    label, rest = m.group(1).strip(), m.group(2).strip()
+    if label != "推断":
+        mm = re.search(r"\*\*(推断|分析推断)\*\*\s*[:：]\s*", rest)
+        if mm:
+            return [(label, rest[:mm.start()].strip()), ("推断", rest[mm.end():].strip())]
+    return [(label, rest)]
+
+
+def _thesis_parts(block):
+    """「本期论点」块 → (总纲文本, 记分卡 HTML)。缺块返回 ("", "")。"""
+    if not (block or "").strip():
+        return "", ""
+    lines = block.splitlines()[1:]  # 去掉标题行
+    para, tbl = [], []
+    for ln in lines:
+        t = ln.strip()
+        if t.startswith("|"):
+            tbl.append(t)
+        elif t and not tbl and not t.startswith("#"):
+            para.append(t)
+    thesis = " ".join(para)
+    score_html = ""
+    if len(tbl) >= 2:
+        score_html = '<div class="mh-score-wrap">%s</div>' % md2html("\n".join(tbl))
+    return thesis, score_html
+
+
+def _scenario_table(block):
+    """「风险情景与证伪条件」块里的第一张表 → HTML（含概率条）。没有返回 ""。"""
+    tbl = [ln.strip() for ln in (block or "").splitlines() if ln.strip().startswith("|")]
+    if len(tbl) < 3:
+        return ""
+    return '<div class="mh-scenario-wrap">%s</div>' % md2html("\n".join(tbl))
 
 def _macro_weekly_panel():
     """Render latest weekly report excerpt, archive index and dated static report pages."""
@@ -1663,13 +1723,17 @@ def _macro_weekly_panel():
     latest_day = os.path.basename(latest_path)[:-3]
     blocks = re.split(r"(?m)^## ", latest_raw)
     head = blocks[0] if blocks else ""
-    judge_blk = chain_blk = ""
+    thesis_blk = judge_blk = chain_blk = scenario_blk = ""
     for blk in blocks[1:]:
         title = blk.splitlines()[0].strip() if blk.splitlines() else ""
-        if title.startswith("本周核心判断"):
+        if title.startswith("本期论点"):
+            thesis_blk = blk
+        elif title.startswith("本周核心判断"):
             judge_blk = blk
         elif title.startswith("传导机制与宏观含义"):
             chain_blk = blk
+        elif title.startswith("风险情景与证伪条件"):
+            scenario_blk = blk
 
     links = ('<p class="macro-report-links">'
              '<a href="%s">阅读 %s 全文（含风险情景与证据索引）→</a>'
@@ -1677,11 +1741,11 @@ def _macro_weekly_panel():
              % (href("/macro-weekly/%s.html" % latest_day), html.escape(latest_day),
                 href("/macro-weekly/index.html")))
 
-    judgments = []
-    for it in _md_ol_items(judge_blk):
-        m = re.match(r"^\*\*(.{1,10}?)\*\*\s*[:：]\s*(.+)$", it, re.S)
-        judgments.append((m.group(1).strip(), m.group(2).strip()) if m else ("", it))
-    chains = [c for c in (_split_chain(it) for it in _md_ol_items(chain_blk)) if c]
+    thesis_txt, score_html = _thesis_parts(thesis_blk)
+    judgments = [_judge_parts(it) for it in _md_list_items(judge_blk)]
+    judgments = [j for j in judgments if j]
+    chains = [c for c in (_split_chain(it) for it in _md_list_items(chain_blk)) if c]
+    scen_html = _scenario_table(scenario_blk)
 
     if not judgments or not chains:
         # 解析不出来就退回旧渲染，页面不至于空白
@@ -1694,10 +1758,12 @@ def _macro_weekly_panel():
     range_text = range_text.replace(" 至 ", " → ")
 
     judge_html = "".join(
-        '<li><span class="mh-b%s">%s</span><p>%s</p></li>'
-        % (" mh-infer" if lab == "推断" else "", html.escape(lab) if lab else "·",
-           _cite_html(txt))
-        for lab, txt in judgments)
+        '<li>%s</li>' % "".join(
+            '<span class="mh-b%s">%s</span><p>%s</p>'
+            % (" mh-infer" if lab == "推断" else "", html.escape(lab) if lab else "·",
+               _cite_html(txt))
+            for lab, txt in parts)
+        for parts in judgments)
     chain_html = "".join(
         '<div class="mh-chain"><div class="mh-chain-grid">%s</div>%s</div>'
         % ("".join('<div class="mh-step"><span class="mh-k">%s</span>'
@@ -1706,15 +1772,28 @@ def _macro_weekly_panel():
            ('<p class="mh-chain-note">%s</p>' % _cite_html(tail)) if tail else "")
         for steps, tail in chains)
 
-    hero = (
-        '<section class="mh-hero">'
-        '<div class="mh-hero-top"><h2>本周核心判断</h2>'
-        '<span class="mh-range">%s</span></div>'
-        '<ol class="mh-judge">%s</ol></section>'
-        % (html.escape(range_text), judge_html))
-    return (hero + links
+    if thesis_txt or score_html:
+        hero = (
+            '<section class="mh-hero">'
+            '<div class="mh-hero-top"><h2>本期论点</h2>'
+            '<span class="mh-range">%s</span></div>'
+            '%s%s</section>'
+            % (html.escape(range_text),
+               ('<p class="mh-thesis-line">%s</p>' % _cite_html(thesis_txt)) if thesis_txt else "",
+               score_html))
+        body_mid = ('<h2>本周核心判断</h2><ol class="mh-judge">%s</ol>' % judge_html)
+    else:
+        hero = (
+            '<section class="mh-hero">'
+            '<div class="mh-hero-top"><h2>本周核心判断</h2>'
+            '<span class="mh-range">%s</span></div>'
+            '<ol class="mh-judge">%s</ol></section>'
+            % (html.escape(range_text), judge_html))
+        body_mid = ""
+    tail = ('<h2>风险情景与证伪条件</h2>%s' % scen_html) if scen_html else ""
+    return (hero + links + body_mid
             + '<h2>传导机制与宏观含义</h2>'
-            + '<div class="mh-chains">%s</div>' % chain_html)
+            + '<div class="mh-chains">%s</div>' % chain_html + tail)
 
 
 def _evidence_rows(rows, tr, limit=10):

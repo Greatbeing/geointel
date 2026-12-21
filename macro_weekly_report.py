@@ -24,34 +24,59 @@ DATA_PATH = os.path.join(HERE, "out", "macro", "indicators.json")
 sys.path.insert(0, HERE)
 import llm  # noqa: E402
 import log  # noqa: E402
+import macro_market  # noqa: E402
 import render  # noqa: E402
 import store  # noqa: E402
 
 REPORT_INDICATORS = ("gdp_growth", "inflation", "current_account",
                      "reserves_months", "government_debt")
-CITATION_RE = re.compile(r"\[([ED]\d+)\]")
+CITATION_RE = re.compile(r"\[([EDM]\d+)\]")
 
-SYSTEM_PROMPT = """你是 10+3 区域宏观与金融稳定研究员。只使用用户提供的证据包，不能引入外部事实、数字、国别评级或预测。必须区分「材料事实」与「分析推断」；推断写出可核验的传导链，不把相关性写成因果。年度宏观指标不是实时数据，必须注明观测年份；不同经济体数据年份不一致时不得称为同一时期比较。状态 current 表示有可用观测，stale 表示采集失败但沿用旧值，no-data 表示快照没有有效观测，unavailable 表示本轮抓取失败且没有旧值，snapshot-missing 表示整份快照不存在；这些状态不能互相替代，也不能把缺失值写成零。每个事实段、国别判断和传导判断至少引用一个证据编号 [E#] 或 [D#]；每个正文段落（含判断段）都必须带引用编号，不能只在标题下列无编号的句子。不确定的地方写“材料不足”。不需要显示原文链接，证据索引会由程序生成。"""
+SYSTEM_PROMPT = """你是 10+3 区域宏观与金融稳定研究员。只使用用户提供的证据包，不能引入外部事实、数字、国别评级或预测。必须区分「材料事实」与「分析推断」；推断写出可核验的传导链，不把相关性写成因果。年度宏观指标不是实时数据，必须注明观测年份；不同经济体数据年份不一致时不得称为同一时期比较。状态 current 表示有可用观测，stale 表示采集失败但沿用旧值，no-data 表示快照没有有效观测，unavailable 表示本轮抓取失败且没有旧值，snapshot-missing 表示整份快照不存在；这些状态不能互相替代，也不能把缺失值写成零。证据分三类：[E#] 本周新闻与官方发布，[D#] World Bank 年度指标，[M#] 市场定价数据（利率与利差变动单位为 bp，汇率/波动率/商品为 %，带观测日；月频序列为指数水平，报同比或较上月）。市场数据是真实定价，可直接用于方向与幅度的论证；但不同序列观测日可能不同（日频 vs 月频），引用时必须带上观测日或观测月。每个事实段、国别判断和传导判断至少引用一个证据编号 [E#]、[D#] 或 [M#]；每个正文段落（含判断段）都必须带引用编号，不能只在标题下列无编号的句子。不确定的地方写“材料不足”。不需要显示原文链接，证据索引会由程序生成。"""
 SYSTEM_PROMPT += "\n\n范围说明：10+3 指东盟十国加中国、日本、韩国，共 13 个成员；中国香港是单独列示的经济体、不是成员国家，纳入监测但不占 10+3 名额，其数据不与中国内地合并或相互替代。"
 
-REPORT_PROMPT = """请依据下方证据包，写一份中文 10+3 周度宏观研究报告。读者是金融/经济专业人士。使用合适的理论框架解释传导机制，但只在证据支持时使用，不要为了套框架而强行下结论。可用框架包括：开放经济宏观（外需—贸易—产出、汇率—进口价格—通胀、利差—资本流动）、外部脆弱性（经常账户—储备缓冲—融资约束）、财政空间/债务可持续性（利率—增长差与财政余额；若没有债务和利率证据则明确限制）、货币政策三难与政策权衡、金融/贸易溢出。不能从年度数据推断周内变化。
+REPORT_PROMPT = """你是 10+3 区域宏观与金融稳定研究负责人，正在写一份对标顶流官方旗舰报告（AMRO《ASEAN+3 Regional Economic Outlook》、IMF《Regional Economic Outlook》、BIS 季报）的周度研究。
 
-严格按以下结构输出 Markdown 正文（不要输出报告标题、证据索引或参考文献）：
+读者是区域央行/财政部的资深经济学家。他们要的是：(1) 一个明确的、可被证伪的中心判断；(2) 证据如何支撑它；(3) 什么会让它错；(4) 下周看什么来确认或推翻。不要写成新闻摘要或数据罗列。
+
+证据包有三类编号：[E#] 本周新闻与官方发布；[D#] World Bank 年度指标（年度频率，观测年不同，不能当周内数据用）；[M#] 市场定价数据（利率/利差用 bp，汇率/波动率/商品用 %，带观测日；月频序列带同比或较上月）。引用只能用证据包里真实存在的编号。
+
+严格按以下 Markdown 结构输出（不要写报告总标题，不要写证据索引，程序会自动加）：
+
+## 本期论点
+一句话总纲（≤70 字，带引用）。
+随后输出一张判断记分卡表格，表头固定为：
+| 编号 | 判断 | 置信度 | 期限 | 证伪阈值 | 证据 |
+|---|---|---|---|---|---|
+| J1 | 一句可被检验的判断（≤50 字） | 高/中/低 | 1周/1个月/1个季度 | 一个可观测的、可验证的阈值或条件 | [M#][E#] |
+要求：编号 J1、J2…（3–4 行）；「证伪阈值」必须是可观测的（某个市场水平、某个政策动作、某类数据的方向），不能写“需继续观察”；置信度与期限由你判断，这里不写概率。
+
 ## 本周核心判断
-3 条以内；每条注明“事实”或“推断”，并引用证据。
-## 本周事实与区域分化
-将可核验事实和成员经济体差异写清楚；证据不足的经济体明确指出。
-## 传导机制与宏观含义
-用“冲击/政策变化 → 变量 → 经济体/区域影响 → 可观察后果”写 2–4 条；说明理论框架和关键假设，段末引用证据。
-## 风险情景与证伪条件
-写基准/下行情景及可以推翻判断的观测，不凭空给概率。
-## 下周监测清单
-列出指标/事件、关注方向、为何重要；尽可能写可观测变量，不虚构数值阈值。
-## 数据口径与限制
-用 3–5 条要点（每条以「- 」开头、一句话），逐条说明：数据频率与最新观测年、跨经济体年份不一致、缺失值/无观测指标、信息覆盖边界、以及本报告非官方观点。
-每条必须保留对应证据编号，不要把整节写成一段连续长文。
+3–4 条，每条以数字编号开头（`1. …`）。每条先写 **事实**：…（引证），再写 **推断**：…（引证）。这是全篇最重要的一节：每条判断要给出方向、能用证据里的数字就用数字、以及它对区域的含义。
 
-硬约束：每个有事实或推断的段落都含至少一个有效 [E#]/[D#] 引用；不引用未提供的编号；不重复写采集任务说明。
+## 传导机制与宏观含义
+2–4 条，每条严格用「`1. **冲击：… → 变量：… → 经济体/区域影响：… → 可观察后果：…**。理论框架：…；关键假设：… [编号]`」的格式。优先用证据包里真实存在的市场定价（[M#]）来校准方向与幅度；材料不足就写“材料不足”，不要编。
+
+## 风险情景与证伪条件
+先给一张情景概率表（必须给出概率，三行合计 100%，表头固定）：
+| 情景 | 概率 | 触发条件 | 区域影响 | 证据 |
+|---|---|---|---|---|
+| 基准 | 55% | … | … | [M#][E#] |
+| 上行 | 20% | … | … | … |
+| 下行 | 25% | … | … | … |
+随后 3–5 条要点，每条写清楚「什么观测出现会推翻或强化上面哪条 J 编号判断」，并给出可核对的阈值或事件（可用 [M#] 当前水平作基准）。
+
+## 下周监测清单
+5–8 条，每条以「- 」开头，格式：**指标/事件**：关注什么方向、当前基准值（如有）、为什么重要、对应哪条判断（J1…）[编号]。已公布但无细节的数据（仅有标题）也列出并注明待核实。
+
+## 数据口径与限制
+3–5 条要点（每条以「- 」开头、一句话），逐条说明：数据频率与最新观测年、跨经济体年份不一致、缺失值/无观测指标、市场各序列观测日不齐（不同序列最新日期不同）、信息覆盖边界、以及本报告非官方观点。每条带引用。
+
+硬约束：
+- 每个事实或推断段落至少含一个有效 [E#]/[D#]/[M#] 引用；不引用未提供的编号；不重复写采集任务说明。
+- 区分事实与推断；推断写出传导链与关键假设，不把相关性写成因果。
+- 用数字说话（引用证据里的数字），直接给判断，不写空话。
+- 全部用中文；表格必须用标准 Markdown 管道符格式。
 
 证据包：
 {evidence}
@@ -156,7 +181,9 @@ def build_evidence_packet(items, snapshot, start_day, end_day):
 def _evidence_text(packet):
     lines = []
     for row in packet:
-        if row["kind"] == "news":
+        if row["kind"] == "market":
+            lines.append(f"[{row['id']}] {row.get('text') or row.get('label', '')}")
+        elif row["kind"] == "news":
             line = (f"[{row['id']}] 新闻 | {row['date'] or '日期未提供'} | {row['source']} | "
                     f"标题：{row['title']}")
             if row.get("country_code"):
@@ -250,7 +277,9 @@ def _evidence_index(packet):
     for row in packet:
         url = row.get("url") or ""
         link = f"[{row['id']}]({url})" if url.startswith("https://") else f"[{row['id']}]"
-        if row["kind"] == "news":
+        if row["kind"] == "market":
+            lines.append(f"- {link} · {row.get('text') or row.get('label', '')}")
+        elif row["kind"] == "news":
             title = row["title"].replace("\n", " ")
             lines.append(f"- {link} · {title} · {row['source']} · {row['date'] or '日期未提供'}")
         else:
@@ -267,6 +296,23 @@ def _evidence_index(packet):
                 f"World Bank 指标 {row['code']} · 状态 {row['status']}")
     return "\n".join(lines)
 
+def _insert_market_snapshot(body, packet):
+    """把确定性的《本周市场快照》表插进正文（在「本周核心判断」之后、「传导机制」之前）。
+
+    表由 M# 市场证据直接生成，不经模型转述，数字不会走样。无市场证据时原样返回。
+    """
+    market = [r for r in (packet or []) if r.get("kind") == "market"]
+    if not market or "本周市场快照" in (body or ""):
+        return body
+    snap = macro_market.snapshot_markdown(market)
+    if not snap:
+        return body
+    m = re.search(r"(?m)^## 传导机制", body or "")
+    if m:
+        return body[:m.start()] + snap + "\n\n" + body[m.start():]
+    return (body or "").rstrip() + "\n\n" + snap + "\n"
+
+
 def render_report(packet, analysis, start_day, end_day, generated_at=None, scope=None):
     generated_at = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     validate_citations(analysis, packet)
@@ -279,9 +325,25 @@ def render_report(packet, analysis, start_day, end_day, generated_at=None, scope
         f"生成时间：{generated_at} · 范围：{scope}\n\n"
         "> 本报告为自动化研究辅助材料，不代表 AMRO 官方观点；事实与推断以文内证据编号为准。\n\n")
     body = format_limitations((analysis or "").strip())
+    body = _insert_market_snapshot(body, packet)
     if not body:
         body = "## 本周核心判断\n\n材料不足：本周未取得可支持区域判断的有效证据。\n\n## 数据口径与限制\n\n无可用证据，不能据此推断区域经济状况。"
     return header + body + "\n\n" + _evidence_index(packet) + "\n"
+
+def structure_warnings(text):
+    """v2 研究结构的软质检（只告警不阻断）：记分卡 / 情景概率 / 判断编号。"""
+    out = []
+    t = text or ""
+    if "本期论点" not in t:
+        out.append("缺「本期论点」")
+    if not re.search(r"\|\s*J1\s*\|", t):
+        out.append("缺判断记分卡（J1 行）")
+    if "情景" not in t or not re.search(r"\|\s*\d{1,3}\s*%\s*\|", t):
+        out.append("缺情景概率表")
+    if not re.search(r"J[1-4]", t.split("下周监测清单")[-1] if "下周监测清单" in t else ""):
+        out.append("监测清单未对应 J 编号")
+    return out
+
 
 def generate_analysis(packet, chat=None):
     if not packet:
@@ -295,6 +357,12 @@ def generate_analysis(packet, chat=None):
     for attempt in range(3):
         try:
             validate_citations(text, packet)
+            try:
+                warns = structure_warnings(text)
+            except Exception:  # noqa: BLE001 - 软质检永远不阻断发布
+                warns = []
+            if warns:
+                log.warn("weekly.structure_incomplete", missing="; ".join(warns))
             return text.strip()
         except ValueError as exc:
             if attempt == 2:
@@ -307,10 +375,18 @@ def generate_analysis(packet, chat=None):
             text = chat(prompt + feedback, system=SYSTEM_PROMPT, max_tokens=12000)
     return text.strip()
 
-def make_report(items, snapshot, as_of=None, days=7, chat=None, generated_at=None):
+def make_report(items, snapshot, as_of=None, days=7, chat=None, generated_at=None,
+                market=None):
     as_of = as_of or datetime.now(timezone.utc).date()
     start_day = as_of - timedelta(days=days - 1)
     packet = build_evidence_packet(items, snapshot, start_day, as_of)
+    if market is None:
+        try:
+            market = macro_market.build_market_evidence()
+        except Exception as exc:  # noqa: BLE001 — 市场层缺失不阻断周报
+            log.warn("weekly.market_evidence_failed", error=str(exc))
+            market = []
+    packet = packet + list(market or [])
     analysis = generate_analysis(packet, chat=chat)
     return render_report(packet, analysis, start_day, as_of,
                          generated_at=generated_at, scope=(snapshot or {}).get("scope"))
