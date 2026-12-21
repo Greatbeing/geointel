@@ -5,8 +5,14 @@
   <link rel="self" type="application/atom+xml" href="https://greatbeing.github.io/geointel/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/index.html"/>
   <id>https://greatbeing.github.io/geointel/feed.xml</id>
-  <updated>2026-12-21T01:01:00Z</updated>
+  <updated>2026-12-21T01:30:57Z</updated>
   <author><name>geointel</name></author>
+  <entry>
+    <title>每日简报 · 2026 年 12 月 21 日</title>
+    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-12-21.html"/>
+    <id>https://greatbeing.github.io/geointel/digest/2026-12-21.html</id>
+    <updated>2026-12-21T01:30:57Z</updated>
+  </entry>
   <entry>
     <title>未来 90 天全球金融条件是收紧还是放松：美国高收益利差（USHY）与 VIX 能否维持低位，美元外币债务的再融资窗口是否收窄</title>
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-12-21-macro-tightening-cycle-90d.html"/>
@@ -360,11 +366,5 @@
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-11-22.html"/>
     <id>https://greatbeing.github.io/geointel/digest/2026-11-22.html</id>
     <updated>2026-11-22T00:21:54Z</updated>
-  </entry>
-  <entry>
-    <title>未来 90 天全球利率中枢、主权信用评级与跨境资本流动变化对主权及地方财政外部融资约束的影响</title>
-    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-11-21-sovereign-fiscal-external-90d.html"/>
-    <id>https://greatbeing.github.io/geointel/decisions/2026-11-21-sovereign-fiscal-external-90d.html</id>
-    <updated>2026-11-21T23:24:00Z</updated>
   </entry>
 </feed>
