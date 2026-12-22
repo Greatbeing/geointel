@@ -175,6 +175,26 @@ def window(days=30, limit=800, categories=None):
                       "summary", "published", "weight"), r)) for r in rows]
 
 
+def between(start, end, limit=1500, categories=None):
+    """按发布日区间取条目（含端点）。事件结算要用它：window() 只能从今天往回数，
+    查不到已经过去的事件窗口。"""
+    sql = ("SELECT id,source,region,category,title,link,summary,published,weight"
+           " FROM items WHERE published >= ? AND published <= ?")
+    params = [str(start)[:10], str(end)[:10] + "T23:59:59"]
+    if categories:
+        sql += " AND category IN (%s)" % ",".join("?" * len(categories))
+        params.extend(categories)
+    sql += " ORDER BY published DESC LIMIT ?"
+    params.append(limit)
+    con = connect()
+    try:
+        rows = con.execute(sql, tuple(params)).fetchall()
+    finally:
+        con.close()
+    return [dict(zip(("id", "source", "region", "category", "title", "link",
+                      "summary", "published", "weight"), r)) for r in rows]
+
+
 # 几乎在哪都出现的泛词：只靠它们命中没有信息量，权重压低，避免把无关条目顶上来。
 GENERIC_TERMS = frozenset({
     "loan", "loans", "lending", "financing", "credit", "funding",

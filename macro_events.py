@@ -50,8 +50,11 @@ EVENTS = {
             ("日本央行", "加息"),
             ("日银", "加息"),
             ("BOJ", "hike"),
+            ("BOJ", "raise"),
             ("Bank of Japan", "raise"),
             ("Bank of Japan", "hike"),
+            ("Japan", "raise rates"),
+            ("Japan", "rate hike"),
         ],
     },
     "BOJ_HOLD": {
@@ -66,11 +69,13 @@ EVENTS = {
     },
     "FED_CUT": {
         "label": "美联储降息",
-        "groups": [("美联储", "降息"), ("Fed", "cut"), ("Federal Reserve", "cut")],
+        "groups": [("美联储", "降息"), ("Fed", "cut"), ("Fed", "cuts"),
+                   ("Federal Reserve", "cut"), ("Federal Reserve", "cuts")],
     },
     "FED_HIKE": {
         "label": "美联储加息",
-        "groups": [("美联储", "加息"), ("Fed", "hike"), ("Federal Reserve", "hike")],
+        "groups": [("美联储", "加息"), ("Fed", "hike"), ("Fed", "hikes"),
+                   ("Fed", "raise"), ("Federal Reserve", "hike")],
     },
     "PBOC_CUT": {
         "label": "中国人民银行降准或降息",
@@ -79,7 +84,8 @@ EVENTS = {
     },
     "ECB_CUT": {
         "label": "欧央行降息",
-        "groups": [("欧央行", "降息"), ("ECB", "cut"), ("European Central Bank", "cut")],
+        "groups": [("欧央行", "降息"), ("ECB", "cut"), ("ECB", "cuts"),
+                   ("European Central Bank", "cut")],
     },
     "US_CPI_CORE_ABOVE": {
         "label": "美国核心 CPI 同比高于阈值",
@@ -136,10 +142,26 @@ def is_authoritative(link):
     return any(h == a or h.endswith("." + a) for a in AUTHORITATIVE)
 
 
+def _kw_in(text, kw):
+    """关键词是否出现。纯 ASCII 关键词要求词边界，避免 `Fed` 命中 `Federal`/`Fed's`。
+
+    中文没有词边界概念，直接子串匹配。
+    """
+    k = kw.lower()
+    if not k:
+        return False
+    if all(ord(c) < 128 for c in k):
+        # 撇号也算词内字符：`Fed's` 是在说美联储的某个属性，不是「Fed 做了动作」，
+        # 这类所有格标题（Fed's rate-projection chart）不该算事件命中。
+        return re.search(r"(?<![a-z0-9'\u2019])" + re.escape(k) +
+                         r"(?![a-z0-9'\u2019])", text) is not None
+    return k in text
+
+
 def _hit_group(text, groups):
     t = (text or "").lower()
     for group in groups:
-        if all(kw.lower() in t for kw in group):
+        if all(_kw_in(t, kw) for kw in group):
             return group
     return None
 
@@ -208,16 +230,24 @@ def resolve(spec, items, due_grace=DEFAULT_GRACE, today=None):
 
 
 def window_items(store_mod, due, lookback=DEFAULT_LOOKBACK, grace=DEFAULT_GRACE):
-    """取 [due-lookback, due+grace] 的条目。按天窗口近似：多取 lookback+grace 天。"""
-    from datetime import date
-    days = lookback + grace
+    """取 [due-lookback, due+grace] 的条目。
+
+    用 store.between() 而不是 window()：后者只能从「今天」往回数，一旦事件窗口
+    已经过去（结算延迟、补跑）就永远查不到条目，事件会被误判为「未发生」。
+    """
+    from datetime import date, timedelta
+    d0 = date.fromisoformat(str(due)[:10])
+    lo = (d0 - timedelta(days=lookback)).isoformat()
+    hi = (d0 + timedelta(days=grace)).isoformat()
     try:
-        rows = store_mod.window(days + 1, limit=1200)
+        if hasattr(store_mod, "between"):
+            return list(store_mod.between(lo, hi, limit=1500) or [])
+        rows = store_mod.window(lookback + grace + 1, limit=1500)
     except Exception as exc:  # noqa: BLE001
         log.warn("macro_events.window_failed", error=str(exc))
         return []
-    lo = date.fromisoformat(due).toordinal() - lookback
-    hi = date.fromisoformat(due).toordinal() + grace
+    lo_o = d0.toordinal() - lookback
+    hi_o = d0.toordinal() + grace
     out = []
     for r in rows or []:
         pub = str(r.get("published") or "")[:10]
@@ -226,6 +256,6 @@ def window_items(store_mod, due, lookback=DEFAULT_LOOKBACK, grace=DEFAULT_GRACE)
         except ValueError:
             log.debug("macro_events.bad_published", published=pub)
             continue
-        if lo <= d <= hi:
+        if lo_o <= d <= hi_o:
             out.append(r)
     return out

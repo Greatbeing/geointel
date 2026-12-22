@@ -145,5 +145,55 @@ class JournalEventIntegrationTest(unittest.TestCase):
         self.assertGreaterEqual(r["settled"], 1)
 
 
+class FalsePositiveTest(unittest.TestCase):
+    """真实踩到的假阳性：`Fed` 子串命中 Federal / Fed's，把无关新闻当加息证据。"""
+
+    def test_ascii_keyword_needs_word_boundary(self):
+        self.assertFalse(me._kw_in("federal reserve board announces capital rule", "fed"))
+        self.assertFalse(me._kw_in("fed's rate-projection chart", "fed"))
+        self.assertTrue(me._kw_in("the fed cut rates", "fed"))
+        self.assertTrue(me._kw_in("fed cuts rates again", "fed"))
+
+    def test_chinese_keyword_is_substring(self):
+        self.assertTrue(me._kw_in("日本央行加息25个基点", "加息"))
+
+    def test_fed_event_not_triggered_by_federal_reserve_board(self):
+        items = [{"title": "Federal Reserve Board announces additional capital requirement",
+                  "link": "https://www.federalreserve.gov/x", "published": "2026-12-18"}]
+        r = me.resolve("event:FED_CUT@2026-12-18", items, today=date(2027, 1, 10))
+        self.assertFalse(r["occurred"])
+
+
+class HistoricalWindowTest(unittest.TestCase):
+    """真实踩到的缺陷：window() 只能从今天往回数，历史事件窗口查不到条目。"""
+
+    def test_window_items_uses_between_when_available(self):
+        calls = {}
+
+        class FakeStore:
+            def between(self, lo, hi, limit=1500):
+                calls["range"] = (lo, hi)
+                return [{"title": "日本央行加息25个基点", "link": "https://www.reuters.com/a",
+                         "published": "2026-12-18"}]
+
+            def window(self, *a, **k):
+                raise AssertionError("有 between 时不应退回 window()")
+
+        rows = me.window_items(FakeStore(), "2026-12-20")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(calls["range"], ("2026-11-29", "2026-12-27"))
+
+    def test_window_items_falls_back_to_window(self):
+        class LegacyStore:
+            def window(self, days, limit=1500):
+                return [{"title": "x", "link": "https://www.reuters.com/a",
+                         "published": "2026-12-18"},
+                        {"title": "old", "link": "https://www.reuters.com/b",
+                         "published": "2020-01-01"}]
+
+        rows = me.window_items(LegacyStore(), "2026-12-20")
+        self.assertEqual([r["title"] for r in rows], ["x"])
+
+
 if __name__ == "__main__":
     unittest.main()
