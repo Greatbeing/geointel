@@ -1,0 +1,551 @@
+{
+ "scenarios": [
+  {
+   "name": "高位钝化·区间震荡",
+   "prob": 50
+  },
+  {
+   "name": "美元再上台阶",
+   "prob": 26
+  },
+  {
+   "name": "美元回落·降息重定价",
+   "prob": 24
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "美国2年期国债收益率连续2个观测日 ≥ 5.00%，确认政策利率路径进一步上修、美元利率腿继续走高",
+   "keywords": [
+    "Treasury yield",
+    "2-year",
+    "Federal Reserve"
+   ],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 5.0,
+   "type": "value",
+   "action": "在5个工作日内完成剩余USD敞口浮动→固定利率转换，向各项目单位下发利率锁定确认单，并同步上调预算风险准备金计提",
+   "series": "DGS2",
+   "op": ">=",
+   "window": 2
+  },
+  {
+   "id": "t2",
+   "description": "美元兑人民币收在7.00及以上，汇率有利窗口关闭",
+   "keywords": [
+    "USDCNY",
+    "yuan",
+    "7.0"
+   ],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 7.0,
+   "type": "value",
+   "action": "将剩余未对冲USD敞口的对冲比例一次性提至90%–100%；暂停新增USD币种提款申请，改按人民币/本币提款方案重新报批；启动预算风险准备金追加程序",
+   "series": "USDCNY",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t3",
+   "description": "美元兑人民币连续2个观测日 ≤ 6.62，人民币走强使币种转换的人民币本金成本下降",
+   "keywords": [
+    "USDCNY",
+    "yuan"
+   ],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 6.62,
+   "type": "value",
+   "action": "追加10–15个百分点币种转换（USD→RMB），相应下调预算风险准备金计提，并把下一档提款币种改为人民币计价",
+   "series": "USDCNY",
+   "op": "<=",
+   "window": 2
+  },
+  {
+   "id": "t4",
+   "description": "出现≥3条材料显示人民币中间价被持续上调/官方容忍贬值，视为管理式区间向贬值方向移动",
+   "keywords": [
+    "PBoC",
+    "People's Bank of China",
+    "central bank",
+    "fix",
+    "fixing",
+    "midpoint",
+    "中间价",
+    "higher",
+    "weaker",
+    "depreciation",
+    "soft"
+   ],
+   "keyword_groups": [
+    [
+     "PBoC",
+     "People's Bank of China",
+     "central bank",
+     "PBOC"
+    ],
+    [
+     "fix",
+     "fixing",
+     "midpoint",
+     "中间价",
+     "reference rate"
+    ],
+    [
+     "higher",
+     "weaker",
+     "上调",
+     "depreciation",
+     "soft"
+    ]
+   ],
+   "exclude_keywords": [
+    "Rubel",
+    "Belarus",
+    "BCSE",
+    "ruble"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "视为官方容忍贬值：将剩余USD敞口对冲比例提至85%，并提前启动下一档币种转换，不再等待t3的有利点位"
+  }
+ ],
+ "confidence": "low",
+ "review_date": "2027-03-21",
+ "thesis": {
+  "state": "美国10年期实际利率DFII10 2.84%（2026-12-18）、DFF−ECBDFR名义利差1.64pp（4.14%−2.50%）、DGS2 4.81%高出DFF 67bp，美元广义指数DTWEXBGS 125.9（2026-12-18）处于美元微笑的“美国独强”一端；USDCNY 6.70（2026-12-18）距7.0尚有约4.5%空间（由表内6.70与7.0计算）。",
+  "priced": "市场已定价政策利率高位维持甚至再加息（DGS2 4.81% vs DFF 4.14%，差67bp）、长端由实际利率而非通胀预期驱动（DFII10 2.84%、T10YIE 2.15%、DGS10 4.98%）、以及极低的风险溢价（VIX 17.4、USHY 3.65pp、TP10 0.85%）。",
+  "view": "未来90天美元广义指数更可能是高位钝化（122–130）而非加速，USDCNY突破7.0的概率约10%；对本机构而言，USD债务的“汇率有利窗口”（6.70）比“利率有利窗口”更早消失，应先锁币种、后锁利率。",
+  "edge": "新闻叙事（[10]美元创21个月新高、[15][28]美元续涨/纪录高位）指向美元加速，但DGS2已高出DFF 67bp，说明进一步紧缩大部分已在价内，利差的变化率趋零；据此把“USDCNY破7.0”定在10%，低于叙事隐含的方向性押注。注意期权隐含概率材料不足，本分歧是对叙事而非对报价。",
+  "chain": [
+   "DFF 4.14% − ECBDFR 2.50% = 1.64pp名义利差，叠加DFII10 2.84%的实际利率高位 → 美元利差优势仍在 [37]",
+   "DGS2 4.81%已高出DFF 67bp → 进一步紧缩大部分已定价 → 美元上行动能由“加速”转“钝化”（硬数据）",
+   "VIX 17.4、USHY 3.65pp的低风险溢价 → 美元微笑的避险端未启动，独强端已充分反映 → DTWEXBGS 125.9高位区间（硬数据）",
+   "PBoC中间价小幅上调但强调稳定 [3][4]、LPR维持不变 [40] → USDCNY在6.70附近管理式区间运行，破7.0需外生冲击",
+   "→ 本机构：汇率有利窗口（6.70）比利率有利窗口更先关闭 → 先锁币种、后锁利率"
+  ],
+  "drivers": [
+   {
+    "variable": "美国2年期收益率",
+    "series": "DGS2",
+    "range": "4.60–5.00%",
+    "scenario": "高位钝化·区间震荡"
+   },
+   {
+    "variable": "美元广义指数",
+    "series": "DTWEXBGS",
+    "range": "123–128",
+    "scenario": "高位钝化·区间震荡"
+   },
+   {
+    "variable": "美元兑人民币",
+    "series": "USDCNY",
+    "range": "6.62–6.92",
+    "scenario": "高位钝化·区间震荡"
+   },
+   {
+    "variable": "VIX",
+    "series": "VIX",
+    "range": "20–30",
+    "scenario": "美元再上台阶"
+   },
+   {
+    "variable": "美元广义指数",
+    "series": "DTWEXBGS",
+    "range": "118–123",
+    "scenario": "美元回落·降息重定价"
+   }
+  ]
+ },
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2026-12-28 美元兑人民币 ≥ 6.75",
+   "prob": 15.0,
+   "resolution": {
+    "series": "USDCNY",
+    "op": ">=",
+    "value": 6.75,
+    "date": "2026-12-28"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-20 美国10年期国债收益率 ≥ 4.75%",
+   "prob": 65.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 4.75,
+    "date": "2027-01-20"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-01-20 VIX ≥ 20.0",
+   "prob": 28.0,
+   "resolution": {
+    "series": "VIX",
+    "op": ">=",
+    "value": 20.0,
+    "date": "2027-01-20"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-03-21 美元兑人民币 ≥ 7.00",
+   "prob": 10.0,
+   "resolution": {
+    "series": "USDCNY",
+    "op": ">=",
+    "value": 7.0,
+    "date": "2027-03-21"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-03-21 美元广义指数 ≥ 128.0",
+   "prob": 25.0,
+   "resolution": {
+    "series": "DTWEXBGS",
+    "op": ">=",
+    "value": 128.0,
+    "date": "2027-03-21"
+   }
+  }
+ ],
+ "trigger_lint": {
+  "errors": 0,
+  "warns": 0,
+  "codes": {},
+  "findings": []
+ },
+ "question": "未来 90 天美元兑人民币与美元广义指数的方向：美元相对利差（DFF−ECBDFR、DGS2）能否继续支撑美元，USDCNY 是否突破 7.0，对国际金融组织外币贷款的币种与利率转换时点意味着什么",
+ "generated_at": "2026-12-22T01:00:15Z",
+ "horizon_days": 90,
+ "items_used": 40,
+ "previous_memo": "2026-12-12-ifi-rates-fx-90d.json",
+ "previous_scenarios": [
+  {
+   "name": "分化型紧缩：美联储维持高位、日本央行加息、欧元区降息",
+   "prob": 40
+  },
+  {
+   "name": "同步降息：美联储3月降息、欧央行跟进、日央行观望",
+   "prob": 35
+  },
+  {
+   "name": "粘性通胀/地缘冲击：美联储加息、避险情绪推升美元",
+   "prob": 25
+  }
+ ],
+ "sources": [
+  "gn-aiib-ndb",
+  "gn-fx-rates",
+  "gn-geopolitics",
+  "gn-hk-official",
+  "gn-imf-debt",
+  "gn-pboc"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - Fana News -",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPc3BtaVFGS19JTzF4VmdzbXJtcXNnRTBpdHFtdFJqRkM3WWlqbWdzTmJGS3g0QVY1UjBpRlc3eVNOMDlBOFJiYW9wSFBqbjllMVFfb0hBZEw3SUNZSm1Vb3U0eVpIbDZETGRZTFotRm1TNWZfOWtEVTdCQ1ZxSXNUbVFKaUxPLXpaTFEtQTlKempSSXlRVU1TVmlBNm1wU204VVByaUJFckV5bjZ4RnJJ?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - وكالة الانباء الاردنية",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOSy1BeDZxd0NuUzExNW5TZlliOXYtUUplQUhRLWFZUnJMYlI4UDkteW01UW15YjZkOS0xM043ckd3UVg5Q1VEZ2p6bFRnc2oxVlV5eUEtdGhXWWQ4bEJVaWpjRWFEZ3NNSzk1M3Z1ZDYtdmNsbVZJbTh0TjUxcDltVFRIekpReFl0VjVQMTBwbXJYQUR0MjRZajJrMVA4VDhIci1F?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "PBoC nudges USD/CNY fix higher, reinforcing renminbi stability and favouring range-bound trading - VT Markets",
+   "source": "gn-fx-rates",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQOTlUU205cmh3U2c5WHN3THpTU1ZjVVhRRzA2dFJpdG9iazBGLWdFc044WmZCWmxyNFBuZllXWjQ0eXJoUUlZZkVGZWNBa2tsdHl4SG5QdERybUtSc1M4a2NDRUpoSUxEWngyS1NzSFdtY2pmZWFhTjJsWElINFo3VVB2RXBrTXVXZzZMMkpIZEN5ZXJDRE5ZZXU3VEFwTXlwNFAzWW5nREJqdUVTclZlWkFYWllORkxWampnWmFWRlRad2pIcWY4M1FTTUwyUXg2NHVlTWlSS3BTUXc?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "PBoC nudges USD/CNY fix higher, reinforcing renminbi stability and favouring range-bound trading - VT Markets",
+   "source": "gn-fx-rates",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNTFhFei1oNVhaUDFYdG13RklJOXJ3SHNGc3l2N3lsS2lFbUhmdkJPcVNaZmx3d2xveU04QTdQY0tMaXp1NzhlNmVCQmFJdERrbW9LcEtKdkhBN2dzTkhjcG1oZ2JFdUNaODd2ajFycDl1R1RKd0ZXcWswUDF0bXRMYzVYc0lyOTlQekVTTThoOFhrZzQ5RjlzM1ZFUndGOUF6VGdpdzEzbFNiNmJXRXQxcU41VHJwTHhoM2xEeGNaNzRVX20wUHBLbWY4YkY4Vkh3QkxLS3pxZGs?oc=5"
+  },
+  {
+   "n": 5,
+   "title": "1 CNY to IGVB | Convert Chinese Yuan Renminbi to iShares Expanded Tech-Software Sector ETF Tokenized bStocks - WEEX",
+   "source": "gn-fx-rates",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQLVZfb2hNSWI1N1BYdGtOZV9iMGdwd3V5MV9UUGkzck5zNDNjYllSeGxLc0tLQk9HSFozVkxPOU41OExqRW4tbFVFQ1pMN0dWTjA2aHBkZkhJcVdFTXJCUXMyejBibGdFWThya1RxTHh0X2ZjZmRVNlJtWFR5T1g5cG0yRnFKbWRNSW9RV05xcWFkZW9udGIxLW9qTXQ?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "Rubel drops against US dollar, euro, yuan at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9UaHNOckVyaWI5RU1fekNoUWx3dG1meHJJbzR5NktfS01NS1h3ZTVmSGpuOUUyYi1rTFdYQzlYQXowc2QwUmJ2dlZwOW9Ldw?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "Rubel down against US dollar, euro, yuan at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9BTU1hUTZlZVFKUlRJOXVrbUZ6cFFMWDI0Ml90d0llOWtTNUlvU29ULWdnYXVxZ1JtRWFmWHJfbnRjOEJIanJsWkJGUFF3QQ?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "Rubel down against US dollar, euro, yuan at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBxUEVGOWJMZEoyZFI5ZjR6NzlyRHhlRkRldE1QV21nLWlBa1FNMURuX2tuNnIzRnotd29PeU1KdUZjRFRvY3JRcnUyNVpOQQ?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "Rubel drops against US dollar, euro, yuan at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE5qWU9ZMmN3bGVKTmVnZDA2ZFZuZlFwckVmZ2ktc1V4Q21YdThuVHpfdzctZXQwRnBKa2tFaUJ4dkhScGh0bFVtNUJzMWZvZw?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "Asia FX weakens as yuan falls on soft data; dollar hits 21-mth high - Investing.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNNEo2cUtUeXZYSGY0UF94eDBsTG0xcmNoWXprRFpuMnc0aEl6RnY3U0lhQ2lVZjBLOGxXbzVGYjhoNnFxQnl5M25NWFRXTWFTMmxFdmZLRXY1WFI4cnI4cnZKbFRMMklkRXBtQnFRNksyLUprWUYxWGNoU1JKb0lDRkxZajFNM3lrVUo2aEplTXp6YTV5SWpsbmZQRl82dHBwRzFYb2t1WFk1ZWhFaFhxWEc5cEhQZw?oc=5"
+  },
+  {
+   "n": 11,
+   "title": "IMF's Poland representative 'not particularly worried' about FX risks from central bank governor probe - marketscreener.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOWURpWHNZLUlKVnF0RGxMdTRIcGpST2VjazcwbDVTZGJMYzc0NmpNZnJ1dk9OZ1V4N0tORk5GS3ltVlhqWnpBcmdEVldGaGlweG0xU2RySk5SMGRYUlI3NkN3a2JlWG0tbFp2bkdtZG01T29PSC1uaUNZdkVBU0lpU0JKc09GZWJqNWYzQ0JDaUNyNHRQUkYwckZZbnZwWFMzY01qenNlVWpfUlIzbm5Ob1dUbEpkaU5YVDFBc1ZDTmJDQWVmb2JoWVhQbzlacTR6WmhzZFJ0Wk5mcV81a2laNVNsN08xQQ?oc=5"
+  },
+  {
+   "n": 12,
+   "title": "Rubel climbs against US dollar, euro, yuan on December 9 - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1JUlJ4QnNvQXZ0bVhpeHlsOXJYZmhteEVLREktLWN4eW1Td3haSk5KMENZSGdkWjUzM0VuYXdhaFc3OEhGRGx1UTg4UnNWZw?oc=5"
+  },
+  {
+   "n": 13,
+   "title": "Rubel keeps rising against US dollar, euro, yuan at BCSE - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE44VnN6UDhhUDd6UWcycVpnZl9aZ0MwY0ZrVW9zdkVLanp4VkUwZ29ubm9nX1FVY2tZYXhQN2hiOGxTRTNsdU5rS0E5SWZMdw?oc=5"
+  },
+  {
+   "n": 14,
+   "title": "Rubel up against US dollar, euro, yuan on December 15 - Позірк",
+   "source": "gn-fx-rates",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBQS2dwTG1qLVR0UE1Fc1l6NXoxNzBWWjVvTWs0RVA0eFRDTWJIN1cwYzdtZkU3bDlYb25KSjBLVFk0RHdsN1RCaVQ4bUFnQQ?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "US Dollar Index (DXY) prolongs uptrend amid Fed bets, geopolitics - FXStreet",
+   "source": "gn-geopolitics",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPWEhzdm9hQVhVcHUxbHAxU0dvUHNlTnFLeE8wdEpMc2tkM05ZTkk2R1lrbDVtNjIwU1diSVpFb0VqMFBFS05rYm4yOFRETUZ3ZlVfdGc2dnNOODlHc05rbElfbGdmZl9QaVhtRFNkN2I0SEgyM1RxSTU1Z0R1MTFxWDlleWo4aVJoLURCU1N6LUpadTd1WHJjdWIwbVRRZnBrcERGZzVZM1UwNk0xMV84TkduY2toVW9pQlM3eE11clc4bzJiUDkw?oc=5"
+  },
+  {
+   "n": 16,
+   "title": "NABARD secures USD 200 million AIIB loan to fund climate-linked lending - Power Peak Digest",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFByQ2tpM3VzODZkSVFkazdOVXpfNVNFVE43Y2VPQ28zMGQ1U05RVXlKOTJ4bHRuWWtiOWF2VUpVNElyMWFmN3pSNWFjSHduNkVZVS1qc3c4N2RwUW83TExNSllJMHhncU9WWXhPckZWTDVjX0F6TC04aWlZZy1udnM?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "NABARD, AIIB sign USD 200 million loan for green infrastructure - Construction World",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPRXFqbWh6aWtaZWNJRDE5UktFNnhPVHlGNW5aNUg4MVMwZVhuMjlpemFaWmw5ZUItakF5OXVUQTBHalpxSjRMRmxPZ3RvSDYxOTVNMk84NlN0YVFrM2E4Zk5xTHNWX0dFSXNUSUpTNzVPM204RmFHUHYxY2FIVFVMd01JUU1yazlDVk8tZWJlaEhOY0pWaFBlRUJjVEw3NFZWMWtKZmV4QjlJVVllSXJsTlhKd0IxUzVQRHhuRHhjNlJ3SFo2Y0J0YzA1Um9VOE96ckFCRUVXWjVySlJVSENZcUJndUVoQk0?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "AU Small Finance Bank Secures USD 100 Mn AIIB Climate Loan - TradingView",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOOVRfRkYwUW1NTWJKWGhqeWJBTkJwVmN3dU5SbXRDTVBETGpBUVdiSDQteUFrREVPaG55OHUwU0ttbjVBMzJJNjFIX3ZiTkJlXzVfLXdaODE4Zl9fd3A4b2VUN3BfbmRMT2p5Z09nZGtoU0VCalQ5bVJBNUIyYUJvamk0ei1MUmFPNzNFUEJ5b3VHRlhGOHYwWkNveWJ1d085VlA1XzU2cEJXZXFSbHFQV3ZYY2NZUQ?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "IIFCL signs USD 200 million AIIB loan to fund climate mitigation projects - PropNewsTime",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQVEZFWFQ5WlV6SEFNYXhLMzJNSkJ2UFo3cDJzRXVRclpkc3dWTEptTjFMNlIxOVo2NmxnZmhfRVkwT3NyaFluR3h2djY1c3VoVExnZFRVUm5FeGpCdFROeHdRcTZQWlZGUDV4NU5FR1FDN2JTS2pDTTRvQ19Hd3VNMG5YdjF4dzNHTzJrUUg5RWNJMzBQdW80LW9KRFFWQkdUdUZFQlA1RWd6eFVpVGVKR1FtX1NhMUdiMGNhM2E3emFqYjQ?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "Union Bank of India Secures USD 200 Million AIIB Climate Financing - SMEStreet",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNX3VlZHRES1M4LTNVWVV2Q1g0S3JtUUxJbzhYYURxUEpVTXEwVkFVSjYxOE15Q285d0pHeUwxQUJZd3BHZjVVVFVDQ3BRTzZzZGxCYm9iY0VxSm1oWXo1T3Z1Y3hKVFROUHAteXl1aVozRVhnV2lOMVBCdjFjNFc2UFg4WXZjUnJGbFY2aFR2bnhGNGPSAZMBQVVfeXFMTV91ZWR0REtTOC0zVVlVdkNYNEtybVFMSW84WGFEcVBKVU1xMFZBVUo2MThNeUNvOXdKR3lMMUFCWXdwR2Y1VVRVQ0NwUU82c2RsQmJvYmNFcUptaFl6NU92dWN4SlRUTlBwLXl5dWlaM0VYZ1dpTjFQQnYxYzRXNlBYOFl2Y1JyRmxWNmhUdm54RjRj?oc=5"
+  },
+  {
+   "n": 21,
+   "title": "NABARD and AIIB Sign USD 200 Million Green Financing - The CSR Universe",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNemVhUmlaWG9NQ25wMkVfQVB6SmF4bjVDSXVfLUFSbGZBZ3ZoMXFQcDlneFYxaVVXVnJ4emN6QmFBczIwakVPZEZWYUFVRVFtSjFmRFlfRTcyQ1NLZXdaS0FhaE9GeXpyTnpEQ253a1dqSUNNdWthVG5IbEREb1dMOXh1NlRIMEQ2WmtFa1JNQWhWTGlwdWQ0aDVOdWloLUdWTmdraEpjeVpRNEtRb0Rib3U4amVkRlFMaFdqWkZnV1M?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "NABARD, AIIB Sign USD 200 Million Loan Agreement to Finance India’s Green Transition - Indian PSU",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE90bWFrQS1ITjJUWEZJYk1JRkVNWnV3YjNzSXVnQnl2dmhlOGgzTXlUUjVEMENpdTJkRmZ3bkFwOWVRTHA5RnZ3YzJsS2lOd01FdzdNejVWSXc4b3VTNXJ2X0lydERXQTNnM1RtUnRUMVNHVkpVOWlsMUR3MHZjNnc?oc=5"
+  },
+  {
+   "n": 23,
+   "title": "NABARD, AIIB Sign USD 200 Million Loan Agreement to Boost Green Infrastructure in India - Indian Masterminds",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPU1d2dWR4T0ZhSWNSTFlRcXk5QldUQWhndWNkNDJKbHo3TmQtWklHemFNN0NUZHQyejlDWWktUDliSWExSG03UFZ0Ym1xMlVvSkZLNXJpdUpnYm5kSldhZEU0TF9UbVZLRlJ4V0hvc256LTVpc29CSXJpUm9kSnlnOXFlSTVZdzVrOWdYNXRYTGNWb2RZc000ajVGNUdEVGM?oc=5"
+  },
+  {
+   "n": 24,
+   "title": "NABARD Gets USD 200 Mn AIIB Loan to Finance Climate Projects Through Sub-Loans - Saur Energy",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxNbGNmcldMYlVVVTAwSXNCOWtHa2JSbUcxY0JtVEpTaWdqZTdmZTYyS1dubE0yM3hYT0REekNFRzgtSjFMS1Z4UXpiRTFsa2R6SW5ZMllpRnZMbFNOci1NUmhPd19CNWlZWUxMblIwdUt5VkFKdFZLdmpmMmdtblE1XzdtVS02RXViVk1QOW40cUZveFRCeUVLaEZidjBfZ01RellGYTMxN0REcHY4NC1Wa0U3cEhDX1NIVVEwWXl5ZjM3VTBHcUNoMlJpQjU?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "NABARD, AIIB Sign USD 200 Million Loan Agreement to Finance RE and Storage Projects - Energetica India Magazine",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOVERUOWh1WlptZ3FwSm13OFd6NUU0Z3N4LWRaYjlhczJoMnJHM2F0NXJHdUh1SmUyajI4ZjZvUDJwMGlkVGRWNktYc2tSVzZ6OEdweHY0bFlpd2M2d3NSNVlqS2w3ODdBNHU5cjFtdnJkNjN1d3NxckFhNHF2bDJJOGNMYldWYkczTWFzS0VSR2FRdDZWS2VrMGE2MXgzdGZ5aVZjNm9yalJ6Q1gzc3J0Q1FCa1p0MUU?oc=5"
+  },
+  {
+   "n": 26,
+   "title": "NABARD signs USD 200 million loan with AIIB to fund renewable energy, storage and EV projects - PropNewsTime",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxPWHVaTE0zWVhtdjdvR2xMejBHNFdDSUV5bDBONGQ4RDlPbkVuTVNxNTBsN1lGcHRlU0VIMXFvSERzTUpVdUc1Qy1fVjdWS2FvVndualQ3Q0dzaWRJNkR5V3JXWVo1VVZacUNzanRGZWNWOVZaNVFpc0JKam1uQmw4YzZyRW9jWjFGWEs1WTRyN3lKVF9DSzIwUnpLalZZT3ZYeXRncW54dVRnRVJ1Ui1md3FQWWlHcjdwd2F3NXBTT19mSm5LY1A4akhIR19UUHNBZ3NtTFE1aWYySUJu?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "NABARD, AIIB Sign USD 200 Million Loan Agreement to Finance RE and Storage Projects - Energetica India Magazine",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQMFRRV1F5YmZZZ0Z2QzlyWGo0TklDbTdwV0JnNl9kU3Y3eHFiRnNpdlhTQmk1TXZBQ2kzRjl1ZXlvaFNZdURKLXU3UlQ1M3RkelYzZnlseDJkelVubGI4MmoyWGdZcHZ6M09IaVF5Q21nOTJMdW13VE5tUWctNlJOcEJOUUZRYlpUZGFYTGZ6aTU2U01iOFpwSEU1WkpYZktpRmdpZzc3RFZFdjl2cXN4OFlyXzAxY3JhUWk2Sg?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "US dollar hits record high as markets watch global central bank rates - IDNFinancials",
+   "source": "gn-fx-rates",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNbUVUNklFc2xrb1didFRkZVJHU1dTVjlzdElHU3RkQnVZblhYV2JCX1NhT2txeEhBUmJTRjhBamlDbEJ6U1NVSDkydUl0YWZkUS1mRXE4azE3bXRWMzJvY1BVbHNMY3hMbWhOSjB1S2hnR0UxVE9LSlQxUEt0Vk1Ua1p1VE5VWVhJczJoZ250bk9PZFZjYkw3eXgxV2NyMWNmU0cwNlNXX1NkcFdBQzBv?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "NABARD and AIIB Inks USD 200 Million Loan Agreement to Power India's Green Transition - Press Information Bureau",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTFB4ZjNpektHT1VPUGJ0VUdpRW02QTVNcGUwQ1pFVTZITGxNZThpa0R4REhyVUZCQXhuNnJNSzB3Z0llOWtTei05ZTFSbmZ3eU5Ob0U5UUVDSTlFcEwxRG1GUkh1RVZJZ3R0ei04?oc=5"
+  },
+  {
+   "n": 30,
+   "title": "NABARD and AIIB Inks USD 200 Million Loan Agreement to Power India's Green Transition - Press Information Bureau",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5aNDZ4SUczR1hoSEFNSDhORkVIVlRncGZ1aHdoelNOZ0VQeThIa2xHYmwwV2U0Y1FTb0JrQzlXYTN3T3AxY0pvM3l6RC1WNTFmcnBiUU1mVXBoRGZxUVhHOF9uTk9fZ3hKeV9hSFpHbFJwd2FWY3hWamVDMTM?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "NABARD and AIIB Inks USD 200 Million Loan Agreement to Power India's Green Transition - Press Information Bureau",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4tQXRRcy01aWNLcW9VN2toTk1Lc1otc2FLOFFoaDFjRS1EVjE5cG52TU5ZQ1ZpZE1OYXhLY2R3bXp2VXhzOTdDd3RDNTdOUkYwUk5GY013UUJPTXlsZGdzeUl1R0RaUkJP?oc=5"
+  },
+  {
+   "n": 32,
+   "title": "NABARD and AIIB Inks USD 200 Million Loan Agreement to Power India's Green Transition - Press Information Bureau",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9FUVVXX2IxaC1tNFNCbEZGWGtubHVtdWt1QXJyQzhqU3J6cmo2RW5YZFVrZW1FYnE3TXJfanQ5bm9YZkdlamdTOXpZakk2REt4N0R2TVV0eVF4UkVlMTZURjRCTkhFejhmSTM1NmprcHVYb2J1TWVIc2IzYw?oc=5"
+  },
+  {
+   "n": 33,
+   "title": "AIIB signs USD 1.25 billion climate financing deals with seven Indian lenders - Power Peak Digest",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQY083d3dvWnpZcFFMemhjSmhSZHFWQk1SQm5vb1NXaWRUTGM0R2lZaU5oV1JaSW1Nc2dGNFNFTXh5NFljekd3VEVNYWo0TVp5YTU0SzRESTFGS0d2Tm5zQVNldmZIcjhralplN215MTNLUFNTTFVWN0hITjBXZU11UA?oc=5"
+  },
+  {
+   "n": 34,
+   "title": "AIIB Signs USD 1.25 Billion Financing Agreements With Seven Indian Banks For Climate Mitigation - SolarQuarter",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQV01MMVhmeGxiZWFyVm5jZlFPQ2R2NXZyMUsyTnBvcXhuSFlfRW9FZWJFM3pUVUxiTHlIdkJ3UmVDck85YklqZUNsa2MxWG9Edzk2bGtyVFRmX0w5NW9yNkhrS1Y0ZFBtd3pTOUpFbTJQVmhZREhqRUJFa3VKazhId1hOX2hZeGtoeVhhcmo0ZHFNalVvd3FFQTlmUTBSNjliYmNvUTFKTjU1NXBkc05wdFd0RGhPd01KZ2dobTJHODlsQmZ3WlkwVjFEV0w?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "AIIB Signs USD 1.25 Billion Financing Agreements with Seven Indian Lenders for Green Projects - KNN India",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNcEN4TkFaNUdIbFNmazVvZC1ocFdFYjhKTUFlWE5EOFg3V1NvaWxOR3ZYX0JRdE1GazRNRWtpTFFzbTdSQmpBcnRYVlE0VEJjaWxFb1RGejBLUVRrdDZfcDVlaFpleC1zdWUzUWw3WG13RUl3RTdUTHFZM0ZVRElQeXlIWFBRSnh4dnlqMWlfLUZvek9SVG1xajFqanlDYzlSMFlTOVAwSnN1MmVaX2Y3Tm5UV3huZTR4Um9HTDBpcGljUFllVFR6VUVuVG8wOGFjTTRNS0tXQQ?oc=5"
+  },
+  {
+   "n": 36,
+   "title": "AIIB signs USD 1.25 billion financing agreements with 7 Indian institutions for renewable energy - ET BFSI",
+   "source": "gn-aiib-ndb",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPRG9OZjl5ZGRJMGZLUTI1VEZQdFZERDJ0S0lORU9QdzhPTndQZlNQSmNjOEJvTzlOOHRxNVB3ckZoSnRKT3hDZzlCOVdETnNCY2QzWk5JLXhJVWVmTzlzbzdXLUExQkpubjRYd3kydTVCWnJfTVhzV2tZVFRVMTFDamRQRVN1Z2o0a3pscGFPUjRBMk5vU21wOXNrcFF4N0lZX2JzNEt6RnlUYUl6dWNUejZnU1ZMdklLMWpZWE4xUDhkT1JiX2N3YWN6VHlZVVhWMXhSQTlyTkRyeHNydzM0cGhSQTdvTWo3WlFNLUVR0gHzAUFVX3lxTE0ya2pwbVpwUXBPbU82QUNGZld2NmhYQ2NUSlNzekY2eWhsOUlPN3FzdFR2TmdKejdOb1d1RGpEcXY1YnpReFcyVXBBQ2h2d3RFNjBvdVVQM09MRF9XTVdic0xIZUhPUzNPUnVIenpheTRiTnBmR2N0MlhYeVpiM3FwVXlXWk1nT1NLd2tJSUFRRFpIY2h5R2w5c2F3THE1bFF5eU9CRVpRd2NZS0RIMFF5dy1kM2hXSGJvcmtPaEduSzBWUDJ5WDZhX01JOTh0WUVscjk1czBETFJpYkdJaC1RMGxlU3pPRVhfd0hIc2U3Q1hXaw?oc=5"
+  },
+  {
+   "n": 37,
+   "title": "Federal Reserve Raises Rates Another 25 Basis Points; China's Central Bank Doesn't Follow, Pivots to Interest Rate Corridor Reform - BigGo Finance",
+   "source": "gn-pboc",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5LWEFUdTNpdWNIenBycXVzLTVkeTNYSmpaQ1BpRWxXTF9GT1o4X2VZM3FUMVFuUlBtcUJhdXlma2JfaDJwWlhIRkFGNzlUaGduVWo5MGc0d2dxdmFURHE1N0xsUXBMNHZXVVB3Njk3LVR0M3hfbmc?oc=5"
+  },
+  {
+   "n": 38,
+   "title": "HKMA announces the introduction of Offshore Renminbi (RMB) 7-day Liquidity Tender Facility - Hong Kong Monetary Authority",
+   "source": "gn-hk-official",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQTVRlQk9qWUJqUGZCTzRQb0FWNGF1U3ZaV2p6bFhVNm1pQUFZdW1hQWdhUG0ySlBHTUVpRUhHXzVYeVk1QU8zM2RZOHZXY1BQRFV0SWJtalZUcjJqNHJHZE9scTFoR2x0T1FDVFRzc1NYRjAwaS0tWUotMkN4OEROVXN6SQ?oc=5"
+  },
+  {
+   "n": 39,
+   "title": "AIIB’s Baku Metro financing would reach $1 billion with Green Line loan - Railway Supply",
+   "source": "gn-aiib-ndb",
+   "published": "2026-11-23",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOc2ptRFJCUGJTS0RKS09XOFNGTXRiQzRRZkVDVXFRQVRMakJ2dzYydjRJSV9uWFNwQjlVYlJQLU5nMjQ2Y2FaWTVIanBvUWNIZ2RJRHQzNmFMQnppdHZqSE9sWWNSazkzdmZLazFQTnlIRzhhanhpeTZJbG1sWlVfdVVjQWJ2QmVCbHE0NFpHbHVnTG5nSmhtWTlWWW9qQQ?oc=5"
+  },
+  {
+   "n": 40,
+   "title": "Yuan steady after China holds lending rates, investors await US inflation data - TradingView",
+   "source": "gn-fx-rates",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPTjNaczI0MjlWbWxqNERvS2x1UndfRTJEYUFFZjJreDdyN2ZmMUJxX0xMV0l1THlxSjV2eTdVeE5NMlIzZXAxSXd6SlU2LTJNOVRCNXgzQkR4MVZON0duU240dldMZHJVSEZNRnYzT3dvUUZjcUtaSFpyMmo0VFIyd3VGTmpmajNjMi1WejBPZ21aZDludUhjWjUzckFlLUZXeXJ6bjZtRXdYWm85ckVhV2wxbWRxMWRlQlRET2I5ZWIxZGRWaVZPWFFRNWdOb2t3Wl9UYXdUQ3hCbWhyOWpDZA?oc=5"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [
+   1.64,
+   2.34,
+   4.5,
+   12.5,
+   67.0,
+   114.0
+  ],
+  "checked": 102,
+  "allowed_count": 101
+ },
+ "analysis": {
+  "score": 100,
+  "deductions": []
+ }
+}
