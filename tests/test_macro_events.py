@@ -195,5 +195,43 @@ class HistoricalWindowTest(unittest.TestCase):
         self.assertEqual([r["title"] for r in rows], ["x"])
 
 
+class AssertionFilterTest(unittest.TestCase):
+    """真实假阳性：评论/预期/诉求类标题被当成「事件已发生」。"""
+
+    def test_speculative_titles_are_not_events(self):
+        cases = [
+            "COMMENTARY: Fed rate cuts in 2027 may be extremely under-priced",
+            "Fed expected to raise interest rates despite Trump pressure",
+            "Trump demands rate cut in reported e-mail appeal to Fed governors",
+            "Trump aide emailed Fed officials urging them to cut interest rates",
+            "Fed rate cut could come as soon as March",
+            "市场预期日本央行可能加息",
+            "分析师呼吁央行降息",
+        ]
+        for title in cases:
+            self.assertFalse(me.is_assertion(title), title)
+
+    def test_factual_titles_are_events(self):
+        cases = [
+            "Bank of Japan raises rates to 31-year high, signals more hikes",
+            "US Federal Reserve raises rates by quarter percentage point",
+            "日本央行加息25个基点至31年高位",
+        ]
+        for title in cases:
+            self.assertTrue(me.is_assertion(title), title)
+
+    def test_fed_cut_not_triggered_by_commentary(self):
+        items = [{"title": "COMMENTARY: Fed rate cuts in 2027 may be extremely under-priced",
+                  "link": "https://www.reuters.com/a", "published": "2026-12-16"}]
+        r = me.resolve("event:FED_CUT@2026-12-20", items, today=date(2027, 1, 10))
+        self.assertFalse(r["occurred"])
+
+    def test_fed_cut_triggered_by_real_cut(self):
+        items = [{"title": "Fed cuts interest rates by a quarter point",
+                  "link": "https://www.reuters.com/a", "published": "2026-12-18"}]
+        r = me.resolve("event:FED_CUT@2026-12-20", items, today=date(2027, 1, 10))
+        self.assertTrue(r["occurred"])
+
+
 if __name__ == "__main__":
     unittest.main()

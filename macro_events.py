@@ -160,6 +160,27 @@ def _kw_in(text, kw):
     return k in text
 
 
+# 这些词出现时，标题说的不是「已经发生」，而是预期/诉求/评论/假设。
+# 实测教训：`Fed/cuts` 命中了「Fed rate cuts in 2027 may be under-priced」（评论）、
+# 「Fed expected to raise」（预期）、「Trump demands rate cut」（诉求）——全是假阳性。
+# 关键词方案只能做「事实断言」这一档，任何带这类语气的标题一律不算事件发生。
+_SPECULATIVE = (
+    "expected", "expects", "may ", "might", "could", "would ", "if ", "whether",
+    "demand", "urg", "call for", "call on", "pressur", "press ",
+    "ahead of", "brace", "bracing", "preview", "outlook",
+    "poll", "forecast", "predict", "speculat", "rumour", "rumor", "reportedly",
+    "possible", "likely to", "set to", "poised to", "risk of",
+    "预期", "预计", "可能", "或将", "有望", "传言", "传闻", "呼吁", "要求", "施压",
+    "前瞻", "展望", "预测", "评论", "解读",
+)
+
+
+def is_assertion(text):
+    """标题是否在断言「已经发生」，而不是预期/诉求/评论。"""
+    t = (text or "").lower()
+    return not any(w in t for w in _SPECULATIVE)
+
+
 def _hit_group(text, groups):
     t = (text or "").lower()
     for group in groups:
@@ -186,7 +207,11 @@ def match(items, key, threshold=None):
         return [], None
     hits, group = [], None
     for it in items or []:
-        text = "%s %s" % (it.get("title") or "", it.get("summary") or "")
+        title = it.get("title") or ""
+        text = "%s %s" % (title, it.get("summary") or "")
+        # 语气判定只看标题：摘要里常有「分析师预期…」这类背景句，会把真事件判掉。
+        if not is_assertion(title):
+            continue
         g = _hit_group(text, ev["groups"])
         if not g:
             continue
