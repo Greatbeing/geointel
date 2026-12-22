@@ -1766,6 +1766,25 @@ def _quarterly_panel():
                % ("".join(rows) or "<li>暂无季报。</li>"),
                "quarterly", big=False, urlpath="/quarterly/index.html"))
 
+    # 独立页 docs/quarterly.html：导航「季度研究」指向它，缺了就是死链
+    blocks_all = re.split(r"(?m)^## ", raw)
+    summary_all = ""
+    for b in blocks_all[1:]:
+        t0 = b.splitlines()[0].strip() if b.splitlines() else ""
+        if t0.startswith("执行摘要"):
+            summary_all = "## " + b
+            break
+    q_body = (
+        '<p class="lede">按季度发布的 10+3 区域深度研究：周期定位、逐经济体分化、专题分析、'
+        '风险矩阵、季度判断与政策建议。每期判断带概率与可机读结算命题，到期由系统自动结算。</p>'
+        + md2html(_normalize_scope(summary_all)) if summary_all else '<p class="lede">暂无季报。</p>')
+    q_body += ('<p class="note"><a href="%s">阅读 %s 全期 →</a> · <a href="%s">全部季报</a></p>'
+               % (href("/quarterly/%s.html" % latest_day), html.escape(_quarter_label(latest_day)),
+                  href("/quarterly/index.html")))
+    write("quarterly.html",
+          page("10+3 季度深度研究", "季报 · 深度研究",
+               q_body, "quarterly", big=True, urlpath="/quarterly.html"))
+
     # 最新一期摘录：执行摘要 + 季度判断表
     blocks = re.split(r"(?m)^## ", raw)
     summary = judge = ""

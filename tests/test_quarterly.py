@@ -249,5 +249,39 @@ class CitationNormalizeTest(unittest.TestCase):
         self.assertTrue(qr.validate(bare, packet))
 
 
+class QuarterlyStandalonePageTest(unittest.TestCase):
+    """真实故障：导航加了「季度研究 → /quarterly.html」，但页面没生成，503 死链。"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self._old = (render.OUT, render.SITE)
+        render.OUT = os.path.join(self.tmp.name, "out")
+        render.SITE = os.path.join(self.tmp.name, "docs")
+        os.makedirs(os.path.join(render.OUT, "quarterly"))
+        with open(os.path.join(render.OUT, "quarterly", "2026-12-31.md"),
+                  "w", encoding="utf-8") as f:
+            f.write("# 10+3 季度深度研究报告｜2026Q4\n\n" + GOOD)
+
+    def tearDown(self):
+        render.OUT, render.SITE = self._old
+        self.tmp.cleanup()
+
+    def test_standalone_page_exists(self):
+        render._quarterly_panel()
+        page = os.path.join(render.SITE, "quarterly.html")
+        self.assertTrue(os.path.exists(page), "导航指向 /quarterly.html，必须生成")
+        with open(page, encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn("季度深度研究", html)
+        self.assertIn("执行摘要", html)
+
+    def test_nav_points_to_generated_page(self):
+        import site_shell
+        urls = [u for _label, u, _key in site_shell.NAV_ITEMS]
+        self.assertIn("/quarterly.html", urls)
+        render._quarterly_panel()
+        self.assertTrue(os.path.exists(os.path.join(render.SITE, "quarterly.html")))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -177,7 +177,7 @@ if [ -d "$ART/.git" ]; then
     # 白名单之外的东西**不复制但大声报出来**，避免「新加的目录被静默漏发」。
     if [ -d out ]; then
       mkdir -p "$ART/out"
-      for d in digest decisions alerts macro macro-weekly review-rehearsal reviews; do
+      for d in digest decisions alerts macro macro-weekly quarterly review-rehearsal reviews; do
         [ -d "out/$d" ] && cp -a "out/$d" "$ART/out/$d"
       done
       for f in translations.json; do
@@ -186,7 +186,7 @@ if [ -d "$ART/.git" ]; then
       for entry in out/*; do
         base=$(basename "$entry")
         case "$base" in
-          digest|decisions|alerts|macro|macro-weekly|review-rehearsal|reviews|translations.json) ;;
+          digest|decisions|alerts|macro|macro-weekly|quarterly|review-rehearsal|reviews|translations.json) ;;
           *) echo "publish: 跳过 out/$base（不在发布白名单；如需发布请加进 publish.sh）" >&2 ;;
         esac
       done
