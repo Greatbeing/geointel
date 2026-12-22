@@ -30,43 +30,29 @@ C5 = "var(--c5)"   # 橄榄
 C6 = "var(--c6)"   # 沙灰：弱
 
 
-def growth_color(v):
-    """GDP 增速分档着色：青 ≥6、蓝 4–6、赭 2–4、橄榄 0–2、红 负。"""
-    if v is None:
-        return C6
-    if v >= 6:
-        return C1
-    if v >= 4:
-        return C3
-    if v >= 2:
-        return C2
-    if v >= 0:
-        return C5
-    return ACCENT
+# 每个经济体一个固定颜色，跨图一致（增长 / 通胀 / 散点 都是同色）。
+# 顺序是固定展示顺序，不随数据排序变化；颜色只表示「是谁」，不表示数值高低。
+ECONOMY_COLOR = {
+    "VN": "var(--e1)", "KH": "var(--e2)", "ID": "var(--e3)", "LA": "var(--e4)",
+    "MY": "var(--e5)", "MM": "var(--e6)", "PH": "var(--e7)", "SG": "var(--e8)",
+    "TH": "var(--e9)", "CN": "var(--e10)", "HK": "var(--e11)", "JP": "var(--e12)",
+    "KR": "var(--e13)", "BN": "var(--e14)",
+}
+ECONOMY_ORDER = ["VN", "KH", "ID", "LA", "MY", "MM", "PH", "SG",
+                 "TH", "CN", "HK", "JP", "KR", "BN"]
 
 
-def inflation_color(v):
-    """通胀分档：红 ≥5、赭 2–5、青 0–2、蓝 负（通缩）。"""
-    if v is None:
-        return C6
-    if v >= 5:
-        return ACCENT
-    if v >= 2:
-        return C2
-    if v >= 0:
-        return C1
-    return C3
+def economy_legend(names=None):
+    """图例：[(color, 经济体名)]，按固定顺序（VN, KH, ID …）。"""
+    names = names or {}
+    return [(ECONOMY_COLOR[c], names.get(c, c)) for c in ECONOMY_ORDER
+            if c in ECONOMY_COLOR]
 
 
-def fragility_color(x, y, x_med, y_med):
-    """双维脆弱度：红=双弱（低储备+经常账户逆差），赭=一项弱，青=双强。"""
-    weak_x = x < x_med
-    weak_y = y < y_med
-    if weak_x and weak_y:
-        return ACCENT
-    if weak_x or weak_y:
-        return C2
-    return C1
+def colors_by_label(names):
+    """code→label 的 names 反查成 label→color，供 hbar/lollipop/scatter 用。"""
+    return {label: ECONOMY_COLOR[code] for code, label in (names or {}).items()
+            if code in ECONOMY_COLOR}
 
 
 def legend(items):

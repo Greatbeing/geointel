@@ -179,32 +179,45 @@ class FigureNotSwallowedByListTest(unittest.TestCase):
 
 
 class ChartColorTest(unittest.TestCase):
-    """图表色彩：语义色板 + 图例。"""
+    """图表色彩：每个经济体一种固定颜色，跨图一致。"""
 
-    def test_growth_color_buckets(self):
-        self.assertEqual(charts.growth_color(8), charts.C1)
-        self.assertEqual(charts.growth_color(5), charts.C3)
-        self.assertEqual(charts.growth_color(3), charts.C2)
-        self.assertEqual(charts.growth_color(1), charts.C5)
-        self.assertEqual(charts.growth_color(-2), charts.ACCENT)
+    NAMES = {"VN": "越南", "KH": "柬埔寨", "ID": "印尼", "LA": "老挝", "MY": "马来西亚",
+             "MM": "缅甸", "PH": "菲律宾", "SG": "新加坡", "TH": "泰国", "CN": "中国内地",
+             "HK": "中国香港", "JP": "日本", "KR": "韩国", "BN": "文莱"}
 
-    def test_inflation_color_buckets(self):
-        self.assertEqual(charts.inflation_color(8.8), charts.ACCENT)
-        self.assertEqual(charts.inflation_color(3), charts.C2)
-        self.assertEqual(charts.inflation_color(0.5), charts.C1)
-        self.assertEqual(charts.inflation_color(-0.3), charts.C3)
+    def test_every_economy_has_a_unique_color(self):
+        cols = list(charts.ECONOMY_COLOR.values())
+        self.assertEqual(len(cols), 14)
+        self.assertEqual(len(set(cols)), 14, "每个经济体颜色必须唯一")
+        self.assertEqual(set(charts.ECONOMY_COLOR), set(charts.ECONOMY_ORDER))
 
-    def test_hbar_colors_applied(self):
-        svg = charts.hbar(GDP, colors={r[0]: charts.growth_color(r[1]) for r in GDP})
-        self.assertIn('style="fill:var(--c1)"', svg)
-        self.assertIn('style="fill:var(--c3)"', svg)
+    def test_colors_by_label_maps_names_to_their_economy_color(self):
+        m = charts.colors_by_label(self.NAMES)
+        self.assertEqual(m["越南"], charts.ECONOMY_COLOR["VN"])
+        self.assertEqual(m["缅甸"], charts.ECONOMY_COLOR["MM"])
+        self.assertEqual(len(m), 14)
+
+    def test_hbar_colors_follow_economy_not_value(self):
+        m = charts.colors_by_label(self.NAMES)
+        svg = charts.hbar(GDP, colors=m)
+        self.assertIn('style="fill:var(--e1)"', svg)  # 越南
+        self.assertIn('style="fill:var(--e6)"', svg)  # 缅甸
+
+    def test_same_economy_same_color_in_every_chart(self):
+        m = charts.colors_by_label(self.NAMES)
+        h = charts.hbar(GDP, colors=m)
+        l = charts.lollipop(INF, colors=m)
+        s = charts.scatter(SCATTER, "x", "y", colors=m)
+        for svg in (h, l, s):
+            self.assertIn("var(--e1)", svg, "越南在每张图里都应是同一个颜色")
 
     def test_figure_renders_legend(self):
-        out = charts.figure("1", "t", "s", "<svg></svg>", "src",
-                            legend_items=[(charts.C1, "≥6%"), (charts.ACCENT, "负增长")])
+        leg = charts.economy_legend(self.NAMES)
+        self.assertEqual(len(leg), 14)
+        out = charts.figure("1", "t", "s", "<svg></svg>", "src", legend_items=leg)
         self.assertIn("fig-legend", out)
-        self.assertIn("var(--c1)", out)
-        self.assertIn("负增长", out)
+        self.assertIn("越南", out)
+        self.assertIn("var(--e1)", out)
 
     def test_no_legend_attr_no_html(self):
         out = charts.figure("1", "t", "s", "<svg></svg>", "src")

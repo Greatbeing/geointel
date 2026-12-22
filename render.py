@@ -2322,6 +2322,7 @@ def _figure_library():
              "MM": "缅甸", "PH": "菲律宾", "SG": "新加坡", "TH": "泰国", "VN": "越南",
              "CN": "中国内地", "HK": "中国香港", "JP": "日本", "KR": "韩国"}
     lib = {}
+    ecol = charts.colors_by_label(names)  # 经济体 → 颜色（跨图一致，定义在所有分支之外）
 
     # growth：增长分化
     rows, years = [], set()
@@ -2334,17 +2335,14 @@ def _figure_library():
     if len(rows) >= 5:
         rows.sort(key=lambda r: r[1], reverse=True)
         yr = ("%d" % max(years)) if len(years) == 1 else "各年不同"
-        gcol = {r[0]: charts.growth_color(r[1]) for r in rows}
         lib["growth"] = charts.figure(
             "1", "10+3 区域实际 GDP 增速：分层而非同步",
             "（百分比，%s 年观测）" % yr,
-            charts.hbar(rows, unit="%", highlight="越南", colors=gcol),
+            charts.hbar(rows, unit="%", highlight="越南", colors=ecol),
             "World Bank 年度指标",
             "按增速降序排列。各经济体观测年见行末标注；缅甸为唯一负增长。"
             "中国香港为单列经济体（非 10+3 成员），仅作分项，不计入成员合计。",
-            legend_items=[(charts.C1, "≥6%"), (charts.C3, "4–6%"),
-                          (charts.C2, "2–4%"), (charts.C5, "0–2%"),
-                          (charts.ACCENT, "负增长")])
+            legend_items=charts.economy_legend(names))
 
     # inflation：通胀双峰
     inf = []
@@ -2356,16 +2354,14 @@ def _figure_library():
         inf.sort(key=lambda r: r[1], reverse=True)
         hi_v = round(inf[0][1], 1)
         lo_v = round(inf[-1][1], 1)
-        icol = {r[0]: charts.inflation_color(r[1]) for r in inf}
         lib["inflation"] = charts.figure(
             "2", "通胀已分裂为双峰：一端 %s%%，一端 %s%%" % (hi_v, lo_v),
             "（CPI 同比，百分比，最新观测年）",
-            charts.lollipop(inf, unit="%", colors=icol),
+            charts.lollipop(inf, unit="%", colors=ecol),
             "World Bank 年度指标",
             "零轴以左为通缩区间。两端差距超过 8 个百分点，"
             "意味着区域不存在统一的货币政策立场。中国香港为单列经济体，非 10+3 成员。",
-            legend_items=[(charts.ACCENT, "≥5% 高通胀"), (charts.C2, "2–5%"),
-                          (charts.C1, "0–2%"), (charts.C3, "<0 通缩")])
+            legend_items=charts.economy_legend(names))
 
     # buffer：外部缓冲散点
     pts = []
@@ -2376,21 +2372,16 @@ def _figure_library():
             continue
         pts.append((label, float(rv), float(cv), ""))
     if len(pts) >= 5:
-        xs = sorted(p[1] for p in pts)
-        ys = sorted(p[2] for p in pts)
-        xmed, ymed = xs[len(xs) // 2], ys[len(ys) // 2]
-        bcol = {p[0]: charts.fragility_color(p[1], p[2], xmed, ymed) for p in pts}
         lib["buffer"] = charts.figure(
             "3", "外部缓冲：储备薄且经常账户为负的经济体集中在左下",
             "（横轴：外汇储备覆盖进口月数；纵轴：经常账户余额 % GDP）",
             charts.scatter(pts, "储备覆盖进口", "经常账户余额", x_unit="月", y_unit="% GDP",
-                           colors=bcol),
+                           colors=ecol),
             "World Bank 年度指标",
             "左下象限（淡色底）为双弱：储备低于中位数且经常账户逆差。"
-            "颜色按双维脆弱度：红＝两项皆弱，赭＝一项弱，青＝双强。"
+            "颜色＝经济体（跨图一致）；左下象限（淡色底）为双弱：储备低于中位数且逆差。"
             "中国香港为单列经济体，非 10+3 成员。",
-            legend_items=[(charts.ACCENT, "双弱：储备低且逆差"), (charts.C2, "一维弱"),
-                          (charts.C1, "双强")])
+            legend_items=charts.economy_legend(names))
 
     # judgment：判断生命线（取第一条有当前读数的在役判断）
     try:
