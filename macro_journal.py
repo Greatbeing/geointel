@@ -367,6 +367,32 @@ def verdict(entries, latest):
             "monotone": len(dirs) == 1}
 
 
+_NEG_RE = re.compile(r"(?:不|未|没有|不会|难以|无)(?:再)?(?:降息|加息|降准|上调|下调|发生|出现|落地|推出|通过|加息|降息)")
+_POS_EVENT_RE = re.compile(r"^(?:BOJ_HIKE|BOJ_HOLD|FED_CUT|FED_HIKE|PBOC_CUT|ECB_CUT|"
+                           r"US_CPI_CORE_ABOVE|CN_GDP_BELOW|US_TARIFF_CN|TW_STRAIT_TENSION)$")
+
+
+def polarity_issues(entries):
+    """判断文字与结算命题的方向是否一致 → [说明]。
+
+    实测踩到：判断写「美联储一个季度内不降息」，结算命题却写成 `event:FED_CUT`。
+    命题成立（真的降息了）时，判断反而被证伪——Brier 会**反向计分**，
+    这是比没有结算更糟的错：它给出的是一个系统性地错的战绩。
+    """
+    out = []
+    for e in entries or []:
+        if e.get("op") != "event":
+            continue
+        claim = e.get("claim") or ""
+        ev = (e.get("event") or "").upper()
+        if not _POS_EVENT_RE.match(ev):
+            continue
+        if _NEG_RE.search(claim):
+            out.append("%s：判断写「%s」（否定式），结算命题却是肯定式的 `event:%s`，"
+                       "方向相反会反向计分" % (e.get("id"), claim[:36], ev))
+    return out
+
+
 # ---------------------------------------------------------------- 摘要
 def summary(entries=None, path=JOURNAL_PATH):
     entries = load_journal(path) if entries is None else entries

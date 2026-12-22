@@ -243,5 +243,34 @@ class VerdictTest(unittest.TestCase):
         self.assertEqual(mj.card_feedback([], {}), "")
 
 
+class PolarityTest(unittest.TestCase):
+    """真实踩到的反向计分：判断写「不降息」，命题却是肯定式 event:FED_CUT。"""
+
+    def test_negative_claim_with_positive_event_is_flagged(self):
+        e = [{"id": "J4", "op": "event", "event": "FED_CUT",
+              "claim": "美联储一个季度内不降息"}]
+        issues = mj.polarity_issues(e)
+        self.assertEqual(len(issues), 1)
+        self.assertIn("J4", issues[0])
+        self.assertIn("方向相反", issues[0])
+
+    def test_positive_claim_with_positive_event_is_fine(self):
+        e = [{"id": "J1", "op": "event", "event": "FED_CUT",
+              "claim": "美联储一个季度内降息一次"}]
+        self.assertEqual(mj.polarity_issues(e), [])
+
+    def test_market_series_judgements_are_not_checked(self):
+        e = [{"id": "J1", "op": ">=", "series": "USDJPY",
+              "claim": "日元不会走强"}]
+        self.assertEqual(mj.polarity_issues(e), [])
+
+    def test_journal_issues_reports_polarity(self):
+        table = ("## 本期论点\n\n| 编号 | 判断 | 概率 | 期限 | 证伪阈值 | 结算命题 | 证据 |\n"
+                 "|---|---|---|---|---|---|---|\n"
+                 "| J1 | 美联储一个季度内不降息 | 30% | 1个季度 | 降息落地 | event:FED_CUT@2027-03-21 | [M1] |\n")
+        issues = mwr.journal_issues(table)
+        self.assertTrue(any("方向" in i or "否定" in i for i in issues), issues)
+
+
 if __name__ == "__main__":
     unittest.main()

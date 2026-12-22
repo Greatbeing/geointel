@@ -1789,6 +1789,14 @@ def _macro_journal_panel():
     except Exception as exc:  # noqa: BLE001
         log.debug("render.mj_verdict_failed", error=str(exc)[:120])
         vd = {}
+    try:
+        pol = macro_journal.polarity_issues(entries)
+    except Exception as exc:  # noqa: BLE001
+        log.debug("render.mj_polarity_failed", error=str(exc)[:120])
+        pol = []
+    if pol:
+        parts.append('<p class="mh-jwarn">结算命题方向与判断文字相反，会反向计分：%s</p>'
+                     % html.escape("；".join(pol)))
     if vd.get("all_satisfied") and vd.get("total", 0) >= 2:
         parts.append('<p class="mh-jwarn">注意：在役 %d 条结算命题在当前读数下已全部成立——'
                      '本期判断卡押的是「现状延续」，对新增信息的贡献有限。'
