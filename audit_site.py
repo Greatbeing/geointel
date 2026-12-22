@@ -74,7 +74,10 @@ def main():
             if sc.strip():
                 break
         # collect links
-        for href in href_tpl.findall(h):
+        # 只看 HTML 片（剥掉 script/style）：检索页 JS 里有拼接的 href，直接扫会误报死链
+        h_html = re.sub(r"<script.*?</script>", "", h, flags=re.S)
+        h_html = re.sub(r"<style.*?</style>", "", h_html, flags=re.S)
+        for href in href_tpl.findall(h_html):
             if href.startswith(("http", "mailto:", "#", "data:")):
                 continue
             all_hrefs.append((rel, href))
@@ -93,7 +96,10 @@ def main():
         if not os.path.exists(target):
             broken.append((rel, href))
         else:
-            linked[os.path.relpath(target, DOCS).replace("\\", "/").replace("index.html", "").rstrip("/")] += 1
+            rel_t = os.path.relpath(target, DOCS).replace(chr(92), "/")
+            if rel_t.endswith("/index.html"):
+                rel_t = rel_t[: -len("index.html")]
+            linked[rel_t.rstrip("/")] += 1
 
     # orphan pages (not linked) excluding index/root specials
     linked_norm = set()

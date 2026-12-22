@@ -74,7 +74,7 @@ def build_index(entries):
 
 
 PAGE = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="__CSP__"><title>检索 · geointel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="__CSP__"><title>检索 · geointel</title>\n<meta name=\"description\" content=\"全站检索：每日简报、决策备忘、告警与知识库词条的全文与关键词检索。\">
 <style>__CSS__
 /* 搜索结果：卡片式（类别 + 日期 / 标题 / 高亮摘要 / 来源），纯 CSS + 原生 JS */
 .sr-q{width:100%;font:inherit;font-size:18px;padding:12px 14px;margin:14px 0 6px;border:1px solid var(--rule-2);background:var(--paper);color:var(--ink);border-radius:0}

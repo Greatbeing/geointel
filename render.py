@@ -2278,7 +2278,7 @@ def _macro_weekly_rows():
         except Exception as exc:  # noqa: BLE001
             log.debug("render.weekly_kpi_market_failed", error=str(exc)[:120])
         if qfiles:
-            kpis.append(("季度研究", _quarter_label(qfiles[0][0]), "8 章 · 逐经济体"))
+            kpis.append(("季度研究", _quarter_label(qfiles[0][0]), "季度 · 逐经济体"))
         out.append({"day": day, "label": day,
                     "thesis": thesis, "deck": thesis_deck, "range": rng, "kpis": kpis,
                     "qday": qfiles[0][0] if qfiles else ""})
@@ -2922,7 +2922,7 @@ def build():
                 log.warn("render.track_card_failed", error=str(exc)[:200])
         body_html = track_card + pillar_card + body_html + _macro_fx_pointer()
         archive = []
-        for d, _m in digest_entries[1:31]:
+        for d, _m in digest_entries[1:]:
             archive.append('<li><a href="%s">%s</a></li>'
                            % (href("/digest/" + d + ".html"), cn_date(d)))
         if archive:

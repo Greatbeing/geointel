@@ -178,5 +178,38 @@ class FigureNotSwallowedByListTest(unittest.TestCase):
         self.assertIn("<p>段落二。</p>", out)
 
 
+class ChartColorTest(unittest.TestCase):
+    """图表色彩：语义色板 + 图例。"""
+
+    def test_growth_color_buckets(self):
+        self.assertEqual(charts.growth_color(8), charts.C1)
+        self.assertEqual(charts.growth_color(5), charts.C3)
+        self.assertEqual(charts.growth_color(3), charts.C2)
+        self.assertEqual(charts.growth_color(1), charts.C5)
+        self.assertEqual(charts.growth_color(-2), charts.ACCENT)
+
+    def test_inflation_color_buckets(self):
+        self.assertEqual(charts.inflation_color(8.8), charts.ACCENT)
+        self.assertEqual(charts.inflation_color(3), charts.C2)
+        self.assertEqual(charts.inflation_color(0.5), charts.C1)
+        self.assertEqual(charts.inflation_color(-0.3), charts.C3)
+
+    def test_hbar_colors_applied(self):
+        svg = charts.hbar(GDP, colors={r[0]: charts.growth_color(r[1]) for r in GDP})
+        self.assertIn('style="fill:var(--c1)"', svg)
+        self.assertIn('style="fill:var(--c3)"', svg)
+
+    def test_figure_renders_legend(self):
+        out = charts.figure("1", "t", "s", "<svg></svg>", "src",
+                            legend_items=[(charts.C1, "≥6%"), (charts.ACCENT, "负增长")])
+        self.assertIn("fig-legend", out)
+        self.assertIn("var(--c1)", out)
+        self.assertIn("负增长", out)
+
+    def test_no_legend_attr_no_html(self):
+        out = charts.figure("1", "t", "s", "<svg></svg>", "src")
+        self.assertNotIn("fig-legend", out)
+
+
 if __name__ == "__main__":
     unittest.main()
