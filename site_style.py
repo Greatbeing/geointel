@@ -11,6 +11,7 @@ CSS = """
 :root{
   --paper:#f6f3ec; --paper-2:#efebe1; --ink:#1d1d1b; --ink-2:#4f4b44;
   --ink-3:#86806f; --rule:#e2dccf; --rule-2:#c9c2b4; --accent:#9b2c1f;
+  --c1:#2f6b5e; --c2:#a8761a; --c3:#2e4f73; --c4:#7a3c5e; --c5:#6e7a3a; --c6:#b3a88f;
   --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",STSong,SimSun,Georgia,serif;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
@@ -19,6 +20,7 @@ CSS = """
   :root{
     --paper:#151513; --paper-2:#1d1d1a; --ink:#e8e4dc; --ink-2:#b3ada2;
     --ink-3:#7e786e; --rule:#2e2b26; --rule-2:#433f38; --accent:#d0705a;
+    --c1:#6fb09c; --c2:#d2a24a; --c3:#86a8d4; --c4:#c187ae; --c5:#a9b56f; --c6:#8a8172;
   }
 }
 *{box-sizing:border-box}
@@ -404,6 +406,9 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .fig-src,.fig-note{font-size:11.5px;color:var(--ink-3);margin:6px 0 0;text-indent:0;
  line-height:1.6;font-family:var(--sans)}
 .fig-note{margin-top:2px}
+.fig-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:11.5px;color:var(--ink-2)}
+.fig-legend li{display:inline-flex;align-items:center;gap:5px;margin:0}
+.fig-legend i{display:inline-block;width:9px;height:9px;border-radius:2px}
 svg.chart{display:block;width:100%;height:auto;overflow:visible}
 .ch-bar{fill:var(--ink);opacity:.72}
 .ch-bar.hl{fill:var(--accent);opacity:.9}

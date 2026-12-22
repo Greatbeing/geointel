@@ -21,16 +21,73 @@ ACCENT = "var(--accent)"
 MONO = "var(--mono)"
 SERIF = "var(--serif)"
 
+# 语义色板（CSS 变量在 site_style :root / 深色模式里各有一套取值）
+C1 = "var(--c1)"   # 深青：强 / 安全
+C2 = "var(--c2)"   # 赭：中
+C3 = "var(--c3)"   # 蓝：中高
+C4 = "var(--c4)"   # 紫红：提示
+C5 = "var(--c5)"   # 橄榄
+C6 = "var(--c6)"   # 沙灰：弱
+
+
+def growth_color(v):
+    """GDP 增速分档着色：青 ≥6、蓝 4–6、赭 2–4、橄榄 0–2、红 负。"""
+    if v is None:
+        return C6
+    if v >= 6:
+        return C1
+    if v >= 4:
+        return C3
+    if v >= 2:
+        return C2
+    if v >= 0:
+        return C5
+    return ACCENT
+
+
+def inflation_color(v):
+    """通胀分档：红 ≥5、赭 2–5、青 0–2、蓝 负（通缩）。"""
+    if v is None:
+        return C6
+    if v >= 5:
+        return ACCENT
+    if v >= 2:
+        return C2
+    if v >= 0:
+        return C1
+    return C3
+
+
+def fragility_color(x, y, x_med, y_med):
+    """双维脆弱度：红=双弱（低储备+经常账户逆差），赭=一项弱，青=双强。"""
+    weak_x = x < x_med
+    weak_y = y < y_med
+    if weak_x and weak_y:
+        return ACCENT
+    if weak_x or weak_y:
+        return C2
+    return C1
+
+
+def legend(items):
+    """图例 HTML：items = [(color, label)]。"""
+    if not items:
+        return ""
+    lis = "".join('<li><i style="background:%s"></i>%s</li>' % (_e(col), _e(lab))
+                  for col, lab in items if col and lab)
+    return '<ul class="fig-legend">%s</ul>' % lis
+
 
 def _e(s):
     return html.escape(str(s if s is not None else ""))
 
 
-def figure(number, title, subtitle, svg, source, note=""):
-    """图的外壳：编号 + 标题 + 副标题 + SVG + Source/Note（对齐 AREO 的 Figure）。"""
+def figure(number, title, subtitle, svg, source, note="", legend_items=None):
+    """图的外壳：编号 + 标题 + 副标题 + SVG + 图例 + Source/Note。"""
     if not svg:
         return ""
     note_html = ('<p class="fig-note">%s</p>' % _e(note)) if note else ""
+    leg_html = legend(legend_items) if legend_items else ""
     return (
         '<figure class="fig">'
         '<figcaption class="fig-cap">'
@@ -38,9 +95,10 @@ def figure(number, title, subtitle, svg, source, note=""):
         '<span class="fig-t">%s</span>'
         '<span class="fig-s">%s</span>'
         '</figcaption>'
-        '%s'
+        '%s%s'
         '<p class="fig-src">Source: %s</p>%s'
-        '</figure>' % (_e(number), _e(title), _e(subtitle), svg, _e(source), note_html))
+        '</figure>' % (_e(number), _e(title), _e(subtitle), svg, leg_html,
+                       _e(source), note_html))
 
 
 def _nice_max(v, steps=(5, 10, 20, 25, 50, 100)):
@@ -55,7 +113,7 @@ def _nice_max(v, steps=(5, 10, 20, 25, 50, 100)):
 
 
 def hbar(rows, unit="%", width=680, row_h=26, label_w=104, value_w=52, zero_mid=False,
-         highlight=None):
+         highlight=None, colors=None):
     """横向条形图。rows: [(label, value, sub)]，value 可为负。
 
     用 rect + text，不用 transform；负值向左画。zero_mid=True 时零轴居中。
@@ -106,8 +164,11 @@ def hbar(rows, unit="%", width=680, row_h=26, label_w=104, value_w=52, zero_mid=
         bw = abs(x(v) - x0)
         bx = min(x0, x(v))
         cls = "ch-bar hl" if highlight and label == highlight else "ch-bar"
-        out.append('<rect class="%s" x="%.1f" y="%.1f" width="%.1f" height="%d" '
-                   'rx="1.5"/>' % (cls, bx, y, max(bw, 1.2), row_h - 12))
+        col = (colors or {}).get(label) if isinstance(colors, dict) else (
+            colors[i] if colors else None)
+        fill = ' style="fill:%s"' % col if col else ""
+        out.append('<rect class="%s"%s x="%.1f" y="%.1f" width="%.1f" height="%d" '
+                   'rx="1.5"/>' % (cls, fill, bx, y, max(bw, 1.2), row_h - 12))
         out.append('<text x="%d" y="%.1f" class="ch-label" text-anchor="end">%s</text>'
                    % (label_w - 10, y + row_h - 15, _e(label)))
         if sub:
@@ -122,7 +183,7 @@ def hbar(rows, unit="%", width=680, row_h=26, label_w=104, value_w=52, zero_mid=
     return "".join(out)
 
 
-def lollipop(rows, unit="%", width=680, row_h=25, label_w=104, value_w=48):
+def lollipop(rows, unit="%", width=680, row_h=25, label_w=104, value_w=48, colors=None):
     """点线图（棒棒糖）：适合看「围绕零轴的正负分布」，比条形更轻。
 
     通胀双峰用它：零轴居中，正负一眼可见。
@@ -153,7 +214,8 @@ def lollipop(rows, unit="%", width=680, row_h=25, label_w=104, value_w=48):
     for i, (label, v) in enumerate(rows):
         y = 12 + i * row_h + (row_h - 10) / 2
         cx = x(v)
-        col = ACCENT if v < 0 else INK
+        col = ((colors or {}).get(label) if isinstance(colors, dict) else None) or (
+            ACCENT if v < 0 else INK)
         out.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" '
                    'stroke-width="1" opacity="0.45"/>' % (x0, y, cx, y, col))
         out.append('<circle cx="%.1f" cy="%.1f" r="3.2" fill="%s"/>' % (cx, y, col))
@@ -169,7 +231,8 @@ def lollipop(rows, unit="%", width=680, row_h=25, label_w=104, value_w=48):
     return "".join(out)
 
 
-def scatter(rows, x_label, y_label, width=680, height=340, x_unit="", y_unit=""):
+def scatter(rows, x_label, y_label, width=680, height=340, x_unit="", y_unit="",
+            colors=None):
     """散点图：rows: [(label, x, y, sub)]。用于「两个维度看谁最脆弱」。
 
     四象限用中位数分割，弱项象限淡底强调。
@@ -226,9 +289,11 @@ def scatter(rows, x_label, y_label, width=680, height=340, x_unit="", y_unit="")
                 dy = 16
                 break
         placed.append((cx, cy))
+        col = (colors or {}).get(label) if isinstance(colors, dict) else None
+        col = col or (ACCENT if weak else INK)
         out.append('<circle cx="%.1f" cy="%.1f" r="%s" fill="%s" opacity="%s"/>'
-                   % (cx, cy, "5" if weak else "4", ACCENT if weak else INK,
-                      "0.9" if weak else "0.65"))
+                   % (cx, cy, "5.5" if weak else "4.5", col,
+                      "0.95" if weak else "0.8"))
         out.append('<text x="%.1f" y="%.1f" class="ch-label" text-anchor="middle">%s</text>'
                    % (cx, cy + dy, _e(label)))
     # 轴标签
@@ -295,7 +360,7 @@ def judgment_life(row, width=680, height=150):
     cx = px(cur)
     out.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="0.6" '
                'stroke-dasharray="2 3"/>' % (cx, axis_y, cx, axis_y + 34, RULE2))
-    out.append('<circle cx="%.1f" cy="%d" r="4.5" fill="%s"/>' % (cx, axis_y, INK))
+    out.append('<circle cx="%.1f" cy="%d" r="4.5" fill="%s"/>' % (cx, axis_y, C3))
     out.append('<text x="%.1f" y="%d" class="ch-val" text-anchor="middle">%s</text>'
                % (cx, axis_y + 48, _e("当前 %s" % row.get("cur_text", cur))))
     # 概率条
