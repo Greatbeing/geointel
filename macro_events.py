@@ -90,7 +90,10 @@ EVENTS = {
         "label": "中国人民银行降准或降息",
         "patterns": [
             r"(?:人民银行|央行).{0,12}(?:降准|降息|下调.{0,8}(?:LPR|利率|存款准备金))",
-            r"(?:PBOC|PBoC).{0,40}(?:cut[s]?|lower[s]?).{0,24}(?:rate|RRR|reserve requirement)",
+            # 不能只写 rate：实测 `PBOC lowers USD/CNY reference rate`（汇率中间价）
+            # 会被当成降息。必须是政策利率 / LPR / 准备金。
+            r"(?:PBOC|PBoC).{0,40}(?:cut[s]?|lower[s]?).{0,24}"
+            r"(?:policy rate|LPR|loan prime|RRR|reserve requirement)",
         ],
     },
     "ECB_CUT": {

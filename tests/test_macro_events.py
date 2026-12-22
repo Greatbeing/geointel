@@ -233,5 +233,34 @@ class AssertionFilterTest(unittest.TestCase):
         self.assertTrue(r["occurred"])
 
 
+class RealFalsePositiveTest(unittest.TestCase):
+    """真实新闻里踩到的假阳性，逐条钉住（都来自 2026-12 的实际条目）。"""
+
+    def _one(self, title, link="https://www.reuters.com/a"):
+        return [{"title": title, "link": link, "published": "2026-12-18"}]
+
+    def test_fed_cut_not_triggered_by_rate_rise_story(self):
+        # 摘要里出现 cuts，标题说的是 rise
+        items = self._one("Fed defies Trump with interest rate rise and hawkish projections")
+        r = me.resolve("event:FED_CUT@2026-12-20", items, today=date(2027, 1, 10))
+        self.assertFalse(r["occurred"])
+
+    def test_pboc_cut_not_triggered_by_fx_reference_rate(self):
+        items = self._one("PBOC lowers USD/CNY reference rate to 6.7060")
+        r = me.resolve("event:PBOC_CUT@2026-12-20", items, today=date(2027, 1, 10))
+        self.assertFalse(r["occurred"])
+
+    def test_tariff_event_not_triggered_by_unrelated_china_tariff_story(self):
+        items = self._one("Pakistan seeks Africa-style zero-tariff with China")
+        r = me.resolve("event:US_TARIFF_CN@2026-12-20", items, today=date(2027, 1, 10))
+        self.assertFalse(r["occurred"])
+
+    def test_boj_hike_triggered_by_real_headline(self):
+        items = self._one("BOJ raises rates to 1.5%, most hikes in a single year since 1989",
+                          link="https://asia.nikkei.com/x")
+        r = me.resolve("event:BOJ_HIKE@2026-12-20", items, today=date(2027, 1, 10))
+        self.assertTrue(r["occurred"])
+
+
 if __name__ == "__main__":
     unittest.main()
