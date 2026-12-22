@@ -45,67 +45,87 @@ AUTHORITATIVE = {
 
 # 事件目录：key -> 定义。groups 里每个 group 是「全部命中」的关键词元组；
 # 多个 group 之间是「任一命中」。任一语言命中即可。
+# 事件定义：`patterns` 是正则列表，匹配「标题直接断言该动作」的句式。
+#
+# 为什么不用关键词共现：实测在真实新闻上错得离谱——
+#   `Fed` + `cuts` 命中了「Fed defies Trump with interest rate **rise**」、
+#   「Traders Place Big Options Bet on Fed Cuts as Soon as Late 2027」（押注，不是已发生）、
+#   「US Federal Reserve **raises** rates」（摘要里出现 cuts）；
+#   `tariff` + `China` 命中了「Pakistan seeks zero-tariff with China」（跟美国无关）。
+# 共现只能说明「话题相关」，不能说明「这件事发生了」。政策事件的结算必须宁可判
+# 「无法结算」，也不能给出一个错的答案——错的战绩比没有战绩更糟。
 EVENTS = {
     "BOJ_HIKE": {
         "label": "日本央行加息",
-        "groups": [
-            ("日本央行", "加息"),
-            ("日银", "加息"),
-            ("BOJ", "hike"),
-            ("BOJ", "raise"),
-            ("Bank of Japan", "raise"),
-            ("Bank of Japan", "hike"),
-            ("Japan", "raise rates"),
-            ("Japan", "rate hike"),
+        "patterns": [
+            r"(?:日本央行|日银|日央行).{0,12}(?:加息|上调.{0,6}利率)",
+            r"(?:日银|BOJ|Bank of Japan).{0,40}(?:raise[sd]?|hike[sd]?|lift(?:s|ed)?)\b.{0,24}rate",
+            r"(?:BOJ|Bank of Japan).{0,24}(?:rate (?:hike|increase)|raises? rates?)",
         ],
     },
     "BOJ_HOLD": {
         "label": "日本央行维持利率不变",
-        "groups": [
-            ("日本央行", "维持"),
-            ("日银", "维持"),
-            ("BOJ", "hold"),
-            ("Bank of Japan", "hold"),
-            ("Bank of Japan", "keep"),
+        "patterns": [
+            r"(?:日本央行|日银|日央行).{0,16}(?:维持|保持).{0,10}利率",
+            r"(?:BOJ|Bank of Japan).{0,40}(?:hold[s]?|keep[s]?|leave[s]?)\b.{0,20}(?:rate|unchanged)",
         ],
     },
     "FED_CUT": {
         "label": "美联储降息",
-        "groups": [("美联储", "降息"), ("Fed", "cut"), ("Fed", "cuts"),
-                   ("Federal Reserve", "cut"), ("Federal Reserve", "cuts")],
+        "patterns": [
+            r"美联储.{0,12}(?:降息|下调.{0,6}利率)",
+            r"Fed(?:eral Reserve)?.{0,32}\b(?:cut[s]?|lower[s]?|reduce[s]?)\b.{0,20}rate",
+            r"Fed(?:eral Reserve)?.{0,20}(?:rate cut|cuts rates|cut rates)",
+        ],
     },
     "FED_HIKE": {
         "label": "美联储加息",
-        "groups": [("美联储", "加息"), ("Fed", "hike"), ("Fed", "hikes"),
-                   ("Fed", "raise"), ("Federal Reserve", "hike")],
+        "patterns": [
+            r"美联储.{0,12}(?:加息|上调.{0,6}利率)",
+            r"Fed(?:eral Reserve)?.{0,32}\b(?:raise[sd]?|hike[sd]?|lift(?:s|ed)?)\b.{0,20}rate",
+            r"Fed(?:eral Reserve)?.{0,20}(?:rate hike|hikes rates|raises rates)",
+        ],
     },
     "PBOC_CUT": {
         "label": "中国人民银行降准或降息",
-        "groups": [("央行", "降准"), ("人民银行", "降息"), ("PBOC", "cut"),
-                   ("PBOC", "reserve requirement")],
+        "patterns": [
+            r"(?:人民银行|央行).{0,12}(?:降准|降息|下调.{0,8}(?:LPR|利率|存款准备金))",
+            r"(?:PBOC|PBoC).{0,40}(?:cut[s]?|lower[s]?).{0,24}(?:rate|RRR|reserve requirement)",
+        ],
     },
     "ECB_CUT": {
         "label": "欧央行降息",
-        "groups": [("欧央行", "降息"), ("ECB", "cut"), ("ECB", "cuts"),
-                   ("European Central Bank", "cut")],
+        "patterns": [
+            r"欧洲央行.{0,12}(?:降息|下调.{0,6}利率)",
+            r"(?:ECB|European Central Bank).{0,40}(?:cut[s]?|lower[s]?).{0,20}rate",
+        ],
     },
     "US_CPI_CORE_ABOVE": {
         "label": "美国核心 CPI 同比高于阈值",
-        "groups": [("核心CPI",), ("核心 CPI",), ("core CPI",), ("core inflation",)],
+        "patterns": [r"核心\s?CPI", r"core (?:CPI|inflation)"],
         "numeric": True,
     },
     "CN_GDP_BELOW": {
         "label": "中国 GDP 增速低于阈值",
-        "groups": [("GDP",), ("经济增速",), ("经济增长",)],
+        "patterns": [r"(?:中国|China).{0,20}(?:GDP|经济增速|经济增长)"],
         "numeric": True,
     },
     "US_TARIFF_CN": {
         "label": "美国对中国加征关税",
-        "groups": [("关税", "中国"), ("tariff", "China")],
+        "patterns": [
+            r"(?:美国|US|U\.S\.|Trump).{0,40}(?:impose[sd]?|slap(?:s|ped)?|levy|levies|levied)\b"
+            r".{0,24}tariff.{0,40}China",
+            r"(?:美国|US|U\.S\.).{0,20}(?:加征|上调).{0,16}关税.{0,20}中国",
+            r"Trump.{0,30}(?:new|additional|sweeping).{0,10}tariff.{0,30}China",
+        ],
     },
     "TW_STRAIT_TENSION": {
         "label": "台海紧张升级",
-        "groups": [("台海",), ("台湾海峡",), ("Taiwan Strait",)],
+        "patterns": [
+            r"台海.{0,20}(?:紧张|升级|军演|冲突)",
+            r"Taiwan Strait.{0,40}(?:tension|escalat|military drill|confrontation)",
+            r"(?:PLA|China).{0,30}(?:drill|exercise|blockade).{0,30}Taiwan",
+        ],
     },
 }
 
@@ -181,11 +201,12 @@ def is_assertion(text):
     return not any(w in t for w in _SPECULATIVE)
 
 
-def _hit_group(text, groups):
-    t = (text or "").lower()
-    for group in groups:
-        if all(_kw_in(t, kw) for kw in group):
-            return group
+def _hit_pattern(text, patterns):
+    """标题是否直接断言该动作 → 命中的正则或 None。"""
+    t = text or ""
+    for pat in patterns or ():
+        if re.search(pat, t, re.I):
+            return pat
     return None
 
 
@@ -208,15 +229,14 @@ def match(items, key, threshold=None):
     hits, group = [], None
     for it in items or []:
         title = it.get("title") or ""
-        text = "%s %s" % (title, it.get("summary") or "")
-        # 语气判定只看标题：摘要里常有「分析师预期…」这类背景句，会把真事件判掉。
+        # 只匹配标题：摘要里常有「分析师预期…」这类背景句，会把真事件判掉。
         if not is_assertion(title):
             continue
-        g = _hit_group(text, ev["groups"])
+        g = _hit_pattern(title, ev.get("patterns"))
         if not g:
             continue
         if ev.get("numeric") and threshold is not None:
-            nums = _numbers(text)
+            nums = _numbers(title)
             if not any(n >= threshold for n in nums):
                 continue
         hits.append(it)
@@ -237,6 +257,7 @@ def resolve(spec, items, due_grace=DEFAULT_GRACE, today=None):
     due = date.fromisoformat(p["due"])
     if today is not None and today < due:
         return None
+    ev = EVENTS.get(p["key"]) or {}
     hits, group = match(items, p["key"], p["threshold"])
     if not hits:
         # 窗口内没有命中：过了宽限期就判「未发生」。注意数值阈值不成立也走这里，
@@ -253,7 +274,8 @@ def resolve(spec, items, due_grace=DEFAULT_GRACE, today=None):
     top = auth[0]
     return {"status": "resolved", "occurred": True,
             "evidence": (top.get("title") or "")[:160],
-            "reason": "命中关键词组 %s，来源 %s" % ("/".join(group or ()), _host(top.get("link")))}
+            "reason": "标题直接断言「%s」，来源 %s" % (ev.get("label") or p["key"],
+                                                _host(top.get("link")))}
 
 
 def window_items(store_mod, due, lookback=DEFAULT_LOOKBACK, grace=DEFAULT_GRACE):

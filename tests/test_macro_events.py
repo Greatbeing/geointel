@@ -14,7 +14,7 @@ import macro_journal as mj  # noqa: E402
 ITEMS = [
     {"title": "日本央行加息25个基点至31年高位", "link": "https://www.reuters.com/a",
      "summary": "BOJ raised rates", "published": "2026-12-18"},
-    {"title": "Blog: 我猜日银要加息", "link": "https://blog.example.com/b",
+    {"title": "日银宣布加息25个基点", "link": "https://blog.example.com/b",
      "summary": "", "published": "2026-12-18"},
 ]
 
