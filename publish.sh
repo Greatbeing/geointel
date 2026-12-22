@@ -194,6 +194,12 @@ if [ -d "$ART/.git" ]; then
     for f in scores.jsonl forecasts.jsonl questions.json.state.json; do
       [ -f "$f" ] && cp -a "$f" "$ART/$f"
     done
+    # 已废弃的页面：rm -rf "$ART/docs" 后 cp -a 只覆盖不删除，旧文件会一直留在
+    # artifacts 分支上（CI 检出它做门禁，导航唯一性就会因为旧页面里的过期导航而失败）。
+    # 这里显式删掉已下线的入口页。
+    for stale in "$ART/docs/quarterly.html"; do
+      [ -e "$stale" ] && rm -f "$stale" && echo "publish: 删除已下线页面 $stale"
+    done
     # jsonio 先写 .tmp 再 rename；万一有残留，不能当正式文件发上去
     ( cd "$ART" && shopt -s globstar nullglob
       rm -f docs/**/*.tmp out/**/*.tmp 2>/dev/null )
