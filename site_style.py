@@ -378,8 +378,9 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .body .am-thesis{font-family:var(--serif);font-size:clamp(30px,4.2vw,44px);
  font-weight:600;line-height:1.32;letter-spacing:.002em;margin:0 0 14px;
  border:0;padding:0;display:block;max-width:20em;text-wrap:balance}
-.am-deck{font-family:var(--serif);font-size:clamp(15px,1.7vw,18px);line-height:1.72;
- color:var(--ink-2);margin:0 0 22px;text-indent:0;max-width:none;text-wrap:pretty}
+.am-deck{font-family:var(--serif);font-size:clamp(15px,1.55vw,17px);line-height:1.72;
+ color:var(--ink-2);margin:0 0 22px;text-indent:0;max-width:none;letter-spacing:.004em;
+ text-wrap:balance}
 .am-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
  gap:0;border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2);margin:0 0 16px}
 .am-kpi{padding:14px 18px 14px 0;border-right:1px solid var(--rule);min-width:0}
