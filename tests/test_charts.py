@@ -6,6 +6,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from unittest import mock  # noqa: E402
+
 import charts  # noqa: E402
 import render  # noqa: E402
 
@@ -121,7 +123,16 @@ class MacroPageArchitectureTest(unittest.TestCase):
         self.assertIn("_amro_figures()", body)
 
 
+FAKE_LIB = {"growth": '<figure class="fig"><svg></svg></figure>'}
+
+
 class FigureExpansionTest(unittest.TestCase):
+    def setUp(self):
+        # CI 里没有 out/macro/indicators.json，图表库为空 → mock 一份
+        self._p = mock.patch.object(render, "_figure_library", lambda: FAKE_LIB)
+        self._p.start()
+        self.addCleanup(self._p.stop)
+
     """真实故障：直接插 SVG 会被 md2html 的 html.escape 转义成文本；
     改占位符后 blocks 又传了副本，占位符永不还原。"""
 
@@ -144,6 +155,11 @@ class FigureExpansionTest(unittest.TestCase):
 
 
 class FigureNotSwallowedByListTest(unittest.TestCase):
+    def setUp(self):
+        self._p = mock.patch.object(render, "_figure_library", lambda: FAKE_LIB)
+        self._p.start()
+        self.addCleanup(self._p.stop)
+
     """真实故障：FIG_MARK_RE 的 \\s* 吃掉标记前后空行，占位符与相邻段落合并，
     被 md2html「连续多行 → <ul class="items">」规则吞成 <li>，图上多了「–」。"""
 
