@@ -2345,6 +2345,7 @@ def _figure_library():
     # judgment：判断生命线（取第一条有当前读数的在役判断）
     try:
         import macro_journal
+        import store
         ent = macro_journal.load_journal()
         latest = store.latest_market()
         for e in sorted(ent, key=lambda x: (x.get("report") or "", x.get("id") or "")):
