@@ -191,6 +191,11 @@ def between(start, end, limit=1500, categories=None):
         rows = con.execute(sql, tuple(params)).fetchall()
     finally:
         con.close()
+    if len(rows) >= limit:
+        # 截断必须留痕：事件结算曾因 limit 太小而把「事件当天」的条目整段切掉，
+        # 结果被误判成「这件事没发生」——静默截断是最难查的一类错。
+        log.warn("store.between_truncated", start=str(start)[:10], end=str(end)[:10],
+                 limit=limit)
     return [dict(zip(("id", "source", "region", "category", "title", "link",
                       "summary", "published", "weight"), r)) for r in rows]
 

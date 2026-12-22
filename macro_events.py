@@ -31,6 +31,8 @@ import log  # noqa: E402
 PREFIX = "event:"
 DEFAULT_LOOKBACK = 21
 DEFAULT_GRACE = 7
+# 单个事件窗口最多读多少条新闻。28 天窗口实测可达 2.4 万条，这里留 2 倍余量。
+EVENT_ITEM_LIMIT = 60000
 
 # 权威来源：命中事件的条目必须来自其中之一，否则不结算。
 AUTHORITATIVE = {
@@ -240,9 +242,12 @@ def window_items(store_mod, due, lookback=DEFAULT_LOOKBACK, grace=DEFAULT_GRACE)
     lo = (d0 - timedelta(days=lookback)).isoformat()
     hi = (d0 + timedelta(days=grace)).isoformat()
     try:
+        # 上限必须给足：28 天窗口在高峰期有 2 万+ 条，limit 太小会按时间倒序把
+        # 事件当天及之前的条目整段截掉（实测 1500 只覆盖最近 3 天），事件于是被
+        # 误判为「未发生」。宁可多读几 MB，也不能让截断伪装成「没这件事」。
         if hasattr(store_mod, "between"):
-            return list(store_mod.between(lo, hi, limit=1500) or [])
-        rows = store_mod.window(lookback + grace + 1, limit=1500)
+            return list(store_mod.between(lo, hi, limit=EVENT_ITEM_LIMIT) or [])
+        rows = store_mod.window(lookback + grace + 1, limit=EVENT_ITEM_LIMIT)
     except Exception as exc:  # noqa: BLE001
         log.warn("macro_events.window_failed", error=str(exc))
         return []
