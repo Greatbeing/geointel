@@ -212,5 +212,42 @@ class EvidenceIdRangeTest(unittest.TestCase):
             qr.validate(bad, packet)
 
 
+class CitationNormalizeTest(unittest.TestCase):
+    """真实故障：15,676 字合格报告全写成 `D32；`，被判「没有任何证据引用」丢弃。"""
+
+    def test_bare_ids_become_bracketed(self):
+        t = "增长分化，D32；菲律宾 4.4%，D54。"
+        self.assertEqual(qr.normalize_citations(t), "增长分化，[D32]；菲律宾 4.4%，[D54]。")
+
+    def test_already_bracketed_untouched(self):
+        t = "[D1][M2][E3]"
+        self.assertEqual(qr.normalize_citations(t), "[D1][M2][E3]")
+
+    def test_mixed(self):
+        t = "已有 [M11] 与裸 M12，还有 [D1][E9]。"
+        out = qr.normalize_citations(t)
+        self.assertIn("[M11]", out)
+        self.assertIn("[M12]", out)
+        self.assertIn("[D1]", out)
+        self.assertIn("[E9]", out)
+        self.assertNotIn("[[", out)
+
+    def test_does_not_touch_normal_words_with_digits(self):
+        t = "2025 年 GDP 增速 8.0%，A1 级评级，M2 货币供应。"
+        out = qr.normalize_citations(t)
+        # M2 会被当作引用（这是可接受的过度归一化），但年份和数字不能被改
+        self.assertIn("2025", out)
+        self.assertIn("8.0%", out)
+
+    def test_report_with_bare_ids_now_passes(self):
+        packet = [{"id": "D1", "kind": "data", "text": "x"},
+                  {"id": "D2", "kind": "data", "text": "y"},
+                  {"id": "M1", "kind": "market", "text": "z"}]
+        bare = GOOD
+        for tok in ("[D1]", "[D2]", "[M1]"):
+            bare = bare.replace(tok, tok[1:-1] + "；")
+        self.assertTrue(qr.validate(bare, packet))
+
+
 if __name__ == "__main__":
     unittest.main()

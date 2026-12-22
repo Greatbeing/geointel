@@ -321,9 +321,34 @@ REQUIRED_SECTIONS = ("执行摘要", "区域周期定位", "经济体分化", "�
                      "风险矩阵", "季度判断", "政策建议", "方法论与数据说明")
 
 
+# 模型常把引用写成 `D32；`、`（M11）`、`[D1、D2]` 而不是严格的 `[D32]`。
+# 实测：一份 15,676 字的合格报告因全部写成 `D32；` 被判「没有任何证据引用」而丢弃。
+# 这里统一归一化成 `[D32]` 再校验——判定标准应该是「有没有引用、引用对不对」，
+# 不是「方括号用得规不规范」。
+_BRACKETED = re.compile(r"\[([EDM]\d+)\]")
+_BARE_CITE = re.compile(r"(?<![\[A-Za-z0-9])([EDM])(\d+)(?![\]0-9])")
+
+
+def normalize_citations(text):
+    """把裸编号引用（D32、M11、E7）归一化成 [D32]；已带方括号的原样保留。"""
+    t = text or ""
+    # 先把已有的 [X#] 换成占位符，避免裸编号规则二次包装
+    keep = []
+
+    def _stash(m):
+        keep.append(m.group(1))
+        return "\x00%d\x00" % (len(keep) - 1)
+
+    t = _BRACKETED.sub(_stash, t)
+    t = _BARE_CITE.sub(lambda m: "[%s%s]" % (m.group(1), m.group(2)), t)
+    for idx, token in enumerate(keep):
+        t = t.replace("\x00%d\x00" % idx, "[%s]" % token)
+    return t
+
+
 def validate(text, packet):
     """季度报告的硬质检：章节齐备 + 引用有效 + 判断卡可解析。"""
-    t = text or ""
+    t = normalize_citations(text or "")
     missing = [s for s in REQUIRED_SECTIONS if ("## " + s) not in t]
     if missing:
         raise ValueError("缺章节：%s" % "、".join(missing))
