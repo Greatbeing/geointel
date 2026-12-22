@@ -672,3 +672,33 @@ USDJPY 161.7→160.0、USDCNY 6.70→6.75），2/4 当前成立。
 - 季报正文是模型写的长文，图的位置由模型决定（标记），不是排好的版式。
 - 审美验收：技术通过（渲染无溢出/无重叠/三页 200），审美仍属「暂定」，
   需用户确认方向。
+
+## 2026-12-22（晚）：图表配色 + 全面审计
+
+### 图表色彩
+此前四张图只有墨色 + 一个 accent。新增 `--c1..--c6` 六个变量（浅/深色各一套），
+按语义着色，并在图下加图例：
+- 增长：青 ≥6 / 蓝 4–6 / 赭 2–4 / 橄榄 0–2 / 红 负
+- 通胀：红 ≥5 / 赭 2–5 / 青 0–2 / 蓝 <0（通缩）
+- 散点：红 双弱 / 赭 一维弱 / 青 双强
+- 判断生命线：阈值红、当前读数蓝
+
+### 审计（audit_site.py，只读，云机 docs/）
+503 页 · 21.44 MB · 死链 0 · 孤立页 0 · 旧文案 0。
+
+修掉的真问题：
+1. 宏观页 KPI 还写「8 章 · 逐经济体」——季报改文章后已不是 8 章 → 「季度 · 逐经济体」
+2. 首页「历史简报」只列 digest_entries[1:31]：第 31 条以后 + 今日共 13 个孤立页 → 列全部，标题改「简报归档」
+3. 检索页缺 meta description → 补
+4. 老周报无加粗标题时回退 `joined[:28]` 硬切词（「金融条件被 / 动收紧」）→ 按标点切分句
+5. 审计脚本两个误报：href 扫描没剥 <script>（检索页 JS 的 '+esc(e.u)+' 被当死链）；
+   `.replace("index.html","")` 把 t-macro-gini-index.html 截成脏键误报 kb 孤立页
+
+审计发现、未修（记录）：
+- `docs/en/index.html` 是旧版英文落地页（4.9KB，非 render 生成，无 meta description）——EN 开关指向它
+- trigger_lint 2 个错误（旧决策备忘）：`2026-12-12-ifi-rates-fx-90d` t1 type=count 却含数值判据；
+  `2026-12-16-tariffs-trade-geopolitics-90d` t1 关键词 `US` 太短
+- grounding: 8 份备忘 cited_ratio 47.3%，unsourced 193 处
+- llm 7 天 272 次调用 14 次失败（auto/free 4、group/daily 2、group/steady 2、nemotron 2、deepseek 4）
+- closure: 52 条判断，reviewed 1，pending 51，下次到期 2027-01-09
+- decisions 同题多期页 <title> 相同（如 3 个日期共用「未来 90 天美联储加息…」）——SEO 小问题
