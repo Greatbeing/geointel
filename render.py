@@ -1704,6 +1704,97 @@ def _mj_cond_text(e):
     return "%s %s %s" % (s, sym, _mj_fmt(s, e.get("lo")))
 
 
+def _quarterly_files():
+    """out/quarterly/*.md 按日期倒序 → [(label, path)]。"""
+    d = os.path.join(OUT, "quarterly")
+    try:
+        names = [n for n in os.listdir(d) if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.md", n)]
+    except OSError as exc:
+        log.debug("render.quarterly_dir_missing", error=str(exc)[:120])
+        return []
+    names.sort(reverse=True)
+    return [(n[:-3], os.path.join(d, n)) for n in names]
+
+
+def _quarter_label(day):
+    """2026-12-31 → 2026Q4。"""
+    try:
+        d = date.fromisoformat(day)
+    except ValueError:
+        log.debug("render.quarter_label_bad_date", day=str(day)[:20])
+        return day
+    return "%dQ%d" % (d.year, (d.month - 1) // 3 + 1)
+
+
+def _quarterly_panel():
+    """季度深度研究入口 + 归档 + 最新一期摘录（执行摘要与季度判断）。"""
+    files = _quarterly_files()
+    if not files:
+        return ""
+    latest_day, latest_path = files[0]
+    try:
+        with open(latest_path, encoding="utf-8") as f:
+            raw = f.read()
+    except OSError as exc:
+        log.warn("render.quarterly_unreadable", path=latest_path, error=str(exc)[:160])
+        return ""
+    # 生成每期独立页 + 归档
+    rows = []
+    for day, path in files:
+        label = _quarter_label(day)
+        url = "/quarterly/%s.html" % day
+        try:
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+        except OSError as exc:
+            log.warn("render.quarterly_page_unreadable", path=path, error=str(exc)[:160])
+            continue
+        body = ('<p class="note"><a href="%s">返回季度研究</a> · '
+                '<a href="%s">归档</a></p>%s'
+                % (href("/quarterly.html"), href("/quarterly/index.html"),
+                   md2html(_normalize_scope(text))))
+        write("quarterly/%s.html" % day,
+              page("10+3 季度深度研究报告", "季报 · %s" % label, body,
+                   "quarterly", big=False, urlpath=url))
+        rows.append('<li><a href="%s">%s</a> <span class="note">%s</span></li>'
+                    % (href(url), html.escape(label), html.escape(day)))
+    write("quarterly/index.html",
+          page("10+3 季度深度研究归档", "季报 · 报告索引",
+               '<p class="lede">按季度归档的 10+3 区域深度研究：周期定位、逐经济体分化、'
+               '专题分析、风险矩阵、季度判断与政策建议。每期判断带概率与可机读结算命题，'
+               '到期由系统自动结算并计 Brier。</p><ul class="index-list">%s</ul>'
+               % ("".join(rows) or "<li>暂无季报。</li>"),
+               "quarterly", big=False, urlpath="/quarterly/index.html"))
+
+    # 最新一期摘录：执行摘要 + 季度判断表
+    blocks = re.split(r"(?m)^## ", raw)
+    summary = judge = ""
+    for b in blocks[1:]:
+        title = b.splitlines()[0].strip() if b.splitlines() else ""
+        if title.startswith("执行摘要"):
+            summary = b
+        elif title.startswith("季度判断"):
+            judge = b
+    sum_html = md2html("## " + summary) if summary else ""
+    judge_tbl = [ln.strip() for ln in judge.splitlines() if ln.strip().startswith("|")]
+    judge_html = ('<div class="mh-score-wrap">%s</div>' % md2html("\n".join(judge_tbl))
+                  if len(judge_tbl) >= 2 else "")
+    latest_label = _quarter_label(latest_day)
+    return (
+        '<section class="mh-journal" id="quarterly">'
+        '<div class="mh-hero-top"><h2>季度深度研究</h2>'
+        '<span class="mh-range">%s · 最新一期</span></div>'
+        '<p class="mh-jlede">周报回答「这周发生了什么」，季报回答「这个区域的周期走到哪、'
+        '结构性约束在哪、政策空间还有多少」。最新一期覆盖 10+3 十三个成员与中国香港，'
+        '含周期定位、逐经济体分化、专题分析、风险矩阵、季度判断与政策建议。</p>'
+        '%s%s'
+        '<p class="note"><a href="%s">阅读 %s 全期（含证据索引）→</a> · '
+        '<a href="%s">全部季报</a></p></section>'
+        % (html.escape(latest_label), sum_html, judge_html,
+           href("/quarterly/%s.html" % latest_day), html.escape(latest_label),
+           href("/quarterly/index.html")))
+
+
 def _macro_journal_panel():
     """判断记分卡台账：周报 J 编号判断的概率 · 可机读结算命题 · 到期结果 · Brier 校准。"""
     try:
@@ -1979,6 +2070,7 @@ def build_amro(decision_entries):
         '周度研究判断、区域汇率与风险信号、年度结构指标。</p>'
         + _macro_weekly_panel()
         + _macro_journal_panel()
+        + _quarterly_panel()
         + kpi
         + (('<h2 id="fx">区域汇率与风险信号</h2>' + fx_panel) if fx_panel else '')
         + '<h2>年度指标</h2>'

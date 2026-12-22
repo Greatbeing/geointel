@@ -247,7 +247,101 @@ def match(items, key, threshold=None):
     return hits, group
 
 
-def resolve(spec, items, due_grace=DEFAULT_GRACE, today=None):
+JUDGE_SYSTEM = """你是严格的新闻事实核验员。只回答「这条新闻标题是否断言某事件**已经发生**」。
+
+判定规则：
+- 只有标题明确陈述「已经发生」的事实才算 true；
+- 预期、传闻、诉求、评论、分析、假设、假设性推演、未来计划，一律 false；
+- 标题主体必须是该事件的当事方（例如「美联储降息」要求标题说的是美联储自己降息，
+  而不是某个机构在美联储加息背景下获批银行牌照）；
+- 拿不准就 false。宁可漏判，不可错判。
+
+只输出 JSON：{"occurred": true/false, "why": "不超过 40 字的理由"}"""
+
+
+def _judge_prompt(label, titles):
+    lines = ["事件：%s" % label, "", "候选标题："]
+    for i, t in enumerate(titles, 1):
+        lines.append("%d. %s" % (i, t))
+    lines.append("")
+    lines.append("这些标题里，是否有任何一条明确断言「%s」已经发生？" % label)
+    return "\n".join(lines)
+
+
+def judge_with_llm(key, items, chat=None, max_titles=12, cache=None):
+    """正则未命中时，用模型对候选标题做二元判定。
+
+    只在**已过宽限期**、且窗口内确实有话题相关的候选条目时才调用：
+    没有候选就直接判「未发生」，不浪费一次模型调用。
+    返回 dict(occurred, evidence, reason) 或 None（无法判定）。
+    """
+    ev = EVENTS.get(key) or {}
+    label = ev.get("label") or key
+    cand = []
+    for it in items or []:
+        title = (it.get("title") or "").strip()
+        if not title:
+            continue
+        # 候选 = 标题里出现事件任一 pattern 的「主体词」；这里用宽松版：
+        # 取 pattern 里最长的中文/英文实词做粗筛，避免把整个窗口送进模型。
+        if _topic_related(title, ev.get("patterns")):
+            cand.append(it)
+    if not cand:
+        return None
+    if cache is not None:
+        ck = (key, tuple(sorted((c.get("title") or "")[:80] for c in cand[:max_titles])))
+        if ck in cache:
+            return cache[ck]
+    titles = [(c.get("title") or "")[:160] for c in cand[:max_titles]]
+    prompt = _judge_prompt(label, titles)
+    try:
+        if chat is None:
+            import llm
+            chat = llm.chat
+        raw = chat(prompt, system=JUDGE_SYSTEM, max_tokens=400)
+    except Exception as exc:  # noqa: BLE001 — 模型不可用就退回「无法判定」
+        log.warn("macro_events.judge_failed", event=key, error=str(exc)[:160])
+        return None
+    try:
+        import json
+        import re as _re
+        m = _re.search(r"\{.*\}", raw or "", _re.S)
+        data = json.loads(m.group(0)) if m else {}
+    except (ValueError, AttributeError) as exc:
+        log.warn("macro_events.judge_unparsable", event=key, error=str(exc)[:120])
+        return None
+    occurred = data.get("occurred")
+    if not isinstance(occurred, bool):
+        return None
+    auth = [c for c in cand if is_authoritative(c.get("link"))]
+    out = {"occurred": occurred,
+           "evidence": ((auth or cand)[0].get("title") or "")[:160],
+           "reason": "模型判定：%s" % str(data.get("why") or "")[:80]}
+    if cache is not None:
+        cache[ck] = out
+    return out
+
+
+def _topic_related(title, patterns):
+    """粗筛：标题是否与该事件话题相关（比断言匹配宽松得多）。
+
+    目的只是把模型调用限制在「可能相关」的条目上；真正的判定交给模型。
+    """
+    t = (title or "").lower()
+    if not t:
+        return False
+    for pat in patterns or ():
+        # 从 pattern 里抽出中文词与英文单词作为话题词
+        for word in re.findall(r"[\u4e00-\u9fff]{2,}", pat):
+            if word in title:
+                return True
+        for word in re.findall(r"[A-Za-z]{3,}", pat):
+            if re.search(r"(?<![a-z])" + re.escape(word.lower()) + r"(?![a-z])", t):
+                return True
+    return False
+
+
+def resolve(spec, items, due_grace=DEFAULT_GRACE, today=None, chat=None, cache=None):
     """结算一条事件命题。
 
     返回 None（未到期）或 dict(status, occurred, evidence, reason)。
@@ -263,12 +357,18 @@ def resolve(spec, items, due_grace=DEFAULT_GRACE, today=None):
     ev = EVENTS.get(p["key"]) or {}
     hits, group = match(items, p["key"], p["threshold"])
     if not hits:
-        # 窗口内没有命中：过了宽限期就判「未发生」。注意数值阈值不成立也走这里，
+        # 窗口内没有正则命中：过了宽限期才判。注意数值阈值不成立也走这里，
         # 因为 match() 已把「有事件但数字没到阈值」过滤掉了——那是明确的否定证据。
-        if today is not None and (today - due).days > due_grace:
-            return {"status": "resolved", "occurred": False, "evidence": None,
-                    "reason": "窗口内无匹配条目（含阈值不成立）"}
-        return None
+        if today is None or (today - due).days <= due_grace:
+            return None
+        # 正则只认「典型句式」，措辞一变就漏判（假阴性）。过了宽限期还有模型可用时，
+        # 把话题相关的候选标题交给模型复核一次：漏判会让命中率系统性偏低。
+        judged = judge_with_llm(p["key"], items, chat=chat, cache=cache)
+        if judged is not None:
+            return {"status": "resolved", "occurred": judged["occurred"],
+                    "evidence": judged["evidence"], "reason": judged["reason"]}
+        return {"status": "resolved", "occurred": False, "evidence": None,
+                "reason": "窗口内无匹配条目（含阈值不成立），且无模型可复核"}
     auth = [h for h in hits if is_authoritative(h.get("link"))]
     if not auth:
         return {"status": "unresolvable", "occurred": None,

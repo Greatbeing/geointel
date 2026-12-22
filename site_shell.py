@@ -48,6 +48,7 @@ SLOGAN_SUB = "先读世界，再下判断。"
 # bench 的「导航一致性」门禁正是为此设的，但那是事后发现，不如根本不留两份。
 NAV_ITEMS = [("简报", "/index.html", "digest"),
              ("区域宏观研究", "/macro.html", "macro"),
+             ("季度研究", "/quarterly.html", "quarterly"),
              ("主线", "/pillars.html", "pillars"),
              ("决策备忘录", "/decisions.html", "decisions"),
              ("战绩", "/track-record.html", "track-record"),

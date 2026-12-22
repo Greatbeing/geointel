@@ -392,6 +392,7 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .mh-details>summary{cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink-2);padding:12px 0}
 .mh-details[open]>summary{color:var(--ink);border-bottom:1px solid var(--rule-2)}
 .macro-table-wrap table.mh-fx td:last-child,.macro-table-wrap table.mh-fx th:last-child{text-align:left;white-space:nowrap}
+.mh-journal .mh-jlede code{font-family:var(--mono);font-size:12px}
 .mh-journal{margin:26px 0 4px}
 .mh-jlede{text-indent:0;font-size:14px;line-height:1.75;color:var(--ink-2);margin:8px 0 4px}
 .mh-jsum{font-family:var(--mono);font-size:12px;color:var(--ink-2);margin:4px 0 0;text-indent:0}

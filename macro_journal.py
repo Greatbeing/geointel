@@ -125,11 +125,18 @@ def _col_map(header):
     return idx
 
 
-def parse_scorecard(md):
-    """从报告 md 的「本期论点」块解析记分卡 J 行。找不到返回 []。"""
+# 记分卡可能出现在这些标题下：周报用「本期论点」，季报用「季度判断」。
+SCORECARD_TITLES = ("本期论点", "季度判断", "判断记分卡")
+
+
+def parse_scorecard(md, titles=SCORECARD_TITLES):
+    """从报告 md 的记分卡块（周报「本期论点」/ 季报「季度判断」）解析 J/Q 行。
+
+    找不到返回 []。
+    """
     out = []
     for block in re.split(r"(?m)^## ", md or ""):
-        if not block.startswith("本期论点"):
+        if not block.startswith(tuple(titles)):
             continue
         table = [ln.strip() for ln in block.splitlines() if ln.strip().startswith("|")]
         if len(table) < 2:
@@ -142,7 +149,7 @@ def parse_scorecard(md):
             if re.match(r"^[\s|:\-–—]+$", line):
                 continue
             cells = _cells(line)
-            if not cells or not re.match(r"^J\d+$", cells[cols["id"]]):
+            if not cells or not re.match(r"^[JQ]\d+$", cells[cols["id"]]):
                 continue
             def get(name):
                 i = cols.get(name)
