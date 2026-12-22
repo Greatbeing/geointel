@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import charts  # noqa: E402
+import render  # noqa: E402
 
 GDP = [("越南", 8.0, "2025"), ("柬埔寨", 5.3, "2025"), ("马来西亚", 5.2, "2025"),
        ("印尼", 5.1, "2025"), ("中国内地", 5.0, "2025"), ("泰国", 2.4, "2025"),
@@ -118,6 +119,28 @@ class MacroPageArchitectureTest(unittest.TestCase):
         self.assertIn("_amro_read_block()", body)
         self.assertIn("_amro_lede_block()", body)
         self.assertIn("_amro_figures()", body)
+
+
+class FigureExpansionTest(unittest.TestCase):
+    """真实故障：直接插 SVG 会被 md2html 的 html.escape 转义成文本；
+    改占位符后 blocks 又传了副本，占位符永不还原。"""
+
+    def test_figure_survives_markdown_escaping(self):
+        out = render._md_with_figures("## 一、标题\n\n[[FIG:growth]]\n\n图后解读。\n")
+        self.assertIn("<figure", out)
+        self.assertIn("<svg", out)
+        self.assertNotIn("&lt;svg", out, "SVG 不能被转义成文本")
+        self.assertNotIn("FIG0", out, "占位符必须被还原")
+
+    def test_unknown_key_leaves_no_residue(self):
+        out = render._md_with_figures("## 一、t\n\n[[FIG:nope]]\n\n后文。\n")
+        self.assertNotIn("[[FIG", out)
+        self.assertIn("后文", out)
+
+    def test_plain_markdown_unaffected(self):
+        out = render._md_with_figures("## 标题\n\n正文 [D1]。\n")
+        self.assertIn("<h2", out)
+        self.assertNotIn("<figure", out)
 
 
 if __name__ == "__main__":

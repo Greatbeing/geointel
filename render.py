@@ -1830,7 +1830,7 @@ def _quarterly_panel():
                 '<a href="%s">往期季报</a></p>%s%s'
                 % (href("/macro.html"), href("/quarterly/index.html"),
                    _quarter_cover(day, dlabel, dmeta, dtoc, dsrc),
-                   md2html(_normalize_scope(_expand_figures(_strip_report_head(text))))))
+                   _md_with_figures(_strip_report_head(text))))
         write("quarterly/%s.html" % day,
               page("10+3 区域季度研究报告", "%s · 季度深度研究" % dlabel, body,
                    "macro", big=False, urlpath=url))
@@ -1855,7 +1855,7 @@ def _quarterly_panel():
             log.warn("render.quarterly_entry_remove_failed", error=str(exc)[:160])
 
     cover = _quarter_cover(latest_day, label, meta, toc, n_src)
-    body_html = md2html(_normalize_scope(_expand_figures(_strip_report_head(raw))))
+    body_html = _md_with_figures(_strip_report_head(raw))
     more = ""
     if len(files) > 1:
         more = ('<p class="note">往期：%s · <a href="%s">全部季报</a></p>'
@@ -2377,16 +2377,42 @@ def _figure_library():
 FIG_MARK_RE = re.compile(r"(?m)^\s*\[\[FIG:([a-z_]+)\]\]\s*$")
 
 
-def _expand_figures(md_text, lib=None):
-    """把正文里的 [[FIG:key]] 标记替换成图表；没有对应图时整行删掉（不留空行残留）。"""
+def _expand_figures(md_text, lib=None, keep=None):
+    """把正文里的 [[FIG:key]] 标记换成图表占位符。
+
+    为什么用占位符而不是直接插 SVG：md2html 会 html.escape 整段文本（这是它的安全
+    设计），直接插进去的 <svg> 会被转义成文本。所以先换成 ``\x01FIG0\x01`` 这类
+    占位符，等 md2html 跑完再还原成真正的 HTML。
+    传入 keep 列表时把 HTML 追加进去；不传则就地还原返回完整字符串。
+    """
     lib = _figure_library() if lib is None else lib
     if not lib:
         return FIG_MARK_RE.sub("", md_text or "")
+    blocks = keep if keep is not None else []  # 必须就地写入，副本传不回去
 
     def rep(m):
-        return lib.get(m.group(1), "")
+        html_svg = lib.get(m.group(1), "")
+        if not html_svg:
+            return ""
+        blocks.append(html_svg)
+        return "\x01FIG%d\x01" % (len(blocks) - 1)
 
-    return FIG_MARK_RE.sub(rep, md_text or "")
+    out = FIG_MARK_RE.sub(rep, md_text or "")
+    if keep is not None:
+        return out
+    for i, block in enumerate(blocks):
+        out = out.replace("\x01FIG%d\x01" % i, block)
+    return out
+
+
+def _md_with_figures(md_text):
+    """先展开图占位符 → md2html → 还原成真图。季报正文走这条路径。"""
+    blocks = []
+    staged = _expand_figures(md_text, keep=blocks)
+    html_out = md2html(_normalize_scope(staged))
+    for i, block in enumerate(blocks):
+        html_out = html_out.replace("\x01FIG%d\x01" % i, block)
+    return html_out
 
 
 def _amro_figures():
