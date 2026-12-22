@@ -21,7 +21,8 @@ def read(path):
     try:
         with io.open(path, encoding="utf-8") as f:
             return f.read()
-    except (OSError, UnicodeDecodeError):
+    except (OSError, UnicodeDecodeError) as exc:
+        print("audit_site: 读不了 %s: %s" % (path, exc), file=sys.stderr)
         return ""
 
 
