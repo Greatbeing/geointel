@@ -329,5 +329,30 @@ class ReportHeadStripTest(unittest.TestCase):
             tmp.cleanup()
 
 
+class StaleEntryCleanupTest(unittest.TestCase):
+    """真实故障：季报并入宏观页后，旧的 docs/quarterly.html 残留，带过期导航，
+    导致 CI「导航只能有一种」门禁失败。"""
+
+    def test_stale_entry_page_is_removed(self):
+        tmp = tempfile.TemporaryDirectory()
+        old = (render.OUT, render.SITE)
+        render.OUT = os.path.join(tmp.name, "out")
+        render.SITE = os.path.join(tmp.name, "docs")
+        try:
+            os.makedirs(os.path.join(render.OUT, "quarterly"))
+            os.makedirs(render.SITE)
+            with open(os.path.join(render.OUT, "quarterly", "2026-12-31.md"),
+                      "w", encoding="utf-8") as f:
+                f.write("# 报告\n\n> 报告季度：x\n\n" + GOOD)
+            stale = os.path.join(render.SITE, "quarterly.html")
+            with open(stale, "w", encoding="utf-8") as f:
+                f.write("<html>old nav</html>")
+            render._quarterly_panel()
+            self.assertFalse(os.path.exists(stale), "废弃的入口页必须被清掉")
+        finally:
+            render.OUT, render.SITE = old
+            tmp.cleanup()
+
+
 if __name__ == "__main__":
     unittest.main()

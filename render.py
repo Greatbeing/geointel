@@ -1844,6 +1844,16 @@ def _quarterly_panel():
                % ("".join(rows) or "<li>暂无季报。</li>"),
                "macro", big=False, urlpath="/quarterly/index.html"))
 
+    # 已废弃的独立入口页：季报并入宏观页后不再生成，但旧文件会留在 docs/ 里，
+    # 带着过期导航，CI 的「导航只能有一种」门禁会因此失败。主动清掉。
+    stale = os.path.join(SITE, "quarterly.html")
+    if os.path.exists(stale):
+        try:
+            os.remove(stale)
+            log.info("render.quarterly_entry_removed", path=stale)
+        except OSError as exc:
+            log.warn("render.quarterly_entry_remove_failed", error=str(exc)[:160])
+
     cover = _quarter_cover(latest_day, label, meta, toc, n_src)
     body_html = md2html(_normalize_scope(_strip_report_head(raw)))
     more = ""
