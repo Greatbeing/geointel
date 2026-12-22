@@ -2374,7 +2374,10 @@ def _figure_library():
     return lib
 
 
-FIG_MARK_RE = re.compile(r"(?m)^\s*\[\[FIG:([a-z_]+)\]\]\s*$")
+# 只吃行内空白，不吃换行：\s* 会把标记前后的空行一起删掉，占位符于是与相邻段落
+# 合并，被 md2html 的「连续多行 → <ul class="items">」规则吞成 <li>，
+# 渲染出来就是一个带列表符号的图（实测 Figure 3 前多了一个「–」）。
+FIG_MARK_RE = re.compile(r"(?m)^[ \t]*\[\[FIG:([a-z_]+)\]+\][ \t]*$")
 
 
 def _expand_figures(md_text, lib=None, keep=None):
@@ -2411,6 +2414,8 @@ def _md_with_figures(md_text):
     staged = _expand_figures(md_text, keep=blocks)
     html_out = md2html(_normalize_scope(staged))
     for i, block in enumerate(blocks):
+        # 独占一行的占位符会被 md2html 包进 <p>：连 <p> 一起去掉，直接出 <figure>
+        html_out = html_out.replace("<p>\x01FIG%d\x01</p>" % i, block)
         html_out = html_out.replace("\x01FIG%d\x01" % i, block)
     return html_out
 

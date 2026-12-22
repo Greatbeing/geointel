@@ -143,5 +143,21 @@ class FigureExpansionTest(unittest.TestCase):
         self.assertNotIn("<figure", out)
 
 
+class FigureNotSwallowedByListTest(unittest.TestCase):
+    """真实故障：FIG_MARK_RE 的 \\s* 吃掉标记前后空行，占位符与相邻段落合并，
+    被 md2html「连续多行 → <ul class="items">」规则吞成 <li>，图上多了「–」。"""
+
+    def test_figure_is_block_level_not_list_item(self):
+        out = render._md_with_figures("段落一。\n\n[[FIG:growth]]\n\n段落二。\n")
+        self.assertIn("<figure", out)
+        self.assertNotIn("<li><figure", out)
+        self.assertNotIn("<p><figure", out)
+
+    def test_surrounding_paragraphs_stay_separate(self):
+        out = render._md_with_figures("段落一。\n\n[[FIG:growth]]\n\n段落二。\n")
+        self.assertIn("<p>段落一。</p>", out)
+        self.assertIn("<p>段落二。</p>", out)
+
+
 if __name__ == "__main__":
     unittest.main()
