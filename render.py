@@ -2922,11 +2922,12 @@ def build():
                 log.warn("render.track_card_failed", error=str(exc)[:200])
         body_html = track_card + pillar_card + body_html + _macro_fx_pointer()
         archive = []
-        for d, _m in digest_entries[1:]:
+        # 列出全部（含今天）：只列 [1:] 时今天那份的独立页没有任何入口，成了孤立页。
+        for d, _m in digest_entries:
             archive.append('<li><a href="%s">%s</a></li>'
                            % (href("/digest/" + d + ".html"), cn_date(d)))
         if archive:
-            body_html += ('<div class="section-head">历史简报</div>'
+            body_html += ('<div class="section-head">简报归档</div>'
                           '<ul class="plain-list">' + "".join(archive) + "</ul>")
         write("index.html", page(cn_date(day), "每日简报", body_html, "digest",
                                  tagline=True))
