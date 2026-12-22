@@ -2019,6 +2019,18 @@ def _macro_journal_panel():
     return "".join(parts)
 
 
+_BOLD_LINE_RE = re.compile(r"(?m)^(\*\*[^*\n]{2,40}\*\*)[ \t]*\n(?=[^\s|#>])")
+
+
+def _space_after_headline(md_text):
+    """在「加粗短标题」后补一个空行。
+
+    md2html 把连续两行非空文本并成 <ul class="items"><li>…，于是本期论点的
+    短标题与展开段会被渲染成两个项目符号。补空行后标题是独立 <p><strong>。</p>
+    """
+    return _BOLD_LINE_RE.sub(lambda m: m.group(1) + "\n\n", md_text or "")
+
+
 def _macro_weekly_panel():
     """Render latest weekly report excerpt, archive index and dated static report pages."""
     source_dir = os.path.join(OUT, "macro-weekly")
@@ -2041,7 +2053,7 @@ def _macro_weekly_panel():
         if latest_path is None:
             latest_raw = raw
             latest_path = path
-        report_html = md2html(_normalize_scope(raw))
+        report_html = md2html(_normalize_scope(_space_after_headline(raw)))
         report_path = "/macro-weekly/%s.html" % day
         report_body = ('<p class="note"><a href="%s">返回宏观研究</a> · '
                        '<a href="%s">报告归档</a></p>%s'
@@ -2097,7 +2109,7 @@ def _macro_weekly_panel():
     if not judgments or not chains:
         # 解析不出来就退回旧渲染，页面不至于空白
         excerpt = head + "".join("## " + b for b in (judge_blk, chain_blk) if b)
-        report_html = md2html(_normalize_scope(excerpt or latest_raw))
+        report_html = md2html(_normalize_scope(_space_after_headline(excerpt or latest_raw)))
         return '<div class="macro-report-brief">%s</div>%s' % (report_html, links)
 
     mrange = re.search(r"监测区间[：:]\s*([^·\n]+)", head)
@@ -2322,7 +2334,8 @@ def _figure_library():
             "（百分比，%s 年观测）" % yr,
             charts.hbar(rows, unit="%", highlight="越南"),
             "World Bank 年度指标",
-            "按增速降序排列。各经济体观测年见行末标注；缅甸为唯一负增长。")
+            "按增速降序排列。各经济体观测年见行末标注；缅甸为唯一负增长。"
+            "中国香港为单列经济体（非 10+3 成员），仅作分项，不计入成员合计。")
 
     # inflation：通胀双峰
     inf = []
@@ -2340,7 +2353,7 @@ def _figure_library():
             charts.lollipop(inf, unit="%"),
             "World Bank 年度指标",
             "零轴以左为通缩区间。两端差距超过 8 个百分点，"
-            "意味着区域不存在统一的货币政策立场。")
+            "意味着区域不存在统一的货币政策立场。中国香港为单列经济体，非 10+3 成员。")
 
     # buffer：外部缓冲散点
     pts = []
@@ -2356,7 +2369,8 @@ def _figure_library():
             "（横轴：外汇储备覆盖进口月数；纵轴：经常账户余额 % GDP）",
             charts.scatter(pts, "储备覆盖进口", "经常账户余额", x_unit="月", y_unit="% GDP"),
             "World Bank 年度指标",
-            "左下象限（淡色底）为双弱：储备低于中位数且经常账户逆差。")
+            "左下象限（淡色底）为双弱：储备低于中位数且经常账户逆差。"
+            "中国香港为单列经济体，非 10+3 成员。")
 
     # judgment：判断生命线（取第一条有当前读数的在役判断）
     try:
