@@ -269,6 +269,17 @@ def evidence_text(packet):
                                                 r.get("source"), r.get("date")))
         else:
             lines.append("[%s] %s" % (r["id"], r.get("text") or ""))
+    # 明确列出可用编号区间。证据包有 190+ 条、2 万字，模型在长上下文里会记错边界
+    # 而编出不存在的编号（实测编出 M45，而 M 只到 M29）。把区间写在最后，
+    # 比在开头说一句「只能用提供的编号」有效得多。
+    for kind in ("E", "D", "M"):
+        ids = [r["id"] for r in packet if (r.get("id") or "").startswith(kind)]
+        if not ids:
+            continue
+        nums = sorted(int(re.sub(r"\D", "", i) or 0) for i in ids)
+        lines.append("")
+        lines.append("可用 %s# 编号：%s1 到 %s%d（共 %d 条，没有更大的编号）"
+                     % (kind, kind, kind, max(nums), len(nums)))
     return "\n".join(lines)
 
 
@@ -288,10 +299,22 @@ def generate(packet, chat=None, max_tokens=32000):
                 raise
             log.warn("quarterly.quality_retry", attempt=attempt + 1, error=str(exc)[:200])
             text = chat(prompt + "\n\n【上一稿质检未通过】" + str(exc) +
+                        "\n可用编号范围见证据包末尾（E1–E%d、D1–D%d、M1–M%d），"
+                        "不得使用超出范围的编号。" % _id_max(packet) +
                         "\n请重新输出完整报告，只修这些问题：补上证据编号、补齐缺失章节、"
                         "把结算命题写成可解析格式。不要缩短内容。",
                         system=SYSTEM_PROMPT[:1200], max_tokens=max_tokens)
     return text.strip()
+
+
+def _id_max(packet):
+    """证据包里 E/D/M 各自的最大编号，用于重试时告诉模型边界。"""
+    out = []
+    for kind in ("E", "D", "M"):
+        nums = [int(re.sub(r"\D", "", r.get("id") or "") or 0)
+                for r in packet if (r.get("id") or "").startswith(kind)]
+        out.append(max(nums) if nums else 0)
+    return tuple(out)
 
 
 REQUIRED_SECTIONS = ("执行摘要", "区域周期定位", "经济体分化", "专题分析",

@@ -186,5 +186,31 @@ class QuarterlyPanelTest(unittest.TestCase):
         self.assertEqual(render._quarterly_panel(), "")
 
 
+class EvidenceIdRangeTest(unittest.TestCase):
+    """真实故障：证据包 2 万字、编号到 M29，模型编出 M45。"""
+
+    def _packet(self):
+        return ([{"id": "E%d" % i, "kind": "news", "title": "t"} for i in range(1, 91)]
+                + [{"id": "D%d" % i, "kind": "data", "text": "d"} for i in range(1, 76)]
+                + [{"id": "M%d" % i, "kind": "market", "text": "m"} for i in range(1, 30)])
+
+    def test_evidence_text_states_id_bounds(self):
+        txt = qr.evidence_text(self._packet())
+        self.assertIn("E1 到 E90", txt)
+        self.assertIn("D1 到 D75", txt)
+        self.assertIn("M1 到 M29", txt)
+        self.assertIn("没有更大的编号", txt)
+
+    def test_id_max(self):
+        self.assertEqual(qr._id_max(self._packet()), (90, 75, 29))
+        self.assertEqual(qr._id_max([]), (0, 0, 0))
+
+    def test_out_of_range_still_rejected(self):
+        packet = [{"id": "D1", "kind": "data", "text": "x"}, {"id": "M1", "kind": "market", "text": "z"}]
+        bad = GOOD.replace("[D1]", "[M45]", 1)
+        with self.assertRaisesRegex(ValueError, "不存在"):
+            qr.validate(bad, packet)
+
+
 if __name__ == "__main__":
     unittest.main()
