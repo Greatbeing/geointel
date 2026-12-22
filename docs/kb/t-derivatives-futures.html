@@ -384,6 +384,34 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .mh-details[open]>summary{color:var(--ink);border-bottom:1px solid var(--rule-2)}
 .macro-table-wrap table.mh-fx td:last-child,.macro-table-wrap table.mh-fx th:last-child{text-align:left;white-space:nowrap}
 .mh-journal .mh-jlede code{font-family:var(--mono);font-size:12px}
+.ql-report{margin:34px 0 10px}
+.ql-band{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule-2);padding:7px 0;margin:0 0 22px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
+.ql-band-r{color:var(--accent)}
+.ql-cover{border-bottom:1px solid var(--rule-2);padding-bottom:22px;margin-bottom:6px}
+.ql-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;text-indent:0}
+.body .ql-title{font-family:var(--serif);font-size:40px;line-height:1.18;letter-spacing:-.01em;margin:0 0 10px;border:0;padding:0;display:block}
+.ql-sub{font-family:var(--serif);font-size:16px;color:var(--ink-2);margin:0 0 20px;text-indent:0;line-height:1.6}
+.ql-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin:0 0 22px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ql-meta-row{padding:9px 14px 9px 0;border-right:1px solid var(--rule);min-width:0}
+.ql-meta-row:last-child{border-right:0}
+.ql-meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 3px}
+.ql-meta dd{margin:0;font-size:13px;line-height:1.55;color:var(--ink)}
+.ql-toc{margin:0}
+.ql-toc-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px;text-indent:0}
+.ql-toc ol{list-style:none;margin:0;padding:0;columns:2;column-gap:36px}
+.ql-toc li{break-inside:avoid;margin:0 0 6px;padding:0;border:0;font-size:13.5px;line-height:1.6}
+.ql-toc li::before{content:none}
+.ql-toc a{color:var(--ink);border-bottom:0}
+.ql-toc a:hover{color:var(--accent)}
+.ql-toc-l3{padding-left:16px!important;font-size:12.5px!important}
+.ql-toc-l3 a{color:var(--ink-2)}
+.ql-report .body h2,.ql-report h2{scroll-margin-top:18px}
+.ql-report h2{margin-top:42px}
+.ql-report h3{scroll-margin-top:18px}
+.ql-report p{font-size:16.5px;line-height:1.92}
+.ql-report table{font-size:13px}
+.ql-report .ql-foot{margin-top:26px;padding-top:12px;border-top:1px solid var(--rule)}
+@media(max-width:760px){.body .ql-title{font-size:29px}.ql-toc ol{columns:1}.ql-meta{grid-template-columns:1fr}.ql-meta-row{border-right:0;border-bottom:1px solid var(--rule)}}
 .mh-journal{margin:26px 0 4px}
 .mh-jlede{text-indent:0;font-size:14px;line-height:1.75;color:var(--ink-2);margin:8px 0 4px}
 .mh-jsum{font-family:var(--mono);font-size:12px;color:var(--ink-2);margin:4px 0 0;text-indent:0}
@@ -455,4 +483,4 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
  .lv-strip>div{border-left:0;border-top:1px solid var(--rule);padding:12px 0}
  .lv-thesis dl{grid-template-columns:1fr}.lv-thesis{padding:18px}}
 @media print{.lv-strip{display:none}.lv-thesis{background:none}}
-</style></head><body><div class="top"><a class="brand" href="/geointel/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-250.00 -162.00 998.00 236.00" role="img" aria-label="geointel"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="-150" cy="-50" r="70"/><path d="M -220 -50 H -80"/></g><rect x="-112" y="-122" width="26" height="26" style="fill:var(--accent,#9b2c1f)"/><g fill="none" stroke="currentColor" stroke-width="16.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 100.00 -50.00 A 50.00 50.00 0 0 1 0.00 -50.00 A 50.00 50.00 0 0 1 100.00 -50.00 M 100.00 -50.00 V 30 A 32.00 32.00 0 0 1 68.00 62.00"/><path d="M 126.00 -50.00 H 226.00 A 50.00 50.00 0 1 0 211.36 -14.64"/><path d="M 352.00 -50.00 A 50.00 50.00 0 0 1 252.00 -50.00 A 50.00 50.00 0 0 1 352.00 -50.00"/><path d="M 388.00 0.00 V -100"/><path d="M 418.00 0.00 V -50.00 A 50.00 50.00 0 0 1 518.00 -50.00 V 0"/><path d="M 556.00 0.00 V -145 M 542.00 -100.00 H 574.00"/><path d="M 614.00 -50.00 H 714.00 A 50.00 50.00 0 1 0 699.36 -14.64"/><path d="M 740.00 0.00 V -152.00"/></g><g fill="currentColor" stroke="none"><rect x="379.00" y="-142.00" width="18.0" height="18.0"/></g></svg></a><nav><a href="/geointel/index.html">简报</a><a href="/geointel/macro.html">区域宏观研究</a><a href="/geointel/quarterly.html">季度研究</a><a href="/geointel/pillars.html">主线</a><a href="/geointel/decisions.html">决策备忘录</a><a href="/geointel/track-record.html">战绩</a><a href="/geointel/search.html">检索</a><a class="lang-switch" href="/geointel/en/">EN</a></nav></div><div class="wrap"><header class="masthead"><p class="kicker">知识库 · derivatives</p><h1 class="dateline q">期货</h1></header><div class="body"><h2 class="kbtitle">期货</h2><p class="lede">衍生品与波动</p><p class="sub">Futures</p><h2>定义</h2><p>交易所标准化、每日盯市、有保证金的远期。多数金融期货现金结算。把对手方风险换成清算所与保证金。</p><h2>为什么重要</h2><p>指数、利率、商品暴露的默认工具。基差、展期、保证金路径是实盘 PnL 的主要来源。</p><h2>相关词条</h2><p><a href="/geointel/kb/t-derivatives-forward-contract.html">远期合约</a> <a href="/geointel/kb/t-markets-margin.html">保证金</a> <a href="/geointel/kb/t-pricing-hedge.html">对冲</a></p></div><footer class="colophon"><span class="slogan">判断留痕，到期对账。</span><span>只基于抓取材料</span><span class="foot-links"><a href="/geointel/methodology.html">方法论</a> · <a href="/geointel/alerts.html">触发告警</a> · <a href="/geointel/calibration.html">概率校准</a> · <a href="/geointel/kb.html">知识库</a></span><span>12 月 22 日 02:48 UTC 更新</span></footer></div></body></html>
+</style></head><body><div class="top"><a class="brand" href="/geointel/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-250.00 -162.00 998.00 236.00" role="img" aria-label="geointel"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="-150" cy="-50" r="70"/><path d="M -220 -50 H -80"/></g><rect x="-112" y="-122" width="26" height="26" style="fill:var(--accent,#9b2c1f)"/><g fill="none" stroke="currentColor" stroke-width="16.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 100.00 -50.00 A 50.00 50.00 0 0 1 0.00 -50.00 A 50.00 50.00 0 0 1 100.00 -50.00 M 100.00 -50.00 V 30 A 32.00 32.00 0 0 1 68.00 62.00"/><path d="M 126.00 -50.00 H 226.00 A 50.00 50.00 0 1 0 211.36 -14.64"/><path d="M 352.00 -50.00 A 50.00 50.00 0 0 1 252.00 -50.00 A 50.00 50.00 0 0 1 352.00 -50.00"/><path d="M 388.00 0.00 V -100"/><path d="M 418.00 0.00 V -50.00 A 50.00 50.00 0 0 1 518.00 -50.00 V 0"/><path d="M 556.00 0.00 V -145 M 542.00 -100.00 H 574.00"/><path d="M 614.00 -50.00 H 714.00 A 50.00 50.00 0 1 0 699.36 -14.64"/><path d="M 740.00 0.00 V -152.00"/></g><g fill="currentColor" stroke="none"><rect x="379.00" y="-142.00" width="18.0" height="18.0"/></g></svg></a><nav><a href="/geointel/index.html">简报</a><a href="/geointel/macro.html">区域宏观研究</a><a href="/geointel/pillars.html">主线</a><a href="/geointel/decisions.html">决策备忘录</a><a href="/geointel/track-record.html">战绩</a><a href="/geointel/search.html">检索</a><a class="lang-switch" href="/geointel/en/">EN</a></nav></div><div class="wrap"><header class="masthead"><p class="kicker">知识库 · derivatives</p><h1 class="dateline q">期货</h1></header><div class="body"><h2 class="kbtitle">期货</h2><p class="lede">衍生品与波动</p><p class="sub">Futures</p><h2>定义</h2><p>交易所标准化、每日盯市、有保证金的远期。多数金融期货现金结算。把对手方风险换成清算所与保证金。</p><h2>为什么重要</h2><p>指数、利率、商品暴露的默认工具。基差、展期、保证金路径是实盘 PnL 的主要来源。</p><h2>相关词条</h2><p><a href="/geointel/kb/t-derivatives-forward-contract.html">远期合约</a> <a href="/geointel/kb/t-markets-margin.html">保证金</a> <a href="/geointel/kb/t-pricing-hedge.html">对冲</a></p></div><footer class="colophon"><span class="slogan">判断留痕，到期对账。</span><span>只基于抓取材料</span><span class="foot-links"><a href="/geointel/methodology.html">方法论</a> · <a href="/geointel/alerts.html">触发告警</a> · <a href="/geointel/calibration.html">概率校准</a> · <a href="/geointel/kb.html">知识库</a></span><span>12 月 22 日 03:18 UTC 更新</span></footer></div></body></html>
