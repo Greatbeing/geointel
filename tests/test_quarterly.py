@@ -287,5 +287,47 @@ class QuarterlyNavTest(unittest.TestCase):
         self.assertIn("/macro.html", urls)
 
 
+class ReportHeadStripTest(unittest.TestCase):
+    """真实故障：独立页已由 page() 渲染标题，正文 H1 与元信息块又重复出现一次。"""
+
+    def test_h1_and_meta_are_stripped(self):
+        raw = ("# 10+3 区域季度研究报告｜2026Q4\n\n"
+               "> 报告季度：2026-10-01 至 2026-12-31 · 生成时间：x\n\n"
+               "> 免责声明\n\n## Highlights\n\n- 要点 [D1]\n")
+        out = render._strip_report_head(raw)
+        self.assertNotIn("# 10+3", out)
+        self.assertNotIn("报告季度", out)
+        self.assertIn("## Highlights", out)
+        self.assertIn("- 要点", out)
+
+    def test_body_without_head_is_unchanged(self):
+        raw = "## Highlights\n\n- 要点 [D1]\n"
+        self.assertEqual(render._strip_report_head(raw), raw)
+
+    def test_page_renders_title_once(self):
+        tmp = tempfile.TemporaryDirectory()
+        old = (render.OUT, render.SITE)
+        render.OUT = os.path.join(tmp.name, "out")
+        render.SITE = os.path.join(tmp.name, "docs")
+        try:
+            os.makedirs(os.path.join(render.OUT, "quarterly"))
+            with open(os.path.join(render.OUT, "quarterly", "2026-12-31.md"),
+                      "w", encoding="utf-8") as f:
+                f.write("# 10+3 区域季度研究报告｜2026Q4\n\n"
+                        "> 报告季度：2026-10-01 至 2026-12-31\n\n" + GOOD)
+            render._quarterly_panel()
+            with open(os.path.join(render.SITE, "quarterly", "2026-12-31.html"),
+                      encoding="utf-8") as f:
+                html = f.read()
+            # 正文里不应再出现重复的元信息引用块（封面已有）
+            self.assertEqual(html.count("报告季度：2026-10-01"), 0,
+                             "元信息只由封面渲染，正文不应重复")
+            # 正文标题层级从 h2 开始，不出现 h1 内容标题
+            self.assertNotIn(">10+3 区域季度研究报告｜", html)
+        finally:
+            render.OUT, render.SITE = old
+            tmp.cleanup()
+
+
 if __name__ == "__main__":
     unittest.main()

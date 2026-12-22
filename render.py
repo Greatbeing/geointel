@@ -1726,6 +1726,24 @@ def _quarter_label(day):
     return "%dQ%d" % (d.year, (d.month - 1) // 3 + 1)
 
 
+def _strip_report_head(text):
+    """去掉报告正文的 H1 与头部引用块：独立页已由 page() 渲染标题与 kicker，
+    不剥掉会重复出现一次「10+3 区域季度研究报告」和两行元信息。"""
+    lines = (text or "").splitlines()
+    i = 0
+    # 跳过 H1
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    if i < len(lines) and lines[i].startswith("# "):
+        i += 1
+    # 跳过紧跟的引用块（元信息）
+    while i < len(lines) and (not lines[i].strip() or lines[i].lstrip().startswith(">")):
+        i += 1
+    rest = "\n".join(lines[i:])
+    # 没有可剥的头部时原样返回（含尾部换行），避免调用方比较时出现无意义差异
+    return rest if i else (text or "")
+
+
 def _quarter_toc(text):
     """从报告正文抽二级/三级标题 → 目录条目 [(level, title, anchor)]。"""
     out = []
@@ -1812,7 +1830,7 @@ def _quarterly_panel():
                 '<a href="%s">往期季报</a></p>%s%s'
                 % (href("/macro.html"), href("/quarterly/index.html"),
                    _quarter_cover(day, dlabel, dmeta, dtoc, dsrc),
-                   md2html(_normalize_scope(text))))
+                   md2html(_normalize_scope(_strip_report_head(text)))))
         write("quarterly/%s.html" % day,
               page("10+3 区域季度研究报告", "%s · 季度深度研究" % dlabel, body,
                    "macro", big=False, urlpath=url))
@@ -1827,7 +1845,7 @@ def _quarterly_panel():
                "macro", big=False, urlpath="/quarterly/index.html"))
 
     cover = _quarter_cover(latest_day, label, meta, toc, n_src)
-    body_html = md2html(_normalize_scope(raw))
+    body_html = md2html(_normalize_scope(_strip_report_head(raw)))
     more = ""
     if len(files) > 1:
         more = ('<p class="note">往期：%s · <a href="%s">全部季报</a></p>'

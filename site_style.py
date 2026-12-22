@@ -407,9 +407,15 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .ql-meta dd{margin:0;font-size:13px;line-height:1.55;color:var(--ink)}
 .ql-toc{margin:0}
 .ql-toc-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px;text-indent:0}
-.ql-toc ol{list-style:none;margin:0;padding:0;columns:2;column-gap:36px}
-.ql-toc li{break-inside:avoid;margin:0 0 6px;padding:0;border:0;font-size:13.5px;line-height:1.6}
-.ql-toc li::before{content:none}
+.ql-toc ol{list-style:none;margin:0;padding:0;columns:2;column-gap:36px;counter-reset:none}
+.ql-toc li{break-inside:avoid;margin:0 0 6px;padding:0 0 0 26px;border:0;font-size:13.5px;
+line-height:1.6;counter-increment:none;position:relative}
+/* 目录用自己的连续编号，不能继承 .body ol>li 的 counter（否则全部显示 01） */
+.ql-toc li::before{content:counter(ql-toc-num,decimal-leading-zero);counter-increment:ql-toc-num;
+position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.06em}
+.ql-toc ol{counter-reset:ql-toc-num}
+.ql-toc-l3{padding-left:40px!important}
+.ql-toc-l3::before{content:none!important;counter-increment:none}
 .ql-toc a{color:var(--ink);border-bottom:0}
 .ql-toc a:hover{color:var(--accent)}
 .ql-toc-l3{padding-left:16px!important;font-size:12.5px!important}
