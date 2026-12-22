@@ -21,6 +21,13 @@ def inline(s):
     return s
 
 
+def _slugify(text):
+    """标题 → 锚点 id：中文保留（URL 里会被编码），去掉标点与空白。"""
+    t = re.sub(r"\*\*|__|`|\[|\]|\(|\)", "", text or "")
+    t = re.sub(r"[^\w\u4e00-\u9fff-]+", "-", t.strip())
+    return t.strip("-")[:60].lower()
+
+
 def md2html(text, demote=False, preserve_alert_links=False):
     """极简 markdown -> html。demote=True 时 h2 降为 h3（告警页用）。"""
     saved_links = []
@@ -34,6 +41,7 @@ def md2html(text, demote=False, preserve_alert_links=False):
                       _save_link, text)
     text = html.escape(text)
     lines, pre, in_code, code = [], [], False, []
+    used = {}
     for line in text.split("\n"):
         if line.strip().startswith("```"):
             if in_code:
@@ -145,10 +153,20 @@ def md2html(text, demote=False, preserve_alert_links=False):
             if level == 1:
                 i += 1
                 continue
-            if level == 2 and not demote:
-                body.append("<h2>%s</h2>" % inline(m.group(2)))
+            # 标题带 id：长报告（季报 6 万字）需要章节锚点才能跳转与引用。
+            # id 由标题文字生成，重复时追加序号，避免同页多个同名标题撞车。
+            hid = _slugify(m.group(2))
+            if hid:
+                used[hid] = used.get(hid, 0) + 1
+                if used[hid] > 1:
+                    hid = "%s-%d" % (hid, used[hid])
+                hid = ' id="%s"' % hid
             else:
-                body.append("<h3>%s</h3>" % inline(m.group(2)))
+                hid = ""
+            if level == 2 and not demote:
+                body.append("<h2%s>%s</h2>" % (hid, inline(m.group(2))))
+            else:
+                body.append("<h3%s>%s</h3>" % (hid, inline(m.group(2))))
             i += 1
             continue
 

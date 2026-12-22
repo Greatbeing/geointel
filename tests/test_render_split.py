@@ -60,11 +60,12 @@ class StyleAppendOrderTest(unittest.TestCase):
 
 class MdModuleTest(unittest.TestCase):
     def test_heading_and_inline(self):
-        self.assertEqual(md.md2html("## 小标题"), "<h2>小标题</h2>")
+        # 标题带锚点 id（长报告需要章节跳转）
+        self.assertEqual(md.md2html("## 小标题"), '<h2 id="小标题">小标题</h2>')
         self.assertIn("<strong>x</strong>", md.md2html("**x**"))
 
     def test_demote_moves_h2_to_h3(self):
-        self.assertEqual(md.md2html("## 小标题", demote=True), "<h3>小标题</h3>")
+        self.assertEqual(md.md2html("## 小标题", demote=True), '<h3 id="小标题">小标题</h3>')
 
     def test_source_footer_is_marked(self):
         out = md.md2html("正文（路透社，2026-12-14）")

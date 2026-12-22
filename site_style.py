@@ -393,6 +393,34 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .mh-details[open]>summary{color:var(--ink);border-bottom:1px solid var(--rule-2)}
 .macro-table-wrap table.mh-fx td:last-child,.macro-table-wrap table.mh-fx th:last-child{text-align:left;white-space:nowrap}
 .mh-journal .mh-jlede code{font-family:var(--mono);font-size:12px}
+.ql-report{margin:34px 0 10px}
+.ql-band{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule-2);padding:7px 0;margin:0 0 22px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
+.ql-band-r{color:var(--accent)}
+.ql-cover{border-bottom:1px solid var(--rule-2);padding-bottom:22px;margin-bottom:6px}
+.ql-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;text-indent:0}
+.body .ql-title{font-family:var(--serif);font-size:40px;line-height:1.18;letter-spacing:-.01em;margin:0 0 10px;border:0;padding:0;display:block}
+.ql-sub{font-family:var(--serif);font-size:16px;color:var(--ink-2);margin:0 0 20px;text-indent:0;line-height:1.6}
+.ql-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin:0 0 22px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ql-meta-row{padding:9px 14px 9px 0;border-right:1px solid var(--rule);min-width:0}
+.ql-meta-row:last-child{border-right:0}
+.ql-meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 3px}
+.ql-meta dd{margin:0;font-size:13px;line-height:1.55;color:var(--ink)}
+.ql-toc{margin:0}
+.ql-toc-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px;text-indent:0}
+.ql-toc ol{list-style:none;margin:0;padding:0;columns:2;column-gap:36px}
+.ql-toc li{break-inside:avoid;margin:0 0 6px;padding:0;border:0;font-size:13.5px;line-height:1.6}
+.ql-toc li::before{content:none}
+.ql-toc a{color:var(--ink);border-bottom:0}
+.ql-toc a:hover{color:var(--accent)}
+.ql-toc-l3{padding-left:16px!important;font-size:12.5px!important}
+.ql-toc-l3 a{color:var(--ink-2)}
+.ql-report .body h2,.ql-report h2{scroll-margin-top:18px}
+.ql-report h2{margin-top:42px}
+.ql-report h3{scroll-margin-top:18px}
+.ql-report p{font-size:16.5px;line-height:1.92}
+.ql-report table{font-size:13px}
+.ql-report .ql-foot{margin-top:26px;padding-top:12px;border-top:1px solid var(--rule)}
+@media(max-width:760px){.body .ql-title{font-size:29px}.ql-toc ol{columns:1}.ql-meta{grid-template-columns:1fr}.ql-meta-row{border-right:0;border-bottom:1px solid var(--rule)}}
 .mh-journal{margin:26px 0 4px}
 .mh-jlede{text-indent:0;font-size:14px;line-height:1.75;color:var(--ink-2);margin:8px 0 4px}
 .mh-jsum{font-family:var(--mono);font-size:12px;color:var(--ink-2);margin:4px 0 0;text-indent:0}

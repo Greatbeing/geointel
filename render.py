@@ -1705,7 +1705,7 @@ def _mj_cond_text(e):
 
 
 def _quarterly_files():
-    """out/quarterly/*.md 按日期倒序 → [(label, path)]。"""
+    """out/quarterly/*.md 按日期倒序 → [(day, path)]。"""
     d = os.path.join(OUT, "quarterly")
     try:
         names = [n for n in os.listdir(d) if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.md", n)]
@@ -1726,8 +1726,59 @@ def _quarter_label(day):
     return "%dQ%d" % (d.year, (d.month - 1) // 3 + 1)
 
 
+def _quarter_toc(text):
+    """从报告正文抽二级/三级标题 → 目录条目 [(level, title, anchor)]。"""
+    out = []
+    for line in (text or "").splitlines():
+        m = re.match(r"^(#{2,3})\s+(.*)$", line)
+        if not m:
+            continue
+        title = re.sub(r"\*\*|__|`", "", m.group(2)).strip()
+        if not title or title == "证据索引":
+            continue
+        anchor = re.sub(r"[^\w\u4e00-\u9fff-]+", "-", title).strip("-")[:60].lower()
+        out.append((len(m.group(1)), title, anchor))
+    return out
+
+
+def _quarter_meta(text):
+    """从报告头部引用块抽「报告季度 / 生成时间」。"""
+    meta = {}
+    for line in (text or "").splitlines()[:12]:
+        if not line.startswith(">"):
+            continue
+        for key in ("报告季度", "生成时间", "范围"):
+            m = re.search(key + r"[：:]\s*([^·>]+)", line)
+            if m:
+                meta.setdefault(key, m.group(1).strip())
+    return meta
+
+
+def _quarter_cover(day, label, meta, toc, n_src):
+    """报告封面：刊头 + 期次 + 元信息 + 目录。专业报告的第一页。"""
+    toc_html = "".join(
+        '<li class="ql-toc-l%d"><a href="#%s">%s</a></li>'
+        % (min(lv, 3), html.escape(anchor, quote=True), html.escape(title))
+        for lv, title, anchor in toc)
+    meta_rows = "".join(
+        '<div class="ql-meta-row"><dt>%s</dt><dd>%s</dd></div>'
+        % (html.escape(k), html.escape(v))
+        for k, v in (("报告季度", meta.get("报告季度") or label),
+                     ("发布", day),
+                     ("范围", meta.get("范围") or "10+3 十三个成员 + 中国香港"),
+                     ("证据条目", "%d 条（E# 情报 / D# 年度面板 / M# 市场定价）" % n_src)))
+    return (
+        '<section class="ql-cover">'
+        '<p class="ql-kicker">10+3 REGIONAL QUARTERLY · 季度深度研究</p>'
+        '<h2 class="ql-title">10+3 区域季度研究报告</h2>'
+        '<p class="ql-sub">%s · 周期定位、经济体分化、专题分析与季度判断</p>'
+        '<dl class="ql-meta">%s</dl>'
+        '<nav class="ql-toc"><p class="ql-toc-h">目录</p><ol>%s</ol></nav>'
+        '</section>' % (html.escape(label), meta_rows, toc_html))
+
+
 def _quarterly_panel():
-    """季度深度研究入口 + 归档 + 最新一期摘录（执行摘要与季度判断）。"""
+    """季报：报告式封面 + 目录 + 正文，融入区域宏观研究页。"""
     files = _quarterly_files()
     if not files:
         return ""
@@ -1738,10 +1789,15 @@ def _quarterly_panel():
     except OSError as exc:
         log.warn("render.quarterly_unreadable", path=latest_path, error=str(exc)[:160])
         return ""
-    # 生成每期独立页 + 归档
+    label = _quarter_label(latest_day)
+    meta = _quarter_meta(raw)
+    toc = _quarter_toc(raw)
+    n_src = len(re.findall(r"(?m)^- \[[EDM]\d+\]", raw))
+
+    # 每期独立页（供打印/分享/归档），仍在 /quarterly/ 下，但导航不再单列
     rows = []
     for day, path in files:
-        label = _quarter_label(day)
+        dlabel = _quarter_label(day)
         url = "/quarterly/%s.html" % day
         try:
             with open(path, encoding="utf-8") as f:
@@ -1749,69 +1805,48 @@ def _quarterly_panel():
         except OSError as exc:
             log.warn("render.quarterly_page_unreadable", path=path, error=str(exc)[:160])
             continue
-        body = ('<p class="note"><a href="%s">返回季度研究</a> · '
-                '<a href="%s">归档</a></p>%s'
-                % (href("/quarterly.html"), href("/quarterly/index.html"),
+        dtoc = _quarter_toc(text)
+        dmeta = _quarter_meta(text)
+        dsrc = len(re.findall(r"(?m)^- \[[EDM]\d+\]", text))
+        body = ('<p class="note"><a href="%s#quarterly">返回区域宏观研究</a> · '
+                '<a href="%s">往期季报</a></p>%s%s'
+                % (href("/macro.html"), href("/quarterly/index.html"),
+                   _quarter_cover(day, dlabel, dmeta, dtoc, dsrc),
                    md2html(_normalize_scope(text))))
         write("quarterly/%s.html" % day,
-              page("10+3 季度深度研究报告", "季报 · %s" % label, body,
-                   "quarterly", big=False, urlpath=url))
+              page("10+3 区域季度研究报告", "%s · 季度深度研究" % dlabel, body,
+                   "macro", big=False, urlpath=url))
         rows.append('<li><a href="%s">%s</a> <span class="note">%s</span></li>'
-                    % (href(url), html.escape(label), html.escape(day)))
+                    % (href(url), html.escape(dlabel), html.escape(day)))
     write("quarterly/index.html",
-          page("10+3 季度深度研究归档", "季报 · 报告索引",
+          page("10+3 区域季度研究报告 · 往期", "季报 · 报告索引",
                '<p class="lede">按季度归档的 10+3 区域深度研究：周期定位、逐经济体分化、'
                '专题分析、风险矩阵、季度判断与政策建议。每期判断带概率与可机读结算命题，'
                '到期由系统自动结算并计 Brier。</p><ul class="index-list">%s</ul>'
                % ("".join(rows) or "<li>暂无季报。</li>"),
-               "quarterly", big=False, urlpath="/quarterly/index.html"))
+               "macro", big=False, urlpath="/quarterly/index.html"))
 
-    # 独立页 docs/quarterly.html：导航「季度研究」指向它，缺了就是死链
-    blocks_all = re.split(r"(?m)^## ", raw)
-    summary_all = ""
-    for b in blocks_all[1:]:
-        t0 = b.splitlines()[0].strip() if b.splitlines() else ""
-        if t0.startswith("执行摘要"):
-            summary_all = "## " + b
-            break
-    q_body = (
-        '<p class="lede">按季度发布的 10+3 区域深度研究：周期定位、逐经济体分化、专题分析、'
-        '风险矩阵、季度判断与政策建议。每期判断带概率与可机读结算命题，到期由系统自动结算。</p>'
-        + md2html(_normalize_scope(summary_all)) if summary_all else '<p class="lede">暂无季报。</p>')
-    q_body += ('<p class="note"><a href="%s">阅读 %s 全期 →</a> · <a href="%s">全部季报</a></p>'
-               % (href("/quarterly/%s.html" % latest_day), html.escape(_quarter_label(latest_day)),
-                  href("/quarterly/index.html")))
-    write("quarterly.html",
-          page("10+3 季度深度研究", "季报 · 深度研究",
-               q_body, "quarterly", big=True, urlpath="/quarterly.html"))
-
-    # 最新一期摘录：执行摘要 + 季度判断表
-    blocks = re.split(r"(?m)^## ", raw)
-    summary = judge = ""
-    for b in blocks[1:]:
-        title = b.splitlines()[0].strip() if b.splitlines() else ""
-        if title.startswith("执行摘要"):
-            summary = b
-        elif title.startswith("季度判断"):
-            judge = b
-    sum_html = md2html("## " + summary) if summary else ""
-    judge_tbl = [ln.strip() for ln in judge.splitlines() if ln.strip().startswith("|")]
-    judge_html = ('<div class="mh-score-wrap">%s</div>' % md2html("\n".join(judge_tbl))
-                  if len(judge_tbl) >= 2 else "")
-    latest_label = _quarter_label(latest_day)
+    cover = _quarter_cover(latest_day, label, meta, toc, n_src)
+    body_html = md2html(_normalize_scope(raw))
+    more = ""
+    if len(files) > 1:
+        more = ('<p class="note">往期：%s · <a href="%s">全部季报</a></p>'
+                % ("、".join('<a href="%s">%s</a>'
+                             % (href("/quarterly/%s.html" % d),
+                                html.escape(_quarter_label(d)))
+                             for d, _p in files[1:5]),
+                   href("/quarterly/index.html")))
     return (
-        '<section class="mh-journal" id="quarterly">'
-        '<div class="mh-hero-top"><h2>季度深度研究</h2>'
-        '<span class="mh-range">%s · 最新一期</span></div>'
-        '<p class="mh-jlede">周报回答「这周发生了什么」，季报回答「这个区域的周期走到哪、'
-        '结构性约束在哪、政策空间还有多少」。最新一期覆盖 10+3 十三个成员与中国香港，'
-        '含周期定位、逐经济体分化、专题分析、风险矩阵、季度判断与政策建议。</p>'
+        '<section class="ql-report" id="quarterly">'
+        '<div class="ql-band"><span>季度深度研究</span>'
+        '<span class="ql-band-r">%s</span></div>'
         '%s%s'
-        '<p class="note"><a href="%s">阅读 %s 全期（含证据索引）→</a> · '
-        '<a href="%s">全部季报</a></p></section>'
-        % (html.escape(latest_label), sum_html, judge_html,
-           href("/quarterly/%s.html" % latest_day), html.escape(latest_label),
-           href("/quarterly/index.html")))
+        '<p class="note ql-foot">本页为最新一期季报全文。'
+        '<a href="%s">单独打开 %s（便于打印与分享）</a> · '
+        '<a href="%s">全部季报</a></p>%s</section>'
+        % (html.escape(label), cover, body_html,
+           href("/quarterly/%s.html" % latest_day), html.escape(label),
+           href("/quarterly/index.html"), more))
 
 
 def _macro_journal_panel():
