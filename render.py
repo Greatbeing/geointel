@@ -1783,7 +1783,7 @@ def _quarter_cover(day, label, meta, toc, n_src):
         % (html.escape(k), html.escape(v))
         for k, v in (("报告季度", meta.get("报告季度") or label),
                      ("发布", day),
-                     ("范围", meta.get("范围") or "10+3 十三个成员 + 中国香港"),
+                     ("范围", meta.get("范围") or "10+3 十三个成员 · 中国香港单列"),
                      ("证据条目", "%d 条（E# 情报 / D# 年度面板 / M# 市场定价）" % n_src)))
     return (
         '<section class="ql-cover">'
@@ -2047,11 +2047,11 @@ def _macro_weekly_panel():
                        '<a href="%s">报告归档</a></p>%s'
                        % (href("/macro.html"), href("/macro-weekly/index.html"), report_html))
         write("macro-weekly/%s.html" % day,
-              page("10+3 周度宏观研究报告", "周报 · %s" % day, report_body,
+              page("10+3宏观研究周报", "周报 · %s" % day, report_body,
                    "macro", big=False, urlpath=report_path))
         archive_rows.append('<li><a href="%s">%s</a></li>' % (href(report_path), html.escape(day)))
 
-    archive_body = ('<p class="lede">覆盖 10+3 的 13 个成员（东盟十国加中国、日本、韩国），并单列中国香港经济体的监测数据。按周归档的 10+3 宏观监测研究报告，每期均含证据编号、'
+    archive_body = ('<p class="lede">覆盖 10+3 的 13 个成员（东盟十国加中国、日本、韩国），并单列中国香港经济体的监测数据。按周归档的 10+3宏观研究周报，每期均含证据编号、'
                     '传导机制、风险情景与下周监测清单；自动化研究材料不代表 AMRO 官方观点。</p>'
                     '<ul class="plain-list">%s</ul>' % ("".join(archive_rows) or "<li>暂无周报。</li>"))
     write("macro-weekly/index.html",
@@ -2180,11 +2180,13 @@ def _amro_lede_block():
         '<section class="am-lede">'
         '<p class="am-kicker">10+3 区域宏观研究 · %s</p>'
         '<h2 class="am-thesis">%s</h2>'
+        '<p class="am-deck">%s</p>'
         '<div class="am-kpis">%s</div>'
         '<p class="am-meta">%s · <a href="%s">本期周报全文</a> · '
         '<a href="%s">季度深度研究</a></p>'
         '</section>'
-        % (_e(latest.get("label") or ""), _e(thesis), "".join(tiles),
+        % (_e(latest.get("label") or ""), _e(thesis),
+           _e(latest.get("deck") or ""), "".join(tiles),
            _e(latest.get("range") or ""),
            href("/macro-weekly/%s.html" % latest.get("day")),
            href("/quarterly/%s.html" % (latest.get("qday") or "")) if latest.get("qday")
@@ -2211,7 +2213,7 @@ def _macro_weekly_rows():
             log.warn("render.weekly_unreadable", day=day, error=str(exc)[:160])
             continue
         blocks = re.split(r"(?m)^## ", raw)
-        thesis, rng, kpis = "", "", []
+        thesis, thesis_deck, rng, kpis = "", "", "", []
         for b in blocks[1:]:
             t0 = b.splitlines()[0].strip() if b.splitlines() else ""
             if t0.startswith("本期论点"):
@@ -2219,7 +2221,21 @@ def _macro_weekly_rows():
                         and not ln.strip().startswith("|")]
                 # 首屏是 34px 的大标题，[M9][M11][E9] 这种编号在里面很碍眼；
                 # 编号在正文与证据索引里保留，标题只留判断本身。
-                thesis = re.sub(r"\s*\[[EDM]\d+\]", "", " ".join(body)).strip()[:180]
+                joined = re.sub(r"\s*\[[EDM]\d+\]", "", " ".join(body)).strip()
+                # 短标题（加粗单行）+ 一句展开：2026-12-22 起周报首行写 **短标题**
+                mh = re.match(r"^\*\*(.+?)\*\*\s*(.*)$", " ".join(body), re.S)
+                if mh:
+                    headline = re.sub(r"\s*\[[EDM]\d+\]", "", mh.group(1)).strip("。 ")[:28]
+                    deck = re.sub(r"\s*\[[EDM]\d+\]", "", mh.group(2)).strip()[:180]
+                else:
+                    # 老报告没有加粗标题：按分号拆第一句当标题，其余作展开
+                    parts = re.split(r"[；;]", joined, maxsplit=1)
+                    if len(parts) == 2 and 4 <= len(parts[0]) <= 30:
+                        headline, deck = parts[0].strip("，。 "), parts[1].strip()
+                    else:
+                        headline, deck = joined[:28], joined[28:]
+                thesis = headline
+                thesis_deck = deck
         m = re.search(r"监测区间[：:]\s*([^·\n]+)", raw)
         if m:
             rng = m.group(1).strip().replace(" 至 ", " → ")
@@ -2247,7 +2263,7 @@ def _macro_weekly_rows():
         if qfiles:
             kpis.append(("季度研究", _quarter_label(qfiles[0][0]), "8 章 · 逐经济体"))
         out.append({"day": day, "label": day,
-                    "thesis": thesis, "range": rng, "kpis": kpis,
+                    "thesis": thesis, "deck": thesis_deck, "range": rng, "kpis": kpis,
                     "qday": qfiles[0][0] if qfiles else ""})
     return out
 
@@ -2435,7 +2451,7 @@ def _amro_read_block():
         cards.append(
             '<a class="am-card" href="%s">'
             '<span class="am-card-k">周报 · %s</span>'
-            '<span class="am-card-t">10+3 周度宏观研究报告</span>'
+            '<span class="am-card-t">10+3宏观研究周报</span>'
             '<span class="am-card-d">本期论点、事实与推断、传导机制、风险情景、'
             '下周监测清单与证据索引。</span>'
             '<span class="am-card-go">阅读全文 →</span></a>'
@@ -2491,8 +2507,13 @@ def build_amro(decision_entries):
           '不可当同年横截面；市场数据来自公开行情接口，过期标注日期。</li>'
         + '<li><b>考核</b>每期周报的 J 编号判断都带概率与可机读的结算命题，'
           '到期由系统按行情自动结算并计 Brier；判断可验证、可复盘。</li>'
-        + '<li><b>范围</b>10+3 十三个成员（东盟十国加中国、日本、韩国），'
-          '另单列中国香港经济体；本期证据包取自上述经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源。</li>'
+        + '<li><b>范围</b>10+3 指东盟十国加中国、日本、韩国，共十三个成员；'
+          '本期证据包取自这些经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源。</li>'
+          '<li><b>为什么单列中国香港</b>中国香港不是 10+3 的成员——它是中国的一个特别行政区，'
+          '不占成员名额。但港元实行联系汇率制度、拥有独立的货币与统计体系，且是区域金融中心，'
+          '把这些数据并入中国内地会混淆两种不同的货币制度安排。所以本报告把中国香港'
+          '<b>单独列示</b>：它出现在分项与图表的最后一行并标「单列」，'
+          '不进入成员合计，其数据不与内地互相替代。</li>'
           % n_src
         + '</ul></section>'
     )

@@ -431,7 +431,7 @@ def render_report(packet, analysis, as_of, generated_at=None, appendix=""):
     head = [
         "# 10+3 区域季度研究报告｜%s" % label, "",
         "> 报告季度：%s 至 %s · 生成时间：%s · 范围：10+3：东盟十国加中国、日本、韩国"
-        "（13 个成员），另单列中国香港经济体" % (start.isoformat(), end.isoformat(), generated_at),
+        "（13 个成员）；中国香港（特别行政区，非成员）单列" % (start.isoformat(), end.isoformat(), generated_at),
         "",
         "> 本报告为自动化研究辅助材料，不代表 AMRO 官方观点；"
         "事实、推断与预测以文内证据编号为准。", "",

@@ -44,7 +44,10 @@ REPORT_PROMPT = """你是 10+3 区域宏观与金融稳定研究负责人，正�
 严格按以下 Markdown 结构输出（不要写报告总标题，不要写证据索引，程序会自动加）：
 
 ## 本期论点
-一句话总纲（≤70 字，带引用）。
+第一行：**短标题**——加粗、≤22 字、判断式、有锋芒、不写句号、不带引用编号。
+  它要能单独当标题用，读者扫一眼就知道本期最要紧的判断与分歧在哪。
+  例：**美元重定价压亚洲货币，BOJ 加息难救日元** / **风险定价自满，波动率被低估**
+第二行另起一段：展开说明（≤70 字，带引用）——给出支撑该短标题的关键数字与事实。
 随后输出一张判断记分卡表格，表头固定为 7 列（顺序不能变）：
 | 编号 | 判断 | 概率 | 期限 | 证伪阈值 | 结算命题 | 证据 |
 |---|---|---|---|---|---|---|
@@ -267,6 +270,11 @@ def validate_citations(text, packet):
     # 不因格式噪声误杀整篇报告；每个 prose 段仍必须至少带一个证据编号。
     uncited = []
     for block in (text or "").split("\n\n"):
+        stripped = (block or "").strip()
+        # 首屏短标题是**加粗单独成段的一行**，它本身是标题不是判断段，不需要引用
+        # （展开段紧跟其后并带引用）。否则每周都会因为标题没引用被拒。
+        if re.fullmatch(r"\*\*[^*\n]{2,36}\*\*", stripped):
+            continue
         prose = "\n".join(line for line in block.splitlines()
                           if line.strip()
                           and not line.lstrip().startswith("#")
@@ -326,9 +334,9 @@ def render_report(packet, analysis, start_day, end_day, generated_at=None, scope
     validate_citations(analysis, packet)
     # 范围说明一律中文上页面；外部注入的英文 scope 也归一到同一口径。
     if not scope or "ASEAN 10" in scope or "10+3" in scope:
-        scope = "10+3：东盟十国加中国、日本、韩国（13 个成员），另单列中国香港经济体"
+        scope = "10+3：东盟十国加中国、日本、韩国（13 个成员）；中国香港（特别行政区，非成员）单列"
     header = (
-        f"# 10+3 周度宏观研究报告｜截至 {end_day.isoformat()}\n\n"
+        f"# 10+3宏观研究周报｜截至 {end_day.isoformat()}\n\n"
         f"> 监测区间：{start_day.isoformat()} 至 {end_day.isoformat()} · "
         f"生成时间：{generated_at} · 范围：{scope}\n\n"
         "> 本报告为自动化研究辅助材料，不代表 AMRO 官方观点；事实与推断以文内证据编号为准。\n\n")
