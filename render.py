@@ -1830,7 +1830,7 @@ def _quarterly_panel():
                 '<a href="%s">往期季报</a></p>%s%s'
                 % (href("/macro.html"), href("/quarterly/index.html"),
                    _quarter_cover(day, dlabel, dmeta, dtoc, dsrc),
-                   md2html(_normalize_scope(_strip_report_head(text)))))
+                   md2html(_normalize_scope(_expand_figures(_strip_report_head(text))))))
         write("quarterly/%s.html" % day,
               page("10+3 区域季度研究报告", "%s · 季度深度研究" % dlabel, body,
                    "macro", big=False, urlpath=url))
@@ -1855,7 +1855,7 @@ def _quarterly_panel():
             log.warn("render.quarterly_entry_remove_failed", error=str(exc)[:160])
 
     cover = _quarter_cover(latest_day, label, meta, toc, n_src)
-    body_html = md2html(_normalize_scope(_strip_report_head(raw)))
+    body_html = md2html(_normalize_scope(_expand_figures(_strip_report_head(raw))))
     more = ""
     if len(files) > 1:
         more = ('<p class="note">往期：%s · <a href="%s">全部季报</a></p>'
@@ -2256,13 +2256,16 @@ def _e(v):
     return html.escape(str(v if v is not None else ""))
 
 
-def _amro_figures():
-    """图证：三张图分别支撑「增长分化」「通胀双峰」「外部缓冲」。"""
+def _figure_library():
+    """图表库：key → SVG figure HTML。宏观页与季报的 [[FIG:key]] 共用同一份数据与文案。
+
+    返回 {} 表示没有数据（调用方不渲染图）。
+    """
     try:
         import charts
     except Exception as exc:  # noqa: BLE001
         log.warn("render.charts_unavailable", error=str(exc)[:160])
-        return ""
+        return {}
     snap = {}
     try:
         with open(os.path.join(OUT, "macro", "indicators.json"), encoding="utf-8") as f:
@@ -2271,7 +2274,7 @@ def _amro_figures():
         log.warn("render.macro_snapshot_unreadable", error=str(exc)[:160])
     countries = (snap or {}).get("countries") or {}
     if not countries:
-        return ""
+        return {}
 
     def obs(code, key):
         row = ((countries.get(code) or {}).get("indicators") or {}).get(key) or {}
@@ -2285,8 +2288,9 @@ def _amro_figures():
     names = {"BN": "文莱", "KH": "柬埔寨", "ID": "印尼", "LA": "老挝", "MY": "马来西亚",
              "MM": "缅甸", "PH": "菲律宾", "SG": "新加坡", "TH": "泰国", "VN": "越南",
              "CN": "中国内地", "HK": "中国香港", "JP": "日本", "KR": "韩国"}
-    out = []
-    # Figure 1 增长分化
+    lib = {}
+
+    # growth：增长分化
     rows, years = [], set()
     for code, label in names.items():
         v, y = obs(code, "gdp_growth")
@@ -2297,14 +2301,14 @@ def _amro_figures():
     if len(rows) >= 5:
         rows.sort(key=lambda r: r[1], reverse=True)
         yr = ("%d" % max(years)) if len(years) == 1 else "各年不同"
-        out.append(charts.figure(
+        lib["growth"] = charts.figure(
             "1", "10+3 区域实际 GDP 增速：分层而非同步",
             "（百分比，%s 年观测）" % yr,
             charts.hbar(rows, unit="%", highlight="越南"),
             "World Bank 年度指标",
-            "按增速降序排列。各经济体观测年见行末标注；缅甸为唯一负增长。"))
+            "按增速降序排列。各经济体观测年见行末标注；缅甸为唯一负增长。")
 
-    # Figure 2 通胀双峰
+    # inflation：通胀双峰
     inf = []
     for code, label in names.items():
         v, _y = obs(code, "inflation")
@@ -2312,33 +2316,82 @@ def _amro_figures():
             inf.append((label, float(v)))
     if len(inf) >= 5:
         inf.sort(key=lambda r: r[1], reverse=True)
-        hi_v = round(inf[0][1], 1) if inf else 0
-        lo_v = round(inf[-1][1], 1) if inf else 0
-        out.append(charts.figure(
+        hi_v = round(inf[0][1], 1)
+        lo_v = round(inf[-1][1], 1)
+        lib["inflation"] = charts.figure(
             "2", "通胀已分裂为双峰：一端 %s%%，一端 %s%%" % (hi_v, lo_v),
             "（CPI 同比，百分比，最新观测年）",
             charts.lollipop(inf, unit="%"),
             "World Bank 年度指标",
             "零轴以左为通缩区间。两端差距超过 8 个百分点，"
-            "意味着区域不存在统一的货币政策立场。"))
+            "意味着区域不存在统一的货币政策立场。")
 
-    # Figure 3 外部缓冲
+    # buffer：外部缓冲散点
     pts = []
     for code, label in names.items():
         rv, _ = obs(code, "reserves_months")
         cv, _ = obs(code, "current_account")
         if rv is None or cv is None:
             continue
-        # 菲律宾与柬埔寨数值极近，标签会重叠：给其中一个错开
         pts.append((label, float(rv), float(cv), ""))
     if len(pts) >= 5:
-        out.append(charts.figure(
+        lib["buffer"] = charts.figure(
             "3", "外部缓冲：储备薄且经常账户为负的经济体集中在左下",
             "（横轴：外汇储备覆盖进口月数；纵轴：经常账户余额 % GDP）",
             charts.scatter(pts, "储备覆盖进口", "经常账户余额", x_unit="月", y_unit="% GDP"),
             "World Bank 年度指标",
-            "左下象限（淡色底）为双弱：储备低于中位数且经常账户逆差。"))
-    return "".join(out)
+            "左下象限（淡色底）为双弱：储备低于中位数且经常账户逆差。")
+
+    # judgment：判断生命线（取第一条有当前读数的在役判断）
+    try:
+        import macro_journal
+        ent = macro_journal.load_journal()
+        latest = store.latest_market()
+        for e in sorted(ent, key=lambda x: (x.get("report") or "", x.get("id") or "")):
+            if e.get("status") != "open" or not e.get("series"):
+                continue
+            lv = (latest or {}).get(e.get("series") or "")
+            if not lv or not isinstance(lv.get("value"), (int, float)):
+                continue
+            lib["judgment"] = charts.figure(
+                "4", "一条判断的完整生命：给定概率、当前读数与证伪阈值",
+                "（%s · %s）" % (e.get("series"), _mj_cond_text(e)),
+                charts.judgment_life({
+                    "claim": e.get("claim") or "", "prob": e.get("prob") or 0,
+                    "series": e.get("series"), "op": e.get("op"),
+                    "lo": e.get("lo"), "hi": e.get("hi"),
+                    "cur": lv.get("value"), "due": e.get("due") or "",
+                    "thr_text": _mj_fmt(e.get("series"), e.get("lo")),
+                    "cur_text": _mj_fmt(e.get("series"), lv.get("value")),
+                }),
+                "行情接口 · 判断台账",
+                "虚线为证伪阈值；实心点为当前读数；底部横条为给定概率。"
+                "到期按行情自动结算并计 Brier。")
+            break
+    except Exception as exc:  # noqa: BLE001
+        log.warn("render.figure_judgment_failed", error=str(exc)[:160])
+    return lib
+
+
+FIG_MARK_RE = re.compile(r"(?m)^\s*\[\[FIG:([a-z_]+)\]\]\s*$")
+
+
+def _expand_figures(md_text, lib=None):
+    """把正文里的 [[FIG:key]] 标记替换成图表；没有对应图时整行删掉（不留空行残留）。"""
+    lib = _figure_library() if lib is None else lib
+    if not lib:
+        return FIG_MARK_RE.sub("", md_text or "")
+
+    def rep(m):
+        return lib.get(m.group(1), "")
+
+    return FIG_MARK_RE.sub(rep, md_text or "")
+
+
+def _amro_figures():
+    """宏观页图证：增长 / 通胀 / 外部缓冲三张。"""
+    lib = _figure_library()
+    return "".join(lib.get(k, "") for k in ("growth", "inflation", "buffer"))
 
 
 def _amro_read_block():

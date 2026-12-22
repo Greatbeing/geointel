@@ -32,37 +32,30 @@ SNAPSHOT = {
 
 GOOD = """## Highlights
 
-- 区域增长 2025 年为 4.9%，内需仍是主引擎 [D1][M1]。
-- 通胀分化加剧，日本与老挝高位、泰国接近通缩 [D2]。
-- 美元与美债利率走高，金融条件被动收紧 [M1]。
+- 核心判断：区域金融条件被动收紧，但内需没有共同周期 [D1][M1]。
+- 通胀分裂为双峰，区域不存在统一货币政策立场 [D2]。
 
-## I. 区域经济形势：增长韧性与分化并存
+## 一、真正的主导变量是美元，不是本地需求
 
-增长动能由内需主导 [D1]。通胀路径分化 [D2]。
+多数人把本轮收紧归因于本地通胀，但证据指向美元 [D1][M1]。
 
-### 增长动能
+### 美元渠道比本地需求更快
 
-越南 2025 年实际 GDP 增速 8.0% [D1]。
+美元广义指数季内上行 4.56 至 125.9 [M1]，越南 2025 年增速 8.0% [D1]。
 
-## II. 区域前景与风险：外部冲击主导下行风险
+[[FIG:growth]]
 
-基准判断是温和减速 [D1][M1]。
+这张图要读者看的是分层的宽度。
 
-### 贸易政策风险
+## 二、最脆弱的是储备薄且经常账户为负的经济体
 
-关税升级会压制出口 [D1]。
+菲律宾与柬埔寨同时满足两个条件 [D1]。
 
-## III. 政策重点：在缓冲与增长之间
+## 三、缓冲不足是结构性的，短期无法修复
 
-### 货币政策
+储备积累依赖持续顺差 [D1]。
 
-保持汇率弹性 [M1]。
-
-### 财政政策
-
-重建缓冲 [D1]。
-
-## IV. 专题：美元周期与区域货币错配
+## 四、专题：美元周期如何约束区域政策空间
 
 机制与证据 [M1][D1]。
 
@@ -139,15 +132,15 @@ class ValidateTest(unittest.TestCase):
         self.assertTrue(qr.validate(GOOD, self._packet()))
 
     def test_missing_section_fails(self):
-        bad = GOOD.replace("## III. 政策重点", "## 别的标题")
+        bad = GOOD.replace("## 三、缓冲不足是结构性的，短期无法修复", "## 别的标题")
         with self.assertRaisesRegex(ValueError, "缺章节"):
             qr.validate(bad, self._packet())
 
     def test_highlights_must_be_bullets(self):
         # Highlights 整节改成普通段落（没有任何「- 」条目）才应被判失败
         head, rest = GOOD.split("## Highlights", 1)
-        _hl, tail = rest.split("## I.", 1)
-        bad = head + "## Highlights\n\n区域增长 4.9%，内需仍是主引擎 [D1][M1]。\n\n## I." + tail
+        _hl, tail = rest.split("## 一、", 1)
+        bad = head + "## Highlights\n\n区域增长 4.9%，内需仍是主引擎 [D1][M1]。\n\n## 一、" + tail
         with self.assertRaisesRegex(ValueError, "Highlights"):
             qr.validate(bad, self._packet())
 
@@ -256,7 +249,7 @@ class QuarterlyPanelTest(unittest.TestCase):
         self.assertIn("ql-toc", out)
         # 正文直接嵌入宏观页
         self.assertIn("Highlights", out)
-        self.assertIn("政策重点", out)
+        self.assertIn("三、缓冲不足", out)
 
     def test_archive_and_print_page(self):
         render._quarterly_panel()
