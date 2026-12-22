@@ -86,6 +86,23 @@ EVENTS = {
             r"Fed(?:eral Reserve)?.{0,20}(?:rate hike|hikes rates|raises rates)",
         ],
     },
+    "FED_HOLD": {
+        "label": "美联储维持利率不变",
+        "patterns": [
+            r"美联储.{0,16}(?:维持|保持|不变).{0,10}利率",
+            r"Fed(?:eral Reserve)?.{0,40}\b(?:hold[s]?|keep[s]?|leave[s]?|unchanged)\b"
+            r".{0,20}(?:rate|rates)",
+            r"Fed(?:eral Reserve)?.{0,20}(?:rate hold|holds rates|keeps rates)",
+        ],
+    },
+    "PBOC_HOLD": {
+        "label": "中国人民银行维持利率或准备金率不变",
+        "patterns": [
+            r"(?:人民银行|央行).{0,16}(?:维持|保持|不变).{0,12}(?:利率|LPR|准备金)",
+            r"(?:PBOC|PBoC).{0,40}(?:hold[s]?|keep[s]?|leave[s]?).{0,24}"
+            r"(?:rate|LPR|RRR|reserve requirement)",
+        ],
+    },
     "PBOC_CUT": {
         "label": "中国人民银行降准或降息",
         "patterns": [
