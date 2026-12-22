@@ -53,6 +53,7 @@ REPORT_PROMPT = """你是 10+3 区域宏观与金融稳定研究负责人，正�
 - 「概率」填 0–100 的整数百分比（带 %），是你认为该判断成立的概率；必须给数字，不要写高/中/低。
 - 「证伪阈值」必须是可观测的（某个市场水平、某个政策动作、某类数据的方向），不能写“需继续观察”。
 - 「结算命题」是一条能由单一市场序列机械判定的表达式，格式固定：`序列代码 比较符 阈值 @结算日`（比较符用 >=、<=、>、< 之一，例 `USDJPY <= 158 @2027-01-20`），或区间式 `序列代码 下限–上限 @结算日`（例 `USDCNY 6.60–6.80 @2027-03-20`）。序列代码只能用本周市场快照里的代码（DFF、DGS2、DGS10、US210、DFII10、T10YIE、TP10、ECBDFR、JP10Y、DE10Y、DTWEXBGS、EURUSD、USDJPY、USDCNY、USDIDR、USDTHB、USDMYR、USDPHP、USDSGD、USDKRW、VIX、USHY、BRENT、WTI、HHGAS、COPPER、CPILFESL、PCEPILFE、UNRATE）。结算日从报告截止日算起（1周=+7天、1个月=+30天、1个季度=+90天），写成 YYYY-MM-DD。系统到期会按行情自动结算这条命题并计 Brier；每一行都必须给出可解析的结算命题（不要填「—」）：写不成单序列命题的判断就别放进记分卡，换一条可检验的。
+- 政策动作类判断（加息/降息/维持/关税/台海等）用**事件命题**写法：`event:事件名@YYYY-MM-DD`，事件名只能是：BOJ_HIKE（日本央行加息）、BOJ_HOLD（日本央行维持）、FED_CUT、FED_HIKE、PBOC_CUT、ECB_CUT、US_CPI_CORE_ABOVE、CN_GDP_BELOW、US_TARIFF_CN、TW_STRAIT_TENSION；需要阈值时写 `event:US_CPI_CORE_ABOVE>=3.0@2027-01-20`。系统按到期窗口内的权威新闻自动结算。
 - 每行末尾保留证据编号。
 
 ## 本周核心判断

@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""macro_events.py — 事件型判断的结算器（补齐 J# 台账的最后一环）。
+
+`macro_journal` 的结算命题只能绑单一市场序列，于是「日本央行下次会议加息」
+这类政策动作判断写不进去，只能标「—」，说完就散。本模块让这类判断也能自动结算。
+
+命题写法（记分卡「结算命题」列，与市场序列命题并列）：
+
+    event:JP_CPI_CORE>=2.5@2027-01-20        事件 + 阈值（可选）
+    event:BOJ_HIKE@2027-01-20                纯事件（是否发生）
+
+结算方式（确定性、可复查，不调 LLM）：
+  1. 取 `due` 前 lookback 天到 due+grace 天内的新闻条目（store.window）；
+  2. 用事件定义里的关键词组匹配标题+摘要（每个 group 全部命中才算该 group 命中，
+     多个 group 之间取「任一」）；
+  3. 必须至少一条命中的条目来自权威来源（官方/央行/AMRO/主流财经），
+     否则记为 unresolvable —— 宁可判「无法结算」，也不拿小道消息当事实；
+  4. 可选 `threshold`：从命中标题里抽数字，与阈值比较；抽不到就只判事件是否发生。
+
+事件目录（EVENTS）是数据不是代码逻辑：加一个事件只需加一条字典。
+"""
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import log  # noqa: E402
+
+PREFIX = "event:"
+DEFAULT_LOOKBACK = 21
+DEFAULT_GRACE = 7
+
+# 权威来源：命中事件的条目必须来自其中之一，否则不结算。
+AUTHORITATIVE = {
+    "boj.or.jp", "rbi.org.in", "bis.org", "imf.org", "worldbank.org",
+    "amro-asia.org", "asean.org", "adb.org", "mof.go.jp", "pbc.gov.cn",
+    "federalreserve.gov", "ecb.europa.eu", "reuters.com", "bloomberg.com",
+    "ft.com", "wsj.com", "nikkei.com", "cnbc.com", "apnews.com",
+    "fred.stlouisfed.org", "ec.europa.eu", "stats.gov.cn", "nbs.gov.cn",
+}
+
+# 事件目录：key -> 定义。groups 里每个 group 是「全部命中」的关键词元组；
+# 多个 group 之间是「任一命中」。任一语言命中即可。
+EVENTS = {
+    "BOJ_HIKE": {
+        "label": "日本央行加息",
+        "groups": [
+            ("日本央行", "加息"),
+            ("日银", "加息"),
+            ("BOJ", "hike"),
+            ("Bank of Japan", "raise"),
+            ("Bank of Japan", "hike"),
+        ],
+    },
+    "BOJ_HOLD": {
+        "label": "日本央行维持利率不变",
+        "groups": [
+            ("日本央行", "维持"),
+            ("日银", "维持"),
+            ("BOJ", "hold"),
+            ("Bank of Japan", "hold"),
+            ("Bank of Japan", "keep"),
+        ],
+    },
+    "FED_CUT": {
+        "label": "美联储降息",
+        "groups": [("美联储", "降息"), ("Fed", "cut"), ("Federal Reserve", "cut")],
+    },
+    "FED_HIKE": {
+        "label": "美联储加息",
+        "groups": [("美联储", "加息"), ("Fed", "hike"), ("Federal Reserve", "hike")],
+    },
+    "PBOC_CUT": {
+        "label": "中国人民银行降准或降息",
+        "groups": [("央行", "降准"), ("人民银行", "降息"), ("PBOC", "cut"),
+                   ("PBOC", "reserve requirement")],
+    },
+    "ECB_CUT": {
+        "label": "欧央行降息",
+        "groups": [("欧央行", "降息"), ("ECB", "cut"), ("European Central Bank", "cut")],
+    },
+    "US_CPI_CORE_ABOVE": {
+        "label": "美国核心 CPI 同比高于阈值",
+        "groups": [("核心CPI",), ("核心 CPI",), ("core CPI",), ("core inflation",)],
+        "numeric": True,
+    },
+    "CN_GDP_BELOW": {
+        "label": "中国 GDP 增速低于阈值",
+        "groups": [("GDP",), ("经济增速",), ("经济增长",)],
+        "numeric": True,
+    },
+    "US_TARIFF_CN": {
+        "label": "美国对中国加征关税",
+        "groups": [("关税", "中国"), ("tariff", "China")],
+    },
+    "TW_STRAIT_TENSION": {
+        "label": "台海紧张升级",
+        "groups": [("台海",), ("台湾海峡",), ("Taiwan Strait",)],
+    },
+}
+
+_NUM_RE = re.compile(r"(-?\d+(?:\.\d+)?)\s*(%|％|个百分点|bp)?")
+
+
+def is_event_spec(spec):
+    return (spec or "").strip().startswith(PREFIX)
+
+
+def parse_event_spec(spec):
+    """`event:KEY@YYYY-MM-DD` 或 `event:KEY>=2.5@YYYY-MM-DD` → dict；不合格 None。"""
+    s = (spec or "").strip()
+    if not s.startswith(PREFIX):
+        return None
+    body = s[len(PREFIX):].strip()
+    m = re.match(r"^([A-Z][A-Z0-9_]{1,40})\s*(?:>=|<=|>|<|≥|≤)?\s*"
+                 r"(-?\d+(?:\.\d+)?)?\s*@\s*(\d{4}-\d{2}-\d{2})$", body)
+    if not m:
+        return None
+    key, thr, due = m.group(1), m.group(2), m.group(3)
+    if key not in EVENTS:
+        return None
+    return {"key": key, "threshold": float(thr) if thr is not None else None, "due": due}
+
+
+def _host(link):
+    m = re.match(r"^https?://([^/]+)/", (link or "").strip())
+    return m.group(1).lower().lstrip("www.") if m else ""
+
+
+def is_authoritative(link):
+    h = _host(link)
+    if not h:
+        return False
+    return any(h == a or h.endswith("." + a) for a in AUTHORITATIVE)
+
+
+def _hit_group(text, groups):
+    t = (text or "").lower()
+    for group in groups:
+        if all(kw.lower() in t for kw in group):
+            return group
+    return None
+
+
+def _numbers(text):
+    out = []
+    for m in _NUM_RE.finditer(text or ""):
+        try:
+            out.append(float(m.group(1)))
+        except ValueError:
+            log.debug("macro_events.bad_number", raw=m.group(0))
+            continue
+    return out
+
+
+def match(items, key, threshold=None):
+    """在条目里找事件命中 → (hit_items, group) 或 ([], None)。"""
+    ev = EVENTS.get(key)
+    if not ev:
+        return [], None
+    hits, group = [], None
+    for it in items or []:
+        text = "%s %s" % (it.get("title") or "", it.get("summary") or "")
+        g = _hit_group(text, ev["groups"])
+        if not g:
+            continue
+        if ev.get("numeric") and threshold is not None:
+            nums = _numbers(text)
+            if not any(n >= threshold for n in nums):
+                continue
+        hits.append(it)
+        group = group or g
+    return hits, group
+
+
+def resolve(spec, items, due_grace=DEFAULT_GRACE, today=None):
+    """结算一条事件命题。
+
+    返回 None（未到期）或 dict(status, occurred, evidence, reason)。
+    """
+    from datetime import date
+    p = parse_event_spec(spec)
+    if not p:
+        return {"status": "unresolvable", "occurred": None, "evidence": None,
+                "reason": "事件命题格式或事件名无法识别"}
+    due = date.fromisoformat(p["due"])
+    if today is not None and today < due:
+        return None
+    hits, group = match(items, p["key"], p["threshold"])
+    if not hits:
+        # 窗口内没有命中：过了宽限期就判「未发生」。注意数值阈值不成立也走这里，
+        # 因为 match() 已把「有事件但数字没到阈值」过滤掉了——那是明确的否定证据。
+        if today is not None and (today - due).days > due_grace:
+            return {"status": "resolved", "occurred": False, "evidence": None,
+                    "reason": "窗口内无匹配条目（含阈值不成立）"}
+        return None
+    auth = [h for h in hits if is_authoritative(h.get("link"))]
+    if not auth:
+        return {"status": "unresolvable", "occurred": None,
+                "evidence": (hits[0].get("title") or "")[:160],
+                "reason": "有匹配但来源不权威（%d 条）" % len(hits)}
+    top = auth[0]
+    return {"status": "resolved", "occurred": True,
+            "evidence": (top.get("title") or "")[:160],
+            "reason": "命中关键词组 %s，来源 %s" % ("/".join(group or ()), _host(top.get("link")))}
+
+
+def window_items(store_mod, due, lookback=DEFAULT_LOOKBACK, grace=DEFAULT_GRACE):
+    """取 [due-lookback, due+grace] 的条目。按天窗口近似：多取 lookback+grace 天。"""
+    from datetime import date
+    days = lookback + grace
+    try:
+        rows = store_mod.window(days + 1, limit=1200)
+    except Exception as exc:  # noqa: BLE001
+        log.warn("macro_events.window_failed", error=str(exc))
+        return []
+    lo = date.fromisoformat(due).toordinal() - lookback
+    hi = date.fromisoformat(due).toordinal() + grace
+    out = []
+    for r in rows or []:
+        pub = str(r.get("published") or "")[:10]
+        try:
+            d = date.fromisoformat(pub).toordinal()
+        except ValueError:
+            log.debug("macro_events.bad_published", published=pub)
+            continue
+        if lo <= d <= hi:
+            out.append(r)
+    return out

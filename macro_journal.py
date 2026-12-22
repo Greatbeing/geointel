@@ -71,6 +71,17 @@ def parse_settle(spec):
     s = (spec or "").strip().strip("`").strip()
     if not s or s in ("—", "-", "–"):
         return None
+    if s.startswith("event:"):
+        try:
+            import macro_events
+            ev = macro_events.parse_event_spec(s)
+        except Exception as exc:  # noqa: BLE001
+            log.warn("macro_journal.event_parse_failed", error=str(exc))
+            return None
+        if not ev:
+            return None
+        return {"series": "", "op": "event", "lo": ev["threshold"], "hi": None,
+                "due": ev["due"], "event": ev["key"]}
     known = _known_series()
     m = _OP_RE.match(s)
     if m:
@@ -188,6 +199,7 @@ def build_entries(weekly_dir=WEEKLY_DIR):
                  "series": settle["series"] if settle else "",
                  "op": settle["op"] if settle else "", "lo": settle["lo"] if settle else None,
                  "hi": settle["hi"] if settle else None, "due": settle["due"] if settle else "",
+                 "event": (settle or {}).get("event") or "",
                  "status": "open" if settle else "unspecified"}
             entries.append(e)
     return entries
@@ -233,6 +245,23 @@ def _settle_one(e, hist, today):
         return None
     if today < due:
         return None
+    if e.get("op") == "event":
+        try:
+            import macro_events
+            spec = e.get("spec") or ("event:%s@%s" % (e.get("event"), e["due"]))
+            res = macro_events.resolve(spec, hist or [], today=today)
+        except Exception as exc:  # noqa: BLE001
+            log.warn("macro_journal.event_settle_failed", error=str(exc))
+            return None
+        if res is None:
+            return None
+        occurred = res.get("occurred")
+        return dict(e, status=res["status"], occurred=occurred,
+                    observed=None, observed_date=None,
+                    brier=(round((p - (1.0 if occurred else 0.0)) ** 2, 4)
+                           if occurred is not None else None),
+                    evidence=res.get("evidence"), reason=res.get("reason"),
+                    settled_at=date.today().isoformat())
     obs = _forecast.observation(hist, due)
     if obs is None:
         if (today - due).days <= STALE_DAYS:
@@ -257,14 +286,35 @@ def sync(weekly_dir=WEEKLY_DIR, journal_path=JOURNAL_PATH, today=None, history_f
     entries = build_entries(weekly_dir)
     merged, added, settled = [], 0, 0
     cache = {}
+    news_cache = {}
     for e in entries:
         prev = old.get((e["report"], e["id"]))
         if prev and prev.get("spec") == e.get("spec") and prev.get("status") in (
                 "resolved", "unresolvable"):
             e.update({k: prev.get(k) for k in ("status", "occurred", "observed",
-                                                 "observed_date", "brier", "settled_at")})
+                                                 "observed_date", "brier", "settled_at",
+                                                 "evidence", "reason")})
         elif prev is None:
             added += 1
+        if e["status"] == "open" and e.get("op") == "event":
+            key = e.get("event")
+            if key not in news_cache:
+                try:
+                    import macro_events
+                    import store
+                    news_cache[key] = macro_events.window_items(store, e["due"])
+                except Exception as exc:  # noqa: BLE001 — 新闻源坏了，下轮再试
+                    log.warn("macro_journal.event_window_failed", event=key, error=str(exc))
+                    news_cache[key] = None
+            items = news_cache[key]
+            if items is not None:
+                out = _settle_one(e, items, today)
+                if out is not None:
+                    e = out
+                    if e["status"] == "resolved":
+                        settled += 1
+            merged.append(e)
+            continue
         if e["status"] == "open" and e.get("series"):
             s = e["series"]
             if s not in cache:

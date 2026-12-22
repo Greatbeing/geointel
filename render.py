@@ -1686,7 +1686,17 @@ def _mj_fmt(series, value):
 
 
 def _mj_cond_text(e):
-    """结算命题的口语化：`USDJPY ≤ 158` 或 `USDCNY 6.60–6.80`。"""
+    """结算命题的口语化：`USDJPY ≤ 158`、`USDCNY 6.60–6.80` 或事件名。"""
+    if e.get("op") == "event":
+        label = e.get("event") or ""
+        try:
+            import macro_events
+            label = (macro_events.EVENTS.get(label) or {}).get("label") or label
+        except Exception as exc:  # noqa: BLE001
+            log.debug("render.mj_event_label_failed", error=str(exc)[:120])
+        if isinstance(e.get("lo"), (int, float)):
+            return "事件 · %s（≥ %g）" % (label, e["lo"])
+        return "事件 · %s" % label
     sym = {">=": "≥", "<=": "≤", ">": ">", "<": "<"}.get(e.get("op") or "", e.get("op") or "")
     s = e.get("series") or ""
     if e.get("op") == "range":
@@ -1724,13 +1734,15 @@ def _macro_journal_panel():
         eid = "%s · %s" % ((e.get("report") or "")[5:], e.get("id") or "")
         prob = e.get("prob")
         prob_txt = ("%g%%" % prob) if isinstance(prob, (int, float)) else "—"
-        spec = _mj_cond_text(e) if e.get("series") else "—"
+        spec = _mj_cond_text(e) if (e.get("series") or e.get("op") == "event") else "—"
         due = e.get("due") or "—"
         cur = "—"
         lv = (latest or {}).get(e.get("series") or "")
         if lv and isinstance(lv.get("value"), (int, float)):
             cur = "%s <small>%s</small>" % (html.escape(_mj_fmt(e["series"], lv["value"])),
                                              html.escape(str(lv.get("date") or "")[5:]))
+        if e.get("op") == "event" and e.get("evidence"):
+            cur = "%s" % html.escape(str(e["evidence"])[:60])
         status = e.get("status")
         if status == "resolved":
             hit = e.get("occurred")
