@@ -114,10 +114,13 @@ class MacroPageArchitectureTest(unittest.TestCase):
             src = f.read()
         i = src.index("def build_amro(")
         body = src[i:src.index("\ndef ", i + 10)]
-        # 宏观页不应再直接拼周报全文与季报全文
-        self.assertNotIn("_macro_weekly_panel()", body)
-        self.assertNotIn("_quarterly_panel()", body)
-        # 但要有深读入口
+        # 宏观页不应再内嵌周报全文与季报全文（不把面板的返回 HTML 拼进正文）
+        self.assertNotIn("+ _macro_weekly_panel()", body)
+        self.assertNotIn("+ _quarterly_panel()", body)
+        # 但必须调用它们写盘（详情页/归档页依赖；曾因没调用而停在旧版本）
+        self.assertIn("_macro_weekly_panel()", body)
+        self.assertIn("_quarterly_panel()", body)
+        # 也要有深读入口
         self.assertIn("_amro_read_block()", body)
         self.assertIn("_amro_lede_block()", body)
         self.assertIn("_amro_figures()", body)

@@ -2502,6 +2502,11 @@ def build_amro(decision_entries):
     fx_panel = _macro_fx_panel()
     # 2026-12-22 信息架构重排：长文移出本页，只留「定调 → 判断 → 图证 → 深读」。
     # 原来周报全文 + 季报全文铺在同一页，18 个二级标题、12 万字符，读者找不到要点。
+    # 周报 / 季报的详情页、归档页由这两个面板写盘。它们的返回 HTML 不再内嵌本页
+    # （2026-12-22 重排后正文移出），但**必须调用**——否则 render 不再重写这两套页面，
+    # 详情页永远停在旧版本（实测改名后周报页还是旧名字）。
+    _macro_weekly_panel()
+    _quarterly_panel()
     figures = _amro_figures()
     body = (
         _amro_lede_block()
