@@ -82,6 +82,7 @@ REPORT_PROMPT = """你是 10+3 区域宏观与金融稳定研究负责人，正�
 - 用数字说话（引用证据里的数字），直接给判断，不写空话。
 - 全部用中文；表格必须用标准 Markdown 管道符格式。
 - 记分卡每一行的「结算命题」列都必须按上述格式写成可解析的表达式（系统据此自动结算），不要填「—」。
+- 判断卡要有信息量：至少一条判断押「变化」而非「现状延续」（阈值必须设在当前读数之外）；比较方向不要全部相同（例如不要四条都是 >=）；不要把当前读数原样当阈值。
 
 证据包：
 {evidence}
@@ -375,7 +376,8 @@ def generate_analysis(packet, chat=None):
     prompt = REPORT_PROMPT.format(evidence=_evidence_text(packet))
     try:
         import macro_journal
-        fb = macro_journal.prompt_feedback()
+        fb = "\n\n".join(x for x in (macro_journal.prompt_feedback(),
+                                     macro_journal.card_feedback()) if x)
     except Exception as exc:  # noqa: BLE001 — 校准反馈缺失不阻断生成
         log.warn("weekly.journal_feedback_failed", error=str(exc))
         fb = ""

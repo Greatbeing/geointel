@@ -1772,6 +1772,18 @@ def _macro_journal_panel():
     if st.get("mean_brier") is not None:
         parts.append(' · 平均 Brier <b>%.3f</b>' % st["mean_brier"])
     parts.append(' · 在役 <b>%s</b> 条</p>' % st.get("open", 0))
+    try:
+        vd = macro_journal.verdict(entries, latest)
+    except Exception as exc:  # noqa: BLE001
+        log.debug("render.mj_verdict_failed", error=str(exc)[:120])
+        vd = {}
+    if vd.get("all_satisfied") and vd.get("total", 0) >= 2:
+        parts.append('<p class="mh-jwarn">注意：在役 %d 条结算命题在当前读数下已全部成立——'
+                     '本期判断卡押的是「现状延续」，对新增信息的贡献有限。'
+                     '按规则，下一期至少一条应押「变化」。</p>' % vd["total"])
+    elif vd.get("monotone") and vd.get("total", 0) >= 2:
+        parts.append('<p class="mh-jwarn">注意：在役 %d 条判断的比较方向全部相同（%s），'
+                     '缺少对冲判断。</p>' % (vd["total"], html.escape(vd["dirs"][0])))
     parts.append(
         '<div class="macro-table-wrap"><table class="mh-jou"><thead><tr>'
         '<th scope="col">期次 · 编号</th><th scope="col">判断</th><th scope="col">概率</th>'

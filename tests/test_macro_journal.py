@@ -200,5 +200,48 @@ class RenderPanelTest(unittest.TestCase):
             mj.load_journal = orig
 
 
+class VerdictTest(unittest.TestCase):
+    """判断卡的信息量体检：全押现状 / 方向单一都要被点出来。"""
+
+    def _e(self, eid, series, op, lo, status="open"):
+        return {"report": "2026-12-20", "id": eid, "series": series, "op": op,
+                "lo": lo, "hi": None, "status": status}
+
+    def test_all_satisfied_detected(self):
+        entries = [self._e("J1", "DGS10", ">=", 4.80), self._e("J2", "USDJPY", ">=", 158.0)]
+        latest = {"DGS10": {"value": 4.98}, "USDJPY": {"value": 161.7}}
+        v = mj.verdict(entries, latest)
+        self.assertEqual(v["total"], 2)
+        self.assertEqual(v["satisfied"], 2)
+        self.assertTrue(v["all_satisfied"])
+        self.assertTrue(v["monotone"])
+
+    def test_mixed_direction_and_unsatisfied(self):
+        entries = [self._e("J1", "DGS10", ">=", 5.20), self._e("J2", "USDJPY", "<=", 155.0)]
+        latest = {"DGS10": {"value": 4.98}, "USDJPY": {"value": 161.7}}
+        v = mj.verdict(entries, latest)
+        self.assertEqual(v["satisfied"], 0)
+        self.assertFalse(v["all_satisfied"])
+        self.assertFalse(v["monotone"])
+
+    def test_missing_reading_is_skipped(self):
+        entries = [self._e("J1", "DGS10", ">=", 4.80), self._e("J2", "FOO", ">=", 1.0)]
+        v = mj.verdict(entries, {"DGS10": {"value": 4.98}})
+        self.assertEqual(v["total"], 1)
+
+    def test_card_feedback_warns_on_all_satisfied(self):
+        entries = [self._e("J1", "DGS10", ">=", 4.80), self._e("J2", "USDJPY", ">=", 158.0)]
+        fb = mj.card_feedback(entries, {"DGS10": {"value": 4.98},
+                                        "USDJPY": {"value": 161.7}})
+        self.assertIn("全部已经成立", fb)
+        self.assertIn("至少有一条判断押「变化」", fb)
+
+    def test_card_feedback_empty_when_healthy(self):
+        entries = [self._e("J1", "DGS10", ">=", 5.20), self._e("J2", "USDJPY", "<=", 155.0)]
+        self.assertEqual(mj.card_feedback(entries, {"DGS10": {"value": 4.98},
+                                                    "USDJPY": {"value": 161.7}}), "")
+        self.assertEqual(mj.card_feedback([], {}), "")
+
+
 if __name__ == "__main__":
     unittest.main()

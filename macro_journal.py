@@ -285,6 +285,38 @@ def sync(weekly_dir=WEEKLY_DIR, journal_path=JOURNAL_PATH, today=None, history_f
     return {"added": added, "settled": settled, "total": len(merged)}
 
 
+def already_true(entries, latest):
+    """当前读数是否已让结算命题成立 → [(id, bool|None)]。None = 无读数或未绑定。"""
+    out = []
+    for e in entries or []:
+        if not e.get("series") or e.get("status") != "open":
+            continue
+        lv = (latest or {}).get(e["series"])
+        v = lv.get("value") if isinstance(lv, dict) else None
+        if not isinstance(v, (int, float)):
+            out.append((e.get("id"), None))
+            continue
+        out.append((e.get("id"), bool(_cmp(e.get("op"), v, e.get("lo"), e.get("hi")))))
+    return out
+
+
+def verdict(entries, latest):
+    """判断卡的「信息量」体检：已成立条数 / 方向分布。
+
+    - satisfied == total 且 total ≥ 2：全部押「现状持续」，几乎不含新信息；
+    - dirs 只有一种比较方向：没有对冲判断，卡片的可证伪性偏弱。
+    """
+    res = already_true(entries, latest)
+    known = [x for x in res if x[1] is not None]
+    dirs = {e.get("op") for e in (entries or [])
+            if e.get("status") == "open" and e.get("op")}
+    return {"total": len(known),
+            "satisfied": sum(1 for _i, v in known if v),
+            "dirs": sorted(d for d in dirs if d),
+            "all_satisfied": bool(known) and all(v for _i, v in known),
+            "monotone": len(dirs) == 1}
+
+
 # ---------------------------------------------------------------- 摘要
 def summary(entries=None, path=JOURNAL_PATH):
     entries = load_journal(path) if entries is None else entries
@@ -299,6 +331,36 @@ def summary(entries=None, path=JOURNAL_PATH):
         "mean_brier": round(sum(e["brier"] for e in ok) / n, 4) if n else None,
         "skill_vs_coin": round(1.0 - (sum(e["brier"] for e in ok) / n) / 0.25, 3) if n else None,
     }
+
+
+def card_feedback(entries=None, latest=None):
+    """本期判断卡的信息量提示（供下一期 prompt）：全部押现状 / 方向单一都要提醒。"""
+    entries = load_journal() if entries is None else entries
+    if not entries:
+        return ""
+    if latest is None:
+        try:
+            import store
+            latest = store.latest_market()
+        except Exception as exc:  # noqa: BLE001
+            log.warn("macro_journal.latest_failed", error=str(exc))
+            latest = {}
+    v = verdict(entries, latest)
+    if not v["total"]:
+        return ""
+    lines = []
+    if v["all_satisfied"] and v["total"] >= 2:
+        lines.append("【上一期判断卡的体检】%d 条结算命题在当前读数下**全部已经成立**——"
+                     "等于只押「现状延续」，几乎不含新信息。" % v["total"])
+    if v["monotone"] and v["total"] >= 2:
+        lines.append("上一期 %d 条判断的比较方向全是 `%s`，没有对冲。"
+                     % (v["total"], v["dirs"][0]))
+    if not lines:
+        return ""
+    lines.append("本期请至少有一条判断押「变化」而不是「延续」（阈值设在当前读数之外，"
+                 "并说明在什么情况下会成立），并让比较方向不要全部相同——"
+                 "判断卡的价值来自可被证伪的分歧，不是复述现状。")
+    return "\n".join(lines)
 
 
 def prompt_feedback(entries=None, min_n=3):
