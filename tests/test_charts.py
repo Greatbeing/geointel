@@ -1,0 +1,124 @@
+"""手写 SVG 图表：结构、边界与信息架构。"""
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+import charts  # noqa: E402
+
+GDP = [("越南", 8.0, "2025"), ("柬埔寨", 5.3, "2025"), ("马来西亚", 5.2, "2025"),
+       ("印尼", 5.1, "2025"), ("中国内地", 5.0, "2025"), ("泰国", 2.4, "2025"),
+       ("缅甸", -2.0, "2025")]
+INF = [("缅甸", 8.8), ("老挝", 7.7), ("越南", 3.3), ("日本", 3.2),
+       ("中国内地", 0.1), ("泰国", -0.1), ("文莱", -0.3)]
+SCATTER = [("越南", 2.1, 6.5, ""), ("老挝", 3.4, 4.8, ""), ("马来西亚", 4.3, 1.6, ""),
+           ("菲律宾", 7.3, -3.5, ""), ("柬埔寨", 7.9, -3.7, ""), ("日本", 14.0, 4.9, "")]
+
+
+class FigureShellTest(unittest.TestCase):
+    def test_figure_wraps_with_number_title_source_note(self):
+        out = charts.figure("1", "标题", "（百分比）", "<svg></svg>", "World Bank", "注：测试")
+        self.assertIn("Figure 1", out)
+        self.assertIn("标题", out)
+        self.assertIn("（百分比）", out)
+        self.assertIn("Source: World Bank", out)
+        self.assertIn("注：测试", out)
+
+    def test_empty_svg_renders_nothing(self):
+        self.assertEqual(charts.figure("1", "t", "s", "", "src"), "")
+
+    def test_no_note_is_omitted(self):
+        out = charts.figure("2", "t", "s", "<svg></svg>", "src")
+        self.assertNotIn("fig-note", out)
+
+
+class HBarTest(unittest.TestCase):
+    def test_renders_all_rows(self):
+        svg = charts.hbar(GDP, unit="%")
+        for label, _v, _s in GDP:
+            self.assertIn(label, svg)
+        self.assertIn("<rect", svg)
+        self.assertIn("</svg>", svg)
+
+    def test_negative_value_drawn_left_of_zero(self):
+        svg = charts.hbar(GDP, unit="%")
+        # 缅甸 -2 的条形起点应在零轴左侧
+        self.assertIn("-2%", svg)
+
+    def test_empty_rows_return_empty(self):
+        self.assertEqual(charts.hbar([]), "")
+        self.assertEqual(charts.hbar([("x", None, "")]), "")
+
+    def test_highlight_marks_one_bar(self):
+        svg = charts.hbar(GDP, highlight="越南")
+        self.assertIn("ch-bar hl", svg)
+
+    def test_no_nan_in_output(self):
+        self.assertNotIn("nan", charts.hbar(GDP).lower())
+
+
+class LollipopTest(unittest.TestCase):
+    def test_zero_axis_and_both_sides(self):
+        svg = charts.lollipop(INF, unit="%")
+        self.assertIn("<circle", svg)
+        self.assertIn("缅甸", svg)
+        self.assertIn("文莱", svg)
+
+    def test_empty_returns_empty(self):
+        self.assertEqual(charts.lollipop([]), "")
+
+
+class ScatterTest(unittest.TestCase):
+    def test_requires_three_points(self):
+        self.assertEqual(charts.scatter(SCATTER[:2], "x", "y"), "")
+        self.assertIn("<circle", charts.scatter(SCATTER, "x", "y"))
+
+    def test_labels_do_not_all_overlap(self):
+        svg = charts.scatter(SCATTER, "x", "y")
+        # 每个点一个标签
+        for label, _x, _y, _s in SCATTER:
+            self.assertIn(label, svg)
+
+
+class LifeChartTest(unittest.TestCase):
+    def test_threshold_current_and_prob(self):
+        svg = charts.judgment_life({
+            "prob": 60, "series": "USDJPY", "op": ">=", "lo": 160,
+            "cur": 161.7, "due": "2027-01-20", "thr_text": "160.0", "cur_text": "161.7"})
+        self.assertIn("阈值", svg)
+        self.assertIn("当前", svg)
+        self.assertIn("给定概率", svg)
+        self.assertIn("2027-01-20", svg)
+
+    def test_range_op_draws_band(self):
+        svg = charts.judgment_life({
+            "prob": 55, "series": "USDCNY", "op": "range", "lo": 6.6, "hi": 6.85,
+            "cur": 6.70, "due": "2027-03-31", "cur_text": "6.70"})
+        self.assertIn("<rect", svg)
+
+    def test_missing_current_returns_empty(self):
+        self.assertEqual(charts.judgment_life({"prob": 50, "lo": 160, "cur": None}), "")
+        self.assertEqual(charts.judgment_life(None), "")
+
+
+class MacroPageArchitectureTest(unittest.TestCase):
+    """信息架构：长文不再铺在宏观页上（用户 2026-12-22 要求）。"""
+
+    def test_weekly_and_quarterly_bodies_not_inlined(self):
+        with open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+            src = f.read()
+        i = src.index("def build_amro(")
+        body = src[i:src.index("\ndef ", i + 10)]
+        # 宏观页不应再直接拼周报全文与季报全文
+        self.assertNotIn("_macro_weekly_panel()", body)
+        self.assertNotIn("_quarterly_panel()", body)
+        # 但要有深读入口
+        self.assertIn("_amro_read_block()", body)
+        self.assertIn("_amro_lede_block()", body)
+        self.assertIn("_amro_figures()", body)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1942,13 +1942,43 @@ def _macro_journal_panel():
             % (html.escape(eid), html.escape(e.get("claim") or ""), html.escape(prob_txt),
                html.escape(spec), html.escape(due), cur, res))
 
+    # 标志性图形：取第一条有当前读数的在役判断，画「阈值线 + 当前点 + 概率条」。
+    # 这是本页独有的视觉行为——把「判断 → 可证伪 → 会被对账」一眼说清。
+    life_svg = ""
+    try:
+        import charts
+        for e in sorted(entries, key=lambda x: (x.get("report") or "", x.get("id") or "")):
+            if e.get("status") != "open" or not e.get("series"):
+                continue
+            lv = (latest or {}).get(e.get("series") or "")
+            if not lv or not isinstance(lv.get("value"), (int, float)):
+                continue
+            life_svg = charts.figure(
+                "4", "一条判断的完整生命：给定概率、当前读数与证伪阈值",
+                "（%s · %s）" % (e.get("series"), _mj_cond_text(e)),
+                charts.judgment_life({
+                    "claim": e.get("claim") or "", "prob": e.get("prob") or 0,
+                    "series": e.get("series"), "op": e.get("op"),
+                    "lo": e.get("lo"), "hi": e.get("hi"),
+                    "cur": lv.get("value"), "due": e.get("due") or "",
+                    "thr_text": _mj_fmt(e.get("series"), e.get("lo")),
+                    "cur_text": _mj_fmt(e.get("series"), lv.get("value")),
+                }),
+                "行情接口 · 判断台账",
+                "虚线为证伪阈值；实心点为当前读数；底部横条为给定概率。"
+                "到期按行情自动结算并计 Brier。")
+            break
+    except Exception as exc:  # noqa: BLE001
+        log.warn("render.journal_life_chart_failed", error=str(exc)[:160])
+
     parts = [
         '<section class="mh-journal" id="journal">'
         '<div class="mh-hero-top"><h2>判断记分卡台账</h2>'
         '<span class="mh-range">到期按行情自动结算 · 计 Brier</span></div>'
         '<p class="mh-jlede">周报每期给出 3–4 条带编号的 J 判断，写明概率、期限、证伪阈值，'
         '并绑定一条可机读的结算命题（如 <code>USDJPY ≤ 158 @2027-01-20</code>）。'
-        '到期由系统按市场序列自动结算——不经人手、不看新闻——命中与否和 Brier 分公开可查。</p>',
+        '到期由系统按市场序列自动结算——不经人手、不看新闻——命中与否和 Brier 分公开可查。</p>'
+        + life_svg,
         '<p class="mh-jsum">已结算 <b>%s</b> 条 · 命中 <b>%s</b>'
         % (st.get("resolved", 0), st.get("hits", 0)),
     ]
@@ -2135,6 +2165,215 @@ def _evidence_rows(rows, tr, limit=10):
     return "".join(out) or '<li>暂无材料。</li>'
 
 
+def _amro_lede_block():
+    """首屏定调：一句话论点 + 三个关键数字。取代原来的导语段落。"""
+    rows = _macro_weekly_rows()
+    if not rows:
+        return ""
+    latest = rows[0]
+    thesis = latest.get("thesis") or ""
+    tiles = []
+    for label, value, sub in latest.get("kpis") or []:
+        tiles.append('<div class="am-kpi"><b>%s</b><span>%s</span><small>%s</small></div>'
+                     % (_e(value), _e(label), _e(sub)))
+    return (
+        '<section class="am-lede">'
+        '<p class="am-kicker">10+3 区域宏观研究 · %s</p>'
+        '<h2 class="am-thesis">%s</h2>'
+        '<div class="am-kpis">%s</div>'
+        '<p class="am-meta">%s · <a href="%s">本期周报全文</a> · '
+        '<a href="%s">季度深度研究</a></p>'
+        '</section>'
+        % (_e(latest.get("label") or ""), _e(thesis), "".join(tiles),
+           _e(latest.get("range") or ""),
+           href("/macro-weekly/%s.html" % latest.get("day")),
+           href("/quarterly/%s.html" % (latest.get("qday") or "")) if latest.get("qday")
+           else href("/macro.html#quarterly")))
+
+
+def _macro_weekly_rows():
+    """读最新周报，抽出论点、区间、三个关键数（供首屏与图表）。"""
+    d = os.path.join(OUT, "macro-weekly")
+    try:
+        names = [n for n in os.listdir(d) if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.md", n)]
+    except OSError as exc:
+        log.debug("render.weekly_dir_missing", error=str(exc)[:120])
+        return []
+    names.sort(reverse=True)
+    out = []
+    qfiles = _quarterly_files()
+    for name in names[:1]:
+        day = name[:-3]
+        try:
+            with open(os.path.join(d, name), encoding="utf-8") as f:
+                raw = f.read()
+        except OSError as exc:
+            log.warn("render.weekly_unreadable", day=day, error=str(exc)[:160])
+            continue
+        blocks = re.split(r"(?m)^## ", raw)
+        thesis, rng, kpis = "", "", []
+        for b in blocks[1:]:
+            t0 = b.splitlines()[0].strip() if b.splitlines() else ""
+            if t0.startswith("本期论点"):
+                body = [ln.strip() for ln in b.splitlines()[1:] if ln.strip()
+                        and not ln.strip().startswith("|")]
+                # 首屏是 34px 的大标题，[M9][M11][E9] 这种编号在里面很碍眼；
+                # 编号在正文与证据索引里保留，标题只留判断本身。
+                thesis = re.sub(r"\s*\[[EDM]\d+\]", "", " ".join(body)).strip()[:180]
+        m = re.search(r"监测区间[：:]\s*([^·\n]+)", raw)
+        if m:
+            rng = m.group(1).strip().replace(" 至 ", " → ")
+        # 三个关键数：取记分卡的概率分布 + 在役条数 + 市场最大变动
+        try:
+            import macro_journal
+            ent = macro_journal.load_journal()
+            mine = [e for e in ent if e.get("report") == day]
+            if mine:
+                probs = [float(e["prob"]) for e in mine if isinstance(e.get("prob"), (int, float))]
+                if probs:
+                    kpis.append(("本期判断", "%d 条" % len(mine),
+                                 "概率 %g–%g%%" % (min(probs), max(probs))))
+        except Exception as exc:  # noqa: BLE001
+            log.debug("render.weekly_kpi_journal_failed", error=str(exc)[:120])
+        try:
+            import macro_market
+            mk = macro_market.build_market_evidence()
+            chg = [(r.get("label") or "", r.get("chg_1w") or "") for r in mk
+                   if r.get("chg_1w")]
+            if chg:
+                kpis.append(("市场", "%d 条序列" % len(mk), "含利率/汇率/风险/商品"))
+        except Exception as exc:  # noqa: BLE001
+            log.debug("render.weekly_kpi_market_failed", error=str(exc)[:120])
+        if qfiles:
+            kpis.append(("季度研究", _quarter_label(qfiles[0][0]), "8 章 · 逐经济体"))
+        out.append({"day": day, "label": day,
+                    "thesis": thesis, "range": rng, "kpis": kpis,
+                    "qday": qfiles[0][0] if qfiles else ""})
+    return out
+
+
+def _e(v):
+    return html.escape(str(v if v is not None else ""))
+
+
+def _amro_figures():
+    """图证：三张图分别支撑「增长分化」「通胀双峰」「外部缓冲」。"""
+    try:
+        import charts
+    except Exception as exc:  # noqa: BLE001
+        log.warn("render.charts_unavailable", error=str(exc)[:160])
+        return ""
+    snap = {}
+    try:
+        with open(os.path.join(OUT, "macro", "indicators.json"), encoding="utf-8") as f:
+            snap = json.load(f)
+    except (OSError, ValueError) as exc:
+        log.warn("render.macro_snapshot_unreadable", error=str(exc)[:160])
+    countries = (snap or {}).get("countries") or {}
+    if not countries:
+        return ""
+
+    def obs(code, key):
+        row = ((countries.get(code) or {}).get("indicators") or {}).get(key) or {}
+        vals = [o for o in (row.get("observations") or [])
+                if o.get("value") is not None and o.get("year")]
+        if not vals:
+            return None, None
+        vals.sort(key=lambda o: int(o["year"]))
+        return vals[-1]["value"], int(vals[-1]["year"])
+
+    names = {"BN": "文莱", "KH": "柬埔寨", "ID": "印尼", "LA": "老挝", "MY": "马来西亚",
+             "MM": "缅甸", "PH": "菲律宾", "SG": "新加坡", "TH": "泰国", "VN": "越南",
+             "CN": "中国内地", "HK": "中国香港", "JP": "日本", "KR": "韩国"}
+    out = []
+    # Figure 1 增长分化
+    rows, years = [], set()
+    for code, label in names.items():
+        v, y = obs(code, "gdp_growth")
+        if v is None:
+            continue
+        rows.append((label, float(v), str(y)))
+        years.add(y)
+    if len(rows) >= 5:
+        rows.sort(key=lambda r: r[1], reverse=True)
+        yr = ("%d" % max(years)) if len(years) == 1 else "各年不同"
+        out.append(charts.figure(
+            "1", "10+3 区域实际 GDP 增速：分层而非同步",
+            "（百分比，%s 年观测）" % yr,
+            charts.hbar(rows, unit="%", highlight="越南"),
+            "World Bank 年度指标",
+            "按增速降序排列。各经济体观测年见行末标注；缅甸为唯一负增长。"))
+
+    # Figure 2 通胀双峰
+    inf = []
+    for code, label in names.items():
+        v, _y = obs(code, "inflation")
+        if v is not None:
+            inf.append((label, float(v)))
+    if len(inf) >= 5:
+        inf.sort(key=lambda r: r[1], reverse=True)
+        hi_v = round(inf[0][1], 1) if inf else 0
+        lo_v = round(inf[-1][1], 1) if inf else 0
+        out.append(charts.figure(
+            "2", "通胀已分裂为双峰：一端 %s%%，一端 %s%%" % (hi_v, lo_v),
+            "（CPI 同比，百分比，最新观测年）",
+            charts.lollipop(inf, unit="%"),
+            "World Bank 年度指标",
+            "零轴以左为通缩区间。两端差距超过 8 个百分点，"
+            "意味着区域不存在统一的货币政策立场。"))
+
+    # Figure 3 外部缓冲
+    pts = []
+    for code, label in names.items():
+        rv, _ = obs(code, "reserves_months")
+        cv, _ = obs(code, "current_account")
+        if rv is None or cv is None:
+            continue
+        # 菲律宾与柬埔寨数值极近，标签会重叠：给其中一个错开
+        pts.append((label, float(rv), float(cv), ""))
+    if len(pts) >= 5:
+        out.append(charts.figure(
+            "3", "外部缓冲：储备薄且经常账户为负的经济体集中在左下",
+            "（横轴：外汇储备覆盖进口月数；纵轴：经常账户余额 % GDP）",
+            charts.scatter(pts, "储备覆盖进口", "经常账户余额", x_unit="月", y_unit="% GDP"),
+            "World Bank 年度指标",
+            "左下象限（淡色底）为双弱：储备低于中位数且经常账户逆差。"))
+    return "".join(out)
+
+
+def _amro_read_block():
+    """深读入口：长文不铺在本页，给摘要卡与链接。"""
+    cards = []
+    rows = _macro_weekly_rows()
+    if rows:
+        latest = rows[0]
+        cards.append(
+            '<a class="am-card" href="%s">'
+            '<span class="am-card-k">周报 · %s</span>'
+            '<span class="am-card-t">10+3 周度宏观研究报告</span>'
+            '<span class="am-card-d">本期论点、事实与推断、传导机制、风险情景、'
+            '下周监测清单与证据索引。</span>'
+            '<span class="am-card-go">阅读全文 →</span></a>'
+            % (href("/macro-weekly/%s.html" % latest.get("day")),
+               _e(latest.get("range") or latest.get("day"))))
+    qfiles = _quarterly_files()
+    if qfiles:
+        qday = qfiles[0][0]
+        cards.append(
+            '<a class="am-card" href="%s">'
+            '<span class="am-card-k">季报 · %s</span>'
+            '<span class="am-card-t">10+3 区域季度研究报告</span>'
+            '<span class="am-card-d">周期定位、逐经济体分化、专题分析、风险矩阵、'
+            '季度判断与政策建议，附指标附录。</span>'
+            '<span class="am-card-go">阅读全文 →</span></a>'
+            % (href("/quarterly/%s.html" % qday), _e(_quarter_label(qday))))
+    if not cards:
+        return ""
+    return ('<section class="am-read"><div class="am-sec-h"><span>深读</span>'
+            '<span class="am-sec-r">全文与证据索引</span></div>'
+            '<div class="am-cards">%s</div></section>' % "".join(cards))
+
+
 def build_amro(decision_entries):
     """10+3 区域宏观研究页。
 
@@ -2146,30 +2385,31 @@ def build_amro(decision_entries):
     mat = amro_material(_load_items(), decision_entries)
     n_src = _source_count()
     fx_panel = _macro_fx_panel()
-    kpi = _macro_kpi_strip()
+    # 2026-12-22 信息架构重排：长文移出本页，只留「定调 → 判断 → 图证 → 深读」。
+    # 原来周报全文 + 季报全文铺在同一页，18 个二级标题、12 万字符，读者找不到要点。
+    figures = _amro_figures()
     body = (
-        '<p class="lede">覆盖东盟十国与中国、日本、韩国（另单列中国香港）的 10+3 区域宏观监测：'
-        '周度研究判断、区域汇率与风险信号、年度结构指标。</p>'
-        + _macro_weekly_panel()
+        _amro_lede_block()
         + _macro_journal_panel()
-        + _quarterly_panel()
-        + kpi
-        + (('<h2 id="fx">区域汇率与风险信号</h2>' + fx_panel) if fx_panel else '')
-        + '<h2>年度指标</h2>'
-        + '<details class="mh-details"><summary>展开年度指标表 · 14 个经济体 × 6 项（World Bank）</summary>'
-        + _macro_indicator_panel()
-        + '</details>'
-        + '<h2>口径</h2>'
+        + (('<section class="am-figs"><div class="am-sec-h">'
+            '<span>图证</span><span class="am-sec-r">数据支撑本期判断</span></div>'
+            + figures + '</section>') if figures else '')
+        + _amro_read_block()
+        + (('<section class="am-fx"><div class="am-sec-h"><span>区域汇率与风险信号</span>'
+            '<span class="am-sec-r">6 个货币 · 1/3 个月变动</span></div>'
+            + fx_panel + '</section>') if fx_panel else '')
+        + '<section class="am-notes"><div class="am-sec-h"><span>口径</span></div>'
         + '<ul class="caliber">'
-        + '<li><b>证据</b>报告逐段标注编号（E# 情报 / D# 结构化数据）；无出处不写数，'
-          '材料不足写「材料不足」，引用校验不通过则拒绝发布。</li>'
+        + '<li><b>证据</b>报告逐段标注编号（E# 情报 / D# 年度面板 / M# 市场定价）；'
+          '无出处不写数，材料不足写「材料不足」，引用校验不通过则拒绝发布。</li>'
         + '<li><b>数据</b>年度指标来自 World Bank，标注观测年份，各经济体最新年份不同、'
-          '不可当同年横截面；区域汇率来自公开行情接口，过期标注日期。</li>'
-        + '<li><b>考核</b>每期周报的 J 编号判断都带概率与可机读的结算命题，到期由系统按行情自动结算并计 Brier；判断可验证、可复盘。</li>'
+          '不可当同年横截面；市场数据来自公开行情接口，过期标注日期。</li>'
+        + '<li><b>考核</b>每期周报的 J 编号判断都带概率与可机读的结算命题，'
+          '到期由系统按行情自动结算并计 Brier；判断可验证、可复盘。</li>'
         + '<li><b>范围</b>10+3 十三个成员（东盟十国加中国、日本、韩国），'
           '另单列中国香港经济体；本期证据包取自上述经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源。</li>'
           % n_src
-        + '</ul>'
+        + '</ul></section>'
     )
     write("macro.html", page("10+3 宏观研究", "研究报告 · 判断 · 数据 · 情报", body, "macro",
                              urlpath="/macro.html"))

@@ -360,6 +360,85 @@ ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--
 .macro-source-links a{color:var(--ink-2)}
 .macro-source-missing{font-size:11px;color:var(--ink-3);margin:6px 0 0}
 .macro-refresh-note{border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:12px 0;color:var(--ink-2);font-size:12px;line-height:1.6}
+/* ==== 区域宏观研究页 v3（2026-12-22 信息架构重排 + 图表） ==== */
+/* 设计取向：克制的权威感。层级靠字号/留白/发丝线建立，不用阴影、渐变、色块。
+   首屏一图定调，长文移出本页。 */
+
+.am-lede{border-top:2px solid var(--ink);padding:22px 0 20px;margin:26px 0 6px}
+.am-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;
+ text-transform:uppercase;color:var(--accent);margin:0 0 14px;text-indent:0}
+.body .am-thesis{font-family:var(--serif);font-size:clamp(24px,3.4vw,34px);
+ font-weight:600;line-height:1.5;letter-spacing:.005em;margin:0 0 24px;
+ border:0;padding:0;display:block;max-width:22em}
+.am-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:0;border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2);margin:0 0 16px}
+.am-kpi{padding:14px 18px 14px 0;border-right:1px solid var(--rule);min-width:0}
+.am-kpi:last-child{border-right:0}
+.am-kpi b{display:block;font-family:var(--mono);font-size:26px;font-weight:400;
+ letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.am-kpi span{display:block;font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.am-kpi small{display:block;font-size:11px;color:var(--ink-3);margin-top:2px;
+ font-family:var(--mono);letter-spacing:.02em}
+.am-meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin:0;
+ text-indent:0;letter-spacing:.02em}
+.am-meta a{color:var(--ink-2);border-bottom-color:var(--rule-2)}
+
+/* 小节头：一条线 + 左右两端标签 */
+.am-sec-h{display:flex;justify-content:space-between;align-items:baseline;
+ border-bottom:1.5px solid var(--ink);padding-bottom:7px;margin:52px 0 4px;
+ font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.am-sec-h>span:first-child{color:var(--ink)}
+.am-sec-r{color:var(--ink-3);letter-spacing:.08em;text-transform:none;font-size:11px}
+
+/* 图 */
+.am-figs .fig{margin:30px 0 10px;padding:0}
+.fig-cap{margin:0 0 12px;text-indent:0;display:block}
+.fig-n{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;
+ text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.fig-t{display:block;font-family:var(--serif);font-size:18px;line-height:1.5;
+ color:var(--ink);font-weight:600}
+.fig-s{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px;
+ font-family:var(--mono);letter-spacing:.01em}
+.fig-src,.fig-note{font-size:11.5px;color:var(--ink-3);margin:6px 0 0;text-indent:0;
+ line-height:1.6;font-family:var(--sans)}
+.fig-note{margin-top:2px}
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+.ch-bar{fill:var(--ink);opacity:.72}
+.ch-bar.hl{fill:var(--accent);opacity:.9}
+.ch-label{font-family:var(--sans);font-size:11.5px;fill:var(--ink)}
+.ch-sub{font-family:var(--mono);font-size:9.5px;fill:var(--ink-3)}
+.ch-val{font-family:var(--mono);font-size:11px;fill:var(--ink-2);
+ font-variant-numeric:tabular-nums}
+.ch-tick{font-family:var(--mono);font-size:9.5px;fill:var(--ink-3)}
+.ch-axis{font-family:var(--sans);font-size:11px;fill:var(--ink-3)}
+
+/* 深读卡：靠线分隔，不用卡片阴影 */
+.am-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+ gap:0 32px;margin:14px 0 4px}
+.am-card{display:block;padding:16px 0 18px;border-bottom:1px solid var(--rule);
+ text-decoration:none;border-left:0;color:var(--ink)}
+.am-card:hover{color:var(--ink)}
+.am-card-k{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+ text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.am-card-t{display:block;font-family:var(--serif);font-size:19px;line-height:1.45;
+ font-weight:600;margin-bottom:6px}
+.am-card:hover .am-card-t{color:var(--accent)}
+.am-card-d{display:block;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+.am-card-go{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+ color:var(--ink-3);margin-top:10px}
+.am-card:hover .am-card-go{color:var(--accent)}
+
+.am-fx table{margin-top:12px}
+.am-notes{margin-top:8px}
+.am-notes ul.caliber{margin-top:12px}
+
+@media (max-width:640px){
+  .body .am-thesis{font-size:23px;line-height:1.55}
+  .am-kpi{padding:12px 14px 12px 0}
+  .am-kpi b{font-size:22px}
+  .fig-t{font-size:16px}
+}
+
 /* ==== 10+3 宏观页 v2（2026-12-19 去重重构）：判断卡 / 传导链 / 关键读数 / 合并汇率表 ==== */
 .mh-hero{border-top:2px solid var(--ink);padding:16px 0 2px;margin:22px 0 4px}
 .mh-hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
