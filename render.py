@@ -18,7 +18,7 @@ import math
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1672,6 +1672,118 @@ def _scenario_table(block):
         return ""
     return '<div class="mh-scenario-wrap">%s</div>' % md2html("\n".join(tbl))
 
+def _mj_fmt(series, value):
+    """按市场序列的 fmt 格式化读数（SERIES 与 REGIONAL_FX 都认）。"""
+    try:
+        import market_collect
+        info = (market_collect.SERIES.get(series)
+                or market_collect.REGIONAL_FX.get(series) or {})
+        if info.get("fmt"):
+            return info["fmt"].format(value)
+    except Exception as exc:  # noqa: BLE001
+        log.debug("render.mj_fmt_failed", series=series, error=str(exc)[:120])
+    return ("%g" % value) if isinstance(value, (int, float)) else "—"
+
+
+def _mj_cond_text(e):
+    """结算命题的口语化：`USDJPY ≤ 158` 或 `USDCNY 6.60–6.80`。"""
+    sym = {">=": "≥", "<=": "≤", ">": ">", "<": "<"}.get(e.get("op") or "", e.get("op") or "")
+    s = e.get("series") or ""
+    if e.get("op") == "range":
+        return "%s %s–%s" % (s, _mj_fmt(s, e.get("lo")), _mj_fmt(s, e.get("hi")))
+    return "%s %s %s" % (s, sym, _mj_fmt(s, e.get("lo")))
+
+
+def _macro_journal_panel():
+    """判断记分卡台账：周报 J 编号判断的概率 · 可机读结算命题 · 到期结果 · Brier 校准。"""
+    try:
+        import macro_journal
+        entries = macro_journal.load_journal()
+    except Exception as exc:  # noqa: BLE001
+        log.warn("render.macro_journal_failed", error=str(exc)[:200])
+        return ""
+    if not entries:
+        return ""
+    try:
+        import store
+        latest = store.latest_market()
+    except Exception as exc:  # noqa: BLE001
+        log.warn("render.mj_latest_market_failed", error=str(exc)[:200])
+        latest = {}
+    today = datetime.now(timezone.utc).date()
+    try:
+        st = macro_journal.summary(entries)
+    except Exception as exc:  # noqa: BLE001
+        log.warn("render.mj_summary_failed", error=str(exc)[:200])
+        st = {"resolved": 0, "hits": 0, "open": 0, "unspecified": 0,
+              "hit_rate": None, "mean_brier": None}
+
+    rows = []
+    for e in sorted(entries, key=lambda x: (x.get("report") or "", x.get("id") or ""),
+                    reverse=True):
+        eid = "%s · %s" % ((e.get("report") or "")[5:], e.get("id") or "")
+        prob = e.get("prob")
+        prob_txt = ("%g%%" % prob) if isinstance(prob, (int, float)) else "—"
+        spec = _mj_cond_text(e) if e.get("series") else "—"
+        due = e.get("due") or "—"
+        cur = "—"
+        lv = (latest or {}).get(e.get("series") or "")
+        if lv and isinstance(lv.get("value"), (int, float)):
+            cur = "%s <small>%s</small>" % (html.escape(_mj_fmt(e["series"], lv["value"])),
+                                             html.escape(str(lv.get("date") or "")[5:]))
+        status = e.get("status")
+        if status == "resolved":
+            hit = e.get("occurred")
+            res = ('<span class="mj-tag %s">%s</span> <small>Brier %s</small>'
+                   % ("mj-hit" if hit else "mj-miss", "命中" if hit else "未命中",
+                      ("%.3f" % e["brier"]) if e.get("brier") is not None else "—"))
+        elif status == "unresolvable":
+            res = '<span class="mj-tag mj-wait">无法结算</span>'
+        elif status == "open":
+            try:
+                days = (date.fromisoformat(due) - today).days
+            except ValueError:
+                log.debug("render.mj_bad_due", due=due)
+                days = None
+            res = '<span class="mj-tag mj-wait">%s</span>' % (
+                "今日到期" if days is not None and days <= 0 else
+                ("%d 天后" % days if days is not None else "在役"))
+        else:
+            res = '<span class="mj-tag mj-wait">未绑定命题</span>'
+        rows.append(
+            '<tr><td class="mj-id">%s</td><td class="mj-claim">%s</td><td class="num">%s</td>'
+            '<td class="mj-spec">%s</td><td class="num">%s</td><td class="num">%s</td>'
+            '<td>%s</td></tr>'
+            % (html.escape(eid), html.escape(e.get("claim") or ""), html.escape(prob_txt),
+               html.escape(spec), html.escape(due), cur, res))
+
+    parts = [
+        '<section class="mh-journal" id="journal">'
+        '<div class="mh-hero-top"><h2>判断记分卡台账</h2>'
+        '<span class="mh-range">到期按行情自动结算 · 计 Brier</span></div>'
+        '<p class="mh-jlede">周报每期给出 3–4 条带编号的 J 判断，写明概率、期限、证伪阈值，'
+        '并绑定一条可机读的结算命题（如 <code>USDJPY ≤ 158 @2027-01-20</code>）。'
+        '到期由系统按市场序列自动结算——不经人手、不看新闻——命中与否和 Brier 分公开可查。</p>',
+        '<p class="mh-jsum">已结算 <b>%s</b> 条 · 命中 <b>%s</b>'
+        % (st.get("resolved", 0), st.get("hits", 0)),
+    ]
+    if st.get("hit_rate") is not None:
+        parts.append('（%s%%）' % ("%g" % st["hit_rate"]))
+    if st.get("mean_brier") is not None:
+        parts.append(' · 平均 Brier <b>%.3f</b>' % st["mean_brier"])
+    parts.append(' · 在役 <b>%s</b> 条</p>' % st.get("open", 0))
+    parts.append(
+        '<div class="macro-table-wrap"><table class="mh-jou"><thead><tr>'
+        '<th scope="col">期次 · 编号</th><th scope="col">判断</th><th scope="col">概率</th>'
+        '<th scope="col">结算命题</th><th scope="col">到期</th><th scope="col">当前</th>'
+        '<th scope="col">结果</th></tr></thead><tbody>%s</tbody></table></div>'
+        '<p class="note">结算口径：取到期日当天或之前最近一条观测（最多回看 7 天）与阈值比较；'
+        '区间命题看是否落在区间内。没有可用观测记「无法结算」，不猜、不补值。'
+        'Brier 越低越好（0.25 ≈ 抛硬币）。</p></section>'
+        % "".join(rows))
+    return "".join(parts)
+
+
 def _macro_weekly_panel():
     """Render latest weekly report excerpt, archive index and dated static report pages."""
     source_dir = os.path.join(OUT, "macro-weekly")
@@ -1834,6 +1946,7 @@ def build_amro(decision_entries):
         '<p class="lede">覆盖东盟十国与中国、日本、韩国（另单列中国香港）的 10+3 区域宏观监测：'
         '周度研究判断、区域汇率与风险信号、年度结构指标。</p>'
         + _macro_weekly_panel()
+        + _macro_journal_panel()
         + kpi
         + (('<h2 id="fx">区域汇率与风险信号</h2>' + fx_panel) if fx_panel else '')
         + '<h2>年度指标</h2>'
@@ -1846,6 +1959,7 @@ def build_amro(decision_entries):
           '材料不足写「材料不足」，引用校验不通过则拒绝发布。</li>'
         + '<li><b>数据</b>年度指标来自 World Bank，标注观测年份，各经济体最新年份不同、'
           '不可当同年横截面；区域汇率来自公开行情接口，过期标注日期。</li>'
+        + '<li><b>考核</b>每期周报的 J 编号判断都带概率与可机读的结算命题，到期由系统按行情自动结算并计 Brier；判断可验证、可复盘。</li>'
         + '<li><b>范围</b>10+3 十三个成员（东盟十国加中国、日本、韩国），'
           '另单列中国香港经济体；本期证据包取自上述经济体的官方源、AMRO、东盟秘书处等 %d 个公开信源。</li>'
           % n_src

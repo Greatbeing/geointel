@@ -45,11 +45,15 @@ REPORT_PROMPT = """你是 10+3 区域宏观与金融稳定研究负责人，正�
 
 ## 本期论点
 一句话总纲（≤70 字，带引用）。
-随后输出一张判断记分卡表格，表头固定为：
-| 编号 | 判断 | 置信度 | 期限 | 证伪阈值 | 证据 |
-|---|---|---|---|---|---|
-| J1 | 一句可被检验的判断（≤50 字） | 高/中/低 | 1周/1个月/1个季度 | 一个可观测的、可验证的阈值或条件 | [M#][E#] |
-要求：编号 J1、J2…（3–4 行）；「证伪阈值」必须是可观测的（某个市场水平、某个政策动作、某类数据的方向），不能写“需继续观察”；置信度与期限由你判断，这里不写概率。
+随后输出一张判断记分卡表格，表头固定为 7 列（顺序不能变）：
+| 编号 | 判断 | 概率 | 期限 | 证伪阈值 | 结算命题 | 证据 |
+|---|---|---|---|---|---|---|
+| J1 | 一句可被检验的判断（≤50 字） | 65% | 1个月 | 一个可观测的、可验证的阈值或条件 | USDJPY <= 158 @2027-01-20 | [M#][E#] |
+要求：编号 J1、J2…（3–4 行）。
+- 「概率」填 0–100 的整数百分比（带 %），是你认为该判断成立的概率；必须给数字，不要写高/中/低。
+- 「证伪阈值」必须是可观测的（某个市场水平、某个政策动作、某类数据的方向），不能写“需继续观察”。
+- 「结算命题」是一条能由单一市场序列机械判定的表达式，格式固定：`序列代码 比较符 阈值 @结算日`（比较符用 >=、<=、>、< 之一，例 `USDJPY <= 158 @2027-01-20`），或区间式 `序列代码 下限–上限 @结算日`（例 `USDCNY 6.60–6.80 @2027-03-20`）。序列代码只能用本周市场快照里的代码（DFF、DGS2、DGS10、US210、DFII10、T10YIE、TP10、ECBDFR、JP10Y、DE10Y、DTWEXBGS、EURUSD、USDJPY、USDCNY、USDIDR、USDTHB、USDMYR、USDPHP、USDSGD、USDKRW、VIX、USHY、BRENT、WTI、HHGAS、COPPER、CPILFESL、PCEPILFE、UNRATE）。结算日从报告截止日算起（1周=+7天、1个月=+30天、1个季度=+90天），写成 YYYY-MM-DD。系统到期会按行情自动结算这条命题并计 Brier；每一行都必须给出可解析的结算命题（不要填「—」）：写不成单序列命题的判断就别放进记分卡，换一条可检验的。
+- 每行末尾保留证据编号。
 
 ## 本周核心判断
 3–4 条，每条以数字编号开头（`1. …`）。每条先写 **事实**：…（引证），再写 **推断**：…（引证）。这是全篇最重要的一节：每条判断要给出方向、能用证据里的数字就用数字、以及它对区域的含义。
@@ -77,6 +81,7 @@ REPORT_PROMPT = """你是 10+3 区域宏观与金融稳定研究负责人，正�
 - 区分事实与推断；推断写出传导链与关键假设，不把相关性写成因果。
 - 用数字说话（引用证据里的数字），直接给判断，不写空话。
 - 全部用中文；表格必须用标准 Markdown 管道符格式。
+- 记分卡每一行的「结算命题」列都必须按上述格式写成可解析的表达式（系统据此自动结算），不要填「—」。
 
 证据包：
 {evidence}
@@ -345,12 +350,37 @@ def structure_warnings(text):
     return out
 
 
+def journal_issues(text):
+    """记分卡结算命题的硬质检：有 J 行时必须有可解析的结算命题。无 J 行返回 []。"""
+    try:
+        import macro_journal
+        rows = macro_journal.parse_scorecard(text)
+    except Exception as exc:  # noqa: BLE001
+        log.warn("weekly.journal_parse_failed", error=str(exc))
+        return []
+    if not rows:
+        return []
+    bad = [r["id"] for r in rows if macro_journal.parse_settle(r.get("spec")) is None]
+    if bad:
+        return ["记分卡 %s 行缺少可解析的「结算命题」（格式：USDJPY <= 158 @2027-01-20 或 USDCNY 6.60–6.80 @2027-03-20）"
+                % "、".join(bad)]
+    return []
+
+
 def generate_analysis(packet, chat=None):
     if not packet:
         return ("## 本周核心判断\n\n材料不足：本周未取得可核验的宏观情报或结构化数据。\n\n"
                 "## 数据口径与限制\n\n无可用证据，不能据此推断区域经济状况。")
     chat = chat or llm.chat
     prompt = REPORT_PROMPT.format(evidence=_evidence_text(packet))
+    try:
+        import macro_journal
+        fb = macro_journal.prompt_feedback()
+    except Exception as exc:  # noqa: BLE001 — 校准反馈缺失不阻断生成
+        log.warn("weekly.journal_feedback_failed", error=str(exc))
+        fb = ""
+    if fb:
+        prompt = prompt + "\n\n" + fb
     text = chat(prompt, system=SYSTEM_PROMPT, max_tokens=12000)
     # 模型偶尔漏写引用：把缺引用的段落反馈回去，让它用证据包里真实存在的编号补齐；
     # 最多重试两次，仍不合格就拒绝发布——绝不伪造引用、绝不让无依据段落上线。
@@ -363,6 +393,16 @@ def generate_analysis(packet, chat=None):
                 warns = []
             if warns:
                 log.warn("weekly.structure_incomplete", missing="; ".join(warns))
+            issues = journal_issues(text)
+            if issues and attempt < 2:
+                text = chat(prompt + "\n\n【上一稿质检未通过】" + "；".join(issues) +
+                            "\n请只修改记分卡：按格式把「结算命题」列补成可解析的表达式"
+                            "（序列代码 比较符 阈值 @YYYY-MM-DD，或 序列代码 下限–上限 @YYYY-MM-DD），"
+                            "其他内容不要改。",
+                            system=SYSTEM_PROMPT, max_tokens=12000)
+                continue
+            if issues:
+                log.warn("weekly.journal_spec_missing", missing="; ".join(issues))
             return text.strip()
         except ValueError as exc:
             if attempt == 2:
@@ -441,6 +481,12 @@ def main(argv=None):
         return 1
     _write_atomic(target, report)
     print(f"已生成：{target}")
+    try:
+        import macro_journal
+        r = macro_journal.sync()
+        print("判断记分卡台账：新增 %(added)d，结算 %(settled)d，共 %(total)d 条" % r)
+    except Exception as exc:  # noqa: BLE001 — 台账失败不影响周报发布
+        log.warn("weekly.journal_sync_failed", error=str(exc))
     return 0
 
 if __name__ == "__main__":

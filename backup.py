@@ -42,7 +42,8 @@ DB_PATH = os.environ.get("GEOINTEL_DB", os.path.join(HERE, "data", "intel.db"))
 
 # 状态包：不可再生的东西都在这里
 STATE_PATHS = ["out/decisions", "scores.jsonl", "forecasts.jsonl",
-               "questions.json.state.json", "out/translations.json"]
+               "questions.json.state.json", "out/translations.json",
+               "out/macro/journal.json"]
 
 _DATE_RE = re.compile(r"^(?:intel|state)-(\d{4}-\d{2}-\d{2})\.(?:db|tgz)")
 
