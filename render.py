@@ -2067,7 +2067,7 @@ def _macro_weekly_panel():
                     '传导机制、风险情景与下周监测清单；自动化研究材料不代表 AMRO 官方观点。</p>'
                     '<ul class="plain-list">%s</ul>' % ("".join(archive_rows) or "<li>暂无周报。</li>"))
     write("macro-weekly/index.html",
-          page("10+3 宏观研究报告归档", "周度研究 · 报告索引", archive_body,
+          page("10+3宏观研究周报 · 归档", "周报 · 报告索引", archive_body,
                "macro", big=False, urlpath="/macro-weekly/index.html"))
     if not latest_raw:
         return ('<p class="note">周报尚未生成。云端周度任务启用后，报告将在此更新；'
