@@ -40,6 +40,21 @@ CREATE TABLE IF NOT EXISTS market_series (
   PRIMARY KEY (series, date)
 );
 CREATE INDEX IF NOT EXISTS idx_market_series ON market_series(series, date);
+-- 结构化证据层（claims）：从条目原文抽出的数字断言（数字+单位+上下文）。
+-- 一次提炼、多处复用：digest/memo/周报不再各自把原文送一遍模型。
+CREATE TABLE IF NOT EXISTS claims (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id   TEXT NOT NULL,
+  value     REAL NOT NULL,
+  unit      TEXT,
+  context   TEXT,
+  source    TEXT,
+  published TEXT,
+  created   TEXT
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_claims_unique
+  ON claims(item_id, value, unit, context);
+CREATE INDEX IF NOT EXISTS idx_claims_published ON claims(published);
 """
 
 # ---- schema 迁移 -------------------------------------------------------------

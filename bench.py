@@ -365,6 +365,13 @@ def capability_state(decisions_dir=DECISIONS, digest_dir=None):
             log.debug("bench.capability_forecasts_failed", error=str(exc)[:120])
     except (OSError, ValueError) as exc:
         log.debug("bench.capability_forecasts_part_failed", error=str(exc)[:120])
+    # 证据层：claims 总量与覆盖
+    try:
+        import claims as _claims
+        cs = _claims.stats()
+        out["claims"] = cs
+    except Exception as exc:  # noqa: BLE001 — 面板允许缺项
+        log.debug("bench.capability_claims_failed", error=str(exc)[:120])
     return out
 
 
@@ -478,6 +485,10 @@ def markdown(b):
     if mm:
         L.append("| 能力 | 最近 memo 材料量 / 短周期子预测 | %s / %s |" % (
             mm.get("avg_items_used"), mm.get("avg_short_forecasts")))
+    cs = cap.get("claims") or {}
+    if cs:
+        L.append("| 能力 | claims 总量 / 覆盖条目 | %s / %s |" % (
+            cs.get("claims"), cs.get("items_with_claims")))
     fc = cap.get("forecasts") or {}
     if fc:
         L.append("| 能力 | 子预测 总 / ≤14天 / 已结算 / 延迟中位 | %s / %s / %s / %s 天 |" % (

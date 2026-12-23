@@ -16,6 +16,7 @@ import sys
 from datetime import datetime, timezone
 
 import llm
+import log
 import market_collect
 import render
 import store
@@ -215,6 +216,14 @@ def main():
         print("no items in window; run collect first", file=sys.stderr)
         return 2
     items = pick(dedupe(raw), args.max_items)
+    # L3 证据层：把窗口内条目的数字断言抽成 claims（一次提炼，多处复用）。
+    # 失败不影响 digest。
+    try:
+        import claims as _claims
+        _n, _ = _claims.extract_items(raw)
+        print(f"claims: +{_n}", flush=True)
+    except Exception as _exc:  # noqa: BLE001 — 证据层失败不能阻断简报
+        log.warn("digest.claims_failed", error=str(_exc)[:160])
 
     stats = store.stats()
     print(f"digest: {len(raw)} raw -> {len(items)} selected "
