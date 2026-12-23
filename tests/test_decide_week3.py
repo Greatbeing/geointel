@@ -151,5 +151,14 @@ class TestRenderScores(unittest.TestCase):
             self.assertIn("结构分 95/100", memo_page)
 
 
+class ShortHorizonPromptTest(unittest.TestCase):
+    """L2：短线反馈 —— prompt 要求至少 2 条 ≤14 天到期的子预测。"""
+
+    def test_template_requires_short_horizon_forecasts(self):
+        import decide
+        self.assertIn("14 天以内", decide.TEMPLATE)
+        self.assertIn("至少 2 条", decide.TEMPLATE)
+
+
 if __name__ == "__main__":
     unittest.main()
