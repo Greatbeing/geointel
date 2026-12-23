@@ -3,8 +3,8 @@
   "slug": "ifi-rates-fx-90d",
   "question": "未来 90 天美元兑人民币与美元广义指数的方向：美元相对利差（DFF−ECBDFR、DGS2）能否继续支撑美元，USDCNY 是否突破 7.0，对国际金融组织外币贷款的币种与利率转换时点意味着什么",
   "latest_memo": "2026-12-22",
-  "generated_today": true,
-  "detail": "written: 2026-12-22-ifi-rates-fx-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 6 个数字在材料里找不到出处（前 3 个：1.64, 2.34, 4.5）  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "mdb-lending-policy-90d",
@@ -30,9 +30,9 @@
  {
   "slug": "global-policy-rates-90d",
   "question": "未来 90 天美联储是否再加息：联邦基金利率（DFF）相对泰勒规则与 2 年期美债隐含路径的偏离会如何收敛",
-  "latest_memo": "2026-12-13",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-23",
+  "generated_today": true,
+  "detail": "written: 2026-12-23-global-policy-rates-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 4 个数字在材料里找不到出处（前 3 个：3.65, 17.4, 90.0）  structural=100/100"
  },
  {
   "slug": "global-yield-curve-90d",

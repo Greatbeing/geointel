@@ -5,8 +5,14 @@
   <link rel="self" type="application/atom+xml" href="https://greatbeing.github.io/geointel/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/index.html"/>
   <id>https://greatbeing.github.io/geointel/feed.xml</id>
-  <updated>2026-12-22T01:30:39Z</updated>
+  <updated>2026-12-23T01:00:38Z</updated>
   <author><name>geointel</name></author>
+  <entry>
+    <title>未来 90 天美联储是否再加息：联邦基金利率（DFF）相对泰勒规则与 2 年期美债隐含路径的偏离会如何收敛</title>
+    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-12-23-global-policy-rates-90d.html"/>
+    <id>https://greatbeing.github.io/geointel/decisions/2026-12-23-global-policy-rates-90d.html</id>
+    <updated>2026-12-23T01:00:38Z</updated>
+  </entry>
   <entry>
     <title>每日简报 · 2026 年 12 月 22 日</title>
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-12-22.html"/>
@@ -360,11 +366,5 @@
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-11-23.html"/>
     <id>https://greatbeing.github.io/geointel/digest/2026-11-23.html</id>
     <updated>2026-11-23T14:27:48Z</updated>
-  </entry>
-  <entry>
-    <title>未来 90 天世界银行、亚行、亚投行贷款重点投向（气候融资与绿色基建）及采购/环社框架（ESF）规则演变趋势</title>
-    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-11-23-mdb-lending-policy-90d.html"/>
-    <id>https://greatbeing.github.io/geointel/decisions/2026-11-23-mdb-lending-policy-90d.html</id>
-    <updated>2026-11-23T01:10:25Z</updated>
   </entry>
 </feed>

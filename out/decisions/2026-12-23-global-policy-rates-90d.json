@@ -1,0 +1,550 @@
+{
+ "scenarios": [
+  {
+   "name": "A：1月加息25bp，随后维持鹰派指引——DFF追赶泰勒规则与2年期隐含路径",
+   "prob": 42
+  },
+  {
+   "name": "B：1月暂停，转为「数据依赖」——2年期收益率回落向DFF收敛",
+   "prob": 36
+  },
+  {
+   "name": "C：1月加息50bp或临会加息，或政治冲击导致意外暂停/降息——偏离以非常规方式收敛",
+   "prob": 22
+  }
+ ],
+ "thesis": {
+  "state": "DFF 4.14%（2026-12-18）低于DGS2 4.81%（2026-12-18）约67bp，2年期已定价约2.5次加息；10年实际利率2.84%（2026-12-18）处于限制性区间，失业率4.0%（2026-11-01）显示就业未明显走弱，政策相对泰勒规则偏松而非偏紧。",
+  "priced": "DGS2−DFF约+67bp（4.81%−4.14%，2026-12-18），隐含未来约2–3次25bp加息；2–10年利差+0.17pp（2026-12-18）为温和陡峭化；VIX 17.4（2026-12-18）显示无危机定价；10年盈亏平衡通胀2.15%（2026-12-21）显示通胀预期锚定。",
+  "view": "未来90天再加息一次（25bp）的概率约42%，暂停约36%，非常规路径（50bp或政治冲击）约22%。核心判断：市场已把「再加息一次」定价得较充分，真正的分歧在于1月会议后是继续鹰派指引还是转向数据依赖；本机构应把对冲与提款节奏锚定在「再加息一次」为基准情形，而非押注暂停。",
+  "edge": "与市场定价的分歧有限：DGS2已定价约2.5次加息，我们只给1次加息的基准概率42%，略低于市场隐含路径，依据是失业率4.0%（2026-11-01）与核心通胀指数同比读数需补数据、以及政治施压升级[3][20]可能压缩进一步加息空间；但Warsh在12月会议顶住压力并给出鹰派指引[5][15][39]，使「暂停」不能成为基准。",
+  "chain": [
+   "12月9日加息25bp并给出鹰派点阵图[5][9][11] → 2年期收益率维持4.81%高位（2026-12-18） → 市场定价1月再加息",
+   "失业率4.0%（2026-11-01）未明显走弱 + 核心通胀指数同比需补数据 → 泰勒规则仍指向偏松 → 央行反应函数倾向继续收紧[4][29]",
+   "特朗普阵营施压升级[3][20] + 财政部长警告过度收紧[10] → 政治风险溢价上升 → 加息路径尾部风险双向扩大",
+   "美元广义指数125.9（2026-12-18）+ 美元/日元161.7（2026-12-18） → 全球美元融资成本高企 → 本机构外币债务偿付压力上升"
+  ],
+  "drivers": [
+   {
+    "variable": "2年期美债收益率相对DFF的偏离",
+    "series": "DGS2",
+    "range": "4.6%–5.0%（当前4.81%，2026-12-18）",
+    "scenario": "A（维持高位→加息） / B（回落至4.5%以下→暂停）"
+   },
+   {
+    "variable": "失业率",
+    "series": "UNRATE",
+    "range": "3.9%–4.3%（当前4.0%，2026-11-01）",
+    "scenario": "A（≤4.1%→继续收紧） / B（≥4.3%→暂停）"
+   },
+   {
+    "variable": "10年实际利率（TIPS）",
+    "series": "DFII10",
+    "range": "2.6%–3.0%（当前2.84%，2026-12-18）",
+    "scenario": "A（维持≥2.8%→限制性持续） / C（快速回落→金融条件被动放松）"
+   },
+   {
+    "variable": "VIX波动率",
+    "series": "VIX",
+    "range": "15–25（当前17.4，2026-12-18）",
+    "scenario": "A/B（<20→常规路径） / C（>25→金融事故风险）"
+   },
+   {
+    "variable": "美元广义指数",
+    "series": "DTWEXBGS",
+    "range": "124–128（当前125.9，2026-12-18）",
+    "scenario": "A（≥126→美元融资压力持续） / B（≤124→压力缓解）"
+   }
+  ]
+ },
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "美联储在1月会议或临会加息（含50bp）的报道命中达到阈值",
+   "keywords": [
+    "Federal Reserve",
+    "Fed",
+    "FOMC",
+    "rate hike",
+    "raises rates",
+    "interest rate increase"
+   ],
+   "keyword_groups": [
+    [
+     "Federal Reserve",
+     "Fed",
+     "FOMC"
+    ],
+    [
+     "raises rates",
+     "rate hike",
+     "hikes rates",
+     "interest rate increase",
+     "raises interest rates"
+    ],
+    [
+     "January",
+     "Jan.",
+     "intermeeting",
+     "emergency"
+    ]
+   ],
+   "exclude_keywords": [
+    "ECB",
+    "Bank of Japan",
+    "PBoC",
+    "Hong Kong Monetary Authority"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "确认情景A/C，将新增外币提款的定价基准锁定窗口前移，并对冲比例上调至基准以上"
+  },
+  {
+   "id": "t2",
+   "description": "2年期美债收益率跌破4.50%，显示市场定价转向暂停",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 4.5,
+   "type": "value",
+   "action": "确认情景B，放缓新增提款、延长货币转换窗口观察期，暂不上调对冲比例",
+   "series": "DGS2",
+   "op": "<=",
+   "window": 3
+  },
+  {
+   "id": "t3",
+   "description": "VIX升破25，显示金融条件急剧收紧或金融事故风险",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 25,
+   "type": "value",
+   "action": "启动应急对冲评估，暂停新增外币提款定价锁定，检查预算风险准备充足性",
+   "series": "VIX",
+   "op": ">=",
+   "window": 2
+  },
+  {
+   "id": "t4",
+   "description": "美元广义指数升破128，显示美元融资压力显著上升",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 128,
+   "type": "value",
+   "action": "上调对冲比例，提前锁定下一笔提款的货币转换窗口，评估预算风险准备追加",
+   "series": "DTWEXBGS",
+   "op": ">=",
+   "window": 3
+  }
+ ],
+ "confidence": "medium",
+ "review_date": "2027-03-22",
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2026-12-29 10年期美债收益率 ≥ 4.90%",
+   "prob": 55.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 4.9,
+    "date": "2026-12-29"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-18 2年期美债收益率 ≥ 4.60%",
+   "prob": 58.0,
+   "resolution": {
+    "series": "DGS2",
+    "op": ">=",
+    "value": 4.6,
+    "date": "2027-01-18"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-01-18 美元广义指数 ≥ 125.0",
+   "prob": 60.0,
+   "resolution": {
+    "series": "DTWEXBGS",
+    "op": ">=",
+    "value": 125.0,
+    "date": "2027-01-18"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-03-22 联邦基金利率 ≥ 4.30%",
+   "prob": 45.0,
+   "resolution": {
+    "series": "DFF",
+    "op": ">=",
+    "value": 4.3,
+    "date": "2027-03-22"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-03-22 VIX ≥ 20.0",
+   "prob": 40.0,
+   "resolution": {
+    "series": "VIX",
+    "op": ">=",
+    "value": 20.0,
+    "date": "2027-03-22"
+   }
+  }
+ ],
+ "trigger_lint": {
+  "errors": 0,
+  "warns": 0,
+  "codes": {},
+  "findings": []
+ },
+ "question": "未来 90 天美联储是否再加息：联邦基金利率（DFF）相对泰勒规则与 2 年期美债隐含路径的偏离会如何收敛",
+ "generated_at": "2026-12-23T01:00:38Z",
+ "horizon_days": 90,
+ "items_used": 40,
+ "previous_memo": "2026-12-13-global-policy-rates-90d.json",
+ "previous_scenarios": [
+  {
+   "name": "A: 1 月加息 25bp，随后维持鹰派指引——DFF 追赶泰勒规则与 2 年期隐含路径",
+   "prob": 60
+  },
+  {
+   "name": "B: 1 月暂停，转为「数据依赖」——2 年期收益率回落向 DFF 收敛",
+   "prob": 30
+  },
+  {
+   "name": "C: 1 月加息 50bp 或临会加息——通胀再加速迫使激进收敛",
+   "prob": 5
+  },
+  {
+   "name": "D: 政治冲击导致意外降息/暂停——特朗普施压奏效或金融事故",
+   "prob": 5
+  }
+ ],
+ "sources": [
+  "bbc-world",
+  "cnbc",
+  "fed",
+  "ft",
+  "gn-china-econ",
+  "gn-commod",
+  "gn-eurozone",
+  "gn-fx-rates",
+  "gn-hk-official",
+  "gn-imf-debt",
+  "gn-pboc",
+  "gn-reuters-macro",
+  "gn-trade",
+  "guardian-world",
+  "marketwatch",
+  "scmp",
+  "straits-times"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "Federal Reserve Raises Rates Another 25 Basis Points; China's Central Bank Doesn't Follow, Pivots to Interest Rate Corridor Reform - BigGo Finance",
+   "source": "gn-pboc",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5LWEFUdTNpdWNIenBycXVzLTVkeTNYSmpaQ1BpRWxXTF9GT1o4X2VZM3FUMVFuUlBtcUJhdXlma2JfaDJwWlhIRkFGNzlUaGduVWo5MGc0d2dxdmFURHE1N0xsUXBMNHZXVVB3Njk3LVR0M3hfbmc?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "One more rate hike, two or three? Wall Street economists split after Kevin Warsh’s Fed press conference.",
+   "source": "marketwatch",
+   "published": "2026-12-10",
+   "link": "https://www.marketwatch.com/story/one-more-rate-hike-two-or-three-wall-street-economists-split-after-kevin-warshs-fed-press-conference-516939e6?mod=mw_rss_topstories"
+  },
+  {
+   "n": 3,
+   "title": "Trump aide ‘emailed Fed officials urging them to cut interest rates’",
+   "source": "guardian-world",
+   "published": "2026-12-09",
+   "link": "https://www.theguardian.com/business/2026/dec/09/trump-aide-emailed-fed-officials-interest-rates-natalie-harp"
+  },
+  {
+   "n": 4,
+   "title": "Inflation gets worse. Now the Fed has no choice but to raise U.S. interest rates.",
+   "source": "marketwatch",
+   "published": "2026-11-25",
+   "link": "https://www.marketwatch.com/story/inflation-gets-worse-now-the-fed-no-choice-but-to-raise-u-s-interest-rates-8b0c2c1f?mod=mw_rss_topstories"
+  },
+  {
+   "n": 5,
+   "title": "US Federal Reserve raises rates by quarter percentage point, sees multiple hikes in 2027",
+   "source": "scmp",
+   "published": "2026-12-09",
+   "link": "https://www.scmp.com/news/world/united-states-canada/article/3377490/us-federal-reserve-raises-rates-quarter-percentage-point-sees-multiple-hikes-2027"
+  },
+  {
+   "n": 6,
+   "title": "Federal Reserve hikes US interest rate and signals further rises likely in 2027",
+   "source": "bbc-world",
+   "published": "2026-12-09",
+   "link": "https://www.bbc.co.uk/news/articles/cxlylp5lg25vo?at_medium=RSS&at_campaign=rss"
+  },
+  {
+   "n": 7,
+   "title": "Did New York Fed President John Williams just tip the central bank’s hand? Goldman Sachs thinks so.",
+   "source": "marketwatch",
+   "published": "2026-12-16",
+   "link": "https://www.marketwatch.com/story/did-new-york-fed-president-john-williams-just-tip-the-central-banks-hand-goldman-sachs-thinks-so-865311a8?mod=mw_rss_topstories"
+  },
+  {
+   "n": 8,
+   "title": "How Will China's Monetary Policy Respond to the Fed's Interest Rate Hike? - eu.36kr.com",
+   "source": "gn-pboc",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBSMWwtaVUyNEFiVmZGbE9kSUc3MGk3MkJ5dW9QbGN3RDB0V2NwZmUtOEFtd0l1OU1kcHMwNW9XcHVac21rQU15alhhREZaRHBwSkxV?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "Federal Reserve issues FOMC statement",
+   "source": "fed",
+   "published": "2026-12-09",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+  },
+  {
+   "n": 10,
+   "title": "Why Bessent warned the Fed against over-tightening – and what it means for China",
+   "source": "scmp",
+   "published": "2026-12-17",
+   "link": "https://www.scmp.com/economy/global-economy/article/3378477/why-bessent-warned-fed-against-over-tightening-and-what-it-means-china"
+  },
+  {
+   "n": 11,
+   "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+   "source": "fed",
+   "published": "2026-12-09",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm"
+  },
+  {
+   "n": 12,
+   "title": "Hong Kong follows US Federal Reserve with second base rate increase this year",
+   "source": "scmp",
+   "published": "2026-12-09",
+   "link": "https://www.scmp.com/business/banking-finance/article/3377497/hong-kong-follows-us-federal-reserve-second-base-rate-increase-year"
+  },
+  {
+   "n": 13,
+   "title": "The Fed is likely to raise interest rates on Dec. 9 — here's what that means for borrowers",
+   "source": "cnbc",
+   "published": "2026-12-07",
+   "link": "https://www.cnbc.com/2026/12/07/fed-december-interest-rate-hike-borrowers.html"
+  },
+  {
+   "n": 14,
+   "title": "The Fed is rethinking how it signals interest rates. What could replace the ‘dot plot’?",
+   "source": "cnbc",
+   "published": "2026-12-18",
+   "link": "https://www.cnbc.com/2026/12/18/fed-dot-plot-interest-rate-projections-2027.html"
+  },
+  {
+   "n": 15,
+   "title": "Fed defies Trump with interest rate rise and ‘hawkish’ projections",
+   "source": "ft",
+   "published": "2026-12-09",
+   "link": "https://www.ft.com/content/15c39cff-b87a-4f08-8e9f-67baf2901f96?syn-25a6b1a6=1"
+  },
+  {
+   "n": 16,
+   "title": "China seen holding lending rates for 19th month as Fed tightening looms - WKZO",
+   "source": "gn-china-econ",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPVW1lc1dzOWUtN2VyeXVyenZkNURiM1lhdFk4Z3poT2xDOGNDNFlEZXQ0emZKYTFKb3V1cXp0MDgyQ1dqSm5fUGZrRlhLWGQwQVE4MDQtYS16SkEyMzl1dmNQVEw2MFphSjFVVE55LTdGZjZjRktUYzRTNXV3QXdqbnc1WHdxTXFPTEN5QWZjMER5OVVZUlVuQUJEa1A5c0J6eGc?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "China seen holding lending rates for 19th month as Fed tightening looms - Reuters",
+   "source": "gn-fx-rates",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQX0VKZ1dQZnNsWjQ1Y2M4dVhENk1Dc0JIWGFyengwZHJqTnNlcU5PVFB6VU9iMG5fUnlHajItVTlPT2NScTlLZE5vaGdWS0lidTNCamNnWG9RWTlOOFFHRzJld3JMSXNIZXlYcHM0SXRjWVlRdDVSZUltUFdOeW5nYW1XRXpCajBYYWJfLWpoTVJaUU5NSzZPY1ZWWW9MVnRRbHh6SFNHV0IzUjNsYTdFWm9RQQ?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "China seen holding lending rates for 19th month as Fed tightening looms - The Lufkin Daily News",
+   "source": "gn-pboc",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMigAJBVV95cUxPc3l0UDBlYnpQTncwSFFub3pSdUhiR0IzdHgxR2ZKcnl1VFhpbkdjSlFKUmNwVWpqY2UyZk5KdEhKbWxjVHNic1ZYbXB3ejVFam9GVjRqcU1GWjhZbjBWZzFKYWhKX0RGbnlkcS0xdTBVcFZWMVBFbEFVTUV5NmR0N0ZuSW80N1I2VDJlZ0JCdm1PTWRiLWdseHV3Q3VwREVaOC1FMkMwazFUNXFBUkZaa1BmNHN3emxlZEpyekZuN2J6UXhfQVUyby1PdHVubTJDMV9tSVNxOF9xMjlqZTdFZV83TXVHdi1tSEJlZW9BOGJTTnN4eDVsNWtCdFVCV3dp?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "Trump says Warsh doesn’t want to take on Fed Board on rates",
+   "source": "straits-times",
+   "published": "2026-12-10",
+   "link": "https://www.straitstimes.com/world/united-states/trump-says-warsh-doesnt-want-to-take-on-fed-board-on-rates"
+  },
+  {
+   "n": 20,
+   "title": "Trump aide Natalie Harp emailed Fed board members to demand interest-rate cuts",
+   "source": "cnbc",
+   "published": "2026-12-09",
+   "link": "https://www.cnbc.com/2026/12/08/trump-natalie-harp-fed-interest-rates.html"
+  },
+  {
+   "n": 21,
+   "title": "The Fed's looming interest rate increase is the easy part. What comes next will be harder",
+   "source": "cnbc",
+   "published": "2026-12-07",
+   "link": "https://www.cnbc.com/2026/12/07/fed-rate-hike-december-2026-outlook.html"
+  },
+  {
+   "n": 22,
+   "title": "Weekly mortgage demand stalls ahead of Fed interest rate decision",
+   "source": "cnbc",
+   "published": "2026-12-09",
+   "link": "https://www.cnbc.com/2026/12/09/weekly-mortgage-demand-stalls-ahead-of-fed-interest-rate-decision.html"
+  },
+  {
+   "n": 23,
+   "title": "‘Take your 5%’: Why the market may keep moving into bonds through the Fed's next rate hike",
+   "source": "cnbc",
+   "published": "2026-12-08",
+   "link": "https://www.cnbc.com/2026/12/08/bonds-federal-reserve-kevin-warsh-rates.html"
+  },
+  {
+   "n": 24,
+   "title": "Remarks after the US Fed FOMC Meeting - Hong Kong Monetary Authority",
+   "source": "gn-hk-official",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE0tOHYteWdMVzBnQi1fRmJLTXg3eHFZdlFDc1U0VUlkZ085djVUQUJmMzZqYlprT3dzVjgyMHF1bWZyTTA0bGdYQnhGdFRhd3hDYTBWVDdwcGVsVjJUdWVqbEtQbXEyZi1GRkYwN3lHdkN4cmhwTUEtOUY5RQ?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "ECB set for third interest rate hike in 2026 - Gulf News",
+   "source": "gn-eurozone",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNdm9lc3ZmUi0yRjFSVURrQWVpdW9PY2xEaE1YVTdUWXJONGFTeE1VSU1fMlFYdkxPYU50ZG95OE1mU2ZlUjQzR19yS3VCWXpWNWJ6OU1Cd0VnZjBVVFFqSHhDQnJXbUZnMHNLUG8tLTJTenBjMWpPS016R1ZVYzRmaGg3WXV4eEd2S09saXpoZG1zejVjVWdLcGZ30gGsAUFVX3lxTE5ISkxhZGViVUN3RnpCb21obzVCbTNFMmpQT1E3REYzRXc5VUo5eUNLOGtUTEdidFVkRHRidVNvS29jLWxMbnJoQU9QNTY4Tlo5WlBpbFdlTURxU3FTUWVKSmVjN0lYTGY1T1B6ZHRXdFVVdXMxTVFSNXEwdXNaMUM1cEFXY21qMEJTVm0xcTRKZTNuSzh0clZidFN4eGl6Yk5LWW5sUGFVenVQUVM?oc=5"
+  },
+  {
+   "n": 26,
+   "title": "Why the bull market is likely to survive the Fed’s latest interest-rate hike",
+   "source": "marketwatch",
+   "published": "2026-12-10",
+   "link": "https://www.marketwatch.com/story/why-the-bull-market-is-likely-to-survive-the-feds-latest-interest-rate-hike-38b44967?mod=mw_rss_topstories"
+  },
+  {
+   "n": 27,
+   "title": "Persistent inflation puts the ECB at risk of a third interest rate hike. - Vietnam.vn",
+   "source": "gn-eurozone",
+   "published": "2026-12-13",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOc1ZGWTBIa0x2bU1QSHJ6WmhkZS1wWTI1QkxQXzhYSV9HbTZCZTBQTHQ0c1laNm5senpUMEowVWZfSWppY20xVHlKUkt1MVR5QUhnUTQ2ZEZhQmlJOE04NkJoUWVQX3NBVUlNeC1qSmcxS3kya1pwTndtNE45a2d5SElFRWh5MElDRjJHT3JkX3hQVEpoVEE?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "China's yuan eases as dollar gains on Fed tightening bets - marketscreener.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOczRBdUtERWR2eDFSLWRia3hEUHU1QVVmTUlSLXE1djBwQkxwZlFXVXMwdU5PRS1FY0pvX3FIMUkyT0FqQS1YWlZISzhkaE4zOXlGOUtGM1JFUEVRakFkNzU4OTFlTnlobFhRdkoxZ21DRW9SbDVMV3JrbVNEeW5nS0JvVjg5MzV4V2JfMkxNYzVoVTJFOTBUaTRqaGpEWERDUWRCUWcweVlQYldrWURr?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "IMF says Fed appropriately in tightening cycle, supports focus on price stability - Devdiscourse",
+   "source": "gn-imf-debt",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQT29Ba3c2Mk9jNm54SGxlQk1WNnJzS1pVN3JPOFJWY0NKWkJoUExfMERRV2l6MEx3VnQ1ZzNtZFdteGZ2eTBZZ3pkNm1rUWRNNXMzXzFvelZLVGRCb2dtbVpPal9meWhOSF9RRHNJZXdhLWd6T3RwaDhoOHBCWFdXRVZ1c1owRThVN0JJZ1ZtNGxjY3hyMm1CYjlhcGdkN1F4Mm1lanRnbGpqYk9YNUZsdzVMcEdWVlZwQUlyNUZYQWdoWlNwWGl3d3M3SGtxVnRzcUFrdmJR0gHbAUFVX3lxTE0tcGNFLU9ZbUMtaWJKMzhDaF9LY2RheWwtR0wtdXhPUlJhVEJfUVg1bHRHZ0w0S24tMWlEdVpNN19wdDFYekw0SFJ5R0NMVEhfXzd3LW8xLWhraC1GTV9RV2ZZcVRTWWdfZ2Jybi1RRDJzWUFiQzVTc3F2TnFNNUVFa2dESWVWLWlOVmkyd1VsUzJaTXNBWXJXc1lRbWI0Y2szTnMyZHZWQjBSSmltQ2xkZXFxdkdFOGp0eUVJV2tudmk5RzVSOVpBazRvcmZBSHJxeEJNOGk3SjFlTQ?oc=5"
+  },
+  {
+   "n": 30,
+   "title": "IMF says Fed appropriately in tightening cycle, supports focus on price stability - TradingView",
+   "source": "gn-imf-debt",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOeGJtY1VJeVpON1QzOExqNDlMYVo0UmNSa3pWd09fcWNHaURDMDlwSldiczlEOUotRjRJaUx3Q21pOUpFOGtsanNkaHJacnRIM0dxQXhKem5ibFdSdHotRDc3R1FRekczdHBHN0N6Q1d5eTFBZGpPTG1CWU9wcklwVFdnZVpmVG5wdHdxZUd1YmxhenJONHNFZkRtM05HNFN3QVRFS3g4OFIwNDh4X2pzaTNoTGw2TDh0V0E1dUt0TG5sNVFzZXMxa0FsRWtLV2I2RzgzbUUxZUdiQlZLRjEwS2VqX08?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "Gold prices fall below $3,700 as Fed tightening expectations grow - Traders Union",
+   "source": "gn-commod",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOeVZLcGFVLUxHM09QR0RHS29VSXVsS3loQXFpeEItc1A5QVpFQUItbUswaUd5dEpZeXY0VVByRTRPMlFEOEU0OEx3aW9LWHB5SG5pb09ka0ZLcFB4b2JUWURSS0NCb0NIUEZOTXVHNlJQS0dfUy14RE5FS2lhOEhwS3FMLXVSZVBzd284?oc=5"
+  },
+  {
+   "n": 32,
+   "title": "SOFR dips as market eyes January 2027 Fed rate hike - Crypto Briefing",
+   "source": "gn-fx-rates",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOVndTTTVNZkhDb01WdHRJRU1hbGZkdGtUOU1ZbjZuTGpfNFh5bGZvUWRxZ0hWdUF3ZUllRURjUl92U2JJWmYyandLbzdBTm1aSWtOYjFwNmYtZVNXUjRicnpEQzVqMkphQXdCcG5YcDFMVUQxVmtkZjlaeUxLUW1LUkRwRjAwdw?oc=5"
+  },
+  {
+   "n": 33,
+   "title": "IMF says Fed appropriately in tightening cycle, supports focus on price stability - marketscreener.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNdXZkcmN1ekZfVnVpMm5tbGlzU1piY2YyVEtuZ3hDYk1SRlVfdkV3NnNXTlFWTU5wRWZtektzTENCeFNLVVNLd3ZLNDRpYjZrS01WMEkycnRyeHhDYnlSWHR5alRMbmx5SkxjcGFJeEhoTFdSYVlaam01dV9RUkt6ajdoOGppR1FZc0pjOEFHaDN4NEJqeUFzMGVtWEQ0TTE0dXI4bTEzbGVMUzBnRmJVU3dERV9LVllrZEVieXFPSDFNS3NnakRWcS1uck9kUQ?oc=5"
+  },
+  {
+   "n": 34,
+   "title": "Jim Cramer Warns the Fed's Expected Rate Hike Won't Fix US Inflation - BeInCrypto",
+   "source": "gn-trade",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE51RWRWMFB3cXpBV0RkalptTGxhaWlHVko5cXQ3Nmx2QUhzODBQcm1ORkdTeHhrSlhndE4zOFBpbDkxLTlvUjZSV3A2U1M2SGVpaENhTkFFLXNrWVJMVmFZbnBCeFBQMzJ6Smp0SlFvanljYWZMQ3c?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "Gold prices fall as dollar firms, Fed rate hike concerns weigh on bullion - Investing.com",
+   "source": "gn-commod",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQaERRV2pTQUR2SEFZXzdTRkd3c0RjbGZBaGhHa2cxVDRFb2huODFKN1BYWm5CY2VwRW1rRjkzd3IzaDI3VWpSY2NUVmRQYkxqdGRmbjNYdXRRbm4wdG5DdDRsb21ZclRUV0ItU3R4NklWQUVnbWJxc0VsX0dLMEx1RFhqb3MxaUYyMlktZlN1WENRaHZsc0c5bU1pRDJQeGtMUHNmdTJJQXZZM1lhcXo0UGM2VnFfUGdKMHVNTDNEajQzZ1YzUWk5ME9QcXN1VEVYUUlR?oc=5"
+  },
+  {
+   "n": 36,
+   "title": "What the swarm of interest-rate hikes gathering on the horizon means for the stock market right now",
+   "source": "marketwatch",
+   "published": "2026-12-04",
+   "link": "https://www.marketwatch.com/story/what-the-swarm-of-interest-rate-hikes-gathering-on-the-horizon-means-for-the-stock-market-right-now-27d9ca68?mod=mw_rss_topstories"
+  },
+  {
+   "n": 37,
+   "title": "Wall St Week Ahead Fed interest rate outlook set to test US stocks' fragile rebound - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxOMHNFaXh0S0JlOFJXZkVGbnIxeDd4T2pJMmpocnhjLW9hcU5ELVBrWWtLMV93WlY5TjFITmxHSTh1THdCT0c4anFNUGsxMVBNOFkzaHh3MTdjWGdLcm1hcS11N3Jmb2U3QlBROUQtc2ZkaGtLMGVlWDBwdUsydF92ZTNGbldMeHFhYVdGVjVsSmxxcTNUTUFrSkUxQnRqUGplN3B2Y0xEN1VqaUw1c1ZxNUVhNUZkMDFvU2dwTGpubkkwSE9KaVhSMU5JNA?oc=5"
+  },
+  {
+   "n": 38,
+   "title": "Fed raises rates: What it means for your credit cards, mortgages, car loans and savings",
+   "source": "cnbc",
+   "published": "2026-12-09",
+   "link": "https://www.cnbc.com/2026/12/09/fed-december-rate-decision-loans-savings.html"
+  },
+  {
+   "n": 39,
+   "title": "Peterson: Kevin Warsh isn't riding to Wall Street's rescue — or doing Trump any favors",
+   "source": "cnbc",
+   "published": "2026-12-09",
+   "link": "https://www.cnbc.com/2026/12/09/kevin-warsh-isnt-riding-to-wall-streets-rescue-or-doing-trump-any-favors.html"
+  },
+  {
+   "n": 40,
+   "title": "Gold slips on Fed rate-hike fears; inflation data in focus - The Star",
+   "source": "gn-commod",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNd19jT19VUExWLUJXM2c5MXB4Q1ZMZzFFYWNTejQ4Z1NTLUUwYldIQkIyTDdEZWN1N1N2MXc0bFBUb0w0ZmRYcUdvbW9HZU5RNjZpRGhrQmhiUDgzdDZ1TnQtRnVOVjk5N0p3eFB1dy0tVFhaaUdQX2cwMkwxamZZQkdYLThISW1DLS1VSzEyNHJiN0J2ODFnc3l6TmFWT0tORXhNcHliX0NDRHVJeER0Vk1DclJmcnRlWGc?oc=5"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [
+   3.65,
+   17.4,
+   90.0,
+   164.0
+  ],
+  "checked": 85,
+  "allowed_count": 98
+ },
+ "analysis": {
+  "score": 91,
+  "deductions": [
+   {
+    "points": 9,
+    "reason": "驱动变量少于 2 个或未对应情景"
+   }
+  ]
+ }
+}
