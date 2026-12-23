@@ -2720,7 +2720,7 @@ def build():
             "is_latest": name in latest_names,
         })
     all_entries.sort(key=lambda e: (e["day"] or "", e["name"]), reverse=True)
-    rows = []
+    rows, old_rows = [], []
     for e in all_entries:
         note = []
         if e["conf"]:
@@ -2735,20 +2735,32 @@ def build():
             note.append("复盘 %s" % e["extra"]["review_date"])
         if not e.get("is_latest"):
             note.append("旧版")
-        rows.append(
+        li = (
             '<li><div class="when">%s</div><div><p class="what"><a href="%s">%s</a></p>'
             '<p class="note">%s</p></div></li>'
             % (html.escape(e["day"] or "—"), e["url"], html.escape(e["question"]),
                " · ".join(note) or "—"))
+        (rows if e.get("is_latest") else old_rows).append(li)
     total_memos = len(decisions)
     latest_n = len(decision_entries)
+    # 主列表只放「每题最新一版」：以前 53 版平铺，同一题出现 8 次，看起来就是重复循环。
+    # 旧版不删——折叠在页尾，判断留痕仍在（每篇备忘录底部也有上一版/下一版链）。
+    old_html = ""
+    if old_rows:
+        old_html = ('<details class="dec-archive"><summary>历次版本 · %d 条旧版'
+                    '（同一问题的历史判断，按日期倒序）</summary>'
+                    '<ul class="index-list">%s</ul></details>'
+                    % (len(old_rows), "".join(old_rows)))
     write("decisions.html",
           page("决策备忘录", "情景 · 概率 · 行动建议",
                '<p class="lede">每个条目只回答一个问题：边界、已知事实、关键不确定性、'
                '情景与概率、选项评估、建议动作与触发条件、反面证据、复盘日期。'
-               '本页按日期倒序列出全部 %d 版判断（%d 个问题），最新一版不带「旧版」标记；'
+               '本页每题只列最新一版（%d 个问题）；同一问题此前的 %d 版判断折叠在页尾，'
+               '每篇备忘录底部有「上一版 / 下一版」链；'
                '完整台账与到期对账见<a href="%s">预测战绩</a>。</p>'
-               '<ul class="index-list">' % (total_memos, latest_n, href("/track-record.html")) + ("".join(rows) or "<li>暂无</li>") + "</ul>",
+               '<ul class="index-list">%s</ul>%s'
+               % (latest_n, total_memos - latest_n, href("/track-record.html"),
+                  "".join(rows) or "<li>暂无</li>", old_html),
                "decisions"))
 
     # 告警：同一触发条件只保留最近一次，条目改为可点标题，并跨链到对应备忘录
