@@ -702,3 +702,43 @@ USDJPY 161.7→160.0、USDCNY 6.70→6.75），2/4 当前成立。
 - llm 7 天 272 次调用 14 次失败（auto/free 4、group/daily 2、group/steady 2、nemotron 2、deepseek 4）
 - closure: 52 条判断，reviewed 1，pending 51，下次到期 2027-01-09
 - decisions 同题多期页 <title> 相同（如 3 个日期共用「未来 90 天美联储加息…」）——SEO 小问题
+
+## 2026-12-24：能力百倍方案执行（L5/L1a/L4/L2/L1b/L3 + bench capability 面板）
+
+调研见上一条；本节记实施。
+
+### L5 正确性护栏
+- `macro_events.resolve`：数值阈值事件（numeric）不再走 LLM 兜底 —— 实测 2.4% 被 LLM 判成「≥3.0% 已发生」，导致云机 unittest 挂 1 个。
+- `bench.tests_state`：跑测试时强制 `GEOINTEL_LLM_OFFLINE=1`。云机没这个变量时测试真实调 10 次 LLM、129s（本地 17s）、还假失败。
+
+### L1a digest 窗口
+- `store.recent(limit=None)` 不截断；digest 用全窗口。
+- 实测（17:18Z）：窗口 895 条（原只看最新 600）；候选最旧 17:23Z（原 01:58Z）→ 覆盖 15.5h → 24h。
+- **但 `pick` 的 weight×recency 打分仍偏新**：70 条入选只有 3 条来自新解锁的旧时段。后续要改 pick 的打分（下一轮）。
+
+### L4 并发
+- `watch.verify_hits` 用 ThreadPoolExecutor 并发（`GEOINTEL_VERIFY_WORKERS` 默认 6）；`llm._record_usage` 的账本写加 `_LEDGER_LOCK`。
+- 顺序回填、单条异常降级为未复核。
+
+### L2 短周期反馈
+- decide prompt：至少 2 条 resolution.date 在生成日起 14 天内；
+- `_check` 加硬校验（不达标带反馈重试）；失败退回宽松校验（`_check_loose`）保底 + log.warn 留痕；
+- meta 记 `short_forecasts`（bench 读数）；测试断言。
+
+### L1b 检索材料
+- questions.json 15 题 `items` 40→120；decide 默认 120。
+
+### L3 证据层（第一切片）
+- 新 `claims.py`：正则抽「数字+单位+上下文」→ `claims` 表（unique(item_id,value,unit,context)）；
+- digest 每天对全窗口抽 claims；`python3 claims.py --extract --days 7` 已抽：5245 item → 997 claims，579 条 item 有 claim（11%）；
+- 英文单位（million/billion/percent/bn）也覆盖（digest 窗口英文标题占多数）；
+- 语义抽取（实体/指标）未做，仍是下一步。
+
+### bench capability 面板
+- `bench.capability_state()`：digest in_window/db_last_24h、memo avg_items_used、forecasts total/short_14d/settled/lag_median_days、claims 总量。
+- 当前读数（实施后、新流程首次运行前）：digest 600/896；memo 40；forecasts 55/12/8；claims 997。
+
+### 未做
+- pick 打分未调（L1a 只扩了候选池）。
+- grounding 闸门没动（50.4% / 180 unsourced 仍是实测）。
+- trigger_lint 2 个旧错、BRENT/WTI/HHGAS 过期、collect 13h 告警未处理。
