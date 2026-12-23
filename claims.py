@@ -20,7 +20,8 @@ import store
 
 # 单位：长单位在前，避免被短单位抢先吃掉
 _UNITS = (r"(?:%|％|个百分点|个基点|bps|bp|pp|倍|万亿美元|亿美元|万美元|美元|万亿|百万|万|亿|"
-          r"千|万桶|万吨|万辆|万人|亿美元|枚)")
+          r"千|万桶|万吨|万辆|万人|枚|"
+          r"million|billion|trillion|bn|mn|percent|pct)")
 _NUM_RE = re.compile(r"(?<![0-9.])(\d+(?:\.\d+)?)\s*(" + _UNITS + r")")
 
 
