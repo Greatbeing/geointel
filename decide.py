@@ -521,6 +521,26 @@ def write_rotation_state(path, out_dir, qs, latest, today_slug=None, detail=""):
                   path=path + ".state.json", error=str(exc))
 
 
+# 每题最多做几版。做满即退役——否则固定题池会被 run_rotate 每 10 天原地轮一遍
+# （实测 ifi-rates-fx 已做 8 次、global-policy-rates 12-13 与 12-23 重复）。
+MAX_ROUNDS = 2
+
+
+def memo_counts(out_dir):
+    """slug -> 已生成的备忘录数量（按 out/decisions 的文件名统计）。"""
+    counts = {}
+    for path in glob.glob(os.path.join(out_dir, "*.json")):
+        name = os.path.basename(path)[:-5]
+        m = re.match(r"^\d{4}-\d\d-\d\d-(.+)$", name)
+        if m:
+            counts[m.group(1)] = counts.get(m.group(1), 0) + 1
+    return counts
+
+
+def _slug_of(q):
+    return q.get("slug") or hashlib.sha1(q["question"].encode()).hexdigest()[:6]
+
+
 def run_rotate(path):
     """每日轮转：只生成「最久没更新」的一个问题。
 
@@ -536,12 +556,31 @@ def run_rotate(path):
     out_dir = os.path.join(HERE, "out", "decisions")
     os.makedirs(out_dir, exist_ok=True)
     latest = latest_days(out_dir)
+    counts = memo_counts(out_dir)
 
     def age(q):
-        slug = q.get("slug") or hashlib.sha1(q["question"].encode()).hexdigest()[:6]
-        return latest.get(slug, "")
+        return latest.get(_slug_of(q), "")
 
-    q = min(qs, key=age)
+    pool = [q for q in qs if counts.get(_slug_of(q), 0) < MAX_ROUNDS]
+    if not pool:
+        # 题池耗尽（每题都做满 MAX_ROUNDS 版）→ 让 LLM 基于近期材料出新题
+        try:
+            import questions as _questions
+            added = _questions.replenish(path, n=5, out_dir=out_dir)
+            log.info("decide.replenish", added=len(added or []))
+            if added:
+                with open(path, encoding="utf-8") as _f:
+                    qs = json.load(_f)
+                if isinstance(qs, dict):
+                    qs = qs.get("questions", [])
+                pool = [q for q in qs if counts.get(_slug_of(q), 0) < MAX_ROUNDS]
+        except Exception as exc:  # noqa: BLE001
+            log.warn("decide.replenish_failed", error=str(exc)[:200])
+    if not pool:
+        # 补题失败也不能断更：退回全部题里最久没更新的那题
+        pool = qs
+
+    q = min(pool, key=age)
     slug, ok, detail = run_question(q, out_dir, datetime.now(timezone.utc))
     print(f"  {slug}: {detail}", flush=True)
     write_rotation_state(path, out_dir, qs, latest_days(out_dir), today_slug=slug, detail=detail)
