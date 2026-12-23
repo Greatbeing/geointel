@@ -12,7 +12,8 @@ class TestPillarsView(unittest.TestCase):
         self.qp = pillars_view.question_pillars()
 
     def test_question_pillars_cover_all(self):
-        self.assertEqual(len(self.qp), 10)
+        # 题池会动态补题（每题做满 2 版退役、池空时 LLM 出新题），不再固定 10 题
+        self.assertGreaterEqual(len(self.qp), 10)
         self.assertEqual(set(self.qp.values()) | {"offtopic"}, set(taxonomy.PILLARS))
 
     def test_group_and_body(self):

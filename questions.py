@@ -125,7 +125,9 @@ def _pillar_choices():
     try:
         import taxonomy
         return "、".join(k for k in taxonomy.PILLARS if k != "offtopic")
-    except ImportError:
+    except ImportError as exc:
+        import log
+        log.warn("questions.taxonomy_unavailable", error=str(exc)[:120])
         return "commodities、fiscal_sovereign、trade_geo、monetary"
 
 
@@ -181,10 +183,12 @@ def replenish(path, n=5, out_dir=None, chat=None, max_tokens=4000):
                 return False, "问题与已有题目重复"
             try:
                 import taxonomy
+            except ImportError as exc:
+                import log
+                log.warn("questions.taxonomy_unavailable", error=str(exc)[:120])
+            else:
                 if it.get("pillar") not in taxonomy.PILLARS or it.get("pillar") == "offtopic":
                     return False, "pillar 必须是 taxonomy 里的宏观类之一：%s" % it.get("pillar")
-            except ImportError:
-                pass
         return True, ""
 
     if chat is None:
