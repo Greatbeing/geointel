@@ -51,10 +51,14 @@ AMOUNT_RE = re.compile(r"\d+(?:\.\d+)?\s*(?:万|亿)?\s*(?:美元|USD|亿元|人
 def tests_state():
     """跑一遍 unittest 统计数量与结果。失败时如实记录，不美化。"""
     try:
+        # 与 CI 同口径：单元测试禁止真实 LLM 调用。云机没这个变量时，一次测试会真实
+        # 调 10 次模型（实测 129s vs 17s），还会因 LLM 判 2.4% ≥ 3.0% 而假失败。
+        env = dict(os.environ)
+        env.setdefault("GEOINTEL_LLM_OFFLINE", "1")
         proc = subprocess.run(
             [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
             cwd=HERE, capture_output=True, text=True, timeout=900,
-            encoding="utf-8", errors="replace")
+            encoding="utf-8", errors="replace", env=env)
         err = (proc.stderr or "") + (proc.stdout or "")
         m = re.search(r"Ran (\d+) tests?", err)
         ran = int(m.group(1)) if m else 0
@@ -271,6 +275,107 @@ def closure_state(scores=SCORES, today=None):
 
 # ---------- 汇总 ----------
 
+FORECASTS = os.path.join(HERE, "forecasts.jsonl")
+
+
+def capability_state(decisions_dir=DECISIONS, digest_dir=None):
+    """能力面板：产出的「量」与「速度」——四个乘法杠杆的读数。
+
+    - digest_window：最新一期 digest 的 items_in_window / 24h 库内条数 → 覆盖率
+    - memo_items：最近 5 份 memo 的平均 materials 条数（L1b 前 40，之后 120）
+    - forecasts：总条数 / ≤14 天到期的条数 / 已结算条数
+    - feedback_lag_days：已结算子预测从 memo 日到结算日的中位天数
+    """
+    out = {}
+    d = digest_dir or os.path.join(HERE, "out", "digest")
+    try:
+        names = sorted(n for n in os.listdir(d) if n.endswith(".md"))
+        if names:
+            with open(os.path.join(d, names[-1]), encoding="utf-8") as f:
+                head = f.read(1200)
+            m = re.search(r"items_selected: (\d+)", head)
+            w = re.search(r"items_in_window: (\d+)", head)
+            out["digest"] = {"date": names[-1][:-3],
+                             "selected": int(m.group(1)) if m else None,
+                             "in_window": int(w.group(1)) if w else None}
+    except OSError as exc:
+        log.debug("bench.capability_digest_failed", error=str(exc)[:120])
+    try:
+        import store
+        st = store.stats()
+        if out.get("digest"):
+            out["digest"]["db_last_24h"] = st.get("last_24h")
+    except Exception as exc:  # noqa: BLE001 — 面板允许缺项
+        log.debug("bench.capability_store_failed", error=str(exc)[:120])
+
+    # 最近 5 份 memo 的材料量与短周期子预测
+    try:
+        files = sorted(n for n in os.listdir(decisions_dir) if n.endswith(".json"))
+        used, shorts = [], []
+        for n in files[-5:]:
+            with open(os.path.join(decisions_dir, n), encoding="utf-8") as f:
+                j = json.load(f)
+            if isinstance(j.get("items_used"), int):
+                used.append(j["items_used"])
+            if isinstance(j.get("short_forecasts"), int):
+                shorts.append(j["short_forecasts"])
+        out["memo"] = {"avg_items_used": round(sum(used) / len(used), 1) if used else None,
+                       "avg_short_forecasts": round(sum(shorts) / len(shorts), 1)
+                       if shorts else None, "n": len(used)}
+    except (OSError, ValueError) as exc:
+        log.debug("bench.capability_memo_failed", error=str(exc)[:120])
+
+    # 子预测总数 / 短周期占比 / 已结算 / 反馈延迟
+    try:
+        total = short = 0
+        for n in names_json(decisions_dir):
+            with open(os.path.join(decisions_dir, n), encoding="utf-8") as f:
+                j = json.load(f)
+            memo_day = n[:10]
+            for f in j.get("forecasts") or []:
+                total += 1
+                dd = str(((f or {}).get("resolution") or {}).get("date") or "")[:10]
+                if dd and memo_day and dd > memo_day:
+                    try:
+                        lag = (date.fromisoformat(dd) - date.fromisoformat(memo_day)).days
+                    except ValueError as exc:
+                        log.debug("bench.capability_bad_date", value=dd, error=str(exc)[:80])
+                        lag = None
+                    if lag is not None and lag <= 14:
+                        short += 1
+        out["forecasts"] = {"total": total, "short_14d": short}
+        try:
+            with open(FORECASTS, encoding="utf-8") as f:
+                rows = [json.loads(line) for line in f if line.strip()]
+            resolved = [r for r in rows if r.get("status") == "resolved"]
+            lags = []
+            for r in resolved:
+                memo_day = str(r.get("memo") or "")[:10]
+                settled = str(r.get("settled_at") or "")[:10]
+                if memo_day and settled:
+                    try:
+                        lags.append((date.fromisoformat(settled) - date.fromisoformat(memo_day)).days)
+                    except ValueError as exc:
+                        log.debug("bench.capability_bad_settle_date", value=settled, error=str(exc)[:80])
+            lags.sort()
+            out["forecasts"]["settled"] = len(resolved)
+            out["forecasts"]["lag_median_days"] = (
+                lags[len(lags) // 2] if lags else None)
+        except (OSError, ValueError) as exc:
+            log.debug("bench.capability_forecasts_failed", error=str(exc)[:120])
+    except (OSError, ValueError) as exc:
+        log.debug("bench.capability_forecasts_part_failed", error=str(exc)[:120])
+    return out
+
+
+def names_json(d):
+    try:
+        return sorted(n for n in os.listdir(d) if n.endswith(".json"))
+    except OSError as exc:
+        log.debug("bench.capability_list_failed", error=str(exc)[:120])
+        return []
+
+
 def collect_all():
     return {
         "generated_at": date.today().isoformat(),
@@ -282,6 +387,7 @@ def collect_all():
         "closure": closure_state(),
         "llm": llm_state(),
         "trigger_lint": trigger_lint_state(),
+        "capability": capability_state(),
     }
 
 
@@ -363,6 +469,20 @@ def markdown(b):
              ("%d / %d" % (c.get("suggested") or 0, c["pending"])) if c["pending"] else "—"),
          "| 闭环 | 最近复核日 | %s（%s 天） |" % (c["next_due"] or "—",
                                         c["days_to_next"] if c["days_to_next"] is not None else "—")]
+    cap = b.get("capability") or {}
+    dg = cap.get("digest") or {}
+    if dg:
+        L.append("| 能力 | digest 窗口覆盖 | %s / %s（%s） |" % (
+            dg.get("in_window"), dg.get("db_last_24h") or "—", dg.get("date") or "—"))
+    mm = cap.get("memo") or {}
+    if mm:
+        L.append("| 能力 | 最近 memo 材料量 / 短周期子预测 | %s / %s |" % (
+            mm.get("avg_items_used"), mm.get("avg_short_forecasts")))
+    fc = cap.get("forecasts") or {}
+    if fc:
+        L.append("| 能力 | 子预测 总 / ≤14天 / 已结算 / 延迟中位 | %s / %s / %s / %s 天 |" % (
+            fc.get("total"), fc.get("short_14d"), fc.get("settled"),
+            fc.get("lag_median_days")))
     if si.get("broken"):
         L += ["", "## 死链（前 10）"]
         L += ["- `%s` → `%s`" % (a, u) for a, u in si["broken"]]

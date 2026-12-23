@@ -32,7 +32,9 @@ LLM 语义复核（--llm-verify 或环境变量 GEOINTEL_WATCH_LLM_VERIFY=1）�
 """
 import argparse
 import glob
+from concurrent.futures import ThreadPoolExecutor
 import json
+import log
 import os
 import re
 import sys
@@ -408,7 +410,12 @@ def verify_hit(t, it, timeout=90):
     return {"verdict": verdict, "reason": reason, "quote": quote, "ok": True}
 
 
-def verify_hits(t, hits, timeout=90):
+# 并发复核的线程数。watch 每 2 小时一轮、一轮几十条 LLM 校验，全是网络等待；
+# 串行时这是账本里最大的调用来源。默认 6 路并发，可用 GEOINTEL_VERIFY_WORKERS 调。
+VERIFY_WORKERS = max(1, int(os.environ.get("GEOINTEL_VERIFY_WORKERS", "6") or 6))
+
+
+def verify_hits(t, hits, timeout=90, workers=None):
     """逐条复核粗筛命中；返回 (保留的 hits, 逐条元数据)。
 
     元数据 dict 以 item id 为键：{verdict, reason, quote}。
@@ -417,14 +424,28 @@ def verify_hits(t, hits, timeout=90):
     - 复核失败（LLM 不可用/超时/输出坏）：该条按规则口径保留，页面上
       标「未复核」——单次网络抖动不能静默吞掉一条真告警。
     """
+    hits = list(hits or [])
     meta = {}
-    kept = []
-    for it in hits:
-        v = verify_hit(t, it, timeout=timeout)
-        meta[it["id"]] = v
-        if v["ok"] and v["verdict"] == "no":
-            continue
-        kept.append(it)
+    if not hits:
+        return [], meta
+    n = VERIFY_WORKERS if workers is None else max(1, int(workers))
+    if n <= 1 or len(hits) == 1:
+        for it in hits:
+            meta[it["id"]] = verify_hit(t, it, timeout=timeout)
+    else:
+        # 按输入顺序回填结果，保证告警顺序与顺序执行一致
+        with ThreadPoolExecutor(max_workers=min(n, len(hits))) as ex:
+            futures = [ex.submit(verify_hit, t, it, timeout) for it in hits]
+            for it, fut in zip(hits, futures):
+                try:
+                    meta[it["id"]] = fut.result()
+                except Exception as exc:  # noqa: BLE001 — 单条失败降级为未复核
+                    log.warn("watch.verify_hit_failed", item=it.get("id"), error=str(exc)[:120])
+                    meta[it["id"]] = {"verdict": None, "reason":
+                                      "LLM 复核异常（%s）" % type(exc).__name__,
+                                      "quote": "", "ok": False}
+    kept = [it for it in hits
+            if not (meta[it["id"]].get("ok") and meta[it["id"]].get("verdict") == "no")]
     return kept, meta
 
 

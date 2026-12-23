@@ -120,14 +120,22 @@ def upsert_many(items):
 
 
 def recent(hours=24, limit=400):
+    """时间窗内的条目，按 published 倒序。
+
+    limit=None 表示不截断：digest 要用整个 24h 窗口做选择。
+    之前固定 limit=600 时，按时间倒序截断实际只覆盖了 15.5 小时
+    （实测窗口 949 条 → 只看 600 条），漏掉的 349 条永远没见过。
+    """
     since = iso(now_utc() - timedelta(hours=hours))
+    sql = ("SELECT id,source,region,category,title,link,summary,published,weight"
+           " FROM items WHERE published >= ? ORDER BY published DESC")
+    params = [since]
+    if limit is not None:
+        sql += " LIMIT ?"
+        params.append(limit)
     con = connect()
     try:
-        rows = con.execute(
-            "SELECT id,source,region,category,title,link,summary,published,weight"
-            " FROM items WHERE published >= ? ORDER BY published DESC LIMIT ?",
-            (since, limit),
-        ).fetchall()
+        rows = con.execute(sql, tuple(params)).fetchall()
     finally:
         con.close()
     return [dict(zip(("id", "source", "region", "category", "title", "link",

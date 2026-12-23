@@ -262,5 +262,24 @@ class RealFalsePositiveTest(unittest.TestCase):
         self.assertTrue(r["occurred"])
 
 
+class NumericEventNoLLMFallbackTest(unittest.TestCase):
+    """L5：数值阈值事件不能交给 LLM 复核 —— 实测 2.4% 被判成「≥3.0% 已发生」。"""
+
+    def test_numeric_threshold_never_calls_llm(self):
+        called = []
+
+        def fake_chat(*a, **k):
+            called.append(1)
+            return '{"occurred": true, "why": "模型判错了"}'
+
+        items = [{"title": "美国核心CPI同比上涨2.4%", "link": "https://www.reuters.com/a",
+                  "published": "2027-01-15"}]
+        r = me.resolve("event:US_CPI_CORE_ABOVE>=3.0@2027-01-15", items,
+                       today=date(2027, 1, 30), chat=fake_chat)
+        self.assertFalse(r["occurred"])
+        self.assertEqual(called, [], "数值事件不应触发 LLM 兜底")
+        self.assertIn("数值阈值不成立", r["reason"])
+
+
 if __name__ == "__main__":
     unittest.main()

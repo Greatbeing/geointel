@@ -67,7 +67,9 @@ keywords 保留为各组词的并集，供旧工具读取；exclude_keywords 用
 JSON 还必须含 "thesis" 字段（推导链的机读版，页面直接展示）：
 {{"state":"用框架判断的当前状态，一句话，带硬数据数值","priced":"市场已定价什么（读自硬数据表）","view":"本备忘录的核心判断","edge":"与市场定价的分歧及依据；无分歧写「与市场一致」","chain":["A → B [n]","B → C [n]"],"drivers":[{{"variable":"变量名","series":"序列或空","range":"取值区间","scenario":"对应情景名"}}]}}
 JSON 还必须含 "forecasts" 字段：3–5 条可由系统自动结算的二元子预测，
-期限覆盖 7 天、30 天、{horizon} 天三档（各至少 1 条），格式：
+期限覆盖 7 天、30 天、{horizon} 天三档（各至少 1 条）；**其中至少 2 条的
+resolution.date 必须在生成日起 14 天以内**（一条 2–7 天、一条 7–14 天）——
+系统会到期自动结算并回流校准，短周期越快，校准越快。格式：
 {{"id":"f1","question":"YYYY-MM-DD 10 年美债收益率 ≥ 4.50%","prob":35,
 "resolution":{{"series":"DGS10","op":">=","value":4.5,"date":"YYYY-MM-DD"}}}}
 series 只能用硬数据表里的日频序列（DFF、ECBDFR、DGS2、DGS10、US210、USDCNY、EURUSD、USDJPY、DTWEXBGS、
@@ -343,7 +345,7 @@ def run_question(q, out_dir, now):
     question = q["question"]
     days = int(q.get("days", 30))
     horizon = int(q.get("horizon", 90))
-    items_n = int(q.get("items", 40))
+    items_n = int(q.get("items", 120))
     slug = q.get("slug") or hashlib.sha1(question.encode()).hexdigest()[:6]
     name = f"{now.strftime('%Y-%m-%d')}-{slug}"
 
@@ -360,7 +362,21 @@ def run_question(q, out_dir, now):
     # 所以直接用 64k 预算，不需要「先 32k 再翻倍」这条兜底。
     # 拿不到合规 JSON 时把校验原因回灌让模型改（复用 PR #68 complete_json 的思路）；
     # 两轮修不好写死信留证，并如实返回失败，不产出残缺备忘录。
-    def _check(candidate):
+    def _short_forecasts(candidate):
+        """结算日在生成日 +14 天以内的子预测条数（L2：反馈要快）。"""
+        n = 0
+        for f in candidate.get("forecasts") or []:
+            d = str((((f or {}).get("resolution") or {}).get("date") or ""))[:10]
+            try:
+                dd = datetime.strptime(d, "%Y-%m-%d").date()
+            except ValueError as exc:
+                log.debug("decide.bad_forecast_date", value=d, error=str(exc)[:80])
+                continue
+            if 0 < (dd - now.date()).days <= 14:
+                n += 1
+        return n
+
+    def _check_loose(candidate):
         if valid_meta(candidate):
             return True, ""
         scen = len(candidate.get("scenarios") or [])
@@ -369,12 +385,30 @@ def run_question(q, out_dir, now):
             "需要至少 2 个互斥情景（当前 %d 个）和至少 1 个触发条件（当前 %d 个），"
             "且情景名不能是「情报不足」或「无法评估」" % (scen, trig))
 
+    def _check(candidate):
+        ok, why = _check_loose(candidate)
+        if not ok:
+            return False, why
+        n_short = _short_forecasts(candidate)
+        if n_short < 2:
+            return False, ("forecasts 里结算日在 14 天内的子预测只有 %d 条，至少要 2 条"
+                           "（供系统两周内就结算、回报校准）" % n_short)
+        return True, ""
+
     try:
         meta, body = llm.chat_json(prompt, system=SYSTEM, check=_check, timeout=480,
                                    max_tokens=64000, repair_attempts=2,
                                    kind="decide.meta", return_raw=True)
     except llm.StructuredOutputError as exc:
-        return slug, False, "LLM output incomplete: %s" % exc
+        # 短周期不达标不该让整份备忘录消失：退回宽松校验再试一次，并留痕
+        log.warn("decide.short_forecast_unsatisfied", slug=slug, error=str(exc)[:200])
+        try:
+            meta, body = llm.chat_json(prompt, system=SYSTEM, check=_check_loose,
+                                       timeout=480, max_tokens=64000,
+                                       repair_attempts=2, kind="decide.meta",
+                                       return_raw=True)
+        except llm.StructuredOutputError as exc2:
+            return slug, False, "LLM output incomplete: %s" % exc2
     # 复核日兜底：horizon 90 天的备忘录若把 review_date 写到 3 周后，
     # 情景还没被验证就失效，复盘得分失真。偏差 >7 天一律校正为生成日+horizon，
     # 并把模型原值留在 review_date_raw，便于事后核查模型是否跑偏。
@@ -387,6 +421,14 @@ def run_question(q, out_dir, now):
         meta["review_date"] = want.isoformat()
         review_fixed = (raw_review, meta["review_date"])
     meta["forecasts"] = clean_forecasts(meta.get("forecasts"), now)
+    try:
+        meta["short_forecasts"] = sum(
+            1 for f in meta["forecasts"]
+            if 0 < (datetime.strptime(str(f["resolution"]["date"])[:10], "%Y-%m-%d").date()
+                    - now.date()).days <= 14)
+    except Exception as exc:  # noqa: BLE001 — 统计失败不影响落盘
+        log.debug("decide.short_forecast_stat_failed", error=str(exc)[:120])
+        meta["short_forecasts"] = None
     meta["thesis"] = clean_thesis(meta.get("thesis"))
     # 触发器写法体检（移植自 PR #68）：只记录、不阻断。一份 triggers 写得不完美、
     # 但正文完整的备忘录，远比因为触发器不合格而丢掉整篇判断有价值。
@@ -598,7 +640,7 @@ def main():
                     help="配合 --questions：只生成最久没更新的一个问题")
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--horizon", type=int, default=90)
-    ap.add_argument("--items", type=int, default=40)
+    ap.add_argument("--items", type=int, default=120)
     ap.add_argument("--slug", default="")
     ap.add_argument("--out-dir", default=os.path.join(HERE, "out", "decisions"))
     args = ap.parse_args()

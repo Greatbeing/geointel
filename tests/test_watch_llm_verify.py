@@ -250,5 +250,48 @@ class TestWatchMainWithVerify(unittest.TestCase):
             self.assertFalse(watch._env_flag("GEOINTEL_WATCH_LLM_VERIFY"))
 
 
+class VerifyHitsConcurrencyTest(unittest.TestCase):
+    """L4：verify_hits 并发（原串行 20 条 × 每条约 5s = 100s）。"""
+
+    def _hits(self, n=6):
+        return [{"id": "h%d" % i, "title": "t%d" % i} for i in range(n)]
+
+    def test_parallel_preserves_order_and_filters_no(self):
+        import time
+
+        def slow(t, it, timeout=90):
+            time.sleep(0.05)
+            if it["id"] == "h2":
+                return {"verdict": "no", "reason": "不支持", "quote": "", "ok": True}
+            return {"verdict": "yes", "reason": "支持", "quote": "q", "ok": True}
+
+        with mock.patch.object(watch, "verify_hit", slow):
+            t0 = time.time()
+            kept, meta = watch.verify_hits({"id": "t"}, self._hits(6), workers=6)
+            elapsed = time.time() - t0
+        self.assertEqual([h["id"] for h in kept], ["h0", "h1", "h3", "h4", "h5"])
+        self.assertEqual(list(meta.keys()), ["h0", "h1", "h2", "h3", "h4", "h5"])
+        self.assertLess(elapsed, 0.25, "6 条并行应明显快于串行的 0.30s")
+
+    def test_workers_one_stays_sequential(self):
+        def slow(t, it, timeout=90):
+            return {"verdict": "yes", "reason": "", "quote": "", "ok": True}
+
+        with mock.patch.object(watch, "verify_hit", slow):
+            kept, meta = watch.verify_hits({"id": "t"}, self._hits(3), workers=1)
+        self.assertEqual(len(kept), 3)
+        self.assertEqual(len(meta), 3)
+
+    def test_verify_exception_degrades_to_kept(self):
+        def boom(t, it, timeout=90):
+            raise RuntimeError("boom")
+
+        # verify_hit 自己会吞异常；这里测试并发路径的兜底
+        with mock.patch.object(watch, "verify_hit", boom),                 mock.patch.object(watch, "VERIFY_WORKERS", 4):
+            kept, meta = watch.verify_hits({"id": "t"}, self._hits(3))
+        self.assertEqual(len(kept), 3)
+        self.assertFalse(meta["h0"]["ok"])
+
+
 if __name__ == "__main__":
     unittest.main()

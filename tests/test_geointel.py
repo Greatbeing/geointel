@@ -163,5 +163,15 @@ class TestCollectHelpers(unittest.TestCase):
         self.assertIn("Climate", items[0]["title"])
 
 
+class QuestionItemsBudgetTest(unittest.TestCase):
+    """L1b：每题的检索材料量从 40 提到 120（候选 >=1000，原来只读 4%）。"""
+
+    def test_all_questions_request_at_least_120_items(self):
+        with open(os.path.join(ROOT, "questions.json"), encoding="utf-8") as f:
+            qs = json.load(f)["questions"]
+        for q in qs:
+            self.assertGreaterEqual(int(q.get("items", 0)), 120, q.get("slug"))
+
+
 if __name__ == "__main__":
     unittest.main()

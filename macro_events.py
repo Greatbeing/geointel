@@ -378,6 +378,11 @@ def resolve(spec, items, due_grace=DEFAULT_GRACE, today=None, chat=None, cache=N
         # 因为 match() 已把「有事件但数字没到阈值」过滤掉了——那是明确的否定证据。
         if today is None or (today - due).days <= due_grace:
             return None
+        # 数值阈值事件：match() 已用数字判过（阈值不成立 = 明确的否定证据）。
+        # 不能交给 LLM 复核——实测它会把 2.4% 判成「≥3.0% 已发生」。
+        if ev.get("numeric"):
+            return {"status": "resolved", "occurred": False, "evidence": None,
+                    "reason": "数值阈值不成立（数值事件不走模型兜底）"}
         # 正则只认「典型句式」，措辞一变就漏判（假阴性）。过了宽限期还有模型可用时，
         # 把话题相关的候选标题交给模型复核一次：漏判会让命中率系统性偏低。
         judged = judge_with_llm(p["key"], items, chat=chat, cache=cache)

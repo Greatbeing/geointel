@@ -208,7 +208,9 @@ def main():
     ap.add_argument("--out-dir", default=os.path.join(HERE, "out", "digest"))
     args = ap.parse_args()
 
-    raw = store.recent(hours=args.hours, limit=600)
+    # limit=None：要整个窗口的候选（pick 会再选 70 条，prompt 大小不变）。
+    # 之前 limit=600 按时间倒序截断，实测只盖 15.5h / 漏 349 条。
+    raw = store.recent(hours=args.hours, limit=None)
     if not raw:
         print("no items in window; run collect first", file=sys.stderr)
         return 2

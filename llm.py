@@ -15,6 +15,7 @@ RuntimeError（附两边的失败原因）。
 """
 import json
 import os
+import threading
 import re
 import sys
 import time
@@ -129,6 +130,8 @@ def _record_ok(model):
 # ---- 调用账本与每日 token 预算（实现取自 PR #68 的 _ledger / budget_left）----
 LEDGER_ENV = "GEOINTEL_LLM_LEDGER"
 _tokens_today = 0
+# 并发调用时账本写要在锁内：sqlite 多线程同时写会 database is locked
+_LEDGER_LOCK = threading.Lock()
 
 
 def _ledger_enabled():
@@ -158,8 +161,9 @@ def _record_usage(provider, model, prompt_tokens, completion_tokens,
         return
     try:
         import store
-        store.record_llm_call(provider, model, prompt_tokens, completion_tokens,
-                              latency_ms, ok, error)
+        with _LEDGER_LOCK:
+            store.record_llm_call(provider, model, prompt_tokens, completion_tokens,
+                                  latency_ms, ok, error)
     except Exception as exc:  # noqa: BLE001 — 账本失败不影响调用
         log.debug("llm.ledger_write_failed", error=str(exc)[:200])
 
