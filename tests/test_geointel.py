@@ -43,14 +43,19 @@ class TestSourcesConfig(unittest.TestCase):
 
 
 class TestQuestionsConfig(unittest.TestCase):
-    def test_questions_json_matches_module_defaults(self):
+    def test_questions_json_superset_of_module_defaults(self):
+        # 题池会动态补题（questions.replenish：每题做满 2 版退役，池空时 LLM 出新题），
+        # 所以 questions.json 是静态默认表的超集，不再要求两者完全相等。
         with open(os.path.join(ROOT, "questions.json"), encoding="utf-8") as f:
             qs = json.load(f)["questions"]
-        self.assertEqual(qs, questions.QUESTIONS)
-        self.assertEqual(len(qs), 10)
+        default_slugs = {q["slug"] for q in questions.QUESTIONS}
+        self.assertTrue(default_slugs.issubset({q["slug"] for q in qs}),
+                        "默认题目必须都还在 questions.json 里")
+        self.assertGreaterEqual(len(qs), len(questions.QUESTIONS))
         import taxonomy
         for q in qs:
             self.assertIn(q.get("pillar"), taxonomy.PILLARS)
+            self.assertNotEqual(q.get("pillar"), "offtopic")
         self.assertEqual({q["pillar"] for q in qs} | {"offtopic"}, set(taxonomy.PILLARS))
         slugs = [q["slug"] for q in qs]
         self.assertEqual(len(slugs), len(set(slugs)))

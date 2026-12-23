@@ -121,6 +121,14 @@ def _question_key(text):
     return re.sub(r"[\s，。、；：？！,.;:?!\-—–()（）]", "", text or "").lower()
 
 
+def _pillar_choices():
+    try:
+        import taxonomy
+        return "、".join(k for k in taxonomy.PILLARS if k != "offtopic")
+    except ImportError:
+        return "commodities、fiscal_sovereign、trade_geo、monetary"
+
+
 def replenish(path, n=5, out_dir=None, chat=None, max_tokens=4000):
     """用近两周材料让 LLM 出 n 个新题，追加进 questions.json，返回新增的题目。
 
@@ -148,8 +156,10 @@ def replenish(path, n=5, out_dir=None, chat=None, max_tokens=4000):
         "1) 每题只问一个明确的决策判断，带具体阈值/对象/时间窗，可证伪；\n"
         "2) 与已有题目主题不重复，尽量从上面材料里找新出现的风险点；\n"
         "3) slug 用英文小写+连字符，≤40 字符，不能与已有 slug 重复；\n"
-        "4) 输出 JSON：{\"questions\":[{\"question\":\"...\",\"slug\":\"...\","
-        "\"days\":30,\"horizon\":90,\"items\":40,\"pillar\":\"macro\"}]}" % n
+        "4) pillar 只能从这些里选：%s；\n"
+        "5) 输出 JSON：{\"questions\":[{\"question\":\"...\",\"slug\":\"...\","
+        "\"days\":30,\"horizon\":90,\"items\":40,\"pillar\":\"commodities\"}]}"
+        % (n, _pillar_choices())
     )
 
     def _check(candidate):
@@ -169,6 +179,12 @@ def replenish(path, n=5, out_dir=None, chat=None, max_tokens=4000):
                 return False, "slug 重复：%s" % slug
             if _question_key(qtext) in have_qs:
                 return False, "问题与已有题目重复"
+            try:
+                import taxonomy
+                if it.get("pillar") not in taxonomy.PILLARS or it.get("pillar") == "offtopic":
+                    return False, "pillar 必须是 taxonomy 里的宏观类之一：%s" % it.get("pillar")
+            except ImportError:
+                pass
         return True, ""
 
     if chat is None:
