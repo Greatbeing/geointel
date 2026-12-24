@@ -5,8 +5,14 @@
   <link rel="self" type="application/atom+xml" href="https://greatbeing.github.io/geointel/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/index.html"/>
   <id>https://greatbeing.github.io/geointel/feed.xml</id>
-  <updated>2026-12-24T01:00:29Z</updated>
+  <updated>2026-12-24T01:31:27Z</updated>
   <author><name>geointel</name></author>
+  <entry>
+    <title>每日简报 · 2026 年 12 月 24 日</title>
+    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-12-24.html"/>
+    <id>https://greatbeing.github.io/geointel/digest/2026-12-24.html</id>
+    <updated>2026-12-24T01:31:27Z</updated>
+  </entry>
   <entry>
     <title>未来 90 天，霍尔木兹海峡通行是否出现实质性中断：布伦特原油近月合约是否突破 95 美元/桶、中东至亚洲 VLCC 运费（TD3C）是否翻倍，以及 IEA 是否启动协调释储或美英是否宣布护航行动——三者中至少两项同时发生即判定为中断，否则为未中断</title>
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-12-24-hormuz-transit-disruption-90d.html"/>
@@ -360,11 +366,5 @@
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-11-25.html"/>
     <id>https://greatbeing.github.io/geointel/digest/2026-11-25.html</id>
     <updated>2026-11-25T00:32:00Z</updated>
-  </entry>
-  <entry>
-    <title>每日简报 · 2026 年 11 月 24 日</title>
-    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-11-24.html"/>
-    <id>https://greatbeing.github.io/geointel/digest/2026-11-24.html</id>
-    <updated>2026-11-24T01:05:17Z</updated>
   </entry>
 </feed>
