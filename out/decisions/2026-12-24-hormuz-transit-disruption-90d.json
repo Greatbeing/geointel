@@ -1,0 +1,1172 @@
+{
+ "scenarios": [
+  {
+   "name": "A 未中断·风险溢价回吐",
+   "prob": 47
+  },
+  {
+   "name": "B 未中断·僵持高波动（价格/运费单点越线但政策项不落地）",
+   "prob": 33
+  },
+  {
+   "name": "C 实质性中断（三项中至少两项同时发生）",
+   "prob": 20
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "布伦特原油近月收盘价突破 95 美元/桶（判定项一）",
+   "keywords": [
+    "Brent",
+    "布伦特",
+    "crude"
+   ],
+   "keyword_groups": [
+    [
+     "Brent",
+     "布伦特"
+    ],
+    [
+     "95",
+     "95美元",
+     "above $95",
+     "tops $95"
+    ]
+   ],
+   "exclude_keywords": [
+    "forecast",
+    "target price",
+    "2027 outlook"
+   ],
+   "threshold": 1,
+   "type": "value",
+   "action": "将新增提款定价基准由美元浮动改为固定利率或缩短重定价周期，并把对冲比例上调一档",
+   "series": "BRENT",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t2",
+   "description": "IEA 启动协调释储（判定项三之一）",
+   "keywords": [
+    "IEA",
+    "coordinated release",
+    "strategic petroleum reserve",
+    "emergency stock"
+   ],
+   "keyword_groups": [
+    [
+     "IEA",
+     "International Energy Agency",
+     "国际能源署"
+    ],
+    [
+     "coordinated release",
+     "collective action",
+     "emergency stock release",
+     "coordinated drawdown",
+     "协调释储"
+    ],
+    [
+     "crude",
+     "oil",
+     "petroleum",
+     "stock"
+    ]
+   ],
+   "exclude_keywords": [
+    "coal",
+    "renewables",
+    "electricity security",
+    "dialogue"
+   ],
+   "threshold": 2,
+   "type": "count",
+   "action": "启动预算风险准备计提，并冻结非必要的新增美元提款排期",
+   "series": "",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t3",
+   "description": "美英宣布霍尔木兹护航行动（判定项三之二）",
+   "keywords": [
+    "escort",
+    "convoy",
+    "naval escort",
+    "护航",
+    "Hormuz"
+   ],
+   "keyword_groups": [
+    [
+     "US",
+     "United States",
+     "UK",
+     "Britain",
+     "Royal Navy",
+     "CENTCOM"
+    ],
+    [
+     "announce",
+     "launch",
+     "deploy",
+     "order",
+     "宣布",
+     "启动"
+    ],
+    [
+     "naval escort",
+     "convoy",
+     "护航",
+     "Hormuz escort",
+     "Strait of Hormuz"
+    ]
+   ],
+   "exclude_keywords": [
+    "war crimes",
+    "sanctions",
+    "data centre",
+    "data center"
+   ],
+   "threshold": 2,
+   "type": "count",
+   "action": "将货币转换窗口由季度改为月度，并复核美元敞口对冲比例",
+   "series": "",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t4",
+   "description": "TD3C 中东至亚洲 VLCC 运费翻倍（判定项二）",
+   "keywords": [
+    "TD3C",
+    "VLCC",
+    "freight",
+    "运费",
+    "tanker rates"
+   ],
+   "keyword_groups": [
+    [
+     "TD3C",
+     "VLCC",
+     "tanker"
+    ],
+    [
+     "doubles",
+     "翻倍",
+     "surge",
+     "spike",
+     "record high"
+    ],
+    [
+     "freight",
+     "rates",
+     "运费",
+     "WS"
+    ]
+   ],
+   "exclude_keywords": [
+    "coal",
+    "container"
+   ],
+   "threshold": 2,
+   "type": "count",
+   "action": "人工复核运费读数；若与 t1 或 t2/t3 同时成立，即按情景 C 处置",
+   "series": "",
+   "op": ">=",
+   "window": 1
+  }
+ ],
+ "confidence": "low",
+ "review_date": "2027-03-23",
+ "thesis": {
+  "state": "冲突已持续近一年且伊朗海运出口据报归零，但布伦特 83.3（2026-12-15）距 95 仍有约 14% 空间，VIX 17.0（2026-12-21）、高收益债利差 3.57pp（2026-12-21）显示市场未定价海峡通行中断，风险溢价处于高位钝化状态。",
+  "priced": "市场已定价“持续冲突但不封锁海峡”：布伦特 83.3、WTI 77.7（2026-12-15）的价差约 5.6 美元/桶，VIX 17.0、USHY 3.57pp、10 年盈亏平衡通胀 2.16%（2026-12-22）均处于温和水平；10 年实际利率 2.87%（2026-12-21）偏高，说明通胀预期未被能源冲击推升。",
+  "view": "未来 90 天“实质性中断”（三项中至少两项同时发生）概率约 20%，低于新闻密度所暗示的水平；主因是判定项三（IEA 协调释储/美英护航）是政策反应函数，而当前美方明确表示无立即对伊军事计划 [58]，且油价需先越过 95 才会触发释储讨论。",
+  "edge": "与市场定价基本一致，但略偏保守：市场对“冲突升级”的隐含概率可能高于 20%，依据是 12-17 油轮遇袭后油价单日涨 4% [92] 而 12-11 政治转向后单日跌超 5% [110]，说明价格对事件高度敏感但缺乏持续性；本备忘录认为政策项落地门槛高于价格项，故两项同时发生的联合概率被高估。",
+  "chain": [
+   "美以对伊军事行动持续但无新地面/海上封锁动作 [58][111] → 海峡通行维持“受扰不中断” [23]",
+   "伊朗海运出口据报归零 [65] + 油轮遇袭 [92] → 风险溢价维持但不再线性抬升 → 布伦特在 83.3 附近震荡（硬数据 2026-12-15）",
+   "布伦特未破 95 → IEA 无释储触发条件、美英无护航紧迫性 → 判定项三不落地 → 三项中难以凑齐两项"
+  ],
+  "drivers": [
+   {
+    "variable": "布伦特原油",
+    "series": "BRENT",
+    "range": "78–96 美元/桶",
+    "scenario": "A/B/C 分界：≥95 进入 C 的必要条件"
+   },
+   {
+    "variable": "VIX",
+    "series": "VIX",
+    "range": "15–28",
+    "scenario": "A（<20）/ B（20–28）/ C（>28）"
+   },
+   {
+    "variable": "美国高收益债利差",
+    "series": "USHY",
+    "range": "3.4–5.0pp",
+    "scenario": "A（<3.8pp）/ B（3.8–4.5pp）/ C（>4.5pp）"
+   },
+   {
+    "variable": "10 年盈亏平衡通胀",
+    "series": "T10YIE",
+    "range": "2.1–2.6%",
+    "scenario": "A（<2.3%）/ C（>2.6%）"
+   },
+   {
+    "variable": "TD3C 运费",
+    "series": "",
+    "range": "材料不足",
+    "scenario": "C 的第二项判定依据"
+   }
+  ]
+ },
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2026-12-29 布伦特原油 ≥ 88 美元/桶",
+   "prob": 38.0,
+   "resolution": {
+    "series": "BRENT",
+    "op": ">=",
+    "value": 88.0,
+    "date": "2026-12-29"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-05 VIX ≥ 22",
+   "prob": 30.0,
+   "resolution": {
+    "series": "VIX",
+    "op": ">=",
+    "value": 22.0,
+    "date": "2027-01-05"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-01-22 布伦特原油 ≥ 95 美元/桶",
+   "prob": 22.0,
+   "resolution": {
+    "series": "BRENT",
+    "op": ">=",
+    "value": 95.0,
+    "date": "2027-01-22"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-01-22 美国高收益债利差 ≥ 4.0pp",
+   "prob": 28.0,
+   "resolution": {
+    "series": "USHY",
+    "op": ">=",
+    "value": 4.0,
+    "date": "2027-01-22"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-03-23 布伦特原油 ≥ 95 美元/桶",
+   "prob": 25.0,
+   "resolution": {
+    "series": "BRENT",
+    "op": ">=",
+    "value": 95.0,
+    "date": "2027-03-23"
+   }
+  }
+ ],
+ "short_forecasts": 2,
+ "trigger_lint": {
+  "errors": 0,
+  "warns": 0,
+  "codes": {},
+  "findings": []
+ },
+ "question": "未来 90 天，霍尔木兹海峡通行是否出现实质性中断：布伦特原油近月合约是否突破 95 美元/桶、中东至亚洲 VLCC 运费（TD3C）是否翻倍，以及 IEA 是否启动协调释储或美英是否宣布护航行动——三者中至少两项同时发生即判定为中断，否则为未中断",
+ "generated_at": "2026-12-24T01:00:29Z",
+ "horizon_days": 90,
+ "items_used": 120,
+ "previous_memo": null,
+ "previous_scenarios": null,
+ "sources": [
+  "aljazeera",
+  "cnbc",
+  "dw-world",
+  "gn-china-macro",
+  "gn-commod",
+  "gn-energy",
+  "gn-fx-rates",
+  "gn-geopolitics",
+  "gn-iea",
+  "gn-imf-debt",
+  "gn-mideast",
+  "gn-reuters-macro",
+  "straits-times"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "IEA chief warns US-Iran war as ushered in 'new energy world' - Middle East Online",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNTjhqOHRqQTE0QjdNb2xCVzhSd1FXcjloMjkxQWZlUGVVU0dYOWNlR29hMUdKdE1RY2tnTk1mQzNjNWlSNW5nX0wydDlsN1NYWjJiajlUSU5uNko4NWhwdDBMaTBDUHlzZ3JkNUVoZHdHUHQwZ1R0VjlQbTZmRmdWQTVEQm9pRk9TNEwybVZtVQ?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "IEA chief: Iran war reshaped global energy markets - Breakingthenews.net",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOcXdPWTdxaEVtQUppTE1KbjVzNVRyeWZrVVphanBMcHVKS0dRQmdSS0ZBcWRrdzlOeXdXRmNlZTBoaEJlaFZmVTVKWHZ3clN5eWx5MjJRWXlrY3lnY3FoSjR6UW5qWW5XOE5VUVA4SDhIVHhkV3h1cXhkTmVSSjFuZFdSb2ljVHEyZjJNTE50Q1Vla1RDSkd1ZEVSdw?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "IEA dialogue explores renewables’ potential to strengthen electricity security in the Middle East and North Africa - IEA - International Energy Agency",
+   "source": "gn-iea",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxOQjY3VGZaWXE5U2dyU0dFakZmelJYSHVKXzZremRZbWo2LXhUMWEyZnc2UWZ1Q09lS0NxSmZ6dklGUlBiMTkteFRBMHktcmZ0V1hJdUtwT08ybl9Tdk1ERFRJM2RGbWJCX1Q1THN4QUllWjc3Q0JCS2xCeGZQeGtTQmx3RGVhMlhkVDEtSnlpSGJWVGVreGllZFd2QWlhakZpSk9QRTRrdDJkM3JIQVZ0WjVmbDBFR0lKVWFhOHdpb0VrLWtSWFg2YjBLaFRKRzlFMEVkNw?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "US-Iran war triggers profound shift in energy markets, IEA chief tells FT - Reuters",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQLUxfckhMUmFiMDFVNmNaN05OWXdiWmlCSGdLQW0zT19kQjJwckNuNFo3YjFocTMwc3JwTFRpaEgwZm9heU9QUm41b0pzY3VUNUVlUTlISU5MTXN4YkNheDVfQTFIWjk4QlVRMHpGWWRsSVQyYk1HS3ZpMEY2VGxOQ1d3eURScW50YS1pMWNBekFob05qUVVFZDlnaWk2ZHJGVGdqN0d1QjlLcjFsREdPSHdNLUhfbXVVeGdEQTFB?oc=5"
+  },
+  {
+   "n": 5,
+   "title": "IEA Warns US Aggression against Iran to Reshape Energy Markets for 25 Years - Tasnim",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQeG5VR1VHNWhWcGt1azFESFVBVEtJNkRQcEV2aWE1R3NVU1Nad19zaDFVamNGb3dBYTF2dlJuZGRmS3J1NFJiX0xZODdBbnh0bkp1b0M1X0x4cm1FeUY2bFhGbDhhM0xqeDgzZHg3TGdqeTJ3cG1fNFdSQ05mWV9walJqQ0paUjZ2QjV2bHZTeFhyRVEwOXZnU21IU2wzeF9BT2ZjZjBRN2Y0aVE2VVl4cFc5OS1YdVR0YUZKRW9xTGZwYk1CUGJz0gHMAUFVX3lxTE9tZlhzUG9mLVVNblBpc0VfNEdRdERBNFBjckJsWGpRbVhDWVl6Wm94QVEzV2RpRGxKOWFxRTFJdFhFbk9fQm1XQ3NYNzhvRi1OenliUnlYOFdnSkhWWnFEQUNqU2twSXQ3NTdlZHZhclZ2RG9nU2RTZUthUUFQNm9Kc0p4SThFMnVDdFNjeWFneWtYZmxPby12aXJmQ1czYnR6MDQxcWVfZ2R1SnQ3b1Q2ZHljZEg5T0J2UE9HQUFSX0t1TThzV3ZVbkRKNA?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "US-Iran war reshapes global energy markets for 25 years – IEA chief - Ednews.net",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNTWtyRTRObWlXZGUydHdLcXhrQlRkSlJReE1CTGNjdlZuWGdya19vbjE5U1hSb1lLSUt1Ukstc3dmTFM3R2xiWEZDOXJiQzF0cU53b0U3cmt3UzF6eExqanF1bU50cTVzdUgzOTJlaW11UTZ6Zk9zNTZwdHh1VTY4bjB0aktjS1ZraVhhYmF4VGxaQQ?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "US-Iran war causing major shift in energy markets, says IEA chief - Crypto Briefing",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxQVVlrWGYtZVpCb0NDLWh6eEtvd1pzYk05RTJQeDVTbS1mSkhiTFZ0c05Xa0JBaDlkSW40TzRGWXpPajNacWxRMjNHVVdreTh0Y0wyZWtkekxURExhY21McmpWU3Z6LW0xNjRaQ29yZmZaSS1qcWtLaTlLM0tzcEI2X185N1ZwVFBIanZ3dXZYOXhQWkdVY3Y0?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "US-Iran war triggers profound shift in energy markets, IEA chief tells FT - Investify",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOVlBaNkRRZVlib0MtSXRuMTEzWDk1WlpGbTNEOTNXLVFWbklnYmVwN1YwTEFxSnJTd1pZb3lhNFRrSEVXeDlEMFRqVXR2RzZxMGJtRGNLOWJZLTdpSDdESUpwZ1dCd09sUHFQSUJrLWlDWVNZTUlMQ25sTTBhQVpLcmJBWFczR05KOTZpN3lNR1U5MG1ab25DVHNjMzJnOEl2dUw3UFFQWGEyZ3J5eVpuTzhaa29rZw?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "US-Iran war triggers profound shift in energy markets, IEA chief tells FT - Awani International",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNRWd3aVNDSmxfSFdZNHljcWIwUFZyRVU3NXZlVWlrb052Nmxpdnp6S24xdDlyek5JNHZvdXo1RkVQcFVjUXIyTWwzV3d6b1JWZGstSFJVeC1LM3VoZTB4dmx4SVVvRTZwTEdYamdJQXJ4R1J6V0d2Q2JHSjFGNTU4bHhCZFF3WlRKY3BnYlZwRFRVNTk0MGhzR2lESFQydDE0SU5HRF9aZExqeUY1eWNQOWtlbFVvMEJtZnc?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "War on Iran could reshape global energy trade for 25 years, IEA warns - Howl.link",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiO0FVX3lxTE16ckJkSXRyX205WUVRNUF6VGdIeGY0QWRUWTFyaEVvOGhOWlZIQmJJSWJGUTRuYk1pd3Jj?oc=5"
+  },
+  {
+   "n": 11,
+   "title": "IEA says Middle East war is pushing coal demand to another record this year - Quartz",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9aTFpmOWFaQlJORHR0RUlfOWw1bVJrMUg4S3Q2RkYtdUJhTGhWTVZDUHdUdExMcm9zQW5faWpvZ0R6LTczSGY2ZE9GaFNDNDJQTGpheUpQQTBnT0xVd0xLa0xNWnRXU1lQVERGUQ?oc=5"
+  },
+  {
+   "n": 12,
+   "title": "Middle East war driving coal consumption to new high in 2026: IEA - The Jakarta Post",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQNzJEOWhwdnpUelBDVHBWSXdDX3oxV0lMcy1fbjZZQTZxQkVRd1laWFJoUkF1aHlvaHpXZ2l2ZXNVRU5JTmZQYmM2QVFtaXVEYmE1RWkxVEE1M01rWG5oOHA5S2NPXy12TjBkREF3dml4LVppVUtHMWpOU1hFNnQwRV9FM0pnUmctdTdWY0ZKWXRwa3lISGNJOTlJcnUzOUhKUHZ0amwzNm9jVmhhdkpFdlhxd0Mtdw?oc=5"
+  },
+  {
+   "n": 13,
+   "title": "Energy supply shock from Iran war will cast ‘dark and long shadow’, warns IEA - Financial Times",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQM1dNMnJuMnRzZERvTHIxMGtfeEt6VHpnTkRjNmtmdTE3MnFJMGpmMXdoUGxFVW16RGNzTFBPeWd3M1dkWm44SFdENE95elJneDhPLWd6bDh0UlVmbUZFaFVTOTVNNGpYYWtLZVkxbXVVTTJGaHZETVNuWDBRV0dTYm96RGM?oc=5"
+  },
+  {
+   "n": 14,
+   "title": "Middle East war pushes global coal use to record high, says IEA - https://novanews.co.za/",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNN05nckttSkFMSUplNlZQNk5pZWgxWlBXZ3k0czJmbGFHa05aV1F5dlpaV2hLaWh5cFBZUkVKcmRSWUFTaGVadFQ5VTk1SkxuY1p6OGZIUlpLY3FRTVQ1V2p5UUxEM3R4dUJsUWJVYzRPM0l1NXUxTnV3ekMxTVRKRTlweE04Ri1mZ1RJQ1JFWQ?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "Middle East conflict to push global coal demand to record high this year: IEA - Crypto Briefing",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQVWNPZ05FNU9IcVo4Zm93eURVSHZVTmI5dmpnSUN4NnJDVVNva0ppeDFhQS1UYXEzeTVpeDk2a3p5cWRHTW9HdkhSd0lXLTY4SnlnVDFfdjVkRC1QREZYVzg1emZkQmJNNGdPNHhLajc3ZGE3QnRKdGtWY0xZSkFBLVlwV1NNekJza05VUVNJRWZJMDk5RVZqYjhRNVJWemxjR0llUFEzcw?oc=5"
+  },
+  {
+   "n": 16,
+   "title": "US-Iran War Could Trigger Profound Shift In Global Energy Markets, IEA Chief Tells FT - Arise News",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNNzRmYUVDOE95cUZETUtndF9qVUEwemVKRHRMOVpLR3RBV1J3cjFOY1kwc2pVYk1Ub1hKSGxIWWU0T280MkVueWY1b2dKT2h1S2ZHNFJSSmloMmxkcEdyczBZNHZmNWluYXkxMDZRT3ZaRkkyZTBtZ3NXMEtqbngzUVJvbHpPNnJoZkNwUmlram5NZ2Y5RFVMRjZvUjFieUNwR01kbkduMERIZw?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "IEA Report Assesses Potential Impacts of Middle East War on Global Oil & Gas Markets - Industrial Info Resources",
+   "source": "gn-mideast",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQV0F6UkJKOWcteURSemFHN1o0TnJjQzZWTDFSdnpGQXNsUnFMakRUWC1aRTd5bVFidm9mcFp6cEd2SjJlbTlVS1FFc2Q5MmFMa1U0TndTN3NwUkU0ZDlld2RuNGF5Z2NQWm9qRmktN3FRdVNXQ2NDOEt6bVJOUF83cTVrc2tQcm5fdVYzbUdMMHdCZjZQVWxDNUdpbWtLWGVBWDdDQ0NjWWNvbTRNVFAtNUdHT3RHYzVSdFJDNUQ3cS1wSlh4UG9VbDg0SEk3VkJTdVlVWg?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "Middle East conflict to drive global coal demand to new record high this year, IEA says - Reuters",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOeHdPUnFJeHZjU1NXaHpoYm1BVUZxYkNtR28tQUFXWDVCRHAtOTlTQXZFSXNMWEJwVmY1Z1NTS29wSEtJcThHeDRnRHl5Sm1iQjNQU09Idm15SlgybWZDNXpTNldBdWlYbWxqRS1seTNldHJNWlBIMkw3LUttYlJubzd5alNkdDIxQ213V2lYeTF3cll1YzJ5d0F5VzJNQUJ5NUJNT2VHRl85U0hWdTNjUklVRDR3RG16dTNvX3kwalNfQkpya3RxNHZHNjU?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "IEA Chief Warns Iran War Will Reshape Global Energy for 25 Years - Crude Oil Prices Today | OilPrice.com",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQNzFQWGQ4THU1SzVFaTVJdXdCck94ZDBZeVJfRTVJRklWT2hJd0VvQ2huRGFibXkyZExFQnVSZjlGU3JFQ3NKWUM0bmN2NUd3RXg1eHV2bDB6TzZvU3RYRzRGYndZVi1PNjFSM3NxQlRud1FyaVVhN0hXdnlzYjJlRzJMSFJqNlZ5SE9aRE16RXR6ZFVtUU40Y2VmcmxtYm1tXzNnYWZqV1lRZ0N1ZENoSWRNXzN1ZlVISE9idNIBwgFBVV95cUxOd0M5LTRpc0MtbDNBLVktajFDVDZFM2VvQUd1SE0tZFFBbTlKRF9XenUwbHJuV3BhdzJ1Rkgyc2tjamoyR093Q3IyS3h6MnpaNnBfbC0xUlhwVjlwYUVPQ2hGSTJBS1hDVjNMWjNNOWdNekFFV1dvdms5TjJoN1UxdFFIYXZUcm15enFLY0YybXNSdHJRMDF1cTlHRDZkU2hRdUxwcWZoZHRORWpfWDEwNGxrODFvNk8zcWY4UG9WOHo2dw?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "Iran War Energy Supply Shock to Cast ‘Dark and Long Shadow’ on Global Markets: IEA Chief - Energy Update",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPVXFUVExSYXNvSHJ4MUFRV084V0ZyY2JSZ21WcTJhQVZKWUdaTWh4M2ZoZlF2d2RlZDhtcmpiZWdjbURnVUVzR29oY1BWMi1lMkRObTdzai1PZTJiZ2RoUWdLMHdNUngyc0NMZUhFVlFfTnF2dmJBZzhBQW93NHR0cVNqdjRDV2tvUlFqQUdyUGtlR1lna3lfSTJndHR4ZFZXcVVnbTBJVmEwTUFna1Y2c0JBMC10aFJLYnc?oc=5"
+  },
+  {
+   "n": 21,
+   "title": "Middle East conflict to drive global coal demand to new record high this year, IEA says - NBC News",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPdklEN0RadE01QlloZmJIMzRLQ054bHpucE5nUjU4aEFkdXpEc3AzNW1BQjlJc3FuMzdUelZhdlk1b2xfY2RFZEp2d0l6VHA4RFVSTTNWV2YwR3RtLWlvN1E4WVk5MzFpbVh5dzZZMTFOaTZpd1RSWVVBcTBNU1dTc1BrNkJZaC1UenVQOHVnYl94VDk1R0xkRnNwRWlXUzhSX0lQTWdrWHZ6Q25sUVduTV9oT0Z4T25fdmQwTGJVSVc?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "Middle East conflict to drive global coal demand to new record high this year, IEA says - marketscreener.com",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxQMnR3TExJdXJrcDVFa3U3eFlSdmZDWHZrUHk5aFBoX050QjZscGVwWG5mbG40MkswZUlPR3hpZGF2N01WWDBnUV9zRXJvQzJNQmlUbGNwZmc5RnBjMFFoUnVvNnRwM3VHaUVHdkdsQW9qOFNrdVRJeTVJYU5KN2ItOFE1OUF5NTlEM1JDakU5Y3pLc0NNMXZMY0xMZmxDUEc5TDBRNG5qejdWUXFNeU0wbEdQQTN1dkpTWjQxbU5UamgyNmZDQlRFbGJBY0s2VkFKNnVheDB3?oc=5"
+  },
+  {
+   "n": 23,
+   "title": "US-Iran war shortages usher in a 'new energy world' as Strait of Hormuz flows face restrictions: IEA Chief - The Economic Times",
+   "source": "gn-energy",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiowJBVV95cUxQNER3bkhPQjFORHpFTHZQWmV5Rk5OcV9vQ29XRVBXdXlOeHNUeEpKSmpvdi10akhwZGpVb2FrVGg0NmRYWHctZlo3VlpRdHpmSEkta3ROcEFhZUJOM2xiaUstU190T3RnV1BIWHA3bDA1UnFUNU5zbXBtOVU2dFliUW1UY3lIUW9GUTVPWXJXMGsxbEhkVHN6NDMxam92XzhDVVF5YVlyY20taFR1Q29ZZnZEbGl3ZEFPd1AyODhrSTJoVkJ2a2pmYnRIdFZ0cVRKTHhCaDlWWWxBSThUZUFZczFHVTNKWUFVVDdidHBpZFZvd1JrcUdfeUF5MGJaR3RBTXRvNW9lLU1FQlpDd2VQOC0xQjZ5aS11bFB0ZHZmV19zeTDSAagCQVVfeXFMTUFVR3RKUFVfekdoODNrWWxtbWtfUmJmanY3bDd3MHFTd2lHNTZZV2hDd3hhOTV1UDBHZXV1M1FZZjZNX3FMUE9fcHpxZHNONERQbTFqU2dWV1BpZzNmVTR3YzBfTVJXYW55NEtDU1ZTUG9ENUg5RFhBMkp4cm9Rc25fZklpU3VYVDdEOFZxSWZ3Ri1ZTnJUREJ1MDRBcFp3TnpDTm5SZnl6b2dIMExzVXJISlZwblNtTGtCaXFCTzRJVjVJY1pZallrSEFGZjdhTzJOTnBuZWtQRkF4QkxoVUpxdG1raUVienVRM3pXSWVYLTBaNC1BbTFrUHJvYzAzcnpiRkNja2xQOE9KOTl2bjMzci1GeDY2S2syNnRUeTFBQjFDVFcyVms?oc=5"
+  },
+  {
+   "n": 24,
+   "title": "Global Coal Demand Set To Reach Record 8.9B Tons In 2026 As Hormuz Crisis Lifts Gas Prices: IEA - Forbes Middle East",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPSVY2N2hlTXU5bmc4aEhHZ3FOQk1ucXhPdUpnZU0ySVpTVVZmWVlrc0xQeENHUW5pdE1lZlJxNFFCclNnckJJQnVpcW9KNlR3NFpxNFpOeUZFUVR0X0pTeFk5bUhwQXZYVDQwWFQ3ZnRZVUVOYWdsTG40NTRJckViNW03Wlp2LXNZVV95ZjRqNEtZS2M0ZEkyU3hJTjA5dUZVMzRLS3g3TTVqa3FEcW4tNHJkSG9XNWVfZ1FCeTJzQmdLcDJDSnJNQTA3YVhBMzEzSUE?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "IEA Outlook: Global Coal Demand to Hit Record 8.9 Billion Tons in 2026 as Middle East Conflict Spurs Return to Thermal Power - BigGo Finance",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBydjhUUGo0SzdVWl9YRmtoeWk5bjZoeUlYM2hPQnI3V184bVFXdm1hYjdiQkQ3VWZwb2lJME9BS2d0Rk5sc3ZoME13d21VOFhyVHY4cGxqZzdMT3ZqQWp2bDBKbzN5RzdfYXpLSi0zT1dsVmM1NVE?oc=5"
+  },
+  {
+   "n": 26,
+   "title": "Can Azerbaijan maintain ties with Israel while avoiding Iran war? - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOLWpRWFY4ZFh4ODgzeVJQTnFrN0loOWwycHRxY1RWdEp1b2xBeU9TSHVYZTlMN2Q1eE1QMTNybjNpZUVkQlhtUFgxX1BMS1VhWEtNNmgyZTNRa2g4N1oyM25XN3VTOGFfTmEzSVFpNmpCakF4NDFKTWhnb093ZHVUS01ZamNHd3psOU9ZcWlEbGw1TGpqV0F5amtiWlNZZw?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "Trump, Israel’s new premier to discuss Iran, Gaza, regional conflicts: Report - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-12-19",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPcTRBa1JBWTdTRFZYVFVTU0dkakd4VkRxcEUtYkVZdHBBYUNBZnpSTG41MEFhRWRObFpvMmNLNHVNUG5zTHo3U2t0VE5qbVNoWGpaZTZsMmVSbldVOHdxLWtVQ2NEejdLWlJId0pTb29MMXR2VWRpX24xUFRhckRSNmpWY05MUW5RZjhtRFNOM3RxTnFNTjROY0lQTzBmZXcxaU1BR3FIeEpYY2c2RlF0OW9tbm1NTkHSAbwBQVVfeXFMT2ZNa2xkUW9lNjBzaVJsWXRydkRva21KZFAxdExRdDREcllUNUJ6a2lUbEhpVEpGbXlzQVFWUDU2WVNuTE1ZSy1KbUdzS3RIOElfNGlwX0lSakM0bGFOUkpxU3JFRmdNS0RkWGZ2LTJNbkZfeGpHcjR2enpUMVpZQXhZYWd2emstVmF3Wkx4VXRZRTdPTG12dkR6QzYyY3pDcUtfdlNQRXdIeVNPM2RjS2EzS2d1YmFLWEt3RTY?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "Middle East conflict update for UAE residents: Trump, Iran, tanker attacks and Israel strikes - Gulf News",
+   "source": "gn-mideast",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxQTEd4QUN5WjN3YnZ1TUwzMFBHLURsdWx0Y3N5NXo4ZWF6MngwRmdiWE9fbWJWd0dya2M0c19NVThhRTZVRElvMXZQRnZiM1dGY2lhakpFVGUzbktIYTR4cFlNODhFZi1POVFoM3BFNC1aQnA2akRZVXdha3VsLU1QVl9Rc01ubTV2cE5rYjRNTGt1NWJfZlNyRXlval9WdUpOeVdRZ3pFMm9ad1R4VFdvTTJNMUp3b1AyUXZnRXBrU3hxZHVmaHJNZVRSa1hzUjTSAeIBQVVfeXFMTzVzOEVNWGJzZl9BYzZKSDE1ZEtVSzM2WkZLZ3o2ejE5Y1VKMjNHTkdfUFdmalBGQXZ6TTVlTVdhai1uNkNHSlVYZTA4bWlLSGJyNDU0SEh5NElzc3k3ckduZG5meDBrMWEyRG1OZW1Gc2VQVlJhNURRd29aaVRHRmdNaXNFdExDRjJfMXAyZXE5UFFGN1hoWkc5T3pfWjBSeFdTaEo4Y08wZ0ZWT3RmUnB5UXNoLUtHdWY2TVdWMjNxQmlNR0xuQndLcHFzdHhKeGhieTNKWUduSXRtZWd2UGM1Zw?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "Middle East on Edge: Israel-Syria Crisis Erupts, Iran Raises Stakes, Trump Pushes for Peace - CBN.com",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPODBYZlhYRnhjcEoyMjVLZ3BUdmQxbk93WFlBaDdUdF9pZHZjeUFySC01T0R6RTdZNUN1TVpSRGN4enpOeFRGR2ZLb1NtbEtTRDl1b2pZOWJWSXJIMk93X0I3ZzM3QnV1WjZFbzJVbHA4N1hIYllXWEFZeDl3eVBNVE9pUTBXT0w3VXctV3UtNDRGV2NVZmwwUnI3ckxZNF9oM01Rak5VcEY3d1Nsc3c?oc=5"
+  },
+  {
+   "n": 30,
+   "title": "US defense chief urges Congress to pass defense budget amid Iran war criticism, Israel integration debate - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxNZUgzN21wTlVGTDh5amlsN0FONnNsYWE3YlJuaFNZa3Bkb2g4cW9RTVRVY2o1bEJDY2N0QWR5c3l1cDJ5bm4zS09MalM4QWRkc1FXU21CM2ExbDBGV3h6OU9ZTmdLQjJmYUV2blphM1dtV1djM19jMjVURXF3RFJNQ3l6blpEeVdqbHFSQXNEUFRjbFltTUc5al8zNW1EMXRCRVN2UmpCUVpFOTJUSFU1dmVabm52bzBjVmFDdDN2aWVhOENJa2hJc0pYMnB3LWphbWVISTkxX3FJOVpHNnk4cllR0gHnAUFVX3lxTE1kS1phYl9FMUI4cE1la2pBaUw1Qnp2X2N0TVZ5STdveDdfeUN1TzdLV1doMHVub0tPT05FZWVBTlRwMjRkOGFSb25odjdleVNsdW13V1d0Q1E3dVpTV25kQzE3Ym1ScDhtaTFiX245aE9nNXdSY0Iwc0swYUowMV9QaTJBOE9UNEZFZTZEU0d0Z3JZWUI3UndwTWpCVi0zSENmcGRWZkV0d0xSZmFGRDNpQl9SNU1BcjdVdlZpRW1IaGFkcUJEalNFcFhveFJ5REVRZVB2UDNFcHdvdE9fTzdnNUtHZVNiUQ?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "Jerusalem’s New Course Reshapes the Middle East Crisis: A Revised Iran Strategy and Restored Trust Among Israel’s Allies - Мілітарний",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9LUWREcm44RWVFOGctT2RFY1J0cGFGS2NkUV8tdGlLdTNGRl9NWmM5NGdnNkZ4WGQ2NFV6NTZCeVo1WGRvSE1KY202Nl9Nend5MEJHY0ZoZFdNR2ZGUUYxTlZRMHVFXzlYUlE?oc=5"
+  },
+  {
+   "n": 32,
+   "title": "US-Israeli differences over Iran deepen as Trump seeks to avoid wider conflict and Israel sees opportunity for escalation - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMi-AFBVV95cUxPVTFQYVpnWklGVjBRaXdUc3pEMVp0V09UNlZEenJ1ZUkyaXYteXJ2bWxLc2diUnFhTElrTExfQUl2UFltZ04yM3NEYzFib3VRRFJqRXBPWFhpSTNITS0xejhZejJaUmdiMi1QMjQwOGsyYTBSZU84aFJhOGdjYlROLWJJcXU3dlE0ZkpYNTZzV29kc0Mxdk4xemlQVzdJQ2dlWTlWdUsxQW9vamtQWDVFWlhGVFlaUU9heDZEcXhZcGViM0xsMFVXdEphVl9NcFBVT0FVbnY0V3VDRWdlLWM5dGljNnh2d3gxeTgzdkE3TWE0TzdUZTltY9IB_gFBVV95cUxOZjh1Z3VzRXBrOEIxOWtwZnphUm5Jdm40R1NiaW1jRUZwMzRGbEZtQ005SC1sWTFfUXctX2FqTkVnRXQ5MWVJVk1HNFJmX1dyeURhWFVRd1hOS2ZOT3dpQUMyODZxTF95bHQ4X0tNU2pscjJsTVJZd0Zadm8tMFdpMXNlUjJkSnlaUnZyQlBQeTFhLUViVnF0U0pVSGJ1WENyMlhvQ1FFUW5fcmdGV0ZkMm5xWjJhdDBlRTF4cUs1UTZrUXF1Y21DTkxtMWxuanZscmd2clpyMjFvUk5Rd3NtaVRLTC1SczMxLXFtWkh4WkVwV0tKQnllU2FfaEdlQQ?oc=5"
+  },
+  {
+   "n": 33,
+   "title": "The Role of Iranian Kurds in the Future Geopolitics of the Middle East - The Times of Israel",
+   "source": "gn-geopolitics",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPYVo1aXN2OEFEN0RNYnJQN1MwdFRGVmpaRFE4Uy1tR0JQY1ZpU0ZtRjdEZVNETWpPb2wzNFJKNjNiNG1NZVg3M0IwdXR5SlEySF8wdWp1TEV5Uk1SZXVWTEVYQlJCRGt0UGxDQWg3QlIyNmd5U3dsRUROOHNuZGhYMDFYS3ZCZEU5VG1aVUN6TGdJbVY2WnllLW9TZzg3MG1MeWVqODZn?oc=5"
+  },
+  {
+   "n": 34,
+   "title": "US Dollar Index (DXY) prolongs uptrend amid Fed bets, geopolitics - FXStreet",
+   "source": "gn-geopolitics",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPWEhzdm9hQVhVcHUxbHAxU0dvUHNlTnFLeE8wdEpMc2tkM05ZTkk2R1lrbDVtNjIwU1diSVpFb0VqMFBFS05rYm4yOFRETUZ3ZlVfdGc2dnNOODlHc05rbElfbGdmZl9QaVhtRFNkN2I0SEgyM1RxSTU1Z0R1MTFxWDlleWo4aVJoLURCU1N6LUpadTd1WHJjdWIwbVRRZnBrcERGZzVZM1UwNk0xMV84TkduY2toVW9pQlM3eE11clc4bzJiUDkw?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "New Zealand Dollar extends recovery vs softer USD; reacts little to PBOC rate decision - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOaTlraXBrQXR1UXE2TVNiYzBueDAtekFUbXpUTkU3X3h4MDkzNGVFZnB2SDJzbENhc1NoRjd6TmlIUUxwQmszZnNCb21OSFBTclNyWl9xeUh0ZWo2MDFIWWlwaXpjdGlvUlBIaE9wWE9Jbmk1OTVfaGpvdk1MdTl5SEsweURmVmh0VVFyMEtfdGpKcWNCa0Y4RjI1QS1oZnFJWmNCRnpfV21VdDZidGlBWkVvVUJDREg5SkdkYndJNTVrYkhLRDNj?oc=5"
+  },
+  {
+   "n": 36,
+   "title": "Can you guess how oil, gold and the dollar moved in 2026?",
+   "source": "aljazeera",
+   "published": "2026-12-14",
+   "link": "https://www.aljazeera.com/news/2026/12/14/can-you-guess-how-oil-gold-and-the-dollar-moved-in-2026?traffic_source=rss"
+  },
+  {
+   "n": 37,
+   "title": "Gold Price Forecast — XAU/USD ($3,691) $3,880 Upside Target on PBOC's 25th Month and 105.76 Dollar Peak - TradingNEWS",
+   "source": "gn-china-macro",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPWVVvS1pfYXhTdG9jUDZVdXpqSDVzQVFIT1BYbVRwUUY1R1NzdDJCcEprZ3hrVTJWYm96MjdkbEJMUkxUcW1aaURvRE1fZzVKVkdoWnJxMzRZWDJiWXR5Tm5jWEpBR0J5aXRSdDVRMGtubk5JM3hmVGFCMXRyWlRiMURUTnNDMTJ1RmZiMWpJa0ZNY0RwZ0VMWDlKLU9Ma2t1NnBVbUYzbEctc29JYnlvNkJ6R3d3Z2NYbWFRQjQ2ejk?oc=5"
+  },
+  {
+   "n": 38,
+   "title": "Brent tops USD 93 a barrel as Middle East conflict drives prices up - IDNFinancials",
+   "source": "gn-mideast",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxObnIxUjZOaDJhREo2YmVqVnRVY1BZUW9vR0hMaHlNbkxsb0IyUFpMbmttbmc1U1d4aU9mb1pUUll1dXV3RU9wdU5VY1J6c05VZENwU0ZFWE82cWNXaEZWQzJhMVY2M0tYdmdmZ3BBandCTXg1R2FRX0xWUmNaWmk4NFRiMzZpNW9vOUdJamxqNGJ3bkxOWVQybVFtd2l6Z19vd3ZoQnVpYmV1My1v?oc=5"
+  },
+  {
+   "n": 39,
+   "title": "Canadian dollar hits 11-day high as Middle East attacks boost oil prices - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPbGxZN0xkNHdKVGNjNlQ0cWE1MThsYXB2OUxrWm8tckZTVVRMUUZjRFF4Q2w1NmtxUlF0MGFMZFJwLXJpcmhZNTVhTk9oYkNpbmdPNEh4MDV5d0NCMnU2TVY0UDR1QkF2YllQaF8zNkt0WE9TWnNMbzlSX0JwMUU1WTBTTFZxNHRsbXV5YmtocS1PWTBvbmdKZGs0Q2FmY01xZENaN013VG1CRzViY2dmd25wYW83SEU?oc=5"
+  },
+  {
+   "n": 40,
+   "title": "New geopolitical realignments in the Middle East: Can Israel and Turkiye avoid a collision course? - Middle East Monitor",
+   "source": "gn-geopolitics",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxPcTN5SUpYa0R3S1hMSzBFWnhpZXl4WGd5ZWJmSVVnNThuQzlzUmtCSGlTcnUwbHdDYWZNRGpPRHRMVTBCU3U5T3JKOExiSVp1WXMtWVU5WlVEaXVOaFBIYTlZbG43eVFsWnlKMVF3ZFh2elZMVGZqd2JlSEc4LW5tTUJ6MldvTFNoSnJDUldBWno3YnJqa3BtSFlhbXhzVUZEX1F2VE1hak4ycFF0bFFudXRaQVVsUmtFX0p1SUpLZXB2T05KQjljOUdOSjNic3gtZHlnVXpKRQ?oc=5"
+  },
+  {
+   "n": 41,
+   "title": "Iran Israel Tensions Escalate, Global Energy Markets Face Uncertainty - times of islamabad",
+   "source": "gn-energy",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOYWMyRGV6c3ptcHI0OW13ZlNJekEzY2dOLXJiNjdXdV84dWlfYlFOZmdkdEhxTWhkRmctZUowcmlVTC0zVnlTUWdsX2tjRU5BZ2hZZ0ZUdkZhXzdWMmRnWmoyRUFra3RIODhNd040ZjVzTVBhZFk1QXZmVXhybldkRHZ6LTJBckY4V2JIb1hkaHVON0VRb3Via0VTclA0WjRVZVk1UV9hSHFmVWJ1U3c?oc=5"
+  },
+  {
+   "n": 42,
+   "title": "UN investigation finds Israel committed war crimes in Lebanon - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOLXN0MmxBZEVIb2k5Y2JsZThLbnlhMmpvWkZraUg3ZTRJSmxjbHhIZ3JLV0JJdFVBSWF5LXdmTl9QSW5STERSbWtIS3U4UW94Q0JWc2JNVmxVc1p6WjlNNGM3eGFxYTR4aktlUU9hVVllOEwxamRCLTh4X0ZobVRLRkhPNksyd3ViQUN3X0RtRmFNSTlMTE1VUE5zQnBHNnNMVkcyUi1OZi1pb20xdXVEd1lfZm84UQ?oc=5"
+  },
+  {
+   "n": 43,
+   "title": "Iran war updates: Saudi-led coalition orders evacuation of Hodeidah Port | US-Israel war on Iran News - Al Jazeera",
+   "source": "gn-mideast",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNZ2VLZ21qM3Z5ajRWcGFjUDQzd2o2UzZSekRtckRvS21LTWlaZEUxamJjUzRkaDNhZWhRQzQ3QWltSFBNdzhEUEZGb1hPZkJYUndJM2RwZXJjYW5YSjJkQS1pejR3UHUwUzNIbFJwc0E3Yy1BNV9LQlE2Q2tVakpmRkhWYmdMdWJGY00wcTctbGZtdmhiRGNJeVV5Y19YMDh2QVR3WHQ1b0QzOGxRWlNXMnhHMEFkX2lUbnFuRmswdFRlQQ?oc=5"
+  },
+  {
+   "n": 44,
+   "title": "Conflict in the Middle East: Israel and Lebanon resume military talks. - Vietnam.vn",
+   "source": "gn-mideast",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNWEYwVjVsazJCSS03QjhYamVJd0ZQUlBrRmRwNllNMl9fVC1nM3hfYVhUYUVTWWhLNFNCZkthUGNWMDhBQWhUMWI3a1dCekJTS0l3dXo3bGVVMnJVMXd6YW5jbDFDUV9YM0tOdG5WcW01Y0M5YWpjeW9FaXpkdHVReF9UdE5KcTNyM1NIX1Z3X01PSzZr?oc=5"
+  },
+  {
+   "n": 45,
+   "title": "UN warns Israel's actions in Syria could reignite conflict - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPU3NXOU1xblpRUkdnVExCMi1YYVRCWlQ2TUwxUXlJc1pKNi1hUkg3VUE3cU1vRWd3VGFZVnkyZUp5Q3dJMFJsRmhHUmVhQmJaWllQb09tcFBMMHBLZmo2Y0dVVEJ1a2tHNGh5alpKLTIyb0NoSGpJdG5iVWhyc1M2TVR2Mzl0dlRzWVBwNVFTSjJyeG9TRWVZcy1ia29IZnBEMjZzaTRlanNHblgtTWswag?oc=5"
+  },
+  {
+   "n": 46,
+   "title": "Israel leadership change unlikely to alter Middle East conflict, says Anwar - NST Online",
+   "source": "gn-mideast",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOamtMWnptWVExcjdxTTVLUmlZREVpbHlzQ0RrWEtBbGl2NWJUTWxrVVJOX0NBeEN3cnpOMkx1MmtVdklRVm5HcnZBS1FuS0V1VFBrVkNRdGltMzRiRXFVa0w4RVZMNmhVSHdzQnlDR2hEWkI1ODlMc3ZmYjN1MXZjUlA5ZTZyelBhVVpMYW5VUGN5RW1YeGxicklOUEFNd3F6X3ZBTWEzTFJ2a0lKTDNISV9iTkVKdEN3ZlljTGsxa9IBxAFBVV95cUxNemVPV1U5bHdncW5MUHBlNnM4WEM5eW9vWXNzbnpRZ2xaMXpObFQ1RkNIeUVaZ25rakVCMXRGRVBTQkFFcklXYzVFaEowUG1JOGMwVlpVSFlHWnlRWVdOQm53d081cGxZeWhiOG9wOGRYRXByMF9wcnZKR2tEaExmRlZsSUJoN09KZU1WREk4Z1ZPM2pwTHluQm5CNW5uWUhBdmVjVXFtU2p5ekJmcjlVVkE4VVRtb2JadzM3anBoTlBWTU5L?oc=5"
+  },
+  {
+   "n": 47,
+   "title": "Israel has found a weapon more useful than war: The ceasefire - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQQ3d6ZnVwS0hHTHhBS1VSSmtDdkp1SDNMckZwLU1vVmUybGgxb012bUFlSHRTWlNZNkhDVkVBZC0yM1UtTE5IRzZaNVJna0lDWXFtMmRXeC14N01ISVRUQzlOUk94cERaZ0RWRVJZNUg1MG1BeVdnOXRuNmUtM1l0NkduZ19iX2diSlJqQ0kwVmR3ZjNkaUFwcndnYnRDWWdhMWNDeXlOY9IBrAFBVV95cUxPMm5CSERlLTZGYmhIZk04NmQ0c21TTGoybW1qX3VHUElnb0tacExORENENFF2RkJLR1FkbkRFdURjaFUzZXFNbENNSkZtN2pNU1lPcGZmaTg2MFdnQmJ4eDlzWFhCdkItaHRZWFl3S21vRWZmUVRtTEhVQnlINHl0MGwzU3hZbEY0NDVRN3NMeng2ZmJJNVhLVWJkS3ZLMTY0ZVJlR3FZRVpZYnEy?oc=5"
+  },
+  {
+   "n": 48,
+   "title": "Iran war takes the shine off Middle East luxury market - Iran International",
+   "source": "gn-mideast",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE9QVEk5dkwxTFR4emNNN1NxanY1b2xxek5wa2NYbFRRdFQ2R0oyMllnTV8xZU5jNklVbXQ2dU53MkJYakVfcUg2d2J5cEJfRXBST2c?oc=5"
+  },
+  {
+   "n": 49,
+   "title": "Ghalibaf claims Iran ready for another war, was victorious over Israel, US - The Jerusalem Post",
+   "source": "gn-mideast",
+   "published": "2026-11-29",
+   "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9GM1ZDNWVIakVUc1FjUFhuazFiVUx6WElZQ2RhWUc3aTJLVXNkNVN4dGlYNXJSNG5pek1PX2hZejNVZ1lCcXJ5Um5IVnN6d1RWZUctR19ZLXNQbGV0WW1sREp0Rng5MDJiVHc?oc=5"
+  },
+  {
+   "n": 50,
+   "title": "US/Israel-Iran war: What UAE residents need to know today (Dec. 17) - Gulf News",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNbEs0NGFFUWM5SXJ6NmUxYV9TQWgyb0xJOXM5WHludTVFQ0JUaTc1YTRrT3pnMmwzQTNaU2l0RVFPUnRJWDZuSHlKYTdsS21wOTdfRHJHeDJveHRPa01DRjdGMVNxck12TzJiaTR0ZUgzUHNER2x6NHUySllLRTZvOHV6enU1akpRN3NwbDdQQl9pbFctOWJNYXZ4Yy1lY2xVaGNEYmtoT2ZJd9IBvAFBVV95cUxQT3QwOWY2TUdmY0docEJnb3BNNFE3SE1maTdRLU1BQTFDZ0s2QzZNZlRxaS1TeU5mdW1HZHozcHY5TDFMTW9jRTNrOVRiWDFpMXEyMlZHUFV0UEw0WVlWYzBOdk5JZ2NpdnczY1NMVWNJRWp0UVVud0llc2tpUTNZc0hmR1E0RzhZR2xYdXdqN185TUJjMG5OU2tGY21BSFNjMWd0LVZHc0RtOUlfVFBxTTZzTUluY0stQ0hMWg?oc=5"
+  },
+  {
+   "n": 51,
+   "title": "Trump to host Israel’s Eisenkot for first talks on Middle East conflicts - Cyprus Mail",
+   "source": "gn-mideast",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNSWNKZW1hdThVRlpRNmo0LVhobmwwMHMzb3d5ZnZzZ0hkaXZVdzcwUVFKVnhlT2lSVi1ZRWJBRW1nc25xX0s3N2tWVFdBUVpxMGhkY3lhZTExUGJ6bmxUVVdqaVZKNXp2OTdGRUxCVDJwTU5UOWgzT05VR0FFeGtid3ZXcm5OVkJ4TmM1dWZZYTJtc1EwTDc4dzRldEhQbmFLLW9RaGNPVkhTZw?oc=5"
+  },
+  {
+   "n": 52,
+   "title": "US/Israel-Iran war: What UAE residents need to know today — Dec. 23, 2026 - Gulf News",
+   "source": "gn-mideast",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNX29hTE1acTcxVWEzY0ZBRDJYeVJ5S2U2eTNuLWZ0bHpvM1lpRVpLZU11cnd1UDZ1TV92UXlTam5oMTRLNmhJYjJhVkk1cFJ1S1l4Z1NYYWx5c0ZYNGpaeHpvcXpoTDMwaUtVeVhRb1laYUE4cWZjcXg2VS1YMTVEdU9DZ0lvbC1JMXY3ZkJhMzNvQVR0eWV6UVl6OHN5dDZVNVM2NlpWOHgtYjhmSnc2b9IBwwFBVV95cUxPd3pLXzh4ZW5Yb0s5WndVOEcyX2g0WlZmbFZEajZHQW8wbW9JaWlpdzVyYnU4RFpZUkFKdGZhOGwxSkxTSjJnV0I1bV9nMlFTb3duMGhJdFNDT3pDSEVOeUZORzVOQU9KcTJzeW9kOFFQR0V2N3pfRDRBUzdvMDJ1dU1rTHE3ekl1YUtLUUw5WkkwWXVZMU04TWJvbndvZ2Z4aVNjNzNpUERTbURfVWxQSVVYVW1VTkdCd0JGdTlwNmZ2dEE?oc=5"
+  },
+  {
+   "n": 53,
+   "title": "Saudi-led coalition strikes Houthi targets as the Iran-backed group vows to hit key ports",
+   "source": "cnbc",
+   "published": "2026-11-29",
+   "link": "https://www.cnbc.com/2026/11/29/saudi-houthi-ras-isa-jeddah-hormuz-tanker.html"
+  },
+  {
+   "n": 54,
+   "title": "Israel’s defence minister says Iran developing chemical weapons: Reports",
+   "source": "straits-times",
+   "published": "2026-11-24",
+   "link": "https://www.straitstimes.com/world/middle-east/israels-defence-minister-says-iran-developing-chemical-weapons-reports"
+  },
+  {
+   "n": 55,
+   "title": "Araghchi: Israel’s chemical weapons claims aim to drag US into another war - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOQXBqQ0J1SEpRWjRBMVhabUpSblRRdmw5S184a2hfbjYycUVHbU9rZjF2RHAxM2l6eFVyblpaZVlYSXVsZGZSNUtpdGx4UFhmeHZkamlPWjRoRmhfMFZUOXdEdkNXSWtEMHBsSm04aVdxb0RqRTJtQlF5TmFPcnF0eEdpc0gyMWJmM1RXeVlnU1Nac0h6VjZJbGxONEYwS2Q4blJBdFdXTi1hcnYtZDZvRklXUXpzb0HSAbwBQVVfeXFMTk1NM1YzZEo3U0pLLWpvQi1UY2FlMGo3em8ydFNGa3hxUlJKZ2VjdWtLSzJjRFdxS0pRbFY0SWNEUjI0VWdfRlB6Z1VBbzVvbm1icGRvZE5vX3hGWjdlZTktTUdEVjFJTC01LTllVjBBSHR2V0xMNGNKVkxBY3RlcTlVSGFjMDdRaGh2amtHU3dWYmxXbmctSWdROXpNUlhadjVjSVJaT2tRcTNlTlFlajBXdGVWQVpwbjRGY3A?oc=5"
+  },
+  {
+   "n": 56,
+   "title": "Israel likely committed war crimes and crimes against humanity in Lebanon, UN finds - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOSi1jZUJ0aDhyemQ4VkpKSFp4OEdDXzl5YzNXdDVQaVNaX3J3aHRLQWhqN3ZiQXV5NDJNRDI5dklaWU5DNFdFalZLSmJCZlVIZG5sZXg4Nm56SGM1elZjaTQtWjROdzdncnRNOGVhemUyNGFZendTdHRCdjNodjlVdzF2LUhCa2NSNHZzZlgteHFDZXNYMy11elIweWdTRldzTzRNYzZkNFBFQWR3UENTUWgwS1Y?oc=5"
+  },
+  {
+   "n": 57,
+   "title": "Israel on Brink of 'Eisenkot Era': Will Middle East War Dynamic Shift? - news.sbs.co.kr",
+   "source": "gn-mideast",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4yQm00eW9JaGxwVWk1eDJhRDk1ZHc0VVl6djUxMHFiVmlFZ0pQUHdmd194X3hhdkNXZ01WUDMwVmo4bXNIUUtPb2taam12bkpGbldZcEg0WjduSGNwY2NvWDN6ZDBNcEdxTTN1NGFB?oc=5"
+  },
+  {
+   "n": 58,
+   "title": "Trump meets Israel’s Eisenkot, says he has ‘no immediate plan’ on Iran",
+   "source": "aljazeera",
+   "published": "2026-12-23",
+   "link": "https://www.aljazeera.com/news/2026/12/23/trump-meets-israels-eisenkot-says-he-has-no-immediate-plan-on-iran?traffic_source=rss"
+  },
+  {
+   "n": 59,
+   "title": "Iran War Hits Middle East Private Capital - Briefs Finance",
+   "source": "gn-mideast",
+   "published": "2026-11-25",
+   "link": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNeGpEOVRkYmI2WGg3TWN6SlZMdUlfa2c4c3dNazJSUmkyR0ZaZHRnTC1FX3JodVFhcXhMaXg1Wmk3Qi1SQkJDRkRoU0lHWExfZ1IzcFhiVko4RWl1bER6UF9LNWZKck1TajE4Q1RGSkxDNU9zQ1RFb0NUMU9OLUtHN0NTTmJHTlFsQ29ib3V4Q1JYZw?oc=5"
+  },
+  {
+   "n": 60,
+   "title": "Iran Escalates Hostilities and Its Rhetoric - Middle East Forum",
+   "source": "gn-mideast",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOcXhKbzlfOEU3ZWtncTFJODByU2hjN2xQQVFKNzdmRjNzZG9Ya2xxNEFOTlN2RHdmVGxWRGJsOE5tbGMyU2hEMlBrbjJxY0dXUncyazE2MnlGR3dEWndrdS1SZWtMdjdkYXFWSkNoQWVzTU9sVVRUYlB0ZnRESy1JYkVZek1leFk?oc=5"
+  },
+  {
+   "n": 61,
+   "title": "Iran: 'We do not want war' - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQZmRnMWVFMHl1dk5PcUlTaWcxZkJEVkxWMmVxMm01a1dBYS1BMEJxN3lDNXlQcVFQLWVlMXZwMjlMTzdOQ3RzTVBqcTJHa2RSa0JBUjd0ZV8yR0J0QnM3LUVSNFd0SjZ4Y2lUd3JoTjBQejloVTdwQmdHUnhRWHFFUm1xb0ZoUU0?oc=5"
+  },
+  {
+   "n": 62,
+   "title": "UN says there are reasonable grounds to believe Israel committed war crimes in Lebanon - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPMm10VktZczQ2N29wNmNvX2hHWmhKbDhJSXBOOFlyaV9TczlyTUxpM1AyUF9ycWNjSXRsY3JZTWJxd01TOVgwRXhkcHVmcVZDNjNfQlpjakx5RExtdC1nNWUxY2pHQTdsZklZVm00OERiNzNqdV9MQVpGaXRjNDdlWUxKLUZRbklJLVhxVHdteXNOX0lTRkd3Z3NwNl9TWG9zLWhaTjktbnNBcVhJa0hsbkZDNURSdTVkVGVPNTRVb21LeWUydGx4XzR30gHPAUFVX3lxTE1WRDMtT1FoVk41Y3BYd3JwSm5WZ0pfWnZLMFhRb0pCRTMxVUZxTkNvRTY1VnBrMDd2eXJSNUxOZFNocjJURjNCU3lPWTg1Y0tubnM2NEFXcERQaHJkQ1NveHVDWFZReVZmdkVtYm4tUkFucC1WQUhvNzZTRTBSNlhFRE41dk43TmY0NjJzcm1ZN19NdEF4MjlUcWdRdzhSSnBFZzV4YjBzeWpzbWI5amh0VktPOVZaLWgtVERKdXdhN2hkdXhzT2RkbndIUWhQRQ?oc=5"
+  },
+  {
+   "n": 63,
+   "title": "Massie Raises Concerns Over US Support For Israel Amid Middle East Conflict | Watch - The Times of India",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxOWHhENzZsQnlSNm5OMzdkY01zS0hRRVAxTFZDX084RWFOMW1Od1RSMHpaYXZEZ3VNanptcjZ3aHk1MWpZam5oZllqU256RkdiMUNIdUZhWkc4N18xLU1PenBKRGRDSXRxSWxGZTVZZnNwYTlyeHVXYjhxTndLdDRQei1pV1RXa180dF9MNGh1bXBnVmlueFN4YUx5TjNKYng3OVB3UkZ6MEdJczlzR2dkcS1YLXZFblJRSlpjd1pEdllNdVpXcTZpUGRDZ3RyVzk2QVJDOUJtZldjeGVteFZ1YnZXNFI3LW420gHuAUFVX3lxTE10TXhxdGtLeDBGZ0F2XzRacUxXZThWZG9vRFRtdFpVYTFScHZTMW93cXJQSzBfVENrdkJETU1yZDdkY0J4Mk5GX01LclpkREZaZEhIMWlKNHdfTExsSTl1a09YNXFZRm9JWGYwVFluUUtrWUtxQ3RSYnBKTEFtOVVsX1MySGJXalZoaktWd2RUN3dPUDdEQUNXclpaeW5tUzFsQmtSYW8xVWdqYWdrXzA4czFNX3hrYlJSWXJRN1dad2hSMWpZa3pfUUR1TXFWU1RXWldzTUVvc0R5TFh2SjVRN3NJSzU3VVVDTld2QUE?oc=5"
+  },
+  {
+   "n": 64,
+   "title": "Middle East Banks Resilient To US-Iran Conflict, 2027 Outlook Is Neutral: Fitch - Forbes Middle East",
+   "source": "gn-mideast",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOMnVNS2MwREVDQ0lETm9WMTJoSng2TXY2bkx6aGlrS0NuNXhPY2VKWFo1WElpZ29ZZzlTanZwTFV5ZVVpMkI4eG1lV3RXb3dDVWotRGF2ZDZpSGdTNnJYX01iZmN3bzhta0lSckd0c3cyMlRiSkltbjloRGdYcmlyR3kzZUlLWXNVc2lGZXgxZVZfeWlKd1N2a0lhTFhqdVVuaVVvUjRhX1BpeVN6RGQybU5SOG9BNTg?oc=5"
+  },
+  {
+   "n": 65,
+   "title": "IMF says war taking ‘heavy toll’ on Iran economy, seaborne oil exports ‘at zero’ - The Times of Israel",
+   "source": "gn-imf-debt",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOMENIUC1CTVJrSWZiUy02MG1PRmJETjk0RGNIa2dMOGMzNExub0l4VVJfVW51OHZJUFBLUU94WUE3TXlPYV9KUEZYS0dXMnU0c3ZLcTVrdm12bHBaeHlDaUZwNkFILXdyZ20tT0tGdWpsNU9KNUt3RGFHdXM1YVJNdjNuQnMxZXJGQWJfb2NLUDBKQURUYW9YYjVvOE1TU09EaDFvLWttZ0ZNYlE5amhxOGpXektGVVoxVnE0QjRn?oc=5"
+  },
+  {
+   "n": 66,
+   "title": "Iran accuses Gulf countries of aiding war - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPN1NsVUxqMWRNN1c5R1ppRnNyT3ljdzJQSHdoLTBaQXp6Q0xKejJOU1NEQU5yN3ltcmV0M1hHLTl1ZDFyM3VVdVB6YTZBeFNUVk01MHZ6Q0pQSXpaZmtTbGUyaFNDdXNxeVNDNlFqWmFXdGZ5WmlhMHNvTVJmdEFzcVRjaWt3Zy1LbXRIeGw2UkdSWXJ2TVNydW41VQ?oc=5"
+  },
+  {
+   "n": 67,
+   "title": "Netanyahu ousted as Eisenkot becomes Prime Minister of Israel amid deepening Middle East crisis - World Socialist Web Site",
+   "source": "gn-mideast",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE8zcTZVbWJKTWNRd1E3OUJudHNtLURoSlVyQWh6YlFjSlBuZWhiNnJucl9aWm4xU29WX2txZDM1VUdJYmZwcFlTTFZMOHlNdFlON0w1UWM0bWZwdnFMNDQ4eWJPcVQ4RVJ3?oc=5"
+  },
+  {
+   "n": 68,
+   "title": "Inside Israel’s diplomatic reset: Eisenkot government looks to rebuild US ties, reshape Middle East alliances - Fox News",
+   "source": "gn-mideast",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNV19tUm84ZTdkdVd5Y01USGhoSWtpemg5a0p3ZDhUbmNBak1xZ2k3SjFjQnJxQ3JvUXZCWm5uNTRyVUhVNFdtenYyOXVPQXd6Y1JaWllhYlJROFVzMTdfUlh4bjY4SlV4R21zVXc4eWlCcnlmOS05V2s0WXZZOW8tWm80LUpPOGpGQW1tUm85aGl4WEpqVDNVa2I1eHowcW40NjNyRGN0ZVNETVYyQnNfckZSQ09zT25QUkc2amFlc003cl9pSHhNT3B1azBzd9IB0wFBVV95cUxPOWFkUlYydlBhWjRITW05Y0RFUjUwQmxfS3RkSlJNWnhmbWhsRmNsczgxbGtJSnQyMUFNLTQ4UF9DSWNmMjhmUHQ3V3dHclI5NzRydFVOMUJzSGNsVFNXT0w1YTNjUjdHNjdPZXptYWlUMUpRaW9qRzV1UmtnR25WdUFPX0tNa1RlNHM3N2tmeGtaLWJ3VlpWcmJyblhvR3ZXcVlzZWFPTWxqUGIxV3AxcVNObExvMmwzSG1Qa25TU2pwcmp5bkNGMTJQZlNZdENHUUtN?oc=5"
+  },
+  {
+   "n": 69,
+   "title": "2026 review: US-Iran conflict reshapes the Middle East - VOV World",
+   "source": "gn-mideast",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNYWtjZU5ySVFwaEZOVE1YX25uYnBSZHdvaGNWM0FfNWNweGZRdFprLXhvMmR3VWNhUGpUYXI3R2RfTDV2M1E3c0g1cVBsTHBjdml3RFVBS0thZVJ6Vk9TWXF3dllLOGZac3N3UzBRTldyVDRhRUZUdG5NRkt5cmh6bmRCT3c4d0c5OVdZMndzaURkT0k4X2xjRmVQaFh6OE9DTFBUbA?oc=5"
+  },
+  {
+   "n": 70,
+   "title": "Japan deepens Middle East oil ties despite Iran war risks - Reuters",
+   "source": "gn-mideast",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNSEtkbUlQa2NseEFUNnJxNGhfWHlSMjMyampIZFp3d054dWxyX09kd1UzUnRfWlQybzRtTHQxX21Vc3pydkJodUhXVUhMbk9UTWtnR045ZE1VTnlvRXp5cUZkWjRpQ2V2X2RLM0R5Z2tEZkxIWUxKZXJTOEl4ZUdmZ1JRNmV2dXJLT2JTVDllbk1MbVdheUFsLUhoNi12SWFtZ2lGZF9uMlUxdGMyelE?oc=5"
+  },
+  {
+   "n": 71,
+   "title": "Japan deepens Middle East oil ties despite Iran war risks - TradingView",
+   "source": "gn-mideast",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNOGZFZlQxTEh6SFlLQkY4VG5QcHZDYy1wcWV1NzNEOG05M0tiUGVuZ3RNeFRydEVOcHBTd296VHBNWDVMWEx5UW1ubkdXUElDVzVjTENuMmdSMjJ3TFJOQ1oxTnRSbkJVTjMzMl9ZaEMyb2ZzVjMwRVFmdUdGbVBneUxvbVh5Z0ZtTjFNVUJjUkd4bk1xc1lISVFOUFZtTHRXWHpIcGhkY2U3aVhpeFVxU05PR1RHWkstSDVHb1F4RjRVM2pveUE?oc=5"
+  },
+  {
+   "n": 72,
+   "title": "Iran war risks fracturing Saudi-Russia oil pact - Middle East Online",
+   "source": "gn-mideast",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxObEd5Ukd5TmJXY0ZyQmg0VDNFQUkxWWNQLUlWOUF1a2hVQU11TlR1eElsbXRXQUtURENXS0d0azhKYjZWLVNLakprREY3UmphT1BzWkplMlNIR25OeEUyYUpCZlRkcE9NNlA5eGJuR2NzU3ppbzVnYWs0LWhWc2RzX0ZXOFR0Z3Fh?oc=5"
+  },
+  {
+   "n": 73,
+   "title": "Japan deepens Middle East oil ties despite Iran war risks - CNA",
+   "source": "gn-mideast",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQbnpXMmk1Qm5vRER4TVoxMmpCUFNzZGtjZnJxV3hWb1oteGh6LXZ2Z0RXNzMwSTV2ZHhFdXlRaHNNUnJsS2EzNTZMbXIyUElrNXRYRlJudEdHM1RkanUyT2FiNkRiVHo3MmdGY2liejc3aHlOQXprSFd4ZDZFSlFQR01SZHY5dnM0azFXYVdzVTNlczh6aEFUTGZSZXRzQ0lON3lrLVBhRE5JQQ?oc=5"
+  },
+  {
+   "n": 74,
+   "title": "Japan Deepens Middle East Oil Ties Despite Iran War Risks - EnergyNow",
+   "source": "gn-mideast",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPWVRJUWUxOTVpQU55bE5wak5MYXZTamRrOVFfcnM3QnZMdVhCYXh0bVgzRjBjOTFHcTAtbkhQckhRMVFXTXpFekxEdjMxUXdPdUloMGhzQXl5alpSNE93dnc1dkxnVTVCZUhFZzUzS1BLZkFrZkljRVdGZTBqQ3NlMjU1dEpSSmRKWm9YUlhPNy0?oc=5"
+  },
+  {
+   "n": 75,
+   "title": "UN report finds ‘reasonable grounds’ to believe Israel committed war crimes in Lebanon since March 2026 - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNN1ZtX0VDSEs2aDQ5Nnl1ZjlIQmpuWFFRODdrNWxfMzVaUmdZclZsb21ZNG16SmVySkRYaXl3MF9sejJBaGh2OW1Zd3BndkRWT1hDYlpSdDNtN0t5VzRVT1V5bHNSMDFZcUNycVN2NnRoVTVfNDNabklVdzdMVV8zWmFfcGlUTnhSelZhUHFQOGRuVFhZUEtTLWdUcWZsWE5TNVp6ak1SOUtsVWZ6dkxyRTFnM0VhV3A1bTl0MW9EU3dkS2U4ZkduX2dKcm9LSEZLdjNKSkFzSTlQTkF3U2fSAeMBQVVfeXFMTTY5d245eXJIWmFlX1I5SHNsQVhFSEJJcnlnTmhWU2RyYXczQkRpNDBzSmNRSG00UllpZnRSMHhvQTJJN3A4ajFZdE5MN2xUUjE3VU51V1VUbF95VmczOTJZQjZCdmpXYjF6R2R2Z2pvMVRiOUN4SFZNRU9hMDBIXzhTX25xT3JzVU1iZTBuYlJxNVR0OU1Bcm9iLU1MZy1oVDdpbzlCMWduYlFBcUJGUHNkZGVjYTlmemtxbjMyY3pLN0x3alpHcXNoWUxqVFk2QnFsU1FNbjRrYmtFZGV3cjVJVVk?oc=5"
+  },
+  {
+   "n": 76,
+   "title": "What's behind Israel's warning about chemical weapons in Iran?",
+   "source": "dw-world",
+   "published": "2026-12-03",
+   "link": "https://www.dw.com/en/what-s-behind-israel-s-warning-about-chemical-weapons-in-iran/a-80130691?maca=en-rss-en-world-4025-rdf"
+  },
+  {
+   "n": 77,
+   "title": "Neither peace nor war: How the Iran standoff ends - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNNlpSQkdWYW5vUWUtTU1PMVZkUkttQ0VneGhzZmJrZHNiVFpjUVpfMVlzbzR0MmxPRWE1a0NqRWx4OERxMDVqN2twRHRaQkFMUHdLdXJoaDFZSWRQU3h6eE15eDVFbE9Hc1lDeTRfTzRDTGxDNy1vWWhYaThockFibGYzbzlGR0NHaTFKSFpKV1lFazBYRGlV0gGcAUFVX3lxTFBFRE5RZmZqQU5ZMlJUbVEyZkMyY1laNGdSTElBanlBZnhaQTBRYWJoX0NXOFdDVUVNcDh3TEpsUkZidk9nenFpNEpkLTN2ODN3WEZHM096eVJ0T3F2WXoxTWFJQjdXTnhNTFo2VFNZb3JNNE9HQ2lBbVNqZ3NZUEdkRzk4U3lHYmZyTjJqd1RGcHVWTTNudFJ0UGxJOA?oc=5"
+  },
+  {
+   "n": 78,
+   "title": "Iran currency hits record low as Middle East war tensions persist - WRTV",
+   "source": "gn-mideast",
+   "published": "2026-11-29",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOT0tRVExJQkRHUXN3ajEwVDFiUEFkTzVOTG5ZM0p5MU80QVFHUXFGUFR3ZkFrZFk2dUJkajdUbkRydmp4RXNkc3pCNHg1RlBIRXA5UkxxS3k0YnRDZWE0MGdRdk1xUmlYWkJjSVFubWg5QUo2LW50WjZaWVpwRkk0bENiZ0dQcXF6TEJxX3Qwb0VDVzBnYlB4di1OZ21paGVTd0U4?oc=5"
+  },
+  {
+   "n": 79,
+   "title": "Iran-war fuel price shock ups pressure on airlines - Middle East Online",
+   "source": "gn-mideast",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQSGlieFU5Z2c4eEtma1pXNVdaRzk3TVF6RjFTbkNBUTZXbE9lU3FWcnVVVWpwdS14b2NHNEhRcFVaQlJ3LS1PcEFwUWs1SHpMNnFIYVlxVmktUTV4TmR3SnNDYjdzOG5TN2dxZG9xOUE2S2ExZHA5S1RCaDh0VUNHSTNQZGxJOURK?oc=5"
+  },
+  {
+   "n": 80,
+   "title": "US House backs resolution seeking to end Iran war - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOYVB3YnBTR1preVB1V3piU2FpSnRQaHpJdkFEaGZnZFNCeXl6Ti14TGktUnZScEhWQ3lGbmd4OS04bE5JRU9Da0plMnROa0JGNUlCV3RVX2Ffd0NJRlh0RDUxUUtBZXRfUFhqOFlRZU5tS2J4RTRsa3hDVnJRaXh3R0xJQjZxbi12ZUVSOGk5SnE5N3QyTHBjOXlOc05jWGNRMmF4UzR3?oc=5"
+  },
+  {
+   "n": 81,
+   "title": "The Iran war a threat to Middle East oil dominance - Troy Media",
+   "source": "gn-mideast",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOUTNLUlVXS0RlY21KSUl6ODBpa3RsMnJBeXIweGJKcEZkU1BhQjZKdlhIYk9ld0dOTlhyWUszaHFVV3RTb0RqNU1QQmlkUG9fUjFRdF9xLTViQ3ZJYjJGakVOeVhfNW5KX01pYVBwM0J4OTN2Q2tEX0dySm5fb0twTC1od0Nxd0ZubUE?oc=5"
+  },
+  {
+   "n": 82,
+   "title": "Iran announces winter power cuts to address energy crisis - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPWHdlbGJGTnczSlpBWGtTVG54bmRnOThBdlBjNkVXUDNCRzA1VHVFMnZnOWdsRGtscE5PdlFyUHhtRXJoQXZCNVBpWGd3QWFvZDlfSFB5NXhXbVMzaVhTZmxvZDUzOENaSmFScmQ3WXJnZ3lfVmV5SXpCYmVobnlJYkZOWS1NNW1lcEgtWnk2UVB4aEo2OTlXUFdnOXJiWExTYnh6LWlKbmpLQ0lhOFhqdA?oc=5"
+  },
+  {
+   "n": 83,
+   "title": "Talabani warns against drawing Iraqi Kurds into Iran conflict - Middle East Online",
+   "source": "gn-mideast",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOd1FTdFRlN3l5REFGdFdZcjdLNllRMkkwYTlEa1h0MjNkQTZQX1NEd19pdExJUWNGNDJhbzY5dUE0NHRYQ2lJSU1SeGEzb2Q3NDYyV29DcVRybzlLZU9IMXdTNmwwZmxjTXlVYk9VSmU3NldscUd1SFlJUHFLRnFLMG0tcG9OaS1SU2VTM2pyRU45UVlx?oc=5"
+  },
+  {
+   "n": 84,
+   "title": "Iran's unfinished war leaves Middle East bracing for pivotal 2027 - upi",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQWHVHR1JBekdwWGhpeVpXa1k3aVJHNm9zUlVvRUVCVEp2V2ltMmZXTHctMmJtSWxCbUFHdVJyQTk3a1NvV3NmeDkxeXNHbFUtTVM5TFI0ZFpxVFN0LXcyN3RhYVhxM21qYk5tcElKanNYNDBUOFVSZlgwd2pOU3dTbGdmTF9aOTBuTk12aWN4SXc4U0VHWGJHVVYxZW1jT0dTQzdEUkJlSdIBrAFBVV95cUxQVmh1cGtWT0NPVDdWUUZHajdIcTVPVlZVVVl5N2RVM2txLVcxVnpjWW94bl9aQi13ekJuVjlqYlQ1RHI4UEdyLWFIUlR2YzNWaGZ0TlV2VTE2cHFyN2FwaWN6WVZHNmxIdE44WVZEZDNYYldCNGVHb0kwTlNnT0lxandSMHBLVEVEZ2NpeEdiRkZpRHNrY0NJOXhEb2NqeGpfSlJlQ2loMUtaa0FD?oc=5"
+  },
+  {
+   "n": 85,
+   "title": "'Netanyahu's Intifada': Lieberman says ex-PM wants civil war in Israel and 'blood in the streets' - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNdXk1ZFpWMWdTUW96a1BmQzRUaVhGejNCSi1DT01oVnFUdk1EekNzcDI2ODFNZFdFV09qTmJmUnlpV0xheWMzUVFzdmJZdUpaMDNuR0tNbzRKLU9hN0c0TW1iTTdzV1JwdXRad2k2UUsxLWR5RkdGYzZuOFVfMTJJTm1PWUttTzNwSnFQbFdwR0FBeEJ5X19r?oc=5"
+  },
+  {
+   "n": 86,
+   "title": "UN warns hunger will deepen in the Middle East as war, fuel costs and aid cuts collide - The Times of Israel",
+   "source": "gn-mideast",
+   "published": "2026-11-27",
+   "link": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQbVdnak5HdGYzMTVWN0pQalpfclM2SUpSTFYwajdrUllEbkFyN0xaZ0dxa0Q4NTAzZUV4UW5jWlN4Rzkwd25waXItV3VyVEY0b2xSWV84R0lfZEtZYmhteFRVUW4ybzBZeXVSRHRFLWFkREMyQUJIZE5mYUFjOUV0bGdKOXpyYThLSGEzQTN5M1F6X21ibDA1LXdsc3poWW5VcFpFTm1rMlBNdGVhZmo5cDNQRlhEczdlSVJpdjNwUl9PRXppcFN6aEhqYw?oc=5"
+  },
+  {
+   "n": 87,
+   "title": "Iran currency hits record low as Middle East war tensions persist - WISH-TV",
+   "source": "gn-mideast",
+   "published": "2026-11-29",
+   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQQXo4OHhGdXZveHExaWNsNGJ3NzgxbWVUSnk5Zk9IMVZYc21zc2RQQ0ZnQTF2WUdESEtIdExGcFZkUVNjTGFvZmpBWDBrU1RTUmwwek0zOG5qeTQ4T0FJckRnb3h3N2xvOTZoRklGWk51c250bnJMTnZyd2JBa0tiUUZTV2RBMkU3dHJ3RkN4TWh5N283MXlRc05BUkliOUhtQWc5NHNR?oc=5"
+  },
+  {
+   "n": 88,
+   "title": "The Iran War Is Reshaping Missile Competition in the Middle East - RANE Worldview",
+   "source": "gn-mideast",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQX2FFVldxLTdGaDJiWldYbHliZXIwbG9WRHQ2R0FrZXE5VTFLNGNMUmJSWjFwQm5JdC1ScjM1djUwVnRmRzJRakd6UzU1dzFCM1lteGhicHh5VnNMUEtqWG1IWE96TUJUMmpTek9GYkI3bzJVX3d3Z0F0MVVCSy05Rk1sWDQ2azJnRVJaNnV0LTB0UUcwWG1INlRHSVBscGx2M292UkxmQllWWlRNQ01icE1FZFRXUV9UN0RJbzdRT3VLNGN5TUNjclQzWjFiQVJTMEkySzlfbDg0eHc?oc=5"
+  },
+  {
+   "n": 89,
+   "title": "Russian, Iranian foreign ministers discuss Iran crisis in phone call - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOSjgyaHJSbm9LUWdNRHQweVowVlpaWmdiNW1JWkI1d0xJWEtNa1JvNkpkcS14TG8wZlFMU1Y0ck54dzZkb3g0Zi00UGdhbXd2bUtmMjN5YmhiaVY4MndYWjRFS2g4d2dfUHJaeE83cmZIQThPckZ2NWh1SWd0cy1GRHBhYWh1eFVRZ3hLUURERU1Xa1dudl9HVUlpeUpFRlUzRlU0RU1KcnpfWUpxSnl5ZtIBtgFBVV95cUxQZkd5dmFvS3Znaml3Z3Vta0c3ZlU0TnB0VTd0QVZXbzVJSzYwQlBtNHgtN1AxMXZYb1JpZlBSNWY1c0Z4d0lnVmNVWW9lSE9sZTcyc3JLa045ZVZzazFWakNTM0Q3QlZLdjNmX0g3cXB0NWJULTVmaVl3SFpGNTRfcmVrZGlfaER4NVlQaHlvZFA5aFdvWG1VcHowOUNIMGQ1TG1NLUNLT2UxVW1iSDZ5bEFHdk5mUQ?oc=5"
+  },
+  {
+   "n": 90,
+   "title": "Netanyahu, Katz seeking Iran war to remain in office: Report - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQck1ORFV2Y3RGbFYxb2dSdXNTT25ldmxqSTIxVkR4Y1ZOb0hYa0FsS04yckNGNHlvYTQxd0M0dHZ0a2lZM3RsbXF6TUlWQ0VKNWZXNVdMM3N4V0Y5NWU3MjR2MTVCb0FWMDRFc19VQ3RJSHZrWWEzMlZ2Vl9MTmxtSnQ0bGZ2MlRHWjRfT0xsek9FSnJpSHkzRHZ0YXQ5aTNOSS0zZ9IBqgFBVV95cUxOVk1FTnBpaWQ3ZlVoQm9tRWYwc3VORmVZbXJTWmJfVnBETGhhWjlKY1l1Slh2WTYxRnJZVG1WNGpYNmVzdC1UVWh2dkRWRWc4UmpUUHJCcXhXa0FBWDc1ZjdtYmN5NFRITi1ZQlAtdFBmbmdWNFVOQ0E5ODV0by1vZDZwNmpwM2htVlE3dmFSZmxrY1FOUkZFSlU0OGIxYy1FeS1IOVJFbkNXdw?oc=5"
+  },
+  {
+   "n": 91,
+   "title": "Russia, Iran deepen cooperation amid Middle East war, Fox News reports - RBC-Ukraine",
+   "source": "gn-mideast",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQX0J4aHMyNDJMekxXdWFVQnVCZGhYemE4UWkwN0V2bnZJOFAwZHV2YmVwQU0zS0VTWG1VV0g3XzVheEdnVzRGU1N5OXdIRnljR1ZfSjdESkNnYlRaRkw5YkhOb3RCNW1qV0kwRm0xRWZORnVBTW96N3psVVE5TFNVYU1iNGZhMUhpS21HcnhNMWtnb1hY?oc=5"
+  },
+  {
+   "n": 92,
+   "title": "Oil prices surge 4% as Iran escalates attacks on Middle East tankers - CNBC",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOeENrOWtUcmdocEpHRkdJVEU1SXh2NGFfbnpIVzBwdjg4NGo3Y2Fxczk4MWF6ZGNvWlVYOVZlaWhBZGljRndmamNRVTNHRll6cTJOWnR6YkE4WmpZeThPSTdqSnBoOEtQMWZxUXRZNFB4OXE5NGR4VHZKZG5vTTB1Mk9ZdWVUXzNSNk1j0gGQAUFVX3lxTFBWa05WcDgySlpqUkRPa09nTlZXR2ZWeGJ1clctYWtJd21SdDhMUVhHSFFiVnViTXZQSkFIcERONWhJNFAzRnN6Vm9GOVJQb1NfbjVlRlU4aEtEWGEwZUhPMVNUd2xfV3RPajV3R2ZfbGRMd3ZHMDBjVEVNc0lmcWxNbUZuY0t3RldNSklWUk9KZg?oc=5"
+  },
+  {
+   "n": 93,
+   "title": "Asian refiners rethink Middle East oil contracts after Iran war - The Arab Weekly",
+   "source": "gn-mideast",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNeE85SVRkdjZEaURHLXNUS2JPVUktV3UxOUhqd3Nac0ZIZExPUmEwbm9IbkNOMHBRVnMxRXNCTmI1S0tWenBOOUMxNWN0U3FBcWY3OWFsTk1NS0RDUWptN0E2VmJYYlhYTmhjTEo1WERvNjVWajlaQ1pWQ2JFNTFZaERqM215UHpiVEpCZ19NeWNlRnc?oc=5"
+  },
+  {
+   "n": 94,
+   "title": "US defence chief Hegseth summoned to testify on Iran war - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOaXhXOTdxYXFzdzhVcVFPR2FKLUVDdkt6UjNvQ19KMHRRb0FieVlySk5NMDY0NTI2aXMxZ3FyNmJsQmtMclJiT05uMmJNcnAweE1hZjc0c3VjU0w0d2t3d1ZHdmxwNlFBSWMtbUhIaktOaS13Q1JyYlE5YUFmVGVhYmhEOXRTNDB4cDZzOU9uSVFsNFo3dlpMMjB6dHM0MEVnbGfSAacBQVVfeXFMTlJ3TC1mQ3FSTklaNDhteUtpcWw2VGtnRHBKRzNlYmh2RTBnZVZ3TDdLbUwwdVYzemJGRXZmaVg0NWlVUEg5QU1lTnR6M0lPaVhCS0ZhR0tKaG5JVGtwMmlCSk1ST1FKVllybDNvdkZtci1pRHJiUU1Rc3dKTDdOMUNlaGQ3MzBsZ2dSN0h2SWpEU3NtYmxaY2VzM1ZoM3Y4X28zdWhGalk?oc=5"
+  },
+  {
+   "n": 95,
+   "title": "Middle East crude oil exports trend lower amid fake Iran stalemate - The Economic Times",
+   "source": "gn-mideast",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxPeWZyMFZneXhMZzdGcUJxRXc2VS1iLU5aZDQ3bnZwWklIQ1hXcG0xTTJlTVNmWUZETEE1SDRuUWVnWHR5RXh1dFcwMVdFT3Fhb3RTVDRmeUhKTkRiZVlpcHRvNmIySFJLRUhhT1hVR1VpVFVkUjVrOUtyNTVLUWxwWVU1VVV4ckJScnZvTWk0bXBwR013Z1Y3dzFNX0lGZS1obTVfbHE3cE5NOWx1TW1oV1JNZTFRcHdOeGFKMDZEeUFRYlgtM2kzWTNFZ3Njd3pLSUU1NVFLc1RjOTgzSW42QlVlXznSAeoBQVVfeXFMT3JTZzlRZ2k0UENHTC0ydVYzY0ZrTmZremEtSnBvY0VoLUxoMWEydU1aaEphYkFXcXFGQU5yZXB5YVhxekhWVEZYci1NX0Zzc3FfckZreUJ0TUp2VVVrOVd5bTVQelBzOGlKVlNON0NndVk4aXJJNzJHR1g2YkJfY1lmVXZtb2V3UWRFZkJWT25ocHFGc19Ra3o4dlFUX0lodVBNaFVxNWw2WnROXzJCTDRwSUpOYUtjbG42em9uUUNJUVp3MTZEbFhXeHNNbTdRRGk5Ml91VFhPaGtqbGxjcVVhSUt4aW5kdk9n?oc=5"
+  },
+  {
+   "n": 96,
+   "title": "Iran threatens US data centers in Middle East if conflict resumes - Operativ Məlumat Mərkəzi",
+   "source": "gn-mideast",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOeGJ0d25iNFdlY3hiOUdoMkgwYVRZU2xCZXB6MC04alQyQVNieEF5N1l3MERVQ1Y1VFpwUXdfUEFoZXVLaWNRRTFVMldlV2U4TFFFTTEtNkN1cXphQm5BQjM1UUgwaFdxNHpWYnBVd3cwNDJ3VGNpQnQ3cEhwaFc2VVBUWWVLRUl1cV94RUN4SHE2VjNUT253UU45blZoN1JjeXBF?oc=5"
+  },
+  {
+   "n": 97,
+   "title": "The Iran war is squeezing British households. It must be ended - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPWGlEbmtYWjJUS3ZNN1hhNnByMThsSWw2QXVvb041cWtCYjVEa0VjZUI3SUk0QzM4UHZGTFRpZFN5VkxUbGJfdmhtY1RJdk1WcmtVUHlQMTlBSEoyanhSSk5zMFdmQktWazBfOHhzMGplMXdLcFJEUDRDS0NxcUNqamdDb2QxUQ?oc=5"
+  },
+  {
+   "n": 98,
+   "title": "Iran Threatens US-Owned Data Centers in the Middle East if War Resumes - CircleID",
+   "source": "gn-mideast",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxOcF9LeDdQeVdhQ1lxeVk2UVZsMVIxV0dFNV96dU5qVzRBdVdjVjFyVElHSXBHVTFseDdFYzVZNEtvcE9UQmVDeTVWZDhTUUl1ZUxXQnU2RlJWa2tMd1VoWC02eEoxRHlpYU95aWpiaEFkOGNkRXBjRGc3SXIxczZrQmlOTnQ0UW1sQ04zZlNxUEwxSHBycV82cXJ0QXEzQQ?oc=5"
+  },
+  {
+   "n": 99,
+   "title": "Iran threatens US-owned data centres across Middle East if war resumes - TG NEWS",
+   "source": "gn-mideast",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOTkV5bkdleGRmNThsLUluZkpsa01fS0ZGNWdzdVFMNzd4b3ZLeFYyQ1o5UGFvNmRPSXJ5RmdpT2tCd2M5Yzh4a0JKdlhkY29pYmEyOGRLbzhGaHpTYnBFVjkxWUp1bjFXSmZhX25fWkI2MGdhUVB3SElyamFhb09CRFA5TUQwYVVPb2NLYmpCX1pOMTBfb0tLSg?oc=5"
+  },
+  {
+   "n": 100,
+   "title": "Trump Expresses Discontent Over Iran’s Commitment to End Middle East Conflict - kaohoon international",
+   "source": "gn-mideast",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1iWHY4RTZoVlJMdDQxQ0tETGRTaFZpVmhuWEk4NnFYS3pkeGhRWDNGN1NXMkNNb2JTSjBENVowcHBwTGRnSlhQR2h6SF9DbjNUX2MwRWdIaDQtVkhvTlduUC1R?oc=5"
+  },
+  {
+   "n": 101,
+   "title": "Middle East War: Houthis target Riyadh as US-Iran talks face deadlock - Gulf News",
+   "source": "gn-mideast",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNQkxpZXRhb1YxZGxzWUtBM3U2SEFwMFZXMlZsTG80Q1JYVEZ0MmlPeU5nbURhUGdYcjJyU0h2V2JweUIyZTdPQlVUWDdUNEI1V3NFenQyVFNrUzJ5VWtuQlJwNzhPSVNVckhDQm1GVHdSSTZxTTZ1Nk02N3VfTnBJUEFUS24tYXFTazlGX3ZCeC02b2MtRjVfTDU1S3FMLUpzQnFZb1BqMUbSAbgBQVVfeXFMTXZSN1EtUU1uQTl5WUFReWpGLV9PTUFmRWc2cmtqZXlnOGtvZ2IxdEsyVVV0SjFnM3VpZUVkczhqRXhtNUxjYmJtdC1ybXVCQ0VwelFYNEk4REFIRWV6MzJKX19CTF8xWlN6aXgxUU93cnBWN1QxRTJXaUVKTExoeVlxMDREZll5SE52YS1qeFgzTGY1Q21abEtrcHlDOFNIbHpCZkpkV1BSRHB1a29oUFFmWEZ1Y2tQcg?oc=5"
+  },
+  {
+   "n": 102,
+   "title": "Fresh US amphibious group arrives in CENTCOM region amid Iran war - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPdkFQMU9JWGdlLXRuRVM4NHhubkE3bEdqbEppajZxdTU2SXJfNDY2ZUI0M1BCWkt5ZjFodUJkRjEyVHhIdGFyUHVONHBKcjZJb0kwQXBrdnNkUHRYVF9hbzY5bDZFc2hyS3ZRNmdadkxDelpTYk5ZVF9sczdUMGZ1Z2FCRXVWcTBmdHRJRGFaSXViWlFjRHNMRlJVRUhBY1F2X1loQmpKUXZEYzdLc2fSAbMBQVVfeXFMTkhROFNYY19IUk5ZLUZVX0pSTzZCTVRqTUcxZHBENHV4SGtuV2ktMy1oSVVCZ3dIbHI3Wkg1N2ZONjZ6aTZJVGVaS0tySVh6ck45SlJ2dENpSVJIZzFzTUJSSXd4RTlyaUM4OGdpdDA0V3RsVWwxckJoMUp2OTZfTFUyX25fY25JTURDaUtjUWVTYXZNaGVIOFNtQmpSNnBnbmF6TFV5Ty1XaVpVRWxkUmJCSE0?oc=5"
+  },
+  {
+   "n": 103,
+   "title": "Middle East latest: Iran's Foreign Minister to visit Iraq this week - The National",
+   "source": "gn-mideast",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOakF5SDJhMkpCQ3MyUlA0TU9lRnVPYzlneEwtYm1IX001ZE14ellDd0pOcW50UEtXNFNMak9ObERNUHpvU3BJaVI4eDh0bjlyRWZoZDBQdTNlQy12WUNCMTZra1hZVmltbDB3eGhxNFNxQ2N5TEdUWFFnUFRqVWRfdjhWSUc1aTlULUFoQ25yWF9fQ08tMVE?oc=5"
+  },
+  {
+   "n": 104,
+   "title": "Japan deepens Middle East oil ties amid Iran war risks | Gulf Times - Gulf Times",
+   "source": "gn-mideast",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxPVFNNdTVSdXZmcUljaE9mVkRkUWRDX09HTG5KUzFwOEF0M1A3OHhsVkFxd0s2Xzh2RXhobXkxbS1Rc0pkLWtNZnZpOVZOdnA3T0ZqZ3ZWYXpXa1NGa1NPZEpUZzNKM0J3X1h0cXB0eml5dnlvN0YxT2xNRDNvR0UyQnl4X2dRTlBXYkVMUmFJR2JaV2xsVDhvVllpN2hiX1dBMUZrR0VHOTXSAa4BQVVfeXFMTVFEUWlkdkduRkxjRmF3eURGdjFOZ1RtWGxEOUpjdlg2MTEweWczdkwzUm1qWFkxMjFMbW40cmxzcnc0UWM4T29NcTAyYzBhaTA1Zjc2NFhwSzhWUlcwS01tQVNqNEZxY01oRnY4eFZQc0tFcGEwOTBtUjZYTzE5dG0wejNQaDJDb2MtRFpTNVZnaGVCNWNRUWRZLTlTYzdEMEtocmY2UmtpWFdpbTJB?oc=5"
+  },
+  {
+   "n": 105,
+   "title": "The Iran war a threat to Middle East oil dominance - Prince Albert Daily Herald",
+   "source": "gn-mideast",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFAwQjNTLUllM2NvWkZBbTdnZTVaczVITENrM1VIdTlJZXpZSmVtcnh1TzYxX3F0dTFkQjlHLUV3aWNGaVVOTlZuczdlM05QMHB3VE5mb05QbGNBNWN2YVZoaURvQndabDBUWEZnaGJkQi1mWmdNN2dBYXIxUGNwTWM?oc=5"
+  },
+  {
+   "n": 106,
+   "title": "US-Iran war drives global coal consumption to sixth consecutive record - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPYklaWl9VMFZONzh1TTlhRWhNNFItcEd1dGhvOGdUcnEtWGVOajZPYVVTckdGaUNwd0d1bzJDZ2dSZVpUVUpiYzVXQlZxU1Q2MzM3VlBUZ2hPdnZnbEdHVmxNLVhsQmFJdEhWNXdicFpBa18yeUxuSEhmcjZkNC1BZ016V09BSkpXdWJpNlF2LU9HLU9jQm1xQTd5WFFBUGFYOWhpQ0hJUEFVdjVKcUFrb1NqaUJsUG9Yd1o4MnZNenAxZw?oc=5"
+  },
+  {
+   "n": 107,
+   "title": "Miliband heads to Berlin to push diplomatic solution to Iran war - Middle East Online",
+   "source": "gn-mideast",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPNmMyR0NNdEpKWUw0UlkwUWdvQldNOTNzc0wtLTctWll1OE1JX1NZLUtFN1ZvNnVYeE5lSk96eUNNcDJlUUZiVE9qcHJKa2NBLVpEVGRPVFhuYkk5MWNwdHNKdTFBbjdBbFhzMXNpak11cVowLXRyT2ZxbEVXUUNxNWVnbUJIWWFKNlhOY3c0Zk85bUU?oc=5"
+  },
+  {
+   "n": 108,
+   "title": "Iran warns US troops will face greater risks if conflict resumes - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-12-19",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNa1NndFRnX3M4MmoxOTJlQmNFeWsta2RHZldhRmpQY3R3RlVTbzZjTWI5SHVDOGJudXQzaG9RZThtNVN4eXd6X3NSR2FFaFI2SEFNdTgxODd3YjFocEdVSGhhR2I5ejNHQlZ2dGo3MmNFc2NOLUMyRkZ6OE82Yl9aVzA5T1ktVXJObmlmTnJUU3REcFp3OUo0RVNoSV9paHBnMWZpQUJ3cnFEOUV30gGyAUFVX3lxTFB6VVZ2TXlFYkpEaFVKa29haXp2VklSOTV2ZmV0YlRvd05SQ3hSY3k3OFdQdTV5Y09KR3VkNlZ4MW1MZjRsWXdvMnFpaXVIU0dKVGNBVXhsSGpkUG4yMUk3eVRDNTU0NUtaei1Sd0RkOVdsdTNxZ2ZiZVpjZzFNT21MVVlPR3l5enlMc1ZXY1NRclo5TWNyRmNrdXFYRkoxd1RBTDZCa2xQRzNYZUMwRXdCNHc?oc=5"
+  },
+  {
+   "n": 109,
+   "title": "US-Iran 2027: Another round of war or a Trump deal? - Middle East Eye",
+   "source": "gn-mideast",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOUnpOd3Rsc1o2U09UeV8zd1JnU0tySU5PcERETUZtNFFOMWZDLUhLMENEalNLWWhaSDY3TXZVZHN2em9sbnJWeFotNktsc0t3QVRGYzExeDdFRGdBa2pXczFzRjNTNmduaXRyNGNuajR3T05WWE4wUDBHY0tBQUcyLWNyaw?oc=5"
+  },
+  {
+   "n": 110,
+   "title": "Oil falls more than 5% as political shifts in the U.S. and Israel raise hopes of Iran war de-escalation",
+   "source": "cnbc",
+   "published": "2026-12-11",
+   "link": "https://www.cnbc.com/2026/12/11/oil-price-today-wti-brent.html"
+  },
+  {
+   "n": 111,
+   "title": "Are the US and Israel shifting strategy in the war on Iran?",
+   "source": "aljazeera",
+   "published": "2026-12-23",
+   "link": "https://www.aljazeera.com/news/2026/12/23/are-the-us-and-israel-shifting-strategy-in-war-on-iran?traffic_source=rss"
+  },
+  {
+   "n": 112,
+   "title": "Iran’s economic siege could trigger the war Washington wants to avoid - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQUFBlSTdmbm5TMFlHVjhiYWVwbUdLU2N3cWl1TlRUUmxqanpQdXM1bENOUnFPQ1FKMlFNZjdocTdFc3V2R181OUo0VlRONm1VVXlIUVhRbjZPbEtxa1ZDbnJzUnBUbDdjald5RkczeGduZDNyaGxTZjhyQW9FVm9iX0o5MC1CV09JSF9DdjRtQUNCS3J5MXBtaE1nQkdnelFxTkxJaXdTYjhjd2tvTUdvdHhR?oc=5"
+  },
+  {
+   "n": 113,
+   "title": "Iran’s economic siege could trigger the war Washington wants to avoid - Middle East Monitor",
+   "source": "gn-mideast",
+   "published": "2026-11-24",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQUFBlSTdmbm5TMFlHVjhiYWVwbUdLU2N3cWl1TlRUUmxqanpQdXM1bENOUnFPQ1FKMlFNZjdocTdFc3V2R181OUo0VlRONm1VVXlIUVhRbjZPbEtxa1ZDbnJzUnBUbDdjald5RkczeGduZDNyaGxTZjhyQW9FVm9iX0o5MC1CV09JSF9DdjRtQUNCS3J5MXBtaE1nQkdnelFxTkxJaXdTYjhjd2tvTUdvdHhR0gG3AUFVX3lxTE5xVWpmdGR3VXQ4NkpqWHJwWXZhcFBLYmRETWh5aTdDVDQwenhranc1ejJrcUVtdV9raVRWQjMwZ0ZwbkVCZ2Jrcml5QnA0YmtjLW1RcnpfNzdySEF2UE1kLTM3cGtnWFc3QTBZSU9jTG45amFaTVVjWnIta1F5S3JPbklSN2FnNm9JVUNFZHdaTjNxNWd3SkZIQVNBUVBoSUFBdm1YUVp6UXNfQTU5bjdDRGZkeXhJMA?oc=5"
+  },
+  {
+   "n": 114,
+   "title": "Middle East conflict: Saudi refinery attack kills worker, Iran denies deadly Kuwait strike - Gulf News",
+   "source": "gn-mideast",
+   "published": "2026-11-27",
+   "link": "https://news.google.com/rss/articles/CBMizAFBVV95cUxONEc0NTZkSWNqR1lzOW11ckswdS1hM0NuVkd1WWNNTThHOFZMaHVlUDM4WFBMbGswRTVldGFqR0FpUGVTdER6WkJjd3hXdlhOWllLOGg5bU93NWIydG9ZVkl0eGhGRk1nWlR1RE1sdDJqbEgwVzNCUk1uMWJWSTFKcWFsMm41b3k0d1JhM1o2dmZaaHVTTTVhLTEwTHd0ZUpNeHdUTkdvNTZNbFhyemdHSkJDb081Ymk4MmhraEVZVzBhTzFYNFY3YWV0QnfSAd8BQVVfeXFMTmdPWFJ3TkgwTE81QlJxVEFXdTd5bUlsaU9KcmtrU1M3QVBnSnlNU0JBdFd0ZXVXRFRJcjd4YUJBMnd3YkpOT0tnTzdpMnhoM1N1b1hRanVaakNaZERSUEdoV2pQMmdJTzctOFRZYWFlQkJlZ3BDbFU3QzYzdWxUSzVEZ2VrM3Y1empuNk5ubEdVZjAzbGdrd2R2dU10R3VIRk02cGcwblMya1Y0cmhTNmRmSzJWX3dDc1huNVRmQ3ZhQmdyMDFqdlJzZmRZRW9uNVZMRjByZHBQMFBOVUZkZw?oc=5"
+  },
+  {
+   "n": 115,
+   "title": "Iran threatens to target US data centers in Middle East if war resumes - Anadolu Ajansı",
+   "source": "gn-mideast",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQMi02RUo4dVdrMzFnd0xwdUJFWDU5ME95eGVUYzU3QUExdnJTX0liY1gxeHFIVHFVeTBUdndZUVE1VGVIQjRNUm9LdzdabXh6czlBMTdGZm0zUkEwUWNyenozNUxPVnlCUENodlIwSENKT2x5STBfYnRJMVBPNC1RVTFYcjd0cERrQTR1dlFTb01QMmNhOWxUbm9zc0RGeEszZS1Qd0txSml6bW1uUUkxa2E5bW02UQ?oc=5"
+  },
+  {
+   "n": 116,
+   "title": "Iran’s rial hits record low as war tensions grip Middle East - The Siasat Daily",
+   "source": "gn-mideast",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPY1N6eHZpaFFMeGRCVDB1d1dxWlpRUUd2dGZxdkJ6b0hoVlppNXRmQ0NpNHZfTGdXenpqb05CcFFpS1FlS1NIQjFMbjlvTHZhLTVONE5lNTZRVEd6NFI2cWNVb1doVUdFaWh6c3lEMGthb3dkVm0xTkNmQVN3ZkhyR2Vfb0NkNnVXRVJzNlRnV0p2d0luQ2fSAZsBQVVfeXFMTVBTSzh4ZGcwNjFSbXc5UHEwRnBTWWpiWTFOakRxYkJQRjNORlU5Y0c5U3U0aDJjTHZUYXo0NUZqVzItcWFQd3BUaFhWMkVJNFhyWUNuTDQ5Z21aNWIzTTBfV2UzQmZQZUNLSS1rOHdsZGRXLV9UUFZ0RHFNVFEyWUVQZHFuRTE2ZGpKeXB0eFltX05jY1dyZFBaUU0?oc=5"
+  },
+  {
+   "n": 117,
+   "title": "Iran threatens to target US data centers in Middle East if war resumes - Anadolu Ajansı",
+   "source": "gn-mideast",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPZm42T09SUnBQRDBBSUtSeEptTjhqSTI3RGRHX2ZLNFhDaVJIYkdrTWZaRkJsTlNuUHlGRVJzeW8za0MwdGk4M0lPRThTUWE1WElnblZwTDBmbENjcGRtM2dxbU91OFNja1JSbk5yMHBJaEtBNzhOenY3YkU5RE1VQVRBdlpqeGt2SWktQjl6czZKbkdsMGFlXzk2VzIxdmxCanFBbnRkTGMwM043elhoTQ?oc=5"
+  },
+  {
+   "n": 118,
+   "title": "Middle East Countries Brace for New Political Landscape When Iran War Ends - https://dailyasianage.com/",
+   "source": "gn-mideast",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOOC1RVFlvR2VWY1hLbTRzNTFpYVNnNXZZZlYtNGtHU2c0Q2QtZUJIWGU5Zmd6bE1IX2lyalh2OE5tN25OZ0VacHRrNVlIeDRhWFl6TVg4Ri1IVDNTOTVWdGJYb1VGc29rVWdTNGtBQ25tUF9yMXdlRUFlOUwzODF5cjdBSWtKOFJOYzBFZGgwR05aOHhTTGpHeVNQSGxGdjZKQ3lYZklFMkNQVVhkUzhUOFdB?oc=5"
+  },
+  {
+   "n": 119,
+   "title": "‘Half country’: Iran-Azerbaijan ties sour following Aliyev’s US visit",
+   "source": "aljazeera",
+   "published": "2026-12-10",
+   "link": "https://www.aljazeera.com/news-analysis/2026/12/10/half-country-iran-azerbaijan-ties-sour-following-aliyevs-us-visit?traffic_source=rss"
+  },
+  {
+   "n": 120,
+   "title": "November Low May Be Back in Play for Gold Price As DXY Hits 21-Month High - BeInCrypto",
+   "source": "gn-commod",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE8yZ3FoMnJPNUhIblhUaVowSWRhaWY0bW9PcFR0QVZaOGFiUWJHRGpCZUNXUlJIOUEwMW40VGtnRHFUamdGdVRMU0swUTdKalFhN1QwT0R6aUZtLVI0YVpsT3FSMjFMSWZYTEh3?oc=5"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [
+   77.7,
+   83.3,
+   161.7,
+   13109.0
+  ],
+  "checked": 50,
+  "allowed_count": 176
+ },
+ "analysis": {
+  "score": 91,
+  "deductions": [
+   {
+    "points": 9,
+    "reason": "驱动变量少于 2 个或未对应情景"
+   }
+  ]
+ }
+}
