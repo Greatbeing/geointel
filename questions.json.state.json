@@ -73,15 +73,15 @@
   "slug": "hormuz-transit-disruption-90d",
   "question": "未来 90 天，霍尔木兹海峡通行是否出现实质性中断：布伦特原油近月合约是否突破 95 美元/桶、中东至亚洲 VLCC 运费（TD3C）是否翻倍，以及 IEA 是否启动协调释储或美英是否宣布护航行动——三者中至少两项同时发生即判定为中断，否则为未中断",
   "latest_memo": "2026-12-24",
-  "generated_today": true,
-  "detail": "written: 2026-12-24-hormuz-transit-disruption-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 4 个数字在材料里找不到出处（前 3 个：77.7, 83.3, 161.7）  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "ukraine-imf-debt-sustainability-90d",
   "question": "未来 90 天，IMF 对乌克兰的贷款是否被判定为不可持续并触发重组路径：IMF 是否在 90 天内发布新的债务可持续性评估（DSA）将乌克兰风险评级下调至“不可持续”并附加官方债权人重组前提，或乌克兰是否宣布与官方债权人启动重组谈判——任一发生即为“是”",
-  "latest_memo": "",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-25",
+  "generated_today": true,
+  "detail": "written: 2026-12-25-ukraine-imf-debt-sustainability-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 4 个数字在材料里找不到出处（前 3 个：14.3, 17.4, 320.0）  structural=100/100"
  },
  {
   "slug": "chip-controls-allied-friction-90d",
