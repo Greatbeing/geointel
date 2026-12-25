@@ -37,9 +37,13 @@ def dump_json(path, data, *, indent=1, sort_keys=False, separators=None, newline
     if newline:
         payload += "\n"
 
-    tmp = target + ".tmp"
+    # 唯一临时名：同一 target 的并发写（多进程/多线程）互不覆盖对方的 tmp；
+    # os.replace 是原子的，后写者胜出，中间态不会出现半截 JSON。
+    import tempfile
+    _dir = os.path.dirname(os.path.abspath(target))
+    fd, tmp = tempfile.mkstemp(prefix=os.path.basename(target) + ".", suffix=".tmp", dir=_dir)
     try:
-        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
             f.write(payload)
             f.flush()
             os.fsync(f.fileno())

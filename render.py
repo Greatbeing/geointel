@@ -9,6 +9,9 @@
 """
 import html
 import json
+import fcntl
+import time
+from contextlib import contextmanager
 import site_style
 from md import md2html
 from site_paths import href
@@ -2606,7 +2609,60 @@ def check_links(site_dir=None):
     return broken
 
 
+_BUILD_LOCK = None
+
+
+def _build_lock_path():
+    # 放在仓库内（docs/ 的父目录），dev/云机同盘、无需额外配置。
+    # .gitignore 追加 render.lock 以免被提交。
+    return os.path.join(HERE, "render.lock")
+
+
+@contextmanager
+def _build_lock():
+    """跨进程串行化建站。
+
+    背景（2026-12-25）：Persistent=true 的 geointel 多任务在冻结恢复后同时补跑
+    （decide / macro-daily / market / watch），各自都会 render.build() 重建同一份
+    docs/。它们会互相踩 search.json.tmp / 删除正在写的页面，产生
+    FileNotFoundError 或半截站点。用 flock 让同一时刻只有一个 build。
+    可重入：同进程内嵌套调用（测试等）直接放行。
+    """
+    global _BUILD_LOCK
+    if _BUILD_LOCK is not None:
+        yield
+        return
+    fd = os.open(_build_lock_path(), os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        # 最多等 5 分钟（正常 build 只需几秒；超时说明有异常，不要无限阻塞 timer）
+        deadline = time.monotonic() + 300
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except (BlockingIOError, OSError):
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("render.build: 等建站锁超过 300s")
+                time.sleep(0.2)
+        _BUILD_LOCK = fd
+        try:
+            yield
+        finally:
+            _BUILD_LOCK = None
+            try:
+                fcntl.flock(fd, fcntl.LOCK_UN)
+            except OSError as exc:
+                log.debug("render.build_unlock_failed", error=str(exc)[:200])
+    finally:
+        os.close(fd)
+
+
 def build():
+    with _build_lock():
+        return _build_locked()
+
+
+def _build_locked():
     os.makedirs(SITE, exist_ok=True)
     import kb as _kb
     import kb_refs as _kbr
