@@ -1,0 +1,496 @@
+{
+ "date": "2026-12-26",
+ "generated_at": "2026-12-26T01:31:07Z",
+ "items": [
+  {
+   "title": "Nissan shares jump 14% on report of engine tie-up talks with Toyota",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/markets/nissan-shares-jump-14-on-report-of-engine-tie-up-talks-with-toyota",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Telecom giant Veon targets rural Pakistan with loss-making Apna bank buyout",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/telecommunication/telecom-giant-veon-targets-rural-pakistan-with-loss-making-apna-bank-buyout",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "US and China extend trade truce by 6 months to July 10",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/politics/international-relations/us-china-tensions/us-and-china-extend-trade-truce-by-6-months-to-july-10",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "China steps up offshore tax drive with public pressure on SOHO tycoon",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/markets/wealth-management/china-steps-up-offshore-tax-drive-with-public-pressure-on-soho-tycoon",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "India scores 3 trade deals with US, EU and Canada, but what's in store now?",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/economy/trade/india-scores-3-trade-deals-with-us-eu-and-canada-but-what-s-in-store-now",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan Post Insurance to raise Daiwa asset manager stake to 35%",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/business-deals/japan-post-insurance-to-raise-daiwa-asset-manager-stake-to-35",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Introducing The Nikkei Asia Podcast",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/spotlight/podcasts/the-nikkei-asia-podcast/introducing-the-nikkei-asia-podcast",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Thai delivery riders demand minimum pay rate as fuel costs soar",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/transportation/thai-delivery-riders-demand-minimum-pay-rate-as-fuel-costs-soar",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Imperial Brands' board backs $38bn takeover bid from Japan Tobacco, Altria",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/business-deals/imperial-brands-board-backs-38bn-takeover-bid-from-japan-tobacco-altria",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Vietnam's VNPT debuts smartphone service developed with Japan's KDDI",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/telecommunication/vietnam-s-vnpt-debuts-smartphone-service-developed-with-japan-s-kddi",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan's NTT to install speedier fiber-optic cables for AI data centers",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/telecommunication/japan-s-ntt-to-install-speedier-fiber-optic-cables-for-ai-data-centers",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Tokyo startup Atom teams with chipmaker Renesas on robots made in Japan, not China",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/technology/tokyo-startup-atom-teams-with-chipmaker-renesas-on-robots-made-in-japan-not-china",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Mizuho Securities to expand access for US-listed stocks in Japan",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/finance/mizuho-securities-to-expand-access-for-us-listed-stocks-in-japan",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Nissan seeks Toyota, Honda investment as Japan auto industry faces shake-up",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/automobiles/nissan-seeks-toyota-honda-investment-as-japan-auto-industry-faces-shake-up",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "“400,000 Won for Everyone” ... AI Boom Leaves Taiwanese Wallets Fatter - 매일경제",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5rOHF2MWl5YVRGaklBa1ZlcDNkUXY4TzVXcVY4RDJJLXM1N3ZnQm1SN01IeWd6aUlaU0NGTFJmVUhBbGFvTUpJeTUtWWNYQ2M?oc=5",
+   "published": "2026-12-25T04:10:12Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "China's yuan weakens as US chip curbs threaten renewed trade tensions - The Economic Times",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQMHRhdXBZV2FTWjlxZll4YVpqb3NMN1lPelNTYTdTZG8xSmhwUUJaVnU4NTVhdzRIXzQ1TWFrd1BUOFFRLUFYdlRjLUtCajdXU2VPelh0RURJRlZDc29EVlBHUmEta3FmWUdqQjk4NDlBb3RTTmVqX1pHc250N1VGWUhrdFBIb0UzOUVyVmJOaDZlNDNIT0xnWHppdmxCUDZDUEt4SVE2V2lXWjZvcEQtNEJIOG9LOE9HSVJVS0xEU3JhM3NuTmlyc1dkLWhXbDA2aVHSAdcBQVVfeXFMT3R4MmpUT05tU1g3aDZnSS1fMGlWa3VBMmg0VmhvcFdSX0Q1UmU1RGlyRDNNWE9janRSUThna3c3cVIzN21RMkhLYzVUelUycEE4b3RWMXJNdDZUNkQ5QlpyTkNuV0U3VjNHazJMQ3NQQjFaaG96ckFIb1JqOVk1V1hsU3drcVAwOGF5LTBncW1HM2NFazExb0pVRXJHbGs2MWg0bXBfNkJlaXlMenNOTUJ1V05FM0dRY0dmTmhFdXpwTnhvc0J2STRZUW1qLXRxWDhsTW5MZDQ?oc=5",
+   "published": "2026-12-25T04:08:27Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Chinese yuan strengthens to 6.7004 against USD Friday - 巴士的報",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOc2QzLWxkZkluc2hVZ0wwbkZOblRMdFVfZGZFTDV2V0h1elNLdnljT3AxZjZtUXNWRVlCWVpoX2FRX3hjQ2pVYTNMSjZJdHdjVkNDVmtsRkdrVGFRdUctczRQajZxbEowODhKRXQyZ1ppTEpiWFEyWTFiZE1UcFk3cXJnbnI1b3BBZU15ZHVpVDFPQUhXaEpIMHNlOVZNUC1hNWtIdnl6R1c?oc=5",
+   "published": "2026-12-25T04:04:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "[ADC12 Price Daily Review] Cast aluminum futures drop below 18,000 yuan/mt to a new low; ADC12 prices accelerate downward - Shanghai Metals Market",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMimwJBVV95cUxObF8weW9odkIxMG9kQ19QMmk3UDUtc21fMEtodklXN0xLbUs3b0FDRUplV05UQm92RWR2Nkg5MWxnaGRrekItODJlV2szcG10YW0zTEx4SnVzYWIzQW5RVUtRU2JjTkZhRk03cnh0aXQtLTNTWnRwOTRtUEJ5TG1jcFo0NjJ5V2VuX1ZxQ0xJVnlKb2VDOEVicVBSdjJibkJVQzVYcFVvcGNhZmhUc3JOY2JpRHhNZm42U21ONW5MUnQ0bThBeUFfSElZLWU3Y0VabllfNUljS25KQmE0ZGcwS244YTk4Y1B0TzNMelU5OVdjdmRDcklERGZLb0NDaGdCUWZ6STc1a1RmaDc1MC1hRE9ZWGdMOWhXQmN3?oc=5",
+   "published": "2026-12-25T04:00:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "China's yuan weakens as US chip curbs threaten renewed trade tensions - marketscreener.com",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxON2RYVXhCZDRWUlVXV3dLNmxBMTF6bFZhOGhuQWJpV1dBbjdxWGRMZEVJWE1tZ2tHVFBTTGVJY182VHJwWGZuUHBOYkZFVWU1c2JSSHRPQ3l6aVpqM0RncXVLTHNGSFUyaFROQ3QzOUd2T3d2bXNIREc0RWR3My1iaFkwalhvWV9NdUxXT1NFS1NXR0VnSDNaVXNBSEs3UHhVNi11a3hfVVlXZ3k1eEVVQ1JyWExCYlVWbU9BMXpjUQ?oc=5",
+   "published": "2026-12-25T03:20:15Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Japan's record budget rides tax windfall, but long-term fiscal risks loom - Reuters",
+   "source": "gn-reuters-macro",
+   "link": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQYzZPR0lKVVRkeU9jUUQ5dUFWVjlUWlZVU1hnUnRZRlRfM0tRUHpVUVc3cVFWZHJHS05MQTN5QlhENXpBRW5Ka1VyMlNoY2NSeXBiV25XWDUxdkFVSXVsZkhZQTdwUEdMak5ObENYS1drQkhiYndfTDc0X1FxSkFjdExDVjc3SXE0TkxSdmNPMDkyQ3VVeFc2OFZDSmVxckZvN2NpNnZBQWZFVVpXU25HVnpR?oc=5",
+   "published": "2026-12-25T03:16:35Z",
+   "category": "finance"
+  },
+  {
+   "title": "Assets of China's central SOEs top 100 trillion yuan for first time - China Daily",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE96WHpJUm9pSXFBNTFTeWdvT19WdnVIUVFjUUdidmI5M3hBV1RlSUtQaXBibUdrRGRNMi1CdjN6ajVsV3ZPdXJJN0pjSlBzUEZNZEpYUW9maW8xRG0weVhoempxUWltSFBoZ1pwNmpuVjZaU1dmTGdlUXFCUnMtdw?oc=5",
+   "published": "2026-12-25T03:06:49Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Top Representative Enterprises in China’s Leading Economic City - 36Kr",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTFBCc0VaejVzVFpqbE1NWkV0SEN6M1dkQ3dSNmRCRTd5dUhXQUFvdXR3WWQ1VnZ6VDlSNmJ4d2EtaVpKLU1qQjRNYjY0eENVSUh3RjVB?oc=5",
+   "published": "2026-12-25T03:03:35Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Inventory hits a new low for the year; spot premiums surpass 4,000 [SMM South China spot copper] - Shanghai Metals Market",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMi-wFBVV95cUxNREJLYTh6MzA1MW01THdlWUJmZF9waHlkWWZob0wtVnpUM3pmUmhMcEw2VXdhQnh2bnFqODdtclRUVENPUEdyZVo4dHp0T29uUmdZQlFVMjZzQWFQanZldzdjRjB1N2dfcG5ORWpQalV6UGUzX04ySHBNM09zWG1KMW5zeE9DdzU1Y084Rk5mWTNGMjM4MHZYNHRkZ1ZCWXhQbjlSenFlZ29oZk5GQVhEblN1SHJaS3ZpN3lueG1WMTJndkx4V0x4d1A3b05NX2J5QmJJYmhkX1IyLW5XOGZZOVJIc2J2SWc2ZUQzUm1Eb1VnLTlvLTZuQ2MzOA?oc=5",
+   "published": "2026-12-25T02:55:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "International Nature Nutraceuticals Updates Pi Yuan Chin Ophthalmic Solution Documentation on DailyMed - GeneOnline",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPeVdHZnZrdU1ncE1aV3dWOWVkZmRCQWZGR1QzSkg2Ujk3cGZSR1ZJekhOZ2N6S0FwVzd2Z1pmMVNRLWQ0eXZKdkxPT0VUazBTR1NFQkVkc1BDOXkxWjN0SzZPam9USVNDczltZmRmMzcwZEtocmZfeUZYQUZMYm95b25qT2RRX1A1dzJPRWJ6UGs4TEZJYkdHVG01bnRwT25DU0NZZ0pzbzA4cnRuc2s2SlZSdEJlQldNektGalJfV25KZEoxYi1TRnl3?oc=5",
+   "published": "2026-12-25T02:53:44Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Total assets of China's central SOEs surpass 100 trillion yuan for 1st time - China.org.cn",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9GcFBJamNKNWlJdUY2eHZ2amRkLWdjdE9uekFBLVozREFTck5FWThFd3JGVEdCMV9iVlNkVEc3NXl6b1d0NU9QdnpIc2c1MzJaTk9pY09XVUl0eUU3VjlkZFVZcGViY2RtMGc?oc=5",
+   "published": "2026-12-25T02:32:13Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "U-KNOW, “Gave Up His Dream of Becoming a Prosecutor and Went to SM for Prize Money”... The IMF Crisis Changed His Life - 스포츠조선",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQZDA2MTVVbWsxTXBKeGw4QjdGRXRKRi1JMFJ0RTlOcUtHN1cybUpPc084UmVZNVR6U05hOFlKdnhfT2I1anFENFFOdy1xZ0Ztc1R0M2hTR2VGXzVrZm1QVXY4Znludl9JalA1XzZPWml4bDNiMFA0eEtoaDF2cEhLclo1WQ?oc=5",
+   "published": "2026-12-25T02:27:43Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Zhaotong Gastrodia elata: Building a 10-Billion-Yuan Medicine-Food Homology Blockbuster IP Brand & 100-Billion-Yuan Industrial Platform - 36Kr",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE81bks3andlYnZKSlpCWWx6MW1iN2dqQnpFejlGN1E5U00wZW5ZaWNKTFpRaUdjSlI4eDB3ODc2bnVxSFNOWDlBQXc0dkJVNFFmMWdr?oc=5",
+   "published": "2026-12-25T02:23:51Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "China's Huaqiangbei memory prices swing at highs: building a PC still costs about 1,000 yuan more than last year's low - BigGo Finance",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE04TFZvalhyZExlTDhDSm8yN2hYWUhwV2VycTRZaWdybF9YYmluNU52dW1GZGZpN25CTlRseHdvdWtvckVMMkpnV1dsbjdHWl96Y1FTck9scTNfbng2SlcwSV9ZUHBKMDdZZHJYWGlpQWVtam9mSlE?oc=5",
+   "published": "2026-12-25T02:05:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Trump Tariffs: US President Announces 100% Coal Import Duty - NDTV Profit",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNczhLNnNVS1pxT3JkX1E5Z0NyMkNpMEVtZjd5VmZqMkUzVVRNS1diUDBNRWdKZ2pOb0doVVhQOGZPYjVLaTAyS3FOWThuU3J2R25jZXNsT2ZEMENaNlFuSGFNMVMzTjcyZ3FUWHc4MEFpOHY4MjRNbmFpdDJFUUZwSE4wODBhekR1djZWdzVhVmgxd2pyUV93dHJqSEZXbTZVYjRF0gGrAUFVX3lxTE9ISFBDcUdiTEMyR1pVM3N6N0tOWE0wa1FMdUpPSFN2azJNLU9tbmxMME54amhQQ3NtdjltMXpRc1M5MVBVR08wakN2bXZTSUJyTUYtVTFGRXk4NFhjeFEybjB1aXh4UDRyVnB2cmM0U1hRZW9IZ3BtOHVjVkN5SWRGYUFsX25SdjBUcEpGOW0xTzJKQ2hFV2NaQU0wWGNSdUc4QlJsb0RocnNxbw?oc=5",
+   "published": "2026-12-25T02:56:27Z",
+   "category": "trade"
+  },
+  {
+   "title": "Trump, China agree to pause trade war for another 6 months - Yahoo",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPU1pHOWhPby1xQl85X0dWUkdjVTlBQ3BKTGVrZDFBVmNhdG9wR3V2aE5LV1pxU2VmS3p1ZFVXaDlTcHZpWEt3NnFFbnpob2pCdmsyZGtjMm1zUHQyMkNQU2RKUjd0SUI4NUdManNWZkpBdHdSYWw1ZER3TGcxNXpUSGJfbTA?oc=5",
+   "published": "2026-12-25T02:04:00Z",
+   "category": "trade"
+  },
+  {
+   "title": "Copper faces a $332 billion mining investment gap even as prices slide",
+   "source": "cnbc",
+   "link": "https://www.cnbc.com/2026/12/25/copper-prices-supply-mining.html",
+   "published": "2026-12-25T02:26:05Z",
+   "category": "finance"
+  },
+  {
+   "title": "OpenAI's Sam Altman renews call for federal AI regulation, says \"models are now smarter than people in some important ways\" - Connected to India",
+   "source": "gn-ai-reg",
+   "link": "https://news.google.com/rss/articles/CBMi6AFBVV95cUxNTE5YOXYyRzViNW1EdXF3RjdwUjRkcmtJRDJ1SVBjRURZOW80TUhRUGZLcHBqbEZLZ1BGZkRCRWhtWElLeGN5aHpYdE45WktCN3dWUlJwQWdfZmFvME04T1EwNVJHMWY3M3NMbnhjRm93YUxfRkdfeDhNbnM5eXgwMWxFbXl5dGR5dGw5R2VHcVowT3dRTkFNYWZPWTgzZ1VTR1B4WE40MkdRU3piX1RUMW5VOThYYmYyTlR1M2pCTG1EV3dsVFlBT2NNVUxQSldNU0hqeVBUbHo0RDdDeW5PcEJ2b1RiYWxw?oc=5",
+   "published": "2026-12-25T04:06:34Z",
+   "category": "policy"
+  },
+  {
+   "title": "MeitY Releases Draft Consultation Paper on AI Regulation - Elets CIO",
+   "source": "gn-ai-reg",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxPZm5MdWlIbEo5aEIzOXphMy1QTnVOY2N3MUZiMGtYV25EQXFRZjM0bmtiZWtXUHUyYTMxajdVYlhvWmRudVVhUTFmUW1BYzhtNVY1c3VFeEhMT3ozQk9zRW5XT19rcHRENzZRdTFhVnRNaGlGb3ptM0pSVGVtYUJWRFFCRWlaWnVKSUhCZXh3M1ZuSEJLUVJMZ0ZZQVNmdw?oc=5",
+   "published": "2026-12-25T03:37:08Z",
+   "category": "policy"
+  },
+  {
+   "title": "Nikkei Falls on Semiconductor Export Control Concerns; Down 299 Yen at 60,316 in Morning Session - BigGo Finance",
+   "source": "gn-chips",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE15aVR5V2Z5RWF0RnhGeEZZaGRRN0dQSnhOZzVncjVlb2lzaEhVRF9VNzdQb21JclVhcEdkU0x4RnJOMF9Xbk5BcEZFX3JDaldQMTc2MUNHd3pURXU5VWprQi1Uc3huTHpRU0c0Rm9YWG1wRndIT1E?oc=5",
+   "published": "2026-12-25T02:55:00Z",
+   "category": "tech"
+  },
+  {
+   "title": "Time to regulate most advanced AI systems at government level: OpenAI CEO - ETHRWorld",
+   "source": "gn-ai-reg",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxNdE5ETU9TQ01iNkw3R1J2ejRyZDhBZTV1c3phM1RidHBZQjVoSlFJVGVVeHl0UTNmMGNHOEx4aWxQWWQzb0xnQWVGMHR1MFBhS0gyNVh5bDdvRnZGQ2t3VzZ6RkVMeFIzcnp2M2trOThGLXBrYUdWVHFOMWpLSnZqMkZxQi05SEQ0TU1nVDcyM3hnT193RWRhTndXSVZvXzRXNk14OXpKdHNONnkxdFFvaHB6UmNWZkFVS1ZhM0xhSVVmbDJ2OFFDQ1dYeE1FTjhMYUHSAdcBQVVfeXFMTTJOYk1LQWZSWHFKeENaLW9zNlk2V0pKQ1FnUFZpZi1LT21Qb1FlTWpSLTdnWGJUU0NhY1FVbUt1RjlJc1Z2VVhMb2ZYRHhlT1hISFNEcTZrU2tTb1VnOFU5Q3BFUnQwZTdtWjV0dDJHa1FySFpyVkNqS2FrNFhyZ2FlQks2TC05eEtUdzhEbEpVczMtaGYwbEdZREhqaVZEZ2hldGozcmV3VG1WODBoaFlEeVlSLWdKd05hRDJRVEJ6aHJLclBNSFc2MnA3Q0xVZ3YtRW83R0k?oc=5",
+   "published": "2026-12-25T02:26:15Z",
+   "category": "policy"
+  },
+  {
+   "title": "Trump decides to yield to Congress on semiconductor curbs - The Week",
+   "source": "gn-chips",
+   "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPZThFc0VvNURVMWM0eE9uT0QxUUd3Nkd4UmVmU0dLdnp2b1huSnkwTW05QzYzdjlEajg0RjdMbThtYnZnb3pSNmhzbDhXZVBCeUxoNzRkWUgtdEh4LU05N3I0aVI0XzNvc2FUV0xqU2hBMXRCOWIwZzhUdjRLUXJZMDhOUVBIYzNpOUo3aWdFdHkwVG1GQVNoZEs2MGtwZmpGeFA3elZqTjFXMzDSAbABQVVfeXFMT2oyTWVuT25HSHBKNWJiSFZxZEtKVXJBX3pqSWVXajJIZW9mOVVOOXZGWEdmbUZGQjQyOGI2WnlUNTNyckctdDVEY3pFaGRPOEZOMFEwYS1hVWpqM1pqZWVwM0F0MWhWd2UtX3YtVDZLWDhPSmltRWJJQ1I5dXhJeVkyRHZ1OWRRREI2LTlTSzIzY3ZZRmVwU0x3UmlfTnRybFVLcF85alZacUtlWU4tckY?oc=5",
+   "published": "2026-12-25T02:24:35Z",
+   "category": "tech"
+  },
+  {
+   "title": "A new chip war? Trump says he 'won't veto' US chip export curbs bill despite China's... - Moneycontrol.com",
+   "source": "gn-chips",
+   "link": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOVkphczJTQWl5S00zakRYbGNrakxlZVdTYWxUV3ZtRVc4U2FWZjYxUW9iT2NRVk5mZlZ5YkZKQmRLb0FLMkViaFE5bFJ3Z0hEX21YUEl3ei1jem5jUW1CZkU5eVg4eEIxSlN0MlVtSTEwcWlMRnBFcHlrNHUtdGdiMGE3RmtIWFJsajRQYjgzSU9udXhiMVp3MEFJbENnZGowckJaalZMUGxoZ29Rc0pyNEo0dFpTQ2E2MmZOeTVaaE5hSW41a29BNEs4NWpoa3RxZUFxb0UtaGd6d0tzaGJaU0lIanl3TGozeGNKS0RB0gHzAUFVX3lxTE1MUWloUk9iZGZvdkRob1lROVJ1RUxrQkg3YzJrVW9HY1d0MVFIWE1NdlBCbmJLX0pQZ2FWWEtlSXoxclpVRGpKbXJoQVJpeU00MEhxUDdCMk5IWkpQQXNKU2VIVmZSZnVYNHlTbmdzS0FlVUlpMjVnckx4SXFOZTVaSTBiX1hla3JLZE43bmVJMzM2aXBlVjVORVBsMl80TUlLN3FGM2VuQ2Q3aTBIY0hlVEd3V3JpYzloTk9DelA4N2ItWGtvRlM4XzRuOVZGRnhLSlBqRTNvczRUZUIyQ0FRZ0pUejZteGxkcFZkVE0xNFIxQQ?oc=5",
+   "published": "2026-12-25T02:18:54Z",
+   "category": "tech"
+  },
+  {
+   "title": "IT Ministry releases consultation paper on AI regulation - FlipItMoney",
+   "source": "gn-ai-reg",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQeTZTV0t1dUVrR3JVN1hKQ0dwY2x4S0ZSUXZWbWpBZWhfM0YzOVNObGpaUkVucmx1d0I2Y3F4cjFlQTdPZ1Z2MlM3LXZhME4xRFBmQU5vcVNoNUJfNWtZWWxleFZub21vakNWcEZLNFFiWUxYZTh2X2JvM3pKdTQwMnZiY3hHX3VXYkhr?oc=5",
+   "published": "2026-12-25T01:47:02Z",
+   "category": "policy"
+  },
+  {
+   "title": "Chinese, Western firms eye East Timor gas field, oil minister says",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/energy/chinese-western-firms-eye-east-timor-gas-field-oil-minister-says",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "AI anxiety adds edge to South Korean student protests against judge impeachment",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/spotlight/society/ai-anxiety-adds-edge-to-south-korean-student-protests-against-judge-impeachment",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan's car part imports jump 70% in 5 years as automakers turn to China",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/automobiles/japan-s-car-part-imports-jump-70-in-5-years-as-automakers-turn-to-china",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan's oil stockpiling deals are a building block for Asia energy security",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/opinion/japan-s-oil-stockpiling-deals-are-a-building-block-for-asia-energy-security",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "More workers, fewer good jobs: Prabowo's Indonesian prosperity eclipse",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/spotlight/policy-asia/more-workers-fewer-good-jobs-prabowo-s-indonesian-prosperity-eclipse",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan stock buybacks surpass dividends as Toyota leads surge",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/markets/equities/japan-stock-buybacks-surpass-dividends-as-toyota-leads-surge",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "China robot vacuum maker Dreame catches lifeline from JD.com after EV U-turn",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/electronics/china-robot-vacuum-maker-dreame-catches-lifeline-from-jd.com-after-ev-u-turn",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan's ANA seeks domestic flight profit boost with regional airline buyout",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/editor-s-picks/interview/japan-s-ana-seeks-domestic-flight-profit-boost-with-regional-airline-buyout",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Through the Lens: The Year in Asia, July to December",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/photos/through-the-lens-the-year-in-asia-july-to-december2",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Maldives president pushes to revive South Asian economic bloc",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/politics/international-relations/maldives-president-pushes-to-revive-south-asian-economic-bloc",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Visual investigation: How location data is siphoned in Japan",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/spotlight/cybersecurity/visual-investigation-how-location-data-is-siphoned-in-japan",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Vietnam to move Hanoi stocks to Ho Chi Minh City exchange",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/markets/equities/vietnam-to-move-hanoi-stocks-to-ho-chi-minh-city-exchange",
+   "published": "2026-12-25T04:37:03Z",
+   "category": "world"
+  },
+  {
+   "title": "Christmas Eve flooding hits California’s Bay Area",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/25/christmas-eve-flooding-hits-californias-bay-area?traffic_source=rss",
+   "published": "2026-12-25T04:23:51Z",
+   "category": "world"
+  },
+  {
+   "title": "Trump signals selective China chip curbs by saying only ‘elite’ tech is off limits",
+   "source": "scmp",
+   "link": "https://www.scmp.com/news/china/diplomacy/article/3379308/trump-signals-selective-china-chip-curbs-saying-only-elite-tech-limits",
+   "published": "2026-12-25T04:21:36Z",
+   "category": "world"
+  },
+  {
+   "title": "Trinidad and Tobago downgrades ties with Cuba as US tensions mount",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/news/2026/12/25/trinidad-and-tobago-downgrades-ties-with-cuba-as-us-tensions-mount?traffic_source=rss",
+   "published": "2026-12-25T04:16:29Z",
+   "category": "world"
+  },
+  {
+   "title": "‘People should stay well away’: strong winds, dangerous surf and high tides usher in a wet Christmas for south-east Australia",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/australia-news/2026/dec/25/christmas-day-warnings-issued-to-avoid-dangerous-surf-on-nsw-beaches-amid-windy-wet-weather",
+   "published": "2026-12-25T04:15:30Z",
+   "category": "world"
+  },
+  {
+   "title": "Type 05 vehicles: the PLA’s armoured vanguard in a Taiwan attack?",
+   "source": "scmp",
+   "link": "https://www.scmp.com/news/china/military/article/3379303/type-05-vehicles-plas-armoured-vanguard-taiwan-attack",
+   "published": "2026-12-25T04:12:32Z",
+   "category": "world"
+  },
+  {
+   "title": "John Lee pledges better childcare support at Christmas event with young families",
+   "source": "scmp",
+   "link": "https://www.scmp.com/news/hong-kong/society/article/3379306/john-lee-pledges-better-childcare-support-christmas-event-young-families",
+   "published": "2026-12-25T04:07:44Z",
+   "category": "world"
+  },
+  {
+   "title": "Trump welcomes Russia-Ukraine Christmas ceasefire",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/25/25-12-clip-trump-russia-ukraineceasefire?traffic_source=rss",
+   "published": "2026-12-25T03:58:01Z",
+   "category": "world"
+  },
+  {
+   "title": "Cars swept away by flash floods in DR Congo amid deadly torrential rains",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/25/cars-swept-away-by-flash-floods-in-dr-congo-amid-deadly-torrential-rains?traffic_source=rss",
+   "published": "2026-12-25T03:45:37Z",
+   "category": "world"
+  },
+  {
+   "title": "Floods kill at least 115 in DR Congo’s capital, affecting 5,600 households",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/news/2026/12/25/floods-kill-at-least-115-in-dr-congos-capital-affecting-5600-households?traffic_source=rss",
+   "published": "2026-12-25T03:31:33Z",
+   "category": "world"
+  },
+  {
+   "title": "China’s quest to close AI and tech gaps with US – and how far it has come in 2026",
+   "source": "scmp",
+   "link": "https://www.scmp.com/tech/article/3378465/chinas-quest-close-ai-and-tech-gaps-us-and-how-far-it-has-come-2026",
+   "published": "2026-12-25T03:20:07Z",
+   "category": "world"
+  },
+  {
+   "title": "Pope prays for 'peace of Christmas' as Ukraine and Russia truce holds",
+   "source": "bbc-world",
+   "link": "https://www.bbc.co.uk/news/articles/c6eww2r589vzo?at_medium=RSS&at_campaign=rss",
+   "published": "2026-12-25T03:16:22Z",
+   "category": "world"
+  },
+  {
+   "title": "5,000 people take to the streets in 1981 Hong Kong Christmas riot – SCMP archive",
+   "source": "scmp",
+   "link": "https://www.scmp.com/news/hong-kong/society/article/3378418/5000-people-take-streets-1981-hong-kong-christmas-riot-scmp-archive",
+   "published": "2026-12-25T03:15:06Z",
+   "category": "world"
+  },
+  {
+   "title": "Eisenkot talks with top US Democrats, seeks ‘broad’ support for Israel",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/news/2026/12/25/eisenkot-talks-with-top-us-democrats-seeks-broad-support-for-israel?traffic_source=rss",
+   "published": "2026-12-25T03:07:41Z",
+   "category": "world"
+  },
+  {
+   "title": "Tencent restructures Hunyuan AI team amid ‘life and death’ race: source",
+   "source": "scmp",
+   "link": "https://www.scmp.com/tech/big-tech/article/3379278/tencent-restructures-hunyuan-ai-team-amid-life-and-death-race-source",
+   "published": "2026-12-25T03:00:13Z",
+   "category": "world"
+  },
+  {
+   "title": "Why health insurance still leaves Filipinos and Indonesians with hefty medical bills",
+   "source": "scmp",
+   "link": "https://www.scmp.com/week-asia/health-environment/article/3379281/why-health-insurance-still-leaves-filipinos-and-indonesians-hefty-medical-bills",
+   "published": "2026-12-25T03:00:09Z",
+   "category": "world"
+  },
+  {
+   "title": "Zelenskyy and European leaders call for Russia-Ukraine ceasefire extension",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/world/2026/dec/24/zelenskyy-calls-for-two-week-christmas-ceasfire-between-ukraine-and-russia",
+   "published": "2026-12-25T02:59:32Z",
+   "category": "world"
+  },
+  {
+   "title": "Study estimates Venezuela twin quakes killed 5 times more than official toll",
+   "source": "scmp",
+   "link": "https://www.scmp.com/news/world/americas/article/3379300/study-estimates-venezuela-twin-quakes-killed-5-times-more-official-toll",
+   "published": "2026-12-25T02:58:01Z",
+   "category": "world"
+  },
+  {
+   "title": "Lavish China dowry of 5 flats, 2 cars, 3kg gold, US$300,000 cash sparks hilarity online",
+   "source": "scmp",
+   "link": "https://www.scmp.com/news/people-culture/trending-china/article/3379299/lavish-china-dowry-5-flats-2-cars-3kg-gold-us300000-cash-sparks-hilarity-online",
+   "published": "2026-12-25T02:40:12Z",
+   "category": "world"
+  },
+  {
+   "title": "Crowds block city entrances amid threat of protest at Arab lawmaker’s home",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/25/crowds-block-city-entrances-amid-threat-of-protest-at-arab-lawmakers-home?traffic_source=rss",
+   "published": "2026-12-25T02:37:00Z",
+   "category": "world"
+  },
+  {
+   "title": "‘You’ve arrested Santa,’ man dressed up as Santa Claus says after arrest",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/25/25-12-clip-santaclausarrested?traffic_source=rss",
+   "published": "2026-12-25T02:30:55Z",
+   "category": "world"
+  }
+ ]
+}
