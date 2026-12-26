@@ -1,0 +1,1161 @@
+{
+ "scenarios": [
+  {
+   "name": "A_美国侧新增第三国/设备维护条款且至少一国公开不跟进或申请豁免（是）",
+   "prob": 32
+  },
+  {
+   "name": "B_美国侧新增条款但盟国仅公开反对、未公开拒绝或申请豁免（否）",
+   "prob": 48
+  },
+  {
+   "name": "C_90天内美国侧第三国/设备维护条款未以可执行形式落地（否）",
+   "prob": 20
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "荷兰、日本、韩国（或欧盟代表荷兰）公开表示不跟进美国新规，或正式申请豁免/豁免谈判公开化",
+   "keywords": [
+    "Netherlands",
+    "Dutch",
+    "Japan",
+    "Japanese",
+    "South Korea",
+    "Korean",
+    "Seoul",
+    "Tokyo",
+    "ASML",
+    "European Union",
+    "refuses",
+    "will not follow",
+    "declines to follow",
+    "exemption request",
+    "seek exemption",
+    "waiver",
+    "opts out",
+    "will not align",
+    "MATCH Act",
+    "export control",
+    "chip export",
+    "chip bill",
+    "equipment maintenance"
+   ],
+   "keyword_groups": [
+    [
+     "Netherlands",
+     "Dutch",
+     "Japan",
+     "Japanese",
+     "South Korea",
+     "Korean",
+     "Seoul",
+     "Tokyo",
+     "ASML",
+     "European Union",
+     "EU countries"
+    ],
+    [
+     "refuses",
+     "will not follow",
+     "declines to follow",
+     "will not align",
+     "opts out",
+     "exemption request",
+     "seek exemption",
+     "waiver",
+     "defy",
+     "no longer follow"
+    ],
+    [
+     "MATCH Act",
+     "export control",
+     "chip export",
+     "chip bill",
+     "equipment maintenance",
+     "semiconductor"
+    ]
+   ],
+   "exclude_keywords": [
+    "anti-Japan",
+    "education",
+    "train",
+    "Tokyo governor",
+    "tariffs on Japanese imports"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "情景A条件二成立：把情景A概率上调、情景B下调；执行层面将货币转换窗口与对冲动作由B档提前至C档（立即分档锁定USDCNY敞口，暂停新增定盘计划）。"
+  },
+  {
+   "id": "t2",
+   "description": "美国（商务部/BIS 或行政令）新增对第三国转口或设备维护/服务的限制条款",
+   "keywords": [
+    "Commerce Department",
+    "BIS",
+    "Bureau of Industry and Security",
+    "United States",
+    "adds",
+    "new rule",
+    "final rule",
+    "interim final rule",
+    "expands",
+    "extends",
+    "transshipment",
+    "third-country",
+    "equipment maintenance",
+    "servicing",
+    "foreign direct product",
+    "advanced packaging"
+   ],
+   "keyword_groups": [
+    [
+     "Commerce Department",
+     "BIS",
+     "Bureau of Industry and Security",
+     "United States",
+     "US government",
+     "White House"
+    ],
+    [
+     "adds",
+     "new rule",
+     "final rule",
+     "interim final rule",
+     "expands",
+     "extends",
+     "issues rule"
+    ],
+    [
+     "transshipment",
+     "third-country",
+     "third country",
+     "equipment maintenance",
+     "servicing",
+     "maintenance service",
+     "foreign direct product",
+     "advanced packaging"
+    ]
+   ],
+   "exclude_keywords": [
+    "opinion",
+    "editorial"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "情景A条件一成立：把情景C概率下调至10%以下，情景A/B按t1是否同时命中分配；执行层面冻结原定定盘基准，改为按当期USDCNY锚定的分档转换。"
+  },
+  {
+   "id": "t3",
+   "description": "10年期美债收益率升至5.25%上方（美元融资成本跳升，压缩提款与选期空间）",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 5.25,
+   "type": "value",
+   "action": "把尚未提取的贷款额度前置到当期锁定，缩短定价基准重定期限；下调本季新提款的汇率敞口承受上限。",
+   "series": "DGS10",
+   "op": ">=",
+   "window": 3
+  },
+  {
+   "id": "t4",
+   "description": "USD/CNY 升至6.90上方（人民币贬值通道打开，关税/管制的汇率对冲重新生效）",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 6.9,
+   "type": "value",
+   "action": "提高本币收入/美元债务的对冲比例一档，并在两周窗口内完成剩余货币转换，不再等待更优汇率。",
+   "series": "USDCNY",
+   "op": ">=",
+   "window": 1
+  }
+ ],
+ "confidence": "medium",
+ "review_date": "2027-03-26",
+ "thesis": {
+  "state": "国会两院已通过含 MATCH Act / AI Overwatch Act / Chip Security Act 语言的出口管制包（[81]，2026-12-20；[61]，2026-12-21），Trump 12-24 表示将签署但强调总统裁量权（[98]）；硬数据：DGS10 5.02%（2026-12-22）、10年实际利率 DFII10 2.86%、VIX 15.7（2026-12-23）、USDCNY 6.68（2026-12-24）——金融条件是实际利率驱动的偏紧，但波动率与信用溢价（USHY 3.55pp）极低，说明市场尚未把'盟友公开不跟随'定价为系统性风险。",
+  "priced": "股权端已定价板块盈利风险（KOSPI 单日-2%，[14]），但 VIX 15.7、USHY 3.55pp、TP10 0.88% 显示系统性风险溢价未计入；利率端定价的是美元实际利率与期限溢价，而非出口管制升级溢价。",
+  "view": "两条件同时成立的概率约三分之一（32%）：条件一（美国新增第三国转口/设备维护条款）概率高，约0.80；条件二是瓶颈——荷兰首相'异常不智'（[12]）、日本大臣'损害国家主权前提'（[16]）、欧盟集体站队（[83]）目前都停在'反对立法'，尚未出现'公开不跟进/正式申请豁免'这一档的法律动作，条件概率约0.40，且本机构历史校准为系统性偏乐观，故按区间下沿取值。",
+  "edge": "与市场的分歧：市场把该法案当板块事件，我判断其域外适用（设备维护与外国企业合规）会把荷兰/日本企业的合规成本变成财政—外交问题，从而使'公开申请豁免'从低概率变成可发生事件；但我不认为它在本季度内演化成市场尾部，因此只在执行层面提前锁定，不做方向性押注。",
+  "chain": [
+   "国会通过含MATCH Act的管制包 [81][42] → 总统签署 [98] → BIS进入执行规则起草 [36]",
+   "规则把设备维护/第三国转口纳入域外合规 [36][4] → 荷兰/日本企业合规成本内部化 [12][16]",
+   "欧盟集体支持荷兰 [83] + 韩国存储厂被夹击 [47] + 中国约谈存储厂施压 [19] → 至少一国公开要求豁免/表示不跟进的概率抬升",
+   "条件一且条件二 → '是'；若仅条件一 → 情景B，弹性和企业提前提款，美元融资与货币转换窗口收窄 [硬数据 DGS10 5.02%、USDCNY 6.68]"
+  ],
+  "drivers": [
+   {
+    "variable": "签署与执行规则落地进度（关键变量：关税与出口管制公告，材料不足数值序列）",
+    "series": "",
+    "range": "90天内具备执行力的第三国转口/设备维护条款落地概率 0.70–0.85（取0.80）",
+    "scenario": "A_美国侧新增第三国/设备维护条款且至少一国公开不跟进或申请豁免（是）"
+   },
+   {
+    "variable": "盟国公开拒绝/申请豁免的法律动作",
+    "series": "",
+    "range": "条件概率 0.35–0.45（取0.40）",
+    "scenario": "A_美国侧新增第三国/设备维护条款且至少一国公开不跟进或申请豁免（是）"
+   },
+   {
+    "variable": "10年期美债收益率（美元融资成本与选期空间）",
+    "series": "DGS10",
+    "range": "4.85%–5.25%（当前5.02%，2026-12-22；≥5.25%触发锁定）",
+    "scenario": "B_美国侧新增条款但盟国仅公开反对、未公开拒绝或申请豁免（否）"
+   },
+   {
+    "variable": "USD/CNY（关税/管制对冲通道）",
+    "series": "USDCNY",
+    "range": "6.60–6.90（当前6.68，2026-12-24；≥6.90触发加倍对冲）",
+    "scenario": "C_90天内美国侧第三国/设备维护条款未以可执行形式落地（否）"
+   },
+   {
+    "variable": "波动率与信用溢价（系统性风险定价）",
+    "series": "VIX",
+    "range": "13–25（当前15.7，2026-12-23）",
+    "scenario": "A_美国侧新增第三国/设备维护条款且至少一国公开不跟进或申请豁免（是）"
+   }
+  ]
+ },
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2027-01-02 10年期美债收益率 ≥ 5.10%",
+   "prob": 40.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 5.1,
+    "date": "2027-01-02"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-08 VIX 收盘 ≥ 20",
+   "prob": 38.0,
+   "resolution": {
+    "series": "VIX",
+    "op": ">=",
+    "value": 20.0,
+    "date": "2027-01-08"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-01-25 USD/CNY ≥ 6.75",
+   "prob": 33.0,
+   "resolution": {
+    "series": "USDCNY",
+    "op": ">=",
+    "value": 6.75,
+    "date": "2027-01-25"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-03-26 USD/CNY ≥ 6.90",
+   "prob": 22.0,
+   "resolution": {
+    "series": "USDCNY",
+    "op": ">=",
+    "value": 6.9,
+    "date": "2027-03-26"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-03-26 布伦特原油 ≥ 100 美元/桶",
+   "prob": 40.0,
+   "resolution": {
+    "series": "BRENT",
+    "op": ">=",
+    "value": 100.0,
+    "date": "2027-03-26"
+   }
+  }
+ ],
+ "short_forecasts": 2,
+ "trigger_lint": {
+  "errors": 0,
+  "warns": 0,
+  "codes": {},
+  "findings": []
+ },
+ "question": "未来 90 天，美国对华半导体出口管制是否进一步升级到“盟友不跟随”的程度：美国是否新增对第三国转口/设备维护的限制条款，且荷兰、日本、韩国中至少一国公开表示不跟进或申请豁免——两者同时发生即为“是”，否则为“否”",
+ "generated_at": "2026-12-26T01:16:46Z",
+ "horizon_days": 90,
+ "items_used": 120,
+ "previous_memo": null,
+ "previous_scenarios": null,
+ "sources": [
+  "aljazeera",
+  "cnbc",
+  "dw-world",
+  "ft",
+  "gn-ai-reg",
+  "gn-chips",
+  "gn-trade",
+  "guardian-world",
+  "marketwatch",
+  "nikkei-asia",
+  "npr-world",
+  "politico-eu",
+  "scmp",
+  "techcrunch"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "New Uncertainties in Chip Export Controls: Senate Legislative Package Enacted, NVIDIA (NVDA.US), AMD, and Semiconductor Equipment Makers Face New Restrictions - 富途牛牛",
+   "source": "gn-chips",
+   "published": "2026-12-19",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQektpd0FDR1lxOVBNMDlPeHQxQ20yUW5SSk1nTEVLalRtaEF0c3BVTnQ2UFc5N3dxcmNZRGMxQmVfdUJHeTlmblRPVW5MaVRmQkdUekx5czZrRHhHTTV6a3lzVWk1OS12eENiZS1qS1pVMEF0SEFjUng1eE9hUFhqeXFXSjlhdW9EUDJORURwcGNQWmRrVDBudkxVWUJTQmZZbXpNQV9JaG1NQ2FkSVpqYlZweGo3M2dVd2xn?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "US Semiconductor Export Controls — ‘Chip 5’ Survives NDAA Stalled - The Korea Daily",
+   "source": "gn-chips",
+   "published": "2026-12-20",
+   "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5ZclhHOHVhOVk5UHZ4UjByU2h3VlFiOERCUUxXVUFCdDFsbUl0MDNoVUVtbUZXM2wzb3FIbHZJdnkwVkpZcmhVYnNQVVpFSDMwUy0xejZWRTkwc1IwSk8zYVdWZ3BxOTBFckRTM3B3X0dXaUMw?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "Hot Topics in International Trade - December 2026 - Counting Your Chips – Export Controls on Semiconductor Chips and Related Devices - JD Supra",
+   "source": "gn-chips",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOOXRnS21HdlczT3o5MXk3d1VKZW9ia1FKRXVBMjZMTllDR2lhS2cySmFiWXZwNGdhNVBPQm9LeDN1U2pSX3Bia2NGOGpRNzgtbHlRYWpvSDIwUk5aU29KV3ROOGVtSExRb1Y5ZFp1SFc1aWRzYW95TlJVVFFzN1NyalJR?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "Malaysia asks US for list of Nvidia chip importers to enforce export controls",
+   "source": "scmp",
+   "published": "2026-12-01",
+   "link": "https://www.scmp.com/news/asia/southeast-asia/article/3376426/malaysia-asks-us-list-nvidia-chip-importers-enforce-export-controls"
+  },
+  {
+   "n": 5,
+   "title": "Trump Says Semiconductor Export Controls Would Deal \"Considerable Blow\" to U.S. Chip Industry - 국민일보",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE0tWnNRNWxoOEwwZ0pGNVJ6WEpIYmZ6WjRGWFJqM09zM0xwd3YxNVhjSFd0YTZlLVI2dkR5d0M2eVRnMnVfQ2xwTUV5RlQ3MGRheHNSYVNteENHdTVv?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "Gallego Accused Of Double Standards On Chip Export Controls, Oversight Of Arizona Semiconductor Manufacturers - Arizona Daily Independent",
+   "source": "gn-chips",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMi7AFBVV95cUxOVzQ4LXV6ZTNQZC05enU0ZXNFdEE1dFZZSk5nUF9GWWEzY0FxcGROU0FVcEhrVDNVVHNEVFZyRmlZVUcwX29zTUVHQmJQeHR4cWpHZEx6R1oyZjNIQ0o1R082WkdtNHJKU0ZJcUZvcGZGcUM0OVAxRXdGa0pVb2c0emRqZFVwekVycFhaZWpxams1ZE96R0E0YThBbDhlYkYwVlRWV3F5cWFUVXY3OXMzNFoybm4zS2ItUVRhOEFEWTRMU2Y0dGt6eXVxTlQxY3B2SS12SVdFUm1Pc3Z2TktEWGo4a3JaNk5pTE1kRg?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "Taiwan chipmakers to comply with tighter US export controls on advanced AI chips: Ministry - ANI News",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxObDR1Uy1HTF8yZnZxd2o0NXhPYWlDQlJPcjdZTnBoTDFwenZqQTIwRlg2TUN6N0djcnE1aWtaQXNzS3ZveGZMdVFhYjhMMC1zTXlmUndaeGk3TmY5RndBTzBEYjdsQjA3di1GajVxVlI5dzB4VEtsM05uN0lnc1V6bThqTldsRHVoZlAtU1ZwNDlraDRMUVVTVklDVXoydkFrRjBSYVBNSlRSV0ZzbUZQeWxsLUZIVVhrVFJOX2xmZ2hrejZiTHZ3Y2FpUVYzM1k4aTBOOTRFcjk?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "US House passes export controls bill to restrict China's access to advanced AI chips - ANI News",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNSzJHazhlYml3dUc0V3VxX2RkbjlxclBXYkk0cjlPSUhKcUsxYVN3LUZJN2EtSFh4ZENDT0VDMmVOSUl1VlBTZHE2Z0hrTmU4Tnc1OVNGU2NpbGxjWUpHam1qcUxRN3ZmRnBjdUVOWTJ6TmZOaHBzejNTckt1LV9OcVItaUM4NnVsYXA2MFhDMjVhSGFGbDZDbGZ4UHJBeXFtUy1xdmx0TnBmUkhXSTVTVWM1MERtUTBLY0UyNkFLVi10YXVCTEdFZ1hfTEoyemxR?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "US Congress Passes Export Controls on Advanced AI Chips to China, Awaiting Trump's Signature - news.sbs.co.kr",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5fRFVlcXg5S1hWLS1SRHJjLW1na29IVHFIU2RUMnZjbUJxWkVYcXEzdlBqRXJ0VTFpWGdGTTkzSFViVlJfV09UMzdHQlI4Vms2MVJrY3o0ak10Q0pveWM4ZXZaSTg0SVl0M0lQQVp3?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "Trump leaves open whether he’ll sign AI chip export control bill - CNBC",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNZURTZjVOZkdjZEJuclg3N3hlYzg3VlBrMVAzdEx6X3UzRi14VDlOUVVncThLZ0xYakl4eXpDbE1nWTF3U1dFUWN6d3ZicHNFZ09mSG9jVEJHa2k2TzdxcEY3S3RDdXJwUnlNVmhCUkxwMVlwNi1aUzBZeWczNFhaQjlrWVF5UXRwZWdmRdIBkgFBVV95cUxQalBOWUV1M09jWXc2cTR0VzZzb0liYVFQVE9iN1JJMC1hV0VUZVZRUHA0ZUZlVjRwcldfQ0REcWUyQ2pFX3JlUHFoc0JKZXVucGYyazd5QTh5TzcxdEpwanRuYWpqTDU3YjAxWmxHU3BGQk1sM0VPczEtYU43VmNFVVFmZzc4VVZlWW9ILUgtenZzdw?oc=5"
+  },
+  {
+   "n": 11,
+   "title": "US Congress passes sweeping chip export controls targeting China, pending Trump’s signature",
+   "source": "scmp",
+   "published": "2026-12-21",
+   "link": "https://www.scmp.com/news/china/diplomacy/article/3378908/us-congress-passes-sweeping-chip-export-controls-targeting-china-pending-trumps-signature"
+  },
+  {
+   "n": 12,
+   "title": "‘Exceptionally unwise’: Dutch PM slams US bill on chip export controls",
+   "source": "politico-eu",
+   "published": "2026-12-04",
+   "link": "https://www.politico.eu/article/exceptionally-unwise-dutch-pm-jetten-slams-us-bill-chip-export-controls-match-act"
+  },
+  {
+   "n": 13,
+   "title": "What US chip export controls will mean for Nvidia and the world",
+   "source": "ft",
+   "published": "2026-12-22",
+   "link": "https://www.ft.com/content/3b0a28cf-fb16-4eca-b7cc-ad0a500ea35e?syn-25a6b1a6=1"
+  },
+  {
+   "n": 14,
+   "title": "KOSPI falls 2% as US chip export control concerns hit semiconductor stocks - Chosunbiz",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOQ1czT2Etc1VnTnNEeFFyTXJPYXJtTUxqN240RGkzQUFtWEswMEN4cGVwUEg4ZW1xUEJkX0pjQUt6UXhGVThLWXlKLWQ0aF9nZU92NzJmZUtrQkNNLWphc25EOTVFRFJ6WjFjdjNCODFoT05OR1NRajh3aE9xcjBRetIBlAFBVV95cUxOTzZBVDBxcG42VTd5NDBvU2dvcGI4dGNLMTNSQ0lyLUFTdTRURWRuUEdsYWMycXI5OFg2Y1Q2cG5xcXcweXptZUlQdG1DbUFiM2ZIWHoxSW9yMFBHVVpyTVUyN1RSNDZFcjMwX2l0Y3RUejJKMUxLRVRiZFltcGtkY1dsWHBlNVlqWW1KUndRYU50MWJk?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "US Senate passes sweeping chip export control package, raising concerns over global semiconductor supply chains - Global Times",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1HVlhGU3RZM2VwRkdKcFRSQzJ2dEpLZ3IxcThSc2ZOZHNvSWNqRHowRlgwUUJicktJVXJCTllZQjYtTllCNjZoZTlRRWpEWVlnWEVlQ3Qtc0h6dUROWUlhM3N3?oc=5"
+  },
+  {
+   "n": 16,
+   "title": "New U.S. Semiconductor Export Control Bill Raises Concerns for Japan's Trade Minister Akazawa, Who Warns It May \"Undermine the Premise of Export Controls Under National Sovereignty\" - BigGo Finance",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5EdkFhREZRbXhyZzkxSXZieEdTNW80T2h1bGNwUmtQZkswdHYxTzN4Q1l6UUJxQkloNzZXX2xweDVxUm5hdEtzNzdzRDhId1lTUlc3c1dnN05YRG9DU0pfeWZLNjdmQmROUEJLc2d2YTVqekJUaGc?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "\"Stop Chip Leaks\": U.S. Senate Unanimously Passes Semiconductor Export Control Bill - 국민일보",
+   "source": "gn-chips",
+   "published": "2026-12-20",
+   "link": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE13a0pqWV9sakdvX05OYldPUXJRODdTWnBVZVFRYkszaHIzOXBlaFU1Q05PbnF0TzNJbjhTOTFDcXpSMmJPZEg3TkdhY2pwVW9aZEhlRkhQcEdtUVpI?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "Can the US stop Nvidia's AI chips reaching China?",
+   "source": "dw-world",
+   "published": "2026-12-15",
+   "link": "https://www.dw.com/en/can-the-us-stop-nvidia-s-ai-chips-reaching-china/a-80187471?maca=en-rss-en-world-4025-rdf"
+  },
+  {
+   "n": 19,
+   "title": "China Summons Two Major Memory Chip Makers Amid U.S. Semiconductor Export Controls - news.sbs.co.kr",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5YY0RQdFV5U3BCZTVVbEUzdldWZGloVHhDX0lKUFg0aDFwOWlHbExjcUVoNGRxcjE5TWNreXQweXVUaWVXcS1UeEdZYjhXaGg1Vl9KVlphczd5c3NlcUxYTTFvWk9jZGNzR00xdExB?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "China Summons Two Major Memory Chip Makers Amid U.S. Semiconductor Export Controls - news.sbs.co.kr",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFB3WW44STJfSzZLbE1GNWhtSml1YVdLRWVhQzJVdVg2SzA4UkpHQWFNdVJ2S3cwVHJ0bF9DZ29NbDJlWV9PM1BnZ3ZaenBvVEg5MmxQUlB3V2toVk1UcmVJMzB1Ung4dw?oc=5"
+  },
+  {
+   "n": 21,
+   "title": "China Summons Two Major Memory Chip Makers Amid U.S. Semiconductor Export Controls - mnews.sbs.co.kr",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1HUFYzRGtOTjAtNmM2MjBpeXRmZjlMbFY2WTdadGVBSkY5dWt1ang5dmdxZTVhOGtwdVIxZEwzS1ByRTlQdVBEXzB0ZzJ5YWptaXpzMHNTeHRHdDRuOVlOWkZ4M2Y4MXp2YmtaYllB?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "Us Semiconductor Export Controls - Kalkine India",
+   "source": "gn-chips",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPZjZmNDlWS2g3ZGRqbXRhbHFIWHVtWVNCOTVMeWJfQm01cjdVYlRBc1ZpNzEzYi1qLWx6ejF3WmEtbno2TDY1eWM4MDZrLU5WRUZLYklldTdrTy1yck51UWY1aXd6Nnp2c1pKOUZBOWgzWEJpTGpGREtvc1VKSGxCNG1PTklpcEFJQVZNRnBJZ0toeWR5ZTRhT0YyYlVSNVZEWHNLZTVpbElWT3Z5X3Y3T2JaVUZ2RGR6RXdNYy1XRFV1bGs?oc=5"
+  },
+  {
+   "n": 23,
+   "title": "China challenges US quantum and semiconductor export controls - CASRAI",
+   "source": "gn-chips",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQakpqaC1CQW1wOElJajZUaTNZMUREM013VUhoQWxfY1VvUFBqYlBudV9qOVFISXI1blUxaVIzU1ByOXpJaHYwOHJvWlhrQzY5RlNHZU1rVmZDT2pIUDhCaW1haktIaHhyTTRQMThlZTdCY09PajVINkwtXy14bFZKU2l6RTRhTXFMZUd6SkZaOA?oc=5"
+  },
+  {
+   "n": 24,
+   "title": "US Tightens Semiconductor Export Controls Against China - Aju Press",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBEUm42QV9rZDROc2ZpWW0teVlHRlZSSVJnY1lCbml6V3F4akQ0YnFleVZIUDczZnV2U3RkcExwUGpVaUxJb3NVUGRoaURWVUpwZFhnNGRlMzI0cjg?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "Allies contest new US semiconductor export controls - India News Network",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPV01PRk9hSU5GZC1pUjhwU3ZQU3czRDFrVlhOZHBYNzJrNC1mYU0xVGUwZEtadS1MMm56N29KaHFOcDhtejc1RHM2M3ZwbE1oSG93ZkZVRzV5S3I5NWp6NnB5Q1doekRFajBELVpRWDdwQ3FJVGJsVk9tT0JuOHEyZnhHOEhKNnZNVmk3YjlGaVZOdFpnZ2FmRG5kNTY?oc=5"
+  },
+  {
+   "n": 26,
+   "title": "US Tightens Export Controls on Quantum Computing and Semiconductor Technology - US Muslims",
+   "source": "gn-chips",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNaFVQNXBQWTY3LVRVZmV4MXNtMXhVVy1PeXRoTEZyTVpsVm5HQmJZenN4NlVTMFpmcFJRRDYydGp6VTczYlBMTkZtWDJIcExJcFBwZGVQdnhURDE3RzZmREhlZmRkbUk3X3NETFI2VTQyUzF1M2xaUlRDT1pITktiS3BSYU43THdGS21hMXIyYnNiOUU1RWVKdFpGdmJiLW1RU1lYX0p3UlVOSXFOcVl5M2c2UmV0d9IBxgFBVV95cUxPNTg3UlNDWW5TZFVqTFI3ZGdvWGFwOWx1RWtpN1ZiM2FLSEdBOTlyNmlUb2pFTU1fdnktZnVWWmVlLUhwZ0dFdmlfelFmd0ZPRVhwWUVWX3pBQXZXR1Q3R0pNTlpQUHo3ZWhjOERqVVBJYWJFal95RUR2SUk1Q2R4YnExc0RFRElyczFBT0ZhYlN2TEo0VDIyMmY1WnA1X2REUWJkMDRSLV9lbHNQd1kwTFhNNEJOd0NsLTBaOU1TeUtmTE5CZ1E?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "US tighten semiconductor export controls in new bill - Digital Watch Observatory",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTFA3S2JQRkozSmluLUk4eGpfdDdhMjNBajBGUzUxTlpmME0wZVI1SGNWQTVYZFU4M3NnbWN1MjJtMWk4OUJDWS1rOUV1cDNkN1l4TUt0aEs1aEc2SFJpdFJpZlZxRWlQZURMLUR5eVlXVi1DbmpnbktqLXF3?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "US Semiconductor Export Controls Unlikely to Disrupt India's AI Infrastructure - PravdaReport",
+   "source": "gn-chips",
+   "published": "2026-11-26",
+   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQd1NGZTFSVGZxQ0Y5NjFCZkQ3T2F3UDFIOGdrTFhocVRUNGRYYnJaYzFEdTBmSkpLUmNjeDdlYnplRmpzTzVYSDBqU0VBSWpPTVRxRE5lVzlpd25xZW1WME1nb0hlMDNlalEtcjZ4b2swYVNyWVVSeWthZFZYSndqWTZGcXhvc1M1Tmt0NUNSazVnTTJD?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "China warns it will retaliate against US semiconductor export controls. - Vietnam.vn",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQT3pwamhjZGNNTHRZSmtlNlM4Y0VKelQxRzNJbUV3ZVNRMFRIVkJBUW5jWjFCc3RpLXhzdFZxV1lOdnl2dkhfTVdTdzdkeUR3ZnlwT1VYSzZWUU9GRGZCSnhVTW1VbG1QN3hhdlJMeXJ0UnNFaF9NWXE1ZmtVbDlhT2YyVmJacU44WldQNWJTN0pwVy1nbk5FZWp5Q3E0VHdXSWRBSm1aLU0?oc=5"
+  },
+  {
+   "n": 30,
+   "title": "US imposes export controls on quantum, semiconductor tech starting Dec. 15 - Crypto Briefing",
+   "source": "gn-chips",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOeDBrcUxxZFFCYzZ2Q3Fyd2FYVFlzN2dGUmJsS1BFYWlkSlpFR0lhRkd0ZWpTR1NBUW9ONkQxZGlRYy11U0hmbDdJZS1VWjFkV1p1N1pfQzh4clFsRVJKX2FwWVhiVTF3UW9yYmVKX3QyMGxGTk1JOTJRR3gwWTRMckwyX29Wa095NDcxcnhhdmZVaU84aW1EYjNPSWJiVUtPSGc?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "NVIDIA Stock Rises Amid US Semiconductor Export Controls and AI Infrastructure Outlook - KuCoin",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOc1k0dWFlS1Bad28zUWtCWXJnVzh2djJlN2tPNDZNTHhTb29OX3NXdXVUNkpFVXNOX3NJVkJIX25IeV93aWNubk9QTEw0ZDNfTUI0dWlHTU1LcUNGQkdiNlpNSFREeFlVeEFGQnV4cEVZS05DOU10a1pZY3hPMmJieGFUbDNHRU9wVE9RcUsyei1kVmRscUYwOC10ZmxPZTVZRGpleDMtNVg4QVY2dkU0Y3hhQnRoRi1pVnA0WA?oc=5"
+  },
+  {
+   "n": 32,
+   "title": "China Vows to \"Retrike\" Against US Semiconductor Export Controls - news.sbs.co.kr",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9vOFItZlVqbUlWUWRydVk5Ym9fd0dINm03clo3TmFyazMwZWlObUhXdE12ZmFNTl81RjVoSmptdm9zRmNWYmFnNWZCU18yZUkzTHZZVV9iblV5czRBV2loanVkbW5rbTM4VXotU2Z3?oc=5"
+  },
+  {
+   "n": 33,
+   "title": "China Vows to Safeguard Interests Amid New US Quantum, Semiconductor Export Controls - marketscreener.com",
+   "source": "gn-chips",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQdDE1eGtyN1NpX3p2ZkF1S2JCVUJRMnFFMVppbVRQeHFLYzNkMUZkVGxEY1UwVDYyMDBOUE12b1dnZUZiZE5vTXVmVkludXJfM1hfWWdmNUl5aXN3VmppdjJmOV8xOFIwNTZmMXVpeXl2NTlSZ2lQZFZKZHkycjRJZmgya2NITHNfLUo3clBEa3JmVURManRhejdXNnVDWnprM2h0RXVyS0ExUWJHOUtDLVpxUWhWZkpsNVlnUERuaWowdWdDYlVLYTk1X0lKNTF4ZVE?oc=5"
+  },
+  {
+   "n": 34,
+   "title": "Samsung Electronics and SK Hynix shares plunge on tightened US semiconductor export controls - 재경일보",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE92RG54ZnNZU0RRS1VYNkRGSWU0d25qS0hzR3FjT2lYT0UxTldVUkZFVllsems4TXBSMl9lMGRVNjJwRnJLSjVBVWFpc0pYZjUwVF9LRTlmd0JSdlJ5bjhfT1dR?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "US Congress passes bill tightening AI chip export controls - Chosunbiz",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPMlZ4VENoU3JUVVEwS1hJUzNjTE44NlJlNTNKYUpIVmV1TkVJWVc2TXBneGs3OG5tV00zYkhoNFo5dkRVSDU4OE1rbUMxYUIwRGlYc1pSYWxXWkFXRDk4QzBycWtZYmVPUDB5cDVVU09TS21pOHVNWnU1TjYwYXMtX19MWGlJNXZV0gGcAUFVX3lxTFBwbllrbkVydE9ubkhHLXkxNTh0SmU5Z05SRDk4cmdxUjJ6Mk9sbE9PODgzWmpUZjZLaWZIdXJ0YXBucDBIRFYza0VfWXhfWWxZdWZsSkxyU29QdzBoQ3JPbWNXUHF0SVNKdkhNR1N4dG94MHVXSi1fNFM1dUhmajA2RXRkR2RUUXV4NG5lZWZnVzlwQnR6NVQ0bnZYVg?oc=5"
+  },
+  {
+   "n": 36,
+   "title": "US Chip Export Controls Expand to Advanced Packaging Machinery - Israel Defense",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE84RlA2YThvVFFhWW5aMVRfM0VCNXVFUmVXVS1vVjR2UFp3dHBIRWRHLUoxTGxPUjRycTJtbnlGd3JqLTZPSUhnOVhjc29kQk40UkVYa1JzY2E?oc=5"
+  },
+  {
+   "n": 37,
+   "title": "China opposes new US bill on chip export controls. - Vietnam.vn",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxORTBpOWhfUUtBZHZrWUZWTy0wZnVpNF8wUFZsVWtNU0g0RkY2Xy05TWJmWUNrekFSRGZuQXkxalhmR1BYMEVoS2RPcm5HdlFvLTNTMDNCNHRtY1pVbDJoUEF5RE5hTlIxTmtGMTNuODFFVG9YRGJXVGdmSzFVMjFDYS1GRmE1Skl6eDU0a3ZubkNuTHhMUHc4?oc=5"
+  },
+  {
+   "n": 38,
+   "title": "Korean chip equipment makers face uncertainty over proposed US export controls - Chosunbiz",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5Pc3hDdnBPR0l5WVhuRU1qeDFkcnp1UWU4RGJpZHZoREx6WFRFalZEWEVrNlRSY3pSYXRyWjl1SHlhNXE2Z1BBRmVIN19MYjBfbUZVWWpzVWlHQ2dBMTk0YXd4SU5TTFBPXzZGdFd1YnotSC1IMk1neHlR0gGOAUFVX3lxTE9vZUdhLUEtTVdsNTFxTFY5dG93N1lraUZ6d0l6VjRVYng3UWRmZFR4aVhJYTRiWlJXYkViUFZDU0ZJUGZkaDFSMFhnLXc3dHNQdWdjSjdyUUpXR1ZsVFpIQ0tiZUItZWpXaDNNbkJ1YlFhTVJqR3hrVlJRMlhOTmQ2R050VXVRZWtzcWJfYnc?oc=5"
+  },
+  {
+   "n": 39,
+   "title": "US-China truce buys time for tariffs, not chip export controls - digitimes",
+   "source": "gn-trade",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPMm9mdkVCNVMyeXNpWU1QR3lCaVBiQUphc0xQenktMHVTV3Z4MlgzcHpSZldyNGpVeXFadkU2ZER6X19zb3I4Smg3U2JxU084cUt4SDJoRUZIZ010eUdWSkM1Znh2NTJkUm1HbUdBRDNjRE45aFAyb1V4aGJQekl2MkdsWQ?oc=5"
+  },
+  {
+   "n": 40,
+   "title": "‘Exceptionally unwise’: Dutch PM slams US bill on chip export controls - POLITICO.eu",
+   "source": "gn-chips",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOc0JuUkRtaG52MGZ1WlA3Smx3T003U3hPaDJkbVk4VGE2Tl9Ic2JmN0FRVTdTSEM5cVVoSUZBSk1QdzVGT1FSdzFiRlNzUnB1bXNMa3gxTUUwR2l4X0t3RzlkMnV3NnhFeGxUbTBqQmlLbFViTF9MTENmZVhFVjNFQnJjYUlkNG5Cb3hXRC04U01KOGlXR1JRNGpEUVYwd1JFakdiRlIxRlA0N3hPbDFWWGZSMkI?oc=5"
+  },
+  {
+   "n": 41,
+   "title": "US Senate Passes Bill to Tighten AI Chip Export Controls on China - bloomingbit",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBQV1BXNlFVRjhVTWpnUWxpdEZRZTB0UXZJcnFMQlhPd1haazRfT3BNa2x3dFI5elpDZjBGVUN1clUtYUxqdlFaa1Q0RWU5SWQwUGNULQ?oc=5"
+  },
+  {
+   "n": 42,
+   "title": "US Congress Passes Chip Export Controls Requiring Ally Alignment: 7 outlets compared - NewsCord",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPQzgwa1VBLUNqNFFXMUNkYjd3XzhycmVqSmwzZVdxSzJhZmpjRVV1bkJhOERHQkdKajYxOEsyazMybTAteTFFdi1WQlczN3JfRDhFSG9TejF0OG9uLUhQMC1LbFBZSTJQcTJTOXJmeTM5SE1jS0NQQ0k4VVhqemlKVGdSamI0cGZpdlBzX19JOF9rNjM3X1FlWXdCZzZwcXJYTEVsRlVsUkoyT21zSHFSQkw4ZDROam5hOUVscTVWbjNPQ0owR0J1OTBFUXFxM1ZMaE9TTw?oc=5"
+  },
+  {
+   "n": 43,
+   "title": "Taiwan Seeks to Expand Advanced Semiconductor Export Controls in Alignment With US Regulations on China - news.sbs.co.kr",
+   "source": "gn-chips",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9VYmp4ajZ2TS1OcVdhMW5NYS1RRi0xc05nbVhRTkZRdURYcXJLaEZSaVhNMkVXRklnTlFqRjBYaWJvRzNNUFhINXk3TWFmNDJzWnZnenNhZ0NNM05HNXBqT3hhU2dJMkZuR3J1SHZR?oc=5"
+  },
+  {
+   "n": 44,
+   "title": "US House Unanimously Passes Bill to Tighten Semiconductor Export Controls on China; Only Trump's Signature Remains - BigGo Finance",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBURUtmOTBRdkFFVmptUnZSM3kzVVpCd0JYdkpzTnpuSU5SQzB2OTZ0TEJma2JaRXdfWUVnXzRJOTZMc3BJaVh1UEFjcS1Ec0t0bExxUmVoME1FQUpmQ3VheWVUcGNGc0xBTDdTSDloYXoyaEZvTXc?oc=5"
+  },
+  {
+   "n": 45,
+   "title": "US Adds 47 Entities to Export Controls to Block Chip Diversions to China - 파이낸셜뉴스",
+   "source": "gn-chips",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9VTmEwMHZyelNFbHJZdFVqZDA1b09zX2VfR2E3cHBGTmx2M1lUa3Z0V1ZXNUQxNlM2ZThsSTUyVGJzODYtaHNpWWlBRHl5RGY0LVJ4cnhtZ0g?oc=5"
+  },
+  {
+   "n": 46,
+   "title": "AI Chip Export Controls Pass US Senate in Measure Aimed at China - Bloomberg.com",
+   "source": "gn-chips",
+   "published": "2026-12-20",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxORHV4bTJ3dm9mZ0oyYnV1a19jRUVRaTJMcTE0VGVILTJWcnJsYjlfb0RZbGg5TndIVDFRSFhpNHg3SnR5MnJ2a2VJLUM1cUo5MlF0aXJIeVdCV3ZoNHROdFozVnZqWmFwMFRuS3hCem1HbGJHbWFKNUEycUx1Q3ZZZENIX24yOHNMVlFNRnhhZlZ4R0kza055QmxRU3hiaEwyRkhUdDU2MTVpNno2Z3MxbQ?oc=5"
+  },
+  {
+   "n": 47,
+   "title": "Tougher US chip export controls put Samsung, SK hynix in bind - The Korea Times",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPRGd1MlQ3cUxzX2tha21KaG93M3lxcmF4QWs0YU5seXlKcHlTdDdGbU9may1xbjZ4WVRVcUxHcE0xazBWeXpnZnk5aENtNjR6aXBwbzlKYk1pazJUVlg5UWFnU0NMX3VGcVlkc1pUODR3TVVNR0M0M1o3SndzNHQ4NDJ4Wi05R0liNnFLWW1UYmtsTGdwOTl1ZUJCMGtDUVgyazBTWmp5bXZnR3k1eGxTUUxCYVc1Vkc3U0k4bdIBwgFBVV95cUxPUkMzQk5oUkh4R3JqUlZXbGRzOGV2MDhCNGNSOU5uTUVJN3lENmJKckFLUkNLMzNaald0dlJRVUxMa2VLOWR4OF9BVkpoaXNJa2hDOFBTWHZwU0NyTGRlczZycWtydTFtTjcxQVBGTEk5RHExTDlid0xENzhWRm9KYUxSZnN6aFV6NTg2WUtfcVE0dUszVnV1ZHNGdlM0eDlFdDlCQ1lIbUpLUTRPaTNzTFFCdTRyWVg3UEkzU3JpYUE5dw?oc=5"
+  },
+  {
+   "n": 48,
+   "title": "Aftermath of Jensen Huang's Return: US Congress Set for Head-On Clash With Administration Over Semiconductor Export Controls - BigGo Finance",
+   "source": "gn-chips",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5wMTRIMzlDMkVnbHRQNl9jcUNYVlNwVzdYS1ljb0NpSlhiTU5oMVVQSXdZUDRPWXFzZVdOTlZJcnFfTmhnWTlxVEFDbm5aTm1nNmJpYTQ3V0pmUzRuSGFIMW44ZmFDd2kzLXF1c2RZeXM2aGhNUWc?oc=5"
+  },
+  {
+   "n": 49,
+   "title": "South Korea's Samsung Electronics, SK Hynix Fall Together in Premarket on Fears of Expanded US Semiconductor Export Controls - BigGo Finance",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5vdnBYeHhQa3pGTl9ad2NiMzlVNUFDNkZoR21CWkJmTS1YYWF0aXI4aXBXdnpNbDEwcDB6cEI5WnFVQnJnU0ZxLUlzZlhqWUV5VHdGWnJXamQ5Qkg4S2hDT0VabGJfYUlHMUtmdVlldERUczUtV1E?oc=5"
+  },
+  {
+   "n": 50,
+   "title": "Samsung Electronics and SK Hynix tumble as US semiconductor export controls bill passes; KOSPI falls below 5,200 - www.theconnectmoney.com",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE43V2JXZzBzeXJieUROdGpORlJ4QUl6YUc4N0tvRUpiMjl6Qi1PcjZNeS1yQmpvSEFHc2czVE51N0FJZjBQUkVZbVpjbkpVal9QQXR0aDZZV3Ayc3dRMEZtVw?oc=5"
+  },
+  {
+   "n": 51,
+   "title": "Intel’s China AI chip breakthrough faces test as US Congress tightens export controls - https://internationalfinance.com/",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxPOVlCU1dCUm80WnhuT1RHV0J6N0w0Z3VkckJjNThpSEFIOElVNXphMmx0bjQ3c0lvNlVtbkhkUndrU0pmX2UyT1RienhQYWNuUUQwVjJVUlBvZnpUano2d21jWWNfSlZrVWNUdXYyYWdFU2VlbzJGODBVY05JdG92VHBDZDVkcDdON19LdEJBUHFJYlJhenB3amdLRzEweFV0ZlJoR0lBSzJUdlh5M3k3RTdGYll2bEdmQnFZX3NUS0Y4NEYxeU9Oag?oc=5"
+  },
+  {
+   "n": 52,
+   "title": "US export curbs could push US$20 billion of China AI chip spending to local firms: Nomura",
+   "source": "scmp",
+   "published": "2026-12-03",
+   "link": "https://www.scmp.com/tech/tech-war/article/3376733/us-export-curbs-could-push-us20-billion-china-ai-chip-spending-local-firms-nomura"
+  },
+  {
+   "n": 53,
+   "title": "Nvidia strengthens AI chip export controls as Jensen Huang heads to Congress",
+   "source": "cnbc",
+   "published": "2026-11-30",
+   "link": "https://www.cnbc.com/2026/11/30/nvidia-ai-chip-export-controls-jensen-huang.html"
+  },
+  {
+   "n": 54,
+   "title": "US government accuses executive of diverting Nvidia AI chips to China",
+   "source": "aljazeera",
+   "published": "2026-12-08",
+   "link": "https://www.aljazeera.com/news/2026/12/8/us-government-accuses-executive-of-diverting-nvidia-ai-chips-to-china?traffic_source=rss"
+  },
+  {
+   "n": 55,
+   "title": "Netherlands Strongly Opposes US Semiconductor Export Control Bill - Menafn",
+   "source": "gn-chips",
+   "published": "2026-11-28",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQd1RZX0hjMHBHZkJuNmlkeVJXblNScHlvNzdybm1JajJBX09nUnN4QXRhbkMyZHRaMGpIR0haNVlINWJJYS1ucndJOGhUaWRRZWk3Q1Z6akpDQ2R1Vm5jUXd5QXRvcURQOFFVN2dscnUybkhURVF6WnJULWxHOGRjRFlYNnFhdXlIYXFRVDVQTVVSYlQzZHYxcVZnWQ?oc=5"
+  },
+  {
+   "n": 56,
+   "title": "Netherlands strongly opposes US semiconductor export control bill - Telangana Today",
+   "source": "gn-chips",
+   "published": "2026-11-28",
+   "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOYWgta2xJd0ltZnA4bGhXVldzLXdGdkhZdjlUT0NaTDd2SzhnTDc4ZHZJSjlzWmQ0Q3pEYWM3MUNJal8tTy16Q1d6VnJOdzU3YjFWZE1zR1ZCckxYTHNIelI5TEUyUmlVb0lTVHFjZXBwSFd1UVlJc0YtTjZqQ3JxNkgxVjViUQ?oc=5"
+  },
+  {
+   "n": 57,
+   "title": "Netherlands Strongly Opposes US Semiconductor Export Control Bill - Ommcom News",
+   "source": "gn-chips",
+   "published": "2026-11-28",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNOTNvcUVQWlExaXhnNzVSbUJWSS1ELWs1RDNYc04zT2YzbEdxUFNfWEtvLXhZb2dkNWVja2c0dXpKVXJnREpsd0ppdVkzNV9DeldTdkJ3VDllV2ZkOUtsTHhCcWllMDVsb2IxSjlzdzlyUi1DYVR1RjFOUmVRZl9uZHNfdExrWGVPVGRoVHJhbERvSVlnOXlScjhIZ05tdjlTY1E?oc=5"
+  },
+  {
+   "n": 58,
+   "title": "Netherlands strongly opposes US semiconductor export control bill - The Hawk",
+   "source": "gn-chips",
+   "published": "2026-11-28",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOQndHR2wxRWNscWtXRElZcHFUYmtJM3MxNngyRnF5ZHdJUlJlTV8wZGx6WVBNYlpFU0dKZnRXQzI2TldFT2Z4eldZb2Fqbm80Y0ZZMXBTOEZrZUhVSlFEMGRhRHdfTXhyLUM3SHNVRHF1WWdSaVk5ZGkxRV9pdEZ6ZHlHaFFhZXRaX3hMcFpnR21FRjkzR0E1VGphSXNXSndpRjhuWENURmp6R0lrUlJ4Rg?oc=5"
+  },
+  {
+   "n": 59,
+   "title": "US House of Representatives approves chips export-control legislation - Reuters",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOT0NzREpFaEZwZHB1c0RDZ0s2aDRyS1RGVUpld3Z4UmRYZDVSM2RyT0o5WWlmV050NHF6SE9LRTBHM1RtRXVUWXRnUGtwbmFBdHRhT0tWekROMDJoOEtHSXVfYkxlSVJ2X2VtOFhpWms5YW10ZUFVSDZJcDBZOHJwLThHNGZhZDFKTGtMLXpFckpIRnRodkROcnJIZDlweXAzNnR6ZnJPajlIUUxR?oc=5"
+  },
+  {
+   "n": 60,
+   "title": "Netherlands strongly opposes US semiconductor export control bill - Social News XYZ",
+   "source": "gn-chips",
+   "published": "2026-11-28",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQNWZqQ00yRWE4cGpxWU5vbVptVVI2RjZ5cWRTOXNsemhpN1FtclZfYzg0N1ZXVkxKMXhjVVhvUWw5SXA4aWgwV29PY3dpemtwZ0w0c2NYbDE0UnM2cGxkblBDVjRfZG1UdnNhbm9BNkV1T1FsOE5YbFFYejFEYUJuSkhfWWNrSDlDOVNXcUtPX0g5OThQMm9jVGFGZUhVa2pxeVg4a2dDd9IBpwFBVV95cUxQNWZqQ00yRWE4cGpxWU5vbVptVVI2RjZ5cWRTOXNsemhpN1FtclZfYzg0N1ZXVkxKMXhjVVhvUWw5SXA4aWgwV29PY3dpemtwZ0w0c2NYbDE0UnM2cGxkblBDVjRfZG1UdnNhbm9BNkV1T1FsOE5YbFFYejFEYUJuSkhfWWNrSDlDOVNXcUtPX0g5OThQMm9jVGFGZUhVa2pxeVg4a2dDdw?oc=5"
+  },
+  {
+   "n": 61,
+   "title": "US House approves broad chips export-control legislation, sends bill to Trump - Reuters",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxQVzhFcjJmc2tHUzBQMFlTbWhvUHlWbC1KVzJNYURTRGNBNUd6dEtKd1hSTHlzLVA4b1lsZU41d1ZMcWplX0Y0M1VNOHVROV82NG51MVo2aWlsNmgxUEFobzhUeno3M2tZUjRRZUxRQlg1OEUxZFBkZzh3YzM1NlMwcGJEby16Tk9PSmNvbnBXbnU0c29JbVB4OWI5bmlqQQ?oc=5"
+  },
+  {
+   "n": 62,
+   "title": "Rare-earth stocks surge in Seoul as US passes semiconductor export control bill - 헤럴드경제",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE44QmNETlhoSzE3bzNlUXJDdS1JUUlEYmtRUHRoc0YtQ2FwaVE0a2ZVS3FEM3pJZjVkb0VUN3gyZHNpMHFWd2R5T2J1Skl0LV82a1R0RjQtWQ?oc=5"
+  },
+  {
+   "n": 63,
+   "title": "Trump leaves open whether he’ll sign AI chip export control bill",
+   "source": "cnbc",
+   "published": "2026-12-22",
+   "link": "https://www.cnbc.com/2026/12/22/trump-ai-chip-export-controls-bill-china-nvidia.html"
+  },
+  {
+   "n": 64,
+   "title": "US stocks diverge as Congress passes chip export control bill - Chosunbiz",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPeW9sYzBTN1VLeUd3ZzF6aTVnWmpHNG1sWTFvNFNZTktMU1RJMEhncTlfM3lhazFBU3hsUElpMElkQkZKemVFUTBsay13TUtKM2ZVWnJBUUxaU19BQkk2Z281OUxhcWUwMk91UDlHbXU3QW5kZS1ZRVNvMndhMUhYWVlTbFB6M0lB0gGcAUFVX3lxTFA5amJEWDVJZGxEa0ZTWGtmSERmdFNSWHhxYV8zSDJoTnhuc291RmxGR2pfUVRaSWxRQ1VzQml5bVBmZENnRlEtaEQ2YllSLUFqcTRsdEVPY3F1dUlkcl9mRTJabklUYkhRMzRzcklLQ0p6a3J6ZFp0ZnZYUDBqRlUyT0Y1UzdyNXRYbklZOENFMG5yb3BzVFdJR3U5Sg?oc=5"
+  },
+  {
+   "n": 65,
+   "title": "SK Hynix stock struggles near 1.2 million won mark amid 6 key US semiconductor export control regulations - 재경일보",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE8xbnZnRjk0ZVplSjM5N2c1c2dkR3Frb2ZhamZaTnd6ZjZvaFdIaDlndW5oRmtUVXFOVWRsQm5wVVhVU2VfM19qbElSZjlWRkFwQXV5czcyWGpXNDlaU280MUlB?oc=5"
+  },
+  {
+   "n": 66,
+   "title": "US Congress sends Trump sweeping chip export control bill targeting China - South China Morning Post",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOaVcxNjdfb0FpS2xWMUxucWlZaExYME10cmdHeWxuOU9iUmJCakI3ellwQkZxNWFDaTlYMzhXVDJ1alhyd0JXWFdYQW96MWEydE9QY2Y5Z2k0VlNieklnSXN3X1QwVUtRVXVVSzR6WF93ODZfT0FsZ0dpejZjcmcycDE2RjFoQVdNRDMwVmFDMHVyOFBXb2xCUmlGcVFXUlN0TkxWQ0laMkdZTUNnTEUydGQ5Qm1NR2Nvd01rSUtvXzF0eEpEemxCdkpGbF9ickNWVHBwQlZENzJSdzRPVE9JOdIB4AFBVV95cUxNbjQ1OEI5d3YtTHpXWTN3dG5GQkpvZEZPQ3hqMGRpRVJCY2FhSXBWWUlOaVQtdnk5TEtaYlh5SU03Z21ZTV9ZNmVBN1NrYzZCenplYzVnem01SFJiTF9hbFk4RkdvQ0FPNGFpazU2Nnh0REtaUzJfal9BRzV3VTdPT0thMURVZzJnU0ROUXBtM1FvVXBnTnJoaV8xbjROSUkwYkRZSDVfTjBHQ3huY0RYM2x0MFZFLWtfNUtoVGRSU0F3cHdwVTFqcFBaeXN5RTFxbVdRN1BYcTJDQ25fOWNsdQ?oc=5"
+  },
+  {
+   "n": 67,
+   "title": "US Congress sends Trump sweeping chip export control bill targeting China - South China Morning Post",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOaVcxNjdfb0FpS2xWMUxucWlZaExYME10cmdHeWxuOU9iUmJCakI3ellwQkZxNWFDaTlYMzhXVDJ1alhyd0JXWFdYQW96MWEydE9QY2Y5Z2k0VlNieklnSXN3X1QwVUtRVXVVSzR6WF93ODZfT0FsZ0dpejZjcmcycDE2RjFoQVdNRDMwVmFDMHVyOFBXb2xCUmlGcVFXUlN0TkxWQ0laMkdZTUNnTEUydGQ5Qm1NR2Nvd01rSUtvXzF0eEpEemxCdkpGbF9ickNWVHBwQlZENzJSdzRPVE9JOQ?oc=5"
+  },
+  {
+   "n": 68,
+   "title": "SIA Statement on Congressional Passage of Semiconductor Export Control Legislation - Semiconductor Industry Association | SIA",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOOFdZU2poWENIbWctaFFrQWJrUTZEdkFwT0xoMDViMndIeFNTcXgxc1djYXE4OUhJbU92NFdaTGNsWGh2TDZZbmdpTzJlNHByX05hc0ZnOVdaZmJUZ1pVdDNIaWQ5ajZQOUxkWTRWbm9PSGZ5NDZURzU0bmZqRWlhbWVrVklaZ2p2QjNHN3pwelQ1ZW5aeFFOVHNTM3ZzbXU1RUZSdzlrUU1PLXZKbm5CUXpPNGU?oc=5"
+  },
+  {
+   "n": 69,
+   "title": "House approves broad chips export-control legislation - The Detroit News",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxOaTRQX3ktVncyd3NiaDh4WUpNMTJKWkpHX2ljRXNXZTVhM2g0VG9WbWxyNEkxSVNmdEhXc2thdWpmVjBlZ3RudWI0VzAzRTFORHdpeEJXeWxqMmd4YUx5X2tTRlBiTUNMTy1oS0w4clktMm94d0JaRkY2a3I0bnkzTk42MDhtNmJ1eEczdG1Tdi0wZ2JvQlRoOVpadUN4Y1lFbTdic0p3Z0owYU41WnZ5SzR1clVBd3h4MEhTSmctN1BkZm9yamZEQUxkcV9RVG9BY1RscnFsZERCcEJJ?oc=5"
+  },
+  {
+   "n": 70,
+   "title": "Explained: Why Is US Tightening Quantum And Semiconductor Tech Export Control But Plans To Exempt India From Curbs? - Mena FN",
+   "source": "gn-chips",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOWkZpaWxtUGpUNmpDSklya3ZQTmp2dEFyN09kTXVrbjAwU1RhdkxoaXZWR1lVVGFTdlFGQzBxS25xb1FteFd5ZGw3Q0wzdXNxTGNGM095bzZsNzgzMnpGYWVvQlFETklwV1JISE4tLVpObEI2S1NOOWllQ2JUVTBwTzhYcEs3RHRsdFlXaEtpUGMtSHlWeHdFMkpEU2xGUlNqdFp3ak9IRWpWU2hPZ2x0N0lZR1drQTFDUjJ6UERON25vSjUtWTlCcEUybmdDTzJObjJQV0xfM0RQVGM?oc=5"
+  },
+  {
+   "n": 71,
+   "title": "US Senate unanimously passes sweeping AI chip export control bill, putting Samsung, SK hynix in crosshairs - 헤럴드경제",
+   "source": "gn-chips",
+   "published": "2026-12-20",
+   "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE5qVlI3SWJaMG1ZR0lBZHB5d0dHcl9NLUlGY2ExMWZmT3hseDZBM0JRTGdMcDdZQVREM1lnUUtGOENqdnFOVVpaYnRJZERlejNMT1NFdGVWQQ?oc=5"
+  },
+  {
+   "n": 72,
+   "title": "US House passes chip export control bill, putting Taiwan supply chain under closer scrutiny - International Business Times",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5LTzVJUzVsUk1XWUhOdU9lel9lcFJSR2pfU0hsNmVNZ1g3Nlh1TjJocEx1THZGMk5IY1gtWk1Xbm5fOTVfT2NObFZCQ1VoSlVNVGpFNXRpSXkzcE15eHQyUE9UZml3Q2o1Z2c?oc=5"
+  },
+  {
+   "n": 73,
+   "title": "Asian tech stocks slump as US passes AI chip export control bill",
+   "source": "nikkei-asia",
+   "published": "2026-12-22",
+   "link": "https://asia.nikkei.com/business/markets/asian-tech-stocks-slump-as-us-passes-ai-chip-export-control-bill"
+  },
+  {
+   "n": 74,
+   "title": "Trump Says AI Chips Export Control Bill Could Trigger 'Large-Scale Trade War' - Yahoo News Singapore",
+   "source": "gn-trade",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5fb29YYXg5MlBaZDVUdWdETU5pUmFkMVgzbkh6ZXJfTGpleU5jSkh1NlJuc0pGTUFrVmQ0MW9SRVBsa1Z3Q0NuQjlEblRPYlAyb1RSamVlMWVtUDRaZ3ZzVFR6NGhuRm9SWVJJSGNteGZzQ0FwYmc?oc=5"
+  },
+  {
+   "n": 75,
+   "title": "Congress Moves to Strip White House of Chip Export Control Authority - Israel Defense",
+   "source": "gn-chips",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5tZmNmbk9iREhaTm9OTjU4U1hOdFBWbWp5bWt4cmRHVkM5Vzd0c2pRU1FxeHVheXpibU4yUi10TWZiY0JOM1FvMUFWTDA2MjhKQlJrUWVZZjU?oc=5"
+  },
+  {
+   "n": 76,
+   "title": "China Pushes Back Against U.S. Export Control Bill, Warns of Retaliation as Semiconductor and AI Tensions Flare Again - finance.biggo.com",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5UZlFvdmpsdDZBWXdZWlBKYk1pVlg3RlhHRHQ2cExOcmZqZUZLZ095RFR3dzduS1J4SlpDN3EzbnIzOHJtMmlyMkdnOWEwb2lRSU5iQ241bjJCd09ScG5zOHFTOWVjVzZNY0NvSzBNTENtZi0xMWc?oc=5"
+  },
+  {
+   "n": 77,
+   "title": "KOSPI Extends Losses Amid Semiconductor Export Control Act Fallout, Prospects for a \"Santa Rally\"?... Musk Gifts SpaceX Stock for Christmas - SBS 뉴스",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE56YkRpWEczcm5xZlBCU3ExU0x6NVhqdldSYllhck0yLXVDSFp2NTFXbV9Mc1Z6VEVFNVFkcHJYLUFXeS1CLWhqNkxRaGFKb2cxYTBkcGhWcVJ5OUxYSDNYTFJoY296dzJ5QWZPTGN30gFmQVVfeXFMTTNoNmdTTzYyZmE0Vmoya2pfV0phSW9SMmlZeFdqX2VCWXJzcVlYN0NaeG5KYlN2NFRubHNTRHhtMy0wenNkcHpkLWc5UDZoT05CdlpfT3h6cDlta3A3TUNnazhqUVp3?oc=5"
+  },
+  {
+   "n": 78,
+   "title": "Japanese manufacturers rank US tariffs top risk, yet more plan to expand abroad - Tokyo Brief",
+   "source": "gn-trade",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOcVJYQVdOY2d2bW91bEhDLUJuTzNrdHhCakJWcnFaUXhraUh6R1ZMbE1IZFd5QjNvMVJHUk1ocHdwMjlhMXgtbzRqSm94a1VTMm9hVmExVjZ4LXZqYkZKMHNzdEt1aFByamRKM1JuZFpuWjh5RWNERFZ4aW9HT2RJUGNPWHZKR1RDR0p5SVJ4bHF6S3g0dUtuQWNHdVJBUHpW?oc=5"
+  },
+  {
+   "n": 79,
+   "title": "Wall Street Investment Banks Pour Cold Water: New Semiconductor Export Control Bill Is \"More Noise Than Substance,\" Trump Administration Lacks Will to Push It - BigGo Finance",
+   "source": "gn-chips",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBVbFBodXdVNW5nODdxQmp4WVV0YTVxTURHUU1GTURuNWhsdWVMR0Z4MUYxY2NWQVRMN2Z1dVZXT1hyWkpMOEZ1My16OFJrT0JKS3FEZmw4aEVKS3oyUGw4Y0xsYzVYblQ2RnMyaDNCM2xxV2N3Q3c?oc=5"
+  },
+  {
+   "n": 80,
+   "title": "U.S. Congress Passes Chip Export Control Bill Unanimously; Market Watches for Trump's Possible 'Pocket Veto' Instead of Signature - BigGo Finance",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFAzcy1fTFlZd2Z1Z21jdWN0QlVBQk9JbUh0SkNWclgwVm9fX2s1VTZjMy0xRU9jczlpRFlrbWM0UElRS0VGOENiS3hBY1dTYThvdEp0N0FOWFF0VzFrT05JMVlERVVtMHptQ1FHWGdSOUtWQ2JxdVE?oc=5"
+  },
+  {
+   "n": 81,
+   "title": "Senate approves AI chip export control bills amid Nvidia scandal, sends to House",
+   "source": "cnbc",
+   "published": "2026-12-20",
+   "link": "https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html"
+  },
+  {
+   "n": 82,
+   "title": "Xi, Trump agree chip cooperation as AI risks hang over G20 summit",
+   "source": "scmp",
+   "published": "2026-12-16",
+   "link": "https://www.scmp.com/plus/news/china/diplomacy/article/3378323/xi-trump-agree-chip-cooperation-ai-risks-hang-over-g20-summit"
+  },
+  {
+   "n": 83,
+   "title": "EU countries rally behind Dutch in opposing US chip export bill",
+   "source": "politico-eu",
+   "published": "2026-11-30",
+   "link": "https://www.politico.eu/article/eu-countries-rally-behind-dutch-in-opposing-us-chip-export-bill"
+  },
+  {
+   "n": 84,
+   "title": "Singapore reaches out to local firms amid reports of Nvidia chip shipment halt",
+   "source": "scmp",
+   "published": "2026-11-27",
+   "link": "https://www.scmp.com/news/asia/southeast-asia/article/3375994/singapore-reaches-out-local-firms-amid-reports-nvidia-chip-shipment-halt"
+  },
+  {
+   "n": 85,
+   "title": "House passes AI export control bills, sending them to Trump amid Nvidia scandal fallout",
+   "source": "cnbc",
+   "published": "2026-12-21",
+   "link": "https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html"
+  },
+  {
+   "n": 86,
+   "title": "Congress Unanimously Passes Export Control Package for Semiconductors - Floridian Press",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQQWxPWUpZaFBhVUNEVWxDalJkYWtMa1BoUTRyX3hmUUNza29hN1RvdUpXVWczVmM1SDZESGw0cVdJd2hNUHA1Z2VTSjQ1OGN2SVJlRWxlOU5nVWdiOURJX1RGZVZhaXVOMmdybmJVYzB3RDNyVDNoQW9WN0VNTFBUNU1iRC1LZnh5eW0wM0U4dWQtelBUclNUUTJ4TDh5RHlVWll0dW5nb0w?oc=5"
+  },
+  {
+   "n": 87,
+   "title": "Nvidia partner Super Micro steps up lobbying amid chip smuggling scrutiny",
+   "source": "npr-world",
+   "published": "2026-12-15",
+   "link": "https://www.npr.org/2026/12/15/nx-s1-6078557/nvidia-partner-super-micro-steps-up-lobbying-amid-chip-smuggling-scrutiny"
+  },
+  {
+   "n": 88,
+   "title": "China rejects Tokyo governor’s anti-Japan education claim after fatal train push",
+   "source": "scmp",
+   "published": "2026-12-07",
+   "link": "https://www.scmp.com/news/china/diplomacy/article/3377160/china-rejects-tokyo-governors-anti-japan-education-claim-after-fatal-train-push"
+  },
+  {
+   "n": 89,
+   "title": "Why US bet on proprietary AI against Chinese open-source models is doomed",
+   "source": "scmp",
+   "published": "2026-12-03",
+   "link": "https://www.scmp.com/opinion/world-opinion/article/3376484/why-us-bet-proprietary-ai-against-chinese-open-source-models-doomed"
+  },
+  {
+   "n": 90,
+   "title": "Why South Korea’s chip boom is now a US tariff trap as a US$350b pledge looms",
+   "source": "scmp",
+   "published": "2026-11-27",
+   "link": "https://www.scmp.com/week-asia/politics/article/3376053/why-south-koreas-chip-boom-now-us-tariff-trap-us350b-pledge-looms"
+  },
+  {
+   "n": 91,
+   "title": "‘New Cold War’ in AI? How US chip bill could threaten trade truce, prompt Chinese response",
+   "source": "scmp",
+   "published": "2026-12-23",
+   "link": "https://www.scmp.com/economy/china-economy/article/3379143/new-cold-war-ai-how-us-chip-bill-could-threaten-trade-truce-prompt-chinese-response"
+  },
+  {
+   "n": 92,
+   "title": "Tokyo Stocks Rise as Much as ¥1,100 on Semiconductor-Led Rally; U.S. Export-Control Fears Ease - BigGo Finance",
+   "source": "gn-chips",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE53Q0ZxYkFFZjBBQW5ZYW1XSUJnYnFGQnROYzMyOE9LMjVRV0tpYVhLNk1ZWFBMWWptdER4M0Q1OTFWZzgwM2dhU0dfZDM0MjJEQV9nOU1iUnctV1NPUzdfdW1GNVlKOVBMMF9rMDBWV0VGS19qcXc?oc=5"
+  },
+  {
+   "n": 93,
+   "title": "US House passes semiconductor export-control bill to target China - Interesting Engineering",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNZHdWZUZ5RC1SZF9ubmdiRjd0SU1EbUFHeFRhRy1saVlFdjNWcmJQalB1TlJXU18wSGRGdlVJSjJMaHdYbW9GdlM0X0FSbGxGLUUwLXBqY01EYmd5R2k4NU1oNlNoRUc3Y1lPazhMV1l5NlZYQVdlb2l5VWJQUGx2c3N2eHZfUk9WeGJuVTNOZzl6NlR1djBETmZ5dw?oc=5"
+  },
+  {
+   "n": 94,
+   "title": "Trump Faces Veto Dilemma on Semiconductor Export Control Bill - 조선일보",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNRnJlSkdEeFVzQlZKcGRuazFqU1pMVkd4VlFXSGswaWdZbGZaazVpeElOY01nVWg4c09tLVhJWnV4QTBQWXhuNTdKZzl3VmRVZHRLOFVjMWV1MEY3Yy1IcUhEaEFvWmZnaUNLTVdZS2phMGRjVHBwVnhka0h0ZTl4VFA5QzE?oc=5"
+  },
+  {
+   "n": 95,
+   "title": "Trump Says 'We'll See' on Signing Semiconductor Export Control Bill - 파이낸셜뉴스",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5ibE0xdjRzaFFZLW9xSFRJamwxS3Q2UEVsTldMbWQtTjlJNWwzSHNPY0JlNTdDOVB1ckZ6R3FJRmlKam1zcl9zYjN0bjNHQ0RGUnJVazRhOTY?oc=5"
+  },
+  {
+   "n": 96,
+   "title": "Trump Warns Semiconductor Export Control Law Will Spark Trade War - SBS 뉴스",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE84UTBkaVItUFV1SW1RVW12VG5PTzRSbW53MWRqd2dQSk1PeDZVZExEZEhMTDd5TmVVejdZdi10ZkNaMUxwSVRtaktpY0t4ZlB4T1pXNHdTQUxMYURYeVUteENvNUJmanZSVk51d2xR0gFmQVVfeXFMTlltZjlBTU16dERhYXZzX1hyaU5Cd0ZnRHl2QjNsZ2ZuWDRuU2dsdzdhTThaQTU4MXBZQnFSMkNTRXJ0MzllZ2p5R0J1MTRCN3JZcnd5QThuaE9QdXZUM25lRzBDM1Fn?oc=5"
+  },
+  {
+   "n": 97,
+   "title": "Trump Warns Semiconductor Export Control Law Will Spark Trade War - SBS 뉴스",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5ZbWY5QU1NenREYWF2c19YcmlOQndGZ0R5dkIzbGdmblg0blNnbHc3YU04WkE1ODFwWUJxUjJDU0VydDM5ZWdqeUdCdTE0QjdyWXJ3eUE4bmhPUHV2VDNuZUcwQzNRZ9IBZkFVX3lxTE5ZbWY5QU1NenREYWF2c19YcmlOQndGZ0R5dkIzbGdmblg0blNnbHc3YU04WkE1ODFwWUJxUjJDU0VydDM5ZWdqeUdCdTE0QjdyWXJ3eUE4bmhPUHV2VDNuZUcwQzNRZw?oc=5"
+  },
+  {
+   "n": 98,
+   "title": "Trump says he will sign semiconductor export control bill, but stresses presidential discretion - 헤럴드경제",
+   "source": "gn-chips",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBqNndHMEJ0VlNmUkRmcnZrUlF0dmpPYTUyT0pHSWxYbVYwaU1GbFl4UTJ0SnFTeEhpM3UwdVcxQjhHdHU0VVdBZllRT3RJNGtzeUo2U3ltaw?oc=5"
+  },
+  {
+   "n": 99,
+   "title": "\"I Will Sign Semiconductor Export Control Bill Against China\"... Changing Stance - mnews.sbs.co.kr",
+   "source": "gn-chips",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE42cGRSVW1KUjV6cV93NHFQcUYxMGwxWEo2VlhvNEhVZDlMV1JNQzM2QzhWWDVMU0Y2Zzk4bU5HUjdlUW5vSlBuYmVWQmRVRjhCbGlWWmRPQzBVekRLUzZFNXNfY1RwOFMzMVhRbTJn?oc=5"
+  },
+  {
+   "n": 100,
+   "title": "Dow Rises 0.86% on Santa Rally Day as Trump Signals Semiconductor Export Control Bill - 조선일보",
+   "source": "gn-chips",
+   "published": "2026-12-25",
+   "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPQXp0eDd1aWxjU21sV3otWUM2bm9wT0xYRG54aWxEWFoyRzJzVkR4ak42Rk9NMHlETUgwZDYxT1V2Nk9vbU5ieXQyQ2ZSWkh2VVBmd0xGR3loOUlLVklwakpBQ3g3UzRCdGRjYkVOaHZabEkxeWFpQWNKZEVpZ2RHWm9OVjhxU0NGY0xZT1VR?oc=5"
+  },
+  {
+   "n": 101,
+   "title": "Trump says chip export control bill could ignite a trade war - Yahoo Finance",
+   "source": "gn-trade",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOTTZROWtwWFY4bGZ3QkN0VVV5NVJ1X0FMS1Ntb2NYWlRZV2pOLVB2OFMya2Y3WDdJckNoM3c1YklNVVpvWUxFZ2txck9leXZwaUthZXJBZU10SElVUUpTbmJkWXpyRE1XSG9ieTJYZGVob1lNalJsRGxLQ2o5RXNTY0JaSlBNdWR2bHlqZ09VR1VVZG5zMHQzdG05QzFRSXZINUZZekxYT19DZWJuZDBSMVl1SUNCUG05?oc=5"
+  },
+  {
+   "n": 102,
+   "title": "Wall Street Plummets Amid U.S. Semiconductor Export Control Bill and NVIDIA Credit Downgrade - news.sbs.co.kr",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1Za2ktUVltXzJHdUlzLVZIMEM5aVp0MXNsLTVBTTQ4akx2VG9mUS1TZWg3eDkyUlFBdmhDNkNoMXl6LUt1VlgyU2ZpM3V3RTZEdDJWTXoyakRVdEZyWWg1SmtmM3pLNUI1UHRUSUp3?oc=5"
+  },
+  {
+   "n": 103,
+   "title": "Nikkei Falls on Semiconductor Export Control Concerns; Down 299 Yen at 60,316 in Morning Session - BigGo Finance",
+   "source": "gn-chips",
+   "published": "2026-12-25",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE15aVR5V2Z5RWF0RnhGeEZZaGRRN0dQSnhOZzVncjVlb2lzaEhVRF9VNzdQb21JclVhcEdkU0x4RnJOMF9Xbk5BcEZFX3JDaldQMTc2MUNHd3pURXU5VWprQi1Uc3huTHpRU0c0Rm9YWG1wRndIT1E?oc=5"
+  },
+  {
+   "n": 104,
+   "title": "U.S. Semiconductor Export Control Bill Passes...South Korean Stocks Expected to Open Lower [Good Morning Stock Market] - 아시아경제",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBOTWdXXzFFYlVwckpXM1RPSFgtN3N5M1FwQXdfWjlqYTNpeEVwaThMX1Uwc1lLWGhZQlFMbUd2M3ZOUXpzZ3lZQXhWQVUyN3FYOGNKT0RsS2J1dnFoRHdWaXQ5R0Q?oc=5"
+  },
+  {
+   "n": 105,
+   "title": "Semiconductor Export Control Bill Passes, Nvidia Credit Rating Downgraded; New York Stocks Turn Lower After Five Sessions - BigGo Finance",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5ycDhJeW1OQ1lvd1BCYjZuVzhvcmJrRWtWTGlPanA0Nmg1RjZIT1BFU0ZoclVGUkkzMEVWdUJjYWRFTG5JZkJMeHM4b0dycGdPdlpCbnFCT1JyYjkxRFFXQkxKbW1rSWlWWVNvRGhoem1vLWhuc2c?oc=5"
+  },
+  {
+   "n": 106,
+   "title": "Samsung Electronics, SK hynix plunge as U.S. semiconductor export control bill advances; KOSPI falls below 5,200 - www.theconnectmoney.com",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBJOHRoTzBvZGRuT1A0bGdnbzM5Qy1QUVlyUFdVZVpsdFJ2Qm1NVkYtN1F0M2RfY2QzMFJEdFh2Rl9peG54UTBrcmZVMU9LRzVjYnlXMkcyUktqYmV4d2tOVg?oc=5"
+  },
+  {
+   "n": 107,
+   "title": "U.S. chip control bill sparks global backlash, semiconductor sell-off - upi",
+   "source": "gn-chips",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPeUlKRFU4Q2d4RHZQaW1xV3ZHNWIzM3pwVkZBRUhrcHBBbllma1Y3ZktfdVZIZnJ6NkFGa2M1X0owUFFRMVZMX2NEVS1FaDNOdHh4bEUzRENzRU9UQl9wdzhUbFhaaEJMdHY5ZUhGMzJXV21TeC1WdGVKejFYcG9LdHdlSjlYZ0JuMnFqcVZmNE12ejdTeFJsY3NCeFdBVTjSAaQBQVVfeXFMTmdvUzZjSnZLaG1Ndnd3QmNNay1xNllaeEs2bXN0SGh1ZktaWFpfbkNPTXFQMWZCN3FYOGYzd2xINjZxRkV5cjdRREdhQW5oSmpGWERqXzlJX0lmU2NMZXFobXAxc0xDdTd0OC1xMUFiNVhseUFUb1MzZzJKa0RBZE84T3Nld19nMVp2TUhQM0VSOGE3eXR4SW8zV3BYam85UWcxUFQ?oc=5"
+  },
+  {
+   "n": 108,
+   "title": "Huang defends China chip strategy, denies national security violations",
+   "source": "techcrunch",
+   "published": "2026-12-01",
+   "link": "https://techcrunch.com/2026/12/01/huang-defends-china-chip-strategy-denies-national-security-violations"
+  },
+  {
+   "n": 109,
+   "title": "DOJ charges 3 people with smuggling Nvidia chips into China. None of them work for the company.",
+   "source": "marketwatch",
+   "published": "2026-12-08",
+   "link": "https://www.marketwatch.com/story/doj-charges-chinese-executive-working-on-megaspeeds-behalf-of-diverting-nvidia-chips-with-two-others-also-accused-1608f700?mod=mw_rss_topstories"
+  },
+  {
+   "n": 110,
+   "title": "US ‘Impressed’ With Singapore’s Export Control Cooperation - Bloomberg.com",
+   "source": "gn-chips",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPMmpsS1lQb3Qyc2JhVHE2WWhvZkFVcVRwVTVxZkJMbXltNFdlWTBPOGl4Z3dtUUk3eVZWbFU2dzBKMkVqOGhSb21uQ0NKZVp0dlhqSUlJS215X2F3UHRxbHppYmVUa2Y5YkJGOWtQczZTTmJxaXhWLWRWVmRsOWU4Vnk0SFpFRnZGaHZwdEdvXy1sUjFiaDR6dkpHelVnejZ3VFlULW05dS1JcUk?oc=5"
+  },
+  {
+   "n": 111,
+   "title": "US Senate passes export-control bill amid Nvidia concerns",
+   "source": "guardian-world",
+   "published": "2026-12-21",
+   "link": "https://www.theguardian.com/us-news/2026/dec/20/senate-passes-chip-export-control-bill-nvidia"
+  },
+  {
+   "n": 112,
+   "title": "Nikkei Average Falls for First Time in Four Days as AI, Semiconductor Stocks Face Selling Pressure; U.S. Congress Passing Export Control Bill Weighs on Market - BigGo Finance",
+   "source": "gn-chips",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE56dktaX280bWJ4S203UXJCSHpjdnliQXZDeDdGQTQ2OGlOSkF2aVlPblZXb092c0VVSEhTTTZLY3VudU9XMVl2OExZUGgtTXFuZmFQOENnUFNXTTRCQUtmN3VWY09wb3RWZ1J1Wjh4QlJhTnd2QUE?oc=5"
+  },
+  {
+   "n": 113,
+   "title": "US 'very impressed' with S'pore's cooperation on export control rules & security concerns: US official - Mothership",
+   "source": "gn-chips",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQSHdid1lXZml6bHhybFBGMlI3VTZabXE0YThEeDRLeFBpbXhCX0dhTzMtS2hDcnZqZTNLeWJUNFJLQVpwREdYMGl6amcwZ0IxalBCZzlVSXNrTnJITE9feUFLWlhybVRobTVPTXpLR1RTLWRSTHZqc0FtZ1k2YnI5cXFB?oc=5"
+  },
+  {
+   "n": 114,
+   "title": "Semiconductor chips are the new oil. Here's why",
+   "source": "cnbc",
+   "published": "2026-11-26",
+   "link": "https://www.cnbc.com/2026/11/26/semiconductor-chips-are-the-new-oil-heres-why.html"
+  },
+  {
+   "n": 115,
+   "title": "Japan Criticizes Proposed New US Tariffs on Japanese Imports - اسلام تايمز",
+   "source": "gn-trade",
+   "published": "2026-11-27",
+   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPQklxWjVJMDQ1a2pXNVQyckFwWnhGbTRxVkhWY2hRVExoV0pnWkQ4THh1OWVBTXpUU1l0Y192d3p0MDVTRUd1QkRnN0g5V1dHUkxqXzk2UzBKN1JJU1VqUlROUHlIMURLZ3RiTVJ4RGJrTnRvMzZwLWNld0QwcXI1ZUJVNlZpcXNQWDZ1Wm04N3lFTmRyUmFTMjNDZEV0NHptMjQ0c1Z3?oc=5"
+  },
+  {
+   "n": 116,
+   "title": "China slams US semiconductor law as 'AI new Cold War' as Japan, Netherlands face tough choices - 헤럴드경제",
+   "source": "gn-chips",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE9GTjIwYU1QU0Q2aVFmTW4wZXNPRjMwLWdMdmRWbnlJQ3ZuTlpGNmRJeUtub2Zsamg2ajJVOUpOOHJ0MXQ5QWtPRmpjYl9ET2x4aHFSYjVYYw?oc=5"
+  },
+  {
+   "n": 117,
+   "title": "US charges 3 men with diverting Nvidia GPUs to sell to Megaspeed",
+   "source": "techcrunch",
+   "published": "2026-12-08",
+   "link": "https://techcrunch.com/2026/12/08/us-charges-three-men-with-diverting-nvidia-gpus-to-sell-to-megaspeed"
+  },
+  {
+   "n": 118,
+   "title": "US Senate passes export-control legislation amid Nvidia concerns - Reuters",
+   "source": "gn-ai-reg",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxONG93STZKakpfLXJJbVdVZTJUYnRCbXQ2WnUzQTFnSjVITnhqLVNFYWRyejBxQnVTNnl2cDJMRl9DT0x1SEE2djRVVFVRZldMa2VXQlRrS0VSY3hFN0Z4cW53YXdNa0Faazl2dWFCUHFkWE9FS2NaYXkzc1QtR2JMZnlZZ2lkaWhTS09uOHA4R1BjQ1RscFZyRzlVZlF2aWlSQTdaaHVQUlgta0lhOWpFYlFVMFBxVnoz?oc=5"
+  },
+  {
+   "n": 119,
+   "title": "US Senate passes export-control legislation amid Nvidia concerns - Nikkei Asia",
+   "source": "gn-trade",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQTWFqb3VfdllXeFdQbkU4QmdPN0xVN0MwaGFDOVA2ZkZpLTZxWkhNdG45NURLcjVtZi1JVVB2a1NXbnk0dVBjZkxTclFrWFc5Z3hENjhvV1NYak90UXlrbDFCU1E5ZjNRT0s0SVRwX1hPUTFEN25XR0hWdGRkcTdBb2xHZEhxSk5wbGs4eGVIMnpSQjJQVDJiTUVmOWRpbnoxYS1OLUYwbVAydw?oc=5"
+  },
+  {
+   "n": 120,
+   "title": "U.S. Passes Export Control Modernization Act Targeting China - 조선일보",
+   "source": "gn-chips",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOaUdyQnhvNWtIeTJJOEFKZVdHOEtXQXgxbkJDRktaSDhxYnRzU1hoNmhQS0J2bjdObmExa05nTE1HSlNUVGFqbnJpUHBwWGZnemt6dWhIS0lPREdzOXF3NTlnTjNkMVVxeHROM1hZY0hfcloxSm9HVmpZdFJJZnQ1WnhCdDlQenc4?oc=5"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [
+   13109.0
+  ],
+  "checked": 74,
+  "allowed_count": 183
+ },
+ "analysis": {
+  "score": 100,
+  "deductions": []
+ }
+}

@@ -80,15 +80,15 @@
   "slug": "ukraine-imf-debt-sustainability-90d",
   "question": "未来 90 天，IMF 对乌克兰的贷款是否被判定为不可持续并触发重组路径：IMF 是否在 90 天内发布新的债务可持续性评估（DSA）将乌克兰风险评级下调至“不可持续”并附加官方债权人重组前提，或乌克兰是否宣布与官方债权人启动重组谈判——任一发生即为“是”",
   "latest_memo": "2026-12-25",
-  "generated_today": true,
-  "detail": "written: 2026-12-25-ukraine-imf-debt-sustainability-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 4 个数字在材料里找不到出处（前 3 个：14.3, 17.4, 320.0）  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "chip-controls-allied-friction-90d",
   "question": "未来 90 天，美国对华半导体出口管制是否进一步升级到“盟友不跟随”的程度：美国是否新增对第三国转口/设备维护的限制条款，且荷兰、日本、韩国中至少一国公开表示不跟进或申请豁免——两者同时发生即为“是”，否则为“否”",
-  "latest_memo": "",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-26",
+  "generated_today": true,
+  "detail": "written: 2026-12-26-chip-controls-allied-friction-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 1 个数字在材料里找不到出处（前 3 个：13109.0）  structural=100/100"
  },
  {
   "slug": "em-sovereign-default-wave-90d",
