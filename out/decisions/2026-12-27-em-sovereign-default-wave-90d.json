@@ -1,0 +1,1146 @@
+{
+ "scenarios": [
+  {
+   "name": "A 明确命中：五国中至少一国出现未按期支付/暂停偿债/需债权人减记的IMF新安排",
+   "prob": 38
+  },
+  {
+   "name": "B 擦边未命中：塞内加尔进入正式债权人谈判或宽限期延迟支付，但90天内未达成需减记安排",
+   "prob": 30
+  },
+  {
+   "name": "C 平安：五国均正常履约，塞内加尔重组推迟至窗口之后",
+   "prob": 32
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "五国中出现未按期支付、暂停偿债或要求债权人减记的报道",
+   "keywords": [
+    "Senegal",
+    "Zambia",
+    "Ghana",
+    "Pakistan",
+    "Ethiopia",
+    "missed payment",
+    "missed coupon",
+    "default",
+    "suspends debt service",
+    "payment delay",
+    "grace period",
+    "haircut",
+    "debt relief",
+    "restructuring",
+    "IMF",
+    "bondholders",
+    "creditors",
+    "official creditor committee"
+   ],
+   "keyword_groups": [
+    [
+     "Senegal",
+     "Zambia",
+     "Ghana",
+     "Pakistan",
+     "Ethiopia"
+    ],
+    [
+     "missed payment",
+     "missed coupon",
+     "default",
+     "suspends debt service",
+     "payment delay",
+     "grace period",
+     "haircut",
+     "debt relief",
+     "restructuring"
+    ],
+    [
+     "IMF",
+     "bondholders",
+     "creditors",
+     "official creditor committee"
+    ]
+   ],
+   "exclude_keywords": [
+    "Ukraine",
+    "Sri Lanka"
+   ],
+   "threshold": 3,
+   "type": "count",
+   "action": "命中即启动情景A预案：冻结新增美元浮动定价提款，改走货币转换窗口，并在5个工作日内完成存量敞口重估"
+  },
+  {
+   "id": "t2",
+   "description": "塞内加尔政府（Sonko/Pastef）立场由反对重组转向接受债权人救济",
+   "keywords": [
+    "Senegal",
+    "Sonko",
+    "Pastef",
+    "restructuring",
+    "debt relief",
+    "creditor relief",
+    "haircut",
+    "accept",
+    "backs",
+    "approve",
+    "reverse",
+    "concede"
+   ],
+   "keyword_groups": [
+    [
+     "Senegal",
+     "Sonko",
+     "Pastef"
+    ],
+    [
+     "restructuring",
+     "debt relief",
+     "creditor relief",
+     "haircut"
+    ],
+    [
+     "accept",
+     "backs",
+     "approve",
+     "reverse",
+     "concede",
+     "drop opposition"
+    ]
+   ],
+   "exclude_keywords": [
+    "Ukraine"
+   ],
+   "threshold": 2,
+   "type": "count",
+   "action": "视为情景A前兆：将塞内加尔相关转贷项目的预算风险准备计提比例上调一档（估计上调10–15个百分点）"
+  },
+  {
+   "id": "t3",
+   "description": "美债10年期收益率升至5.30%以上，前沿市场再融资成本进一步恶化",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 5.3,
+   "type": "value",
+   "series": "DGS10",
+   "op": ">=",
+   "window": 1,
+   "action": "将新增外贷定价基准由美元浮动转为固定或本币/多币种，并把对冲比例提高至70–80%"
+  },
+  {
+   "id": "t4",
+   "description": "美国高收益债利差走阔至4.20pp以上，EM融资窗口实质收窄",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 4.2,
+   "type": "value",
+   "series": "USHY",
+   "op": ">=",
+   "window": 1,
+   "action": "暂停新增无对冲美元提款，对存量浮息敞口做利率上限（cap）询价"
+  },
+  {
+   "id": "t5",
+   "description": "美元广义指数升至128以上，外币债务本币负担上升",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 128,
+   "type": "value",
+   "series": "DTWEXBGS",
+   "op": ">=",
+   "window": 1,
+   "action": "启用货币转换窗口，将部分美元提款转换为欧元或本币计价，降低原罪敞口"
+  }
+ ],
+ "confidence": "medium",
+ "review_date": "2027-03-27",
+ "thesis": {
+  "state": "美债10年5.02%、10年TIPS实际利率2.86%、期限溢价0.88%（2026-12-22），外部r高企使高负债前沿市场r−g转正；塞内加尔已被IMF-世行判定债务困境（2026-12-22）[44][45]",
+  "priced": "美国高收益利差3.55pp、VIX 15.7（2026-12-23），2年期4.85%高于联邦基金4.14%（2026-12-22），市场定价'更高更久的利率'但EM信用事件仍是尾部",
+  "view": "市场按EM总量定价，未对塞内加尔个体DSF降级、隐性债务重估与官方债权人委员会组建这组信号定价；本题'是'的概率约38%",
+  "edge": "分歧在于个体与总量的割裂：USHY 3.55pp、VIX 15.7未反映塞内加尔已处distress [44][45][96]，而官方债权人小组已组建[49]",
+  "chain": [
+   "DGS10 5.02%+DFII10 2.86% [硬数据2026-12-22] → 前沿市场r−g转正",
+   "r−g转正 → 塞内加尔债务率发散、DSF降级至distress [44][45]",
+   "distress+隐性债务重估[22] → IMF计划要求融资保证/债权人救济 [96]",
+   "官方债权人委员会组建[49] → 正式重组谈判或准违约（情景A）"
+  ],
+  "drivers": [
+   {
+    "variable": "美国10年实际利率",
+    "series": "DFII10",
+    "range": "2.7–3.1%",
+    "scenario": "A"
+   },
+   {
+    "variable": "美国高收益债利差",
+    "series": "USHY",
+    "range": "3.4–4.2pp",
+    "scenario": "C"
+   },
+   {
+    "variable": "美元广义指数",
+    "series": "DTWEXBGS",
+    "range": "124–129",
+    "scenario": "A"
+   },
+   {
+    "variable": "美债10年收益率",
+    "series": "DGS10",
+    "range": "4.8–5.3%",
+    "scenario": "B"
+   },
+   {
+    "variable": "塞内加尔重组政治进程",
+    "series": "",
+    "range": "无序列，材料不足",
+    "scenario": "B"
+   }
+  ]
+ },
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2027-01-03 美债10年期收益率 ≥ 5.00%",
+   "prob": 54.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 5.0,
+    "date": "2027-01-03"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-06 VIX ≥ 20",
+   "prob": 15.0,
+   "resolution": {
+    "series": "VIX",
+    "op": ">=",
+    "value": 20.0,
+    "date": "2027-01-06"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-01-26 美国高收益债利差 ≥ 4.00pp",
+   "prob": 22.0,
+   "resolution": {
+    "series": "USHY",
+    "op": ">=",
+    "value": 4.0,
+    "date": "2027-01-26"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-01-26 美元/人民币 ≥ 6.72",
+   "prob": 30.0,
+   "resolution": {
+    "series": "USDCNY",
+    "op": ">=",
+    "value": 6.72,
+    "date": "2027-01-26"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-03-27 美债10年期收益率 ≥ 5.25%",
+   "prob": 35.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 5.25,
+    "date": "2027-03-27"
+   }
+  }
+ ],
+ "short_forecasts": 2,
+ "trigger_lint": {
+  "errors": 0,
+  "warns": 0,
+  "codes": {},
+  "findings": []
+ },
+ "question": "未来 90 天，新兴市场主权债务重组是否出现新的违约或准违约案例：塞内加尔、巴基斯坦、赞比亚、加纳、埃塞俄比亚中是否至少一国在 90 天内出现未按期支付、宣布暂停偿债或与 IMF 达成需债权人减记的新安排——任一发生即为“是”",
+ "generated_at": "2026-12-27T01:01:06Z",
+ "horizon_days": 90,
+ "items_used": 120,
+ "previous_memo": null,
+ "previous_scenarios": null,
+ "sources": [
+  "allafrica",
+  "cnbc",
+  "fsb",
+  "ft",
+  "gn-china-econ",
+  "gn-climate",
+  "gn-em",
+  "gn-fx-rates",
+  "gn-imf-debt",
+  "gn-pboc",
+  "gn-reuters-macro",
+  "gn-wb-imf",
+  "straits-times"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "Debt restructuring remains one of three pillars for Ukraine's debt sustainability – IMF - Interfax-Ukraine",
+   "source": "gn-imf-debt",
+   "published": "2026-12-26",
+   "link": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBjUmlHbDRvaDlIWHRkM3NMa29lUG5WVTdVeTNyRkFhcHhpbWI2dlFBYnNRUUhjMXUtelJqOTlSNzVSZTNtczBJZ0dPNEhaTFNPc0pPX0tSNHAyZ09hUUNrSXdMd9IBaEFVX3lxTE9EakhDR0wxODBNUW1yd2ZkU2FOcmJXemdRYTNqMVIyNk12QVVwOFhuSTB3eGw4YUsxWmlYN19pU29NakZSSEoyaTJtYXhxSmE1bm9zX1NiUm1OMU1Qc1Njd2t0QURQdi1J?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "Senegal secures $2bn IMF rescue, paving way for debt restructuring - TimesLIVE",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOUkRTbXpDUWlIX2d6WXhxTjlDNlBrSHh2MEZSdlRzZ3lyVnpJSlRjeU9nZURMdWNjYl9RVnBCa29CTVMzLTVhdXhHeEF2RVQ2RE02M1dHX0Q1aDVxbGdqTDBJaE5rVlNaZ0VyZnVvTkxqT0g2UDNHVDlqZ0p2UHl6clZxQUZYT1h1VjRXWUF0LWJtWTFDY0RnTTVxMWdxX2c2bXhCdjdyeUdiVnRpSVlOZS1zNHFQOGs?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "Senegal secures $2 billion IMF loan as debt restructuring looms - France 24",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPU0tGZzcxMTZRU1N2aHpnWWJHVVNjQm04azhwVzhFS29NdTA3ZGRTY2ZkekR1YXh2REVZXzRacFhlV0hDanlTcDdGTGE4M1FCdW82YUQtejJPM0g3TWhJeFdLZHNadHBzYnRuYWl6OXpFekFCWm1VSTNXMlFzdXM1dng1R29rTjc3aktBVG9ZODlING9LU2VtMGtRbWdYOEVJNW1OdUlzbXlSdw?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "Senegal secures $2 billion IMF rescue as debt restructuring looms - dukagjini.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPaGxlNGRkM0NKZXhiV1lnYkVaQnpUN3F6bVdReE4zS0NWYTBlb1d2ektIM3BQa0ZyNlM0MkhXVHJmamhTTC1uR2JVOG4zZ3hrU0kyVmJXUjhiX0cxNGhiYW9uTDg1dGR5LVlqbk44MW41VkQxX2FrOXNsMFl6UENBRE9WQUJfS0RzdDlDWFB4OXdWNHVnN0FBa2NzVU0xMVE5?oc=5"
+  },
+  {
+   "n": 5,
+   "title": "Senegal secures $2 billion IMF rescue, paving way for debt restructuring - Yahoo Finance",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOeE4tWVFSLU5BNE51d2FqR3JJZFg1cHh5Tk9SUXlIZEtXY2o2amtXNkZpY3RSWHRrRXpBeUwtMmpRLVhydkliNnhzVGZyWHFXcDRzekJYXzMxZk84Y3E5MUpVc3hNVkFzRGhJajNYbGRla3hQbElSMVNiOGR6c2tCM21UZ3NrMGVOdjhmTEZqcjBoQWM0Vkhub2p3MA?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "Senegal’s $2 Billion IMF Deal Opens a New Phase of Debt Restructuring - Bantu Gazette",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQZXlqNUNMRmRNU19TUGwySXZPSjJqVkNUbEJiTXA2TnpZYnRnbGxQeU82azJ0V0puUndxZDJnMUVPZ0ZKR1NYb1FEOWtuSHYybG1DU2UySWliNktwZE1lOEZMX21VYjJoY0YyTjRLSWlYXzhiTGd3SURKaHVmQlBFT2plTUdueU9lNlFsSlpQUDExUmVLRm5JVw?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "Senegal secures $2 billion IMF rescue, paving way for debt restructuring - The Lufkin Daily News",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMi_wFBVV95cUxPM05VV21zQW9UWElydzRfS1hncDNURHlmSGZiZmJlaEV4Tklsb3dhRDN1aTQ5b0Z6SG9vY2Nqa1pkd0tYT3c1aUdZRmxrMl9Lb3dIU3pTWmhkQnhYMDlZZURCZnFVXzJwVnVWNVBOUldwODQtYWNwTlE1cTVsNk1iWm9pMlhTb1F0cXI0NWRNVk9RMmhMMFVIUlM2LUR0NHVwSFRCdnNpdmhYNGh1VUd3RU1NbzFSR3NyYW50UTZfeElOUEQ0U1g5UVYtRWNUcHo5NnRNWnZTZV9fVzM1aG5aTHpjMV80dkE3N0RzVUtUZWdKTklrTnllNWFxd19mUjQ?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "Mounting government debt keeps global bond yields elevated, raises risk of further repricing: IMF - ANI News",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxOeW91UVhqa2tRT3h0aGp5NmpwSmtJRV9JU2xPQ0VlMXpaU3RiTW5TRGZhTkVaeGlBSE5ScllwYjBJRkI4QTNER0lVZG93OTgwWGZuSkxkWVJobjdkb0Rtc2s5bWUtY1Fiak1uQlFSRlRabEp2T0kwV1JuTC1qejVGT0stS0pOZlZMeUw1MmxuZHJxa282aWR2UW8xVFItZ2dLYWFlRXFKb0J5Q1BmeXFzYmlTZ1dsX3dPX2p5NmcxcGctU0FRejNTdEozR0FQUjktaVpUZ044Qk1TenVYVE1ldg?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "Mounting government debt keeps global bond yields elevated, raises risk of further repricing: IMF - www.indiagazette.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxPeXF6S1JtY2FpTG1Pd1FMSUxKZmFrM2prbmpRYnhiNWM1SXJKNjVZcDNBNUszQ2pNZHFVSG9qRGotTUNUZVpjdGRlXzVlb2VBZXVCUDZmM29vclVMbDJwZEdCZ0ZmaXA0SVZYa25PRFZHUldvUmR0dnlna01fckRSbEYtalZSc3RPbnVpS0hLSzJ3aUF3cllVMnJvOHRfenItS1IzUHhrbG02bGVGbF9XaXN6NVJsVjdOR2dud0FWOEt2ZXEtN18ybkpMa25sSGhjaExiTGln?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "What Junior Lawyers Do on a Sovereign Debt Restructuring at Cleary Gottlieb - JDJournal.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOb05lcVczN0FnVFEta0ZjTEkycm1pR0pTYUxrZzhvOVp6Nk5odzNZZlA1dDJIWXM3c09xSEhPRE5QWVZMYWltRW5rSHNpMFJuVFhzTnl4LUV1N29zUEd6S2U1Ry12cG90UVVfUmpQaXNhdUZ2ZVd5eGR5aVZYV3JFeWphSXVKN1M3dTloa19rRmRXMjJaUTdTamRYMEphZXhSZTJSVk1SVW81M3VXeGZxWDA4TQ?oc=5"
+  },
+  {
+   "n": 11,
+   "title": "IMF warns Ukraine's public debt is unsustainable. - Vietnam.vn",
+   "source": "gn-imf-debt",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1Td0hRM3o2eUJLUllUcnpNbmRmc1d2U3Q3cjZ0eXJjSXk1WExpOUMxWmNPQ3N5clY3aTVHRVloQlZkdGw0RXFTblhpUlFZanZpLTJla1J1TmRTdy1hVU0xTnJLYWlRT2dCVEVQVUFqMzlvQk5VYUliYQ?oc=5"
+  },
+  {
+   "n": 12,
+   "title": "Djibouti's Public Debt Still Unsustainable Despite Growth, IMF Says - Dawan Africa",
+   "source": "gn-imf-debt",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPT1FSMDk2S1IwVVBtc0dmTmRaZWdtQXNFQm83QVFlcVJfd3huTnFOZW5xMDh3Tm1zeTlPc1lFcEZJTzBBWjNkdE9SODFJc2NOZWlTWW1hbDdKMmRyR0hCLUxqZzhJU0c3aUxwWWdmTU1qSnV5R3dwelZCRE5ac3dkbExlYWRkcG40cTRla01sWG80azNkbTU1SzZxUQ?oc=5"
+  },
+  {
+   "n": 13,
+   "title": "IMF Warns Ukraine Against Issuing New Market Debt Over Debt Sustainability Rules - Kyiv Post",
+   "source": "gn-imf-debt",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE1xUUJ5N2o3Y0xyYU9QX2pqRENHX3ZtSG5odkM3b2xQbFRQQWw0X1hqaG1DY0pCNUtjN1BNZ1lsaks3LTJPckdRanB6OA?oc=5"
+  },
+  {
+   "n": 14,
+   "title": "Central banks face a world of higher inflation, mounting public debt - IMF - 3News",
+   "source": "gn-imf-debt",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQQTV2dDV0RVkyWlNOeGtqZldoQzZ6b2lCV2NQS004SURqVE1RNWhqV0JKNmFjeDBLMlphNnFvVFpCdnFfUVBpTGRXZ1JkTGpnZXFVazVOSTA4THU3cTNud3N5T2RaZmI1UlVoS2xNZkhFVlUwV2REb0lkU21zbk54UVgyVzExZkk?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "IMF report on Ukraine: Public debt has reached an unsustainable level! - TodayPress.tv",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNVGdyOXF5U3NkSVYyRzQtc1lybnBtdW1tS3R2Wm1JQnN1WmkzYlZhUUg2Ul9MaHBQWC0zcmVBeHlpcG9lV25CWjZRek9qMEtSMW9qTTV2eUJHaXdHaVZHaGVKalFDUUJoSkhnUXFQbEZOXzN2RXh2Tl81cm5PTk9STHBsVWhIMy1UaFE3Uk13ZmxYQ1plSEpUMk14RElPOFNt?oc=5"
+  },
+  {
+   "n": 16,
+   "title": "IMF warns central banks on high public debt risks to monetary policy - Crypto Briefing",
+   "source": "gn-imf-debt",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPYldyRTdjZHR0NkF6ZkNmMTFuQVk3eWhuRjFvaEx4ZVFDN0M4TVpYYV83V19SRGVxbHhMQTljMXNoREh5czZuSHMxMm9BYWF1dmRoYm5pZUlwbk5KekdmMG9wbTJiQnhRTkQyajAtSU5IdnRJTnZrdUlyQmJzYXNIdnlmUzdLTlNWbTVxRjhWMFlERWpfTGVUY1F4NWk?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "Ukraine’s public debt projected to exceed 130% of GDP by 2028: IMF - Anadolu Ajansı",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPd2NHdFNRRUh4ZDRNLVY5Z3ltcHB5VHRzS1ZFY1BRTFRoM3VXVEdhRHBaQTkzdFQ1TzY1eWN5NnNIM295TUFVTFp2azF5VndnYjN5VHdFTGdfbVBRRWJMNGYxbWQ0WmJUeG1NcXE3bU1ieFk1MDY4QW1IYzRmSmZoZVUwZlZIN1FpeUlodHBHX1BPcGllYktyNWFDaWlad2VmRUdr?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "Ukraine’s public debt projected to exceed 130% of GDP by 2028: IMF - Anadolu Ajansı",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxONjM4YWFjNUUwY2FaVE0ycl9QSlItellONVZBQmpyd2hPWVdSVS1jMUJPeHM1TVFVa1YxeFAzeFdkUkVjT1dmVmhySUtTcXBLYW9Sc01sR3ZxenRpRWhGNkNSLS13bHFqNExBQnBHVjN0YU5aQXItRGkyM3o3V2hULXZlbjdKZnNURktsdTlNTnEtaC1Hakh0VVRubkpKUzhqZWVOeG1mRGM?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "IMF warns Ukraine’s debt is unsustainable without further restructuring - PrimeXBT",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMingFBVV95cUxNOXVYM1hDNUhoVmE2MzlHSlA0NGJ2dmlPQ0VBSy1pT0xUVlB6VzlnSXBBUVNDWlF3elZZQ29aaTk1Rzk4UXptV2FxdWFEQlYyX09GYmlHQU1RSC14WUk4TDRmSUJqS01XY01jYk1Ed0QwNzhtSHRXNUpySi1hWkRxeEJDLWYyWjVIZWRZeTRlVjhLbnB6NTd1eFVnWWJLdw?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "Reuters: IMF says Ukraine cannot borrow new loans without debt sustainability risks - LIGA.net",
+   "source": "gn-imf-debt",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNTXRhMG90WEJvRkNRSjlVa0hSd19KbFY4OTNyTnFlNmxiRUNtemZwMnRvdHBNM1EwbHYtY3VKRERkZ3Y1TWhIcjNEQlVBYzlYUE5neENBay1OclRTNU5VaUJxTFdKLTh2c1BxRW1rNXRiNHR1NjdmQ280Nl9YUTVoNExWMTVvZXBZZWRoaG9aa0NLa19LOF9TMXRIanU1bVhWaUk2dE4wWFE4bWxSUi1oUl9tT2IyNXlEZ1pTYVFnYVQ5Vk1FSjFmV9IBzgFBVV95cUxOelE5aHhsY2FYUVZzSXl4LU5EaHlieDhTMlB2dDE3bzZxNjB6UHIzZzExTWtaZ2FTNHVVSDRNQ3ZUX0gySHBuTUNwVUtCSlFJSmplRnl5VVFQTmY2SE9xNk9VdjlxRzNOM1VQdXlEZGZjUkVtVjNZcWxOQ0dqdGVoRzkwRFVIMXVnaTIxZ3J1aG1DRTB3WTY0dkdoVXlJUUZzajVxeWF1bXNZUTZPVjZxcndoVGRHS1FKdnVRVjBudV9VUFBDUEctdzFEQWwxQQ?oc=5"
+  },
+  {
+   "n": 21,
+   "title": "IMF sees Poland among EU’s fastest-growing economies, cautions on rising public debt - INSIGHT EU MONITORING",
+   "source": "gn-imf-debt",
+   "published": "2026-12-20",
+   "link": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxPc25ySHNPamg1MkVudi03aEpWQUdIbEU2bEVNY3VEdVZudEhyMTdpcHh2RGpCRnN5UTdaajdVMFhWT3ViYzdodkwxQU1GN2xhQ2hoMTd3emxLdGtCTWJOTlJOSkpNM2lpRlMtVHh2aUJtbXRpTkpIdl9KemFkQjdsSVhNZmhnZ3J3OFBpT1FfMlZvSG5yTXp4akZqb1Q4b0FSaGlVM1laR0h3VTlweWpIYnF5bzNhSno4VVNXQVBwczdGcFlVYzJtc0Q2UFAxN0tXQi1kcXdIMnRGcDBXQ2FkbEJiRQ?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "IMF says previously undisclosed deficits and debt played a key role in reassessing Senegal's public debt as in distress - marketscreener.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPVlkzSHFoenhuSm1WeG4wUFNOcE54TlZvbmVkenJOR3QwQy1JemhVRXVpMDhYNC1LYUpyeEdKeURETUJxVFFMMkxSNGVpbnJlbEVHWnhqMTVWbGRLVjh6VWpkZkd0SGt3QWNyWlhhUXFVcjIyVmg5NEtKU2VjcTVPcXV3bGY3MVNfSnVxTVNWLV9kRUt1SmdrWllfN1NSU1dUTVZLSThIRUFHRmhxQUJHQW9JWDl2ZlBtbmZUeXVkd1N4UmJZbld4NnNxZWtZaTc5ZkJSYm5tZjhTalNQRkFNTFNqVU5YME0?oc=5"
+  },
+  {
+   "n": 23,
+   "title": "Obsolete: The IMF and World Bank’s 2026 Low-Income Country Debt Sustainability Framework - CEPR",
+   "source": "gn-imf-debt",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNa2tSQXRURnR1N3BSZGNJVnNoREdhc21TTUdjX2RsazluOTA1dXlSUk54ME1iN3JVQlVjdl9XX00wYWFRMHdpNmNpS2lkOUN2X3o3NktoclhSUFdLTzVuRFBmSW5MLXBGRU5RS1BPRnctUkhIcExyOEV1aGVsQS1IZjZ5ZG15WllFVjI0cWFHeno2akJzM21OMlRJZ3ozUW5iZkZEcTdiV3dKbG5pNDF5TW5pbw?oc=5"
+  },
+  {
+   "n": 24,
+   "title": "IMF Concludes 11-Day Mission to Kenya as Fiscal Reforms and Public Debt Take Centre Stage - The Voice of Africa",
+   "source": "gn-imf-debt",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPOS1BX3dBTGthQjJrZElYZlN4VU9GNTA4Q0RTOGdHdW9MMTFEN2hzbzVmcXN3RXR0Y3o1VWdwS1p2cVJqakxUYWVkeU1oSkJzTmZ2OTVrVTExV1p2RnVQVHpQVm44d3JFcURDZTZ1MzBjMGI3MEdieDJOR1JFQm9zWjdmeEE0WU9YRmZMZ3hEVU14dzhvY0FidDIycU9fZmFFVUxLTzgzQ0hMX2xNTTlLZkFudWcxLVFweVdUOW9sUXdQYmpKWVVwdlpB?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "Ukrainian debt ‘unsustainable,’ IMF warns, ahead of holiday ceasefire with Russia",
+   "source": "cnbc",
+   "published": "2026-12-23",
+   "link": "https://www.cnbc.com/2026/12/23/imf-ukraine-debt-ceasfire-russia.html"
+  },
+  {
+   "n": 26,
+   "title": "Sovereign Debt Supply and Fiscal Credibility Shape the Global Bond Premium - kalkine.ca",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxObzNHQWdobFd3NVdrazdRYzB0UExIdUJ2dlVObnJacmxMeTJhdHk0MGxnYkFmaDZHb2M3VDFDUHBKQlNJTU1lbUtjWnZIbllGMmJzOVhuaHJkMlhiOEh4eHdYemlGRnNJZk81Rmt6cXB6Z1JGSkZZX2hhRGMtN0RGUUJiQVdwTDdUX2dGTzdQcFBzNFRiMllQQmVKRUtPazhXQlhmckJnTmtDS2hXSlZzQw?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "African Equities Diverge As Sovereign Debt Yields Dictate Capital Flows - MarketForces Africa",
+   "source": "gn-imf-debt",
+   "published": "2026-12-05",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOYzJOQ05SQlg4aS1xcG93U251a2QzUVU5azBPQ3FoN09XUnc3a3BQQ3lHem1SRDJCbWgtMXp5MldWUXcwT1ktX3RUS0c3RDlKRVItdnVNUXlWV3NNNGZUa2prWmhVSTZibUpUcnNUZUJ1V0Q1VkMyaXRYeWFyaTVXS1R6M09oeVdoUVZqV0JvbTFKVXZoMlBXZEJiSW4zQUE?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "AI Corporate Bonds Reach $167 Billion... Will This Increase Funding Pressures for Vulnerable Nations' Sovereign Debt? - 재경일보",
+   "source": "gn-imf-debt",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1UWExXOXlfNERCcjFJUHNmalI5azdIMmFabjQxeGhCZFAyeTN0dFdkT2FZbXZtd3k1Rmx1Mmgyblc0TlllcDJKQk5ZTzRjR1c5VlpxUG1XOV9QY1kxZTlPal9R?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "Ethiopia: Ethiopia Secures 98.4% Bondholder Backing for U.S.$1 Billion Debt Restructuring",
+   "source": "allafrica",
+   "published": "2026-12-15",
+   "link": "https://allafrica.com/stories/202612150310.html"
+  },
+  {
+   "n": 30,
+   "title": "IMF Seeks Major Reforms in Pakistan’s Sovereign Wealth Fund - Digital Pakistan",
+   "source": "gn-imf-debt",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQeHNJTFNWeHg5WHBuLUF5Q1dKNFg0SmxYNERId2ZaSnN3V3BSUVJ5NjF6VFQ2QVBzRHpmSnhHaFZSR2ZYSWVZNEIwRDV0NTkxdVUtTDFOd21Mc1dkRGZkR2ZSQmwyUkR0MFZaaUU4VkZnVGZNMWFNcjRPQjhkeGR0TFV1MEFUUEs5djR1VW1FUQ?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "IMF Proposes Over 100 Changes to Pakistan Sovereign Fund Law - times of islamabad",
+   "source": "gn-imf-debt",
+   "published": "2026-11-28",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOcC1BLVZQZGFEbm12d1ZaU2tPYU5MWHRJUWYwZnVkSTQ4bExxTVEzandVM2Z2eTJ4YjVfNXVFcXUtZkM0MHA3U3RTRVJCMkRSaE96LVcwc3Q1c09rTnZPX210YVVmRlk1X210MmlzSG9wM0xHX0dOWkRqSFlPZFphQ0xyVk53cXQ1X0g2RFdUS1BEZEF3N1ZGMHB2YlYzODFJcmZv?oc=5"
+  },
+  {
+   "n": 32,
+   "title": "Guinea : Gold Panning, Sovereign Fund, IMF – Conakry Reorganises the Management of Its Resources - Timbuktu Institute",
+   "source": "gn-imf-debt",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxOY3FpVFZzT3pqUkdmVnpwX2hVWEpNUE1BcDVPY0ZqMEM5SzRxbndsYTdXWVVzdXhOQkJocTNZQ3JIcmsxdlI3SUpyV1doNmRzNUg5U3RKTjN4ZklfY196SE42ZVktRktpYTdneGMwVENaWkdOaV9KRzlNWUdrVEdKaS1OSW9EcjdCNXNVUVJfMkJRN2RNbTZ4WVR6czhtazVpNWJlaW96WUZlV0VrWjdBYndfUTN5LXhzMUwzd0IwM0ZKUG9EV1hTOHdySVplM3lEcWU1dDFTcXR0X05YOHlTclFzbE1UWWpMSEdrb0dhanFOTHM?oc=5"
+  },
+  {
+   "n": 33,
+   "title": "IMF seeks over 100 changes to Pakistan’s sovereign wealth fund law over governance and transparency concerns - Investify",
+   "source": "gn-imf-debt",
+   "published": "2026-11-28",
+   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQY2k2V0d3SjE4RWlJeW9NUXV1bEdFWVM2MjgzeDRDTTRoRFpxMmpxcmZQZXF4c01FSjdLZVVDVHhiT2pjYTZ5Wi1PbmNEZ1BmU3d0dExONUJtNTRJYnVEdGRpN1pGWE9hREJBTlVfcnEza0x2MzFzS0RaNm55NTZsWFlVWEJETEQ4QUVLVzBEcnRfMDZyanBtNjRNX0RXNTNpSjdqVWdnMVI4b0F1bG4yNWl6UTN2dWxmYlQ1UlhPR29qVjVNcHUzV1VhWTB3UQ?oc=5"
+  },
+  {
+   "n": 34,
+   "title": "When Debt Meets Inflation - International Monetary Fund | IMF",
+   "source": "gn-wb-imf",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPWXZ4YmJ1aHR6Z0xoYkhpTXFBZTVZVjIzTW9EdUZuVlRfZ0d4MU9zT3NsWXlCcmx6SlhxbEFmcE55alpvRE93Vm1YeWVNYU04RHlBZW9ZQ09yVUE0RG1XNHhBTDZidEhES3dTeHBuYkx3bkNucHpoNUxtWHpSRjVGRGtEY3JhclQ3MnE0ekxiSkp0eXFMOUVaM3BzdjJGUnpwYlFkallDeFdfZGFxblJJ?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "10 African countries with the lowest IMF debt - GhanaWeb",
+   "source": "gn-imf-debt",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQeXZLRVBNZERqdmdoU3pYaExIdmg0ZU1FTWs0SlRpaDZzTS1NelFuVFNldVd6REU2eVVzNlFuT0VLVHhVc0JEYUc3S0Q4RUMzb1pqY2F6eU05QnpQRVZHSmFEdXNmdFVIUkR1eWcwNV9wOUR5Ry13UkpKalFqMHJQTjZpSVhkcy0tUkkwMFg1NXZRN0hjWUV4cEt0ZUx2LThrb3Jr?oc=5"
+  },
+  {
+   "n": 36,
+   "title": "IMF grants Senegal waivers after debt misreporting - Traders Union",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOUzVnYkV4dUNKVENsVm5TTllFQ1NleGlSY0RMdUpKeWtnbXpxTWk5dGVEM0FaZDVmZXFjSHZkcmh1T0EzWE1BSGJyOXBibEJDLUFYZUhfWXM1a1oyRkFPNDQxRVpLVWNpbnhwQ2FpaXg2YnpDUnpURGNMaXFZcnFTbzd4ckdudUFtUWwtNEN4elQ5VXFmVGdkWXVB?oc=5"
+  },
+  {
+   "n": 37,
+   "title": "IMF warns of Poland’s rising debt - xyz.pl",
+   "source": "gn-imf-debt",
+   "published": "2026-12-20",
+   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9idWYyaEtUM3lhN0JyVWpLTTZTWGZlTVJTUnZ2MEdjU2sxUVhxend5eDNWODVscURTay0xbENNVEgyWG4zMkctRDFWODZXTm11VEpsNEx6Q2lhSWQ4Q0E0bWNpT20xOEVkMlFfMm00eUo2ei0wV292UQ?oc=5"
+  },
+  {
+   "n": 38,
+   "title": "IMF seeks over 100 changes to Pakistan’s sovereign wealth fund law over governance and transparency concerns - Profit by Pakistan Today",
+   "source": "gn-imf-debt",
+   "published": "2026-11-28",
+   "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxQamZmLURtU0p1N3gxWXZ6TGJTWWNmTWtSdllub0lPeC10dU5oUEx2YXF2eFZUd2NLUkRDSGxpTVBEU3ZfTW4xeFJBNTZsclZlUlpydGRGcWwzTVV2eGlfb2NjLXhGcmc5WVNkbmU5aFFKcXlGeVYtWC04alZEWDZIRVAyWkxiZUNxX0YzWWpvYmlqVHBhNXhHb29ZQXpzalcyX3pLTFVvbkViLXRDMGJmXzYxRkRGb3dUSmk1WDluRmI4X0ZtZnpBYTd5UlRaaHJ5R1ZIRUpTbEVxUzBJWUd2anM2anhEeVo3RkE?oc=5"
+  },
+  {
+   "n": 39,
+   "title": "Rising debt puts central bank independence at risk – IMF - Businessamlive",
+   "source": "gn-imf-debt",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQbnM4YzVpWlAwNGxBakxFbTE3YWpZdUdCV2J4UVpBMWZvcXFJRHVTLXB6a08yOGkxSUV0U3ByYkJRaExoZ0wyOFRNaDJRdnAyZUFqdG54MUZDR2FVbmt3VFFEdm41TUk3TkkxZk9xNFNXWDZjWE45NUR1OHBhMGV5cF9KREVrZkZveHc?oc=5"
+  },
+  {
+   "n": 40,
+   "title": "Delayed debt cuts could raise economic costs, IMF warns - Businessamlive",
+   "source": "gn-imf-debt",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPWVdDbzFfVVNsb2QwamRGdks1NlNNb0pFTTllblZSUjByeDd2UlZlclU0MEN0OUtvVFZ2cS1iY0UwVFlmRENjM2JFaVFBSFo5aHphVkFFVE9FdGhsMmNLMnlEV3RiSk85Z19DZUQ1Zll5VTdkMTdYdE1EcnF1YVl1QzMtZjRGaTZaaUE?oc=5"
+  },
+  {
+   "n": 41,
+   "title": "Global debt binge may shut out vulnerable countries: IMF - LatinFinance",
+   "source": "gn-imf-debt",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQWlJFZHBQTmdVU3RUbTRqRTB0SlVNbmgzSWNncXpZYVFSLWNJYmtjaG1PcXNXc1JGNjc5cDQtQi1qMmNsWEFQa3plYUtrMXhFTE12SU5QMHNReENJVjYycXlWeWFFTTZSd2I3bTQ2LVVRM0hLME1PZ2owR2NncUQ0VHJaQXhDZkZmanFVcnhXM2M3dVRvaUtJYVFHZ256WTVPaWVfRlp3SQ?oc=5"
+  },
+  {
+   "n": 42,
+   "title": "Ukraine faces IMF limits on new international debt - Traders Union",
+   "source": "gn-imf-debt",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOeEs3WHk1TzRZRTBWVUx6d2QtMGtMdzh4YnRsNkpudzNuUVk2QzF5UW0zbjJzMzRiUUlKa19acFhrbW1UWEVvcFZzTDF4QkFUNDU4V2VlYk1Uc0I0bTd3Z0tTQ3ZVOVVFQ3ZvZDZ2RENvZ2k5M2tsUk5YVmFHSWVjTGFiQTBNVE02cWxXY2JZR01TMnJmWHc?oc=5"
+  },
+  {
+   "n": 43,
+   "title": "Africa debt tracker: 20 borrowers, latest IMF data - DNE Africa",
+   "source": "gn-imf-debt",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE90UHBLazlSSGZUdE9Sc2xtQzlaY2p5azlJNDY2V09BbjNQSjNPYlU4MENhU1pHOEhVOFhPV0g0b1hpQ2pQamEybFdGWFJTaDdZaFRraElFZHBlSnN4WHo3WVE1Y2I?oc=5"
+  },
+  {
+   "n": 44,
+   "title": "IMF-World Bank analysis finds Senegal in debt distress - TradingView",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNaG1DVkFVM0tKQXAtT2tRNGVNZTIxeGl3Qzd6czhBZVRoREhiNlQwZ3NoUmNrbVplbnJDVThPc1N6Wm9MQ1BMS056OWU4Wk5EcHpyVWo4UV9uaTZmTFFUOHJWX1BzM1oxV240VXp0TUdxLXhtdWxnQ0ZtdmdIQkVKZXEydFN1alVUU3pjQnpOYWNYaHJkQmJSaHNCLThkY251NmwzTlozeWphME8wUmk0X0NiWnA5U0ZOc0FGZUZnZkQ5QQ?oc=5"
+  },
+  {
+   "n": 45,
+   "title": "IMF-World Bank analysis finds Senegal in debt distress - BusinessWorld",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOZUdfNkRheVRNZ3Yyd2plQTQzOERNNGNmRV9TTlhlSWpzalRuRVpBUDlUZjVlYmZEVVBWUnNuRUlOTHhmVWs4TlhfVll1ZldLemlYTkx2YmVxa0Z4S3dMNFQzRHNDN1E5UHdjYTZlVVd5OW9BQVJzZER3NnA2ZmpoeWN1eV9MMjNpYjNSMU9ENllEcjFLZUFrX0VLU3RJNVVfSzJoY3Jxbw?oc=5"
+  },
+  {
+   "n": 46,
+   "title": "IMF warns Ukraine's debt remains unsustainable - The Canberra Times",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPX25JVWZRenZwM1NEYV9hd1NDdWdnbUpMYU9xZFJDQjJyOWZEa3cxeWctSzVQVlRwQzFWUjdrc09LWnNJT09BYVdSZi0tRTZfMWNPbWoyZzhfZGdjUnpIRDc0WldfU3FMRTByTnpjS3FiN0NBNjFYcjJwRmJQVF9JcHJEMmt4Wmc2SWVybzZzcXdHcnA2V2pYaA?oc=5"
+  },
+  {
+   "n": 47,
+   "title": "IMF warns Ukraine's debt remains unsustainable - Inner East Review",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOdDMwamhteHRYX1VpY0dWcDNvUnN3MU0xMkdFdzhrYVV2RFJiNEhhWURhVHJlLWhRVDRRZ2RHWnJiQnBGbVN2TFRNZjRmYUNfNEtXbTlzbDlLU0k0QlJWRmZObUZuWVBZWjlGSDlDRFlUaDZQTUpmS2Y3VVNnTUVObDhJaHRpSnJoRWswWmlwdE9FOExnX3RDZDM4NA?oc=5"
+  },
+  {
+   "n": 48,
+   "title": "IMF report: Ukraine's debt is 'unsustainable' unless restructured - upi",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOTnpqOXgxY1paS0N4eG5BTmZyMkloWVJIdlhfanBVcERoTV9lVmNtLWd1bFAyOFNYd3NUbllCQ1lYeGxwNFZIVGt4d1kxX1NxamRlRWMya3ltVXZHVnBxenhQanlCenNMVTB6NEpDTjF2bWZQWXhKdmR5cXktNkNyV2hXQkllTTFCRmQ0RlRWQ3I4SUZ0emdhdmRDbU8tVkxvaGdGZmtKXzA1d2RkZEd30gG0AUFVX3lxTFBXakI4WGxCbmp3emtoaERJUkpBWFlKdjQ4b1VQSXVnLXNzX3RnU0pYQ2VFWmJEMnJXWVpjem5FVGF6XzVkNUdCZUZVZ084UGZBZUJ5aU8yTEpNcnlZOF9uTS15YlAzdWpZTnNOY2dEbjVDalFKSFVwYndOVVJ3ang3U210TVlJUFpsVURlN3gtblhEZmtQdWVGUzYwQ3kxSUtkNm1ER1lUMmtxa3VJY1B2ZWtTdA?oc=5"
+  },
+  {
+   "n": 49,
+   "title": "Senegal debt: creditors form official panel for IMF deal - DNE Africa",
+   "source": "gn-imf-debt",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5yYXJWSFlYNFppQ2p6emEzUHgtaTRrdkNHdVRtTzZJVkVLektGeVNScmVUV1hlRlUwSDRsdFdGMUs5QjN4UERlRk9nOEhnQnc3MDRyZzdyUi1JTWtNdzcxc0MzZFczeWVTNVFScjZDSlpKM2Iy?oc=5"
+  },
+  {
+   "n": 50,
+   "title": "Tunisia honors foreign debt despite absence of IMF deal - Nessma TV",
+   "source": "gn-imf-debt",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOUVlXWFFiOHVHcVNYU1JMWVBIM0kxX1JJTEJwbHJJajZBYjRBVlk3ZG1jajRjNU5aOC1zY2JRZDVZRFNwVlp2Wlo4ei1vQWJuTF9jemZJeWh4dHNCREhkT3pPU1dsNnNJcTRwQ1RyYU40dzhaV3p0VWgyZkZfNFowU3NLWVZNcjR5OTJ6S29ob3pLdTN4MFc5VEthQnNRdTkwMmfSAacBQVVfeXFMUFkwSGV4WVh2aW8zak1weHRZUmF0VVhqekVBV0pNMXdxU0pETHRkM2JqREJHYlRwMkl2RzVYeFU2NFV4a2tpNDdxOXNzSnhQZUQxRk5WTmZlakhTTFpqRHlKMTAxN1RXVmFBU09NTWwwbzBGNFhKTUtULWVKclRvd2JFUmllLXVVRnRzUWd4SmNOaWdnM1I2TVJOVm1UN1l6OWJ6TnYyUUE?oc=5"
+  },
+  {
+   "n": 51,
+   "title": "Kenya growth is robust but debt vulnerabilities remain, IMF says - Reuters",
+   "source": "gn-imf-debt",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQTlNpYnlFbjNKSU1xX2s5aUtCTk4zMDdPYnFhdXdrUGJnb09VZHRnWnk1ZUNtbWlFUjF6WWdpb21NRmFUYk0zOUdFUTgxN3Y5ZHdnTjNsLWhYNzlEVVFrZmgyQ0FoSm51QXlhalpKOFdwZVpTdk9yM2VBNXIxMjlwSmdZMVFGWENxUjkyWjQ1X0E2SG5ramZsam0xYTZPSDlJNzlSM1ZGMFdiSW9t?oc=5"
+  },
+  {
+   "n": 52,
+   "title": "Kenya debt interest takes 34% of revenue, IMF says - DNE Africa",
+   "source": "gn-imf-debt",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTFAtQjBPZWNqUFoxOGtORGs1YUc0MmdXeGUwdWZUU2pQZkRMUU80UExVX0lWNTc5UkFVeVQ0cjNiMk40ZGF3MXIxb0E1bU5pb21MZ0VUb3NnZldDRDdHOGxLcVFZRjFtbS1nVFdWbA?oc=5"
+  },
+  {
+   "n": 53,
+   "title": "Kenya growth is robust but debt vulnerabilities remain, IMF says - TradingView",
+   "source": "gn-imf-debt",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxPR0E3RXdacDdhVDh3Q2kxVDVpYTRhZWp4cWNxYWk0NUpvVnNJOExXbGtMMWVaTmF0SWl6TDFwR1E1eWpOYzMtMTFIWWhoRFR6Q1d3ZXVuNVRUM2JxSHBzTzRSTVFFUXZvMTdPWkY0RHNGUnFIZXU3UFVjTWRmeXQ3emg3RlBlVmZ5WDJZX2I5a3ZiWjRfMUsyRHFvZFlxelNkdEI0Mm9kdE9pTXgyTlZhdHhkVmtwWVg4X1ZpVkNyRE9Pczd4aFpjaDIzOUNldw?oc=5"
+  },
+  {
+   "n": 54,
+   "title": "Djibouti debt remains unsustainable despite economic growth, IMF warns - Channel Africa",
+   "source": "gn-imf-debt",
+   "published": "2026-12-19",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOWThCTjFMNjdXZTZuZ3RuU1BRYWRyUXZCaVlqTTBYQU5FNWthMkx5MG9pYnV6OTlITWp5cVdNRVVwZzlXRkdURzhubG9hZURNNV9pSXZwbHV0d3ZLOVlsY3FUT29Nc2Vsb3FFT3ROcWQ5bmdmV3NnT3AwQzNYck00V1pGd2xKYjZvTFNLUGtwdFpoN1RmWFJFLS14d3d5NWw1Vlg0QXpFaExqTzVVTUJvUk91aHRQWVJ0U25YME5R?oc=5"
+  },
+  {
+   "n": 55,
+   "title": "IMF Urges Kenya to Cut Debt and Strengthen Governance - allAfrica.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMia0FVX3lxTE5SR0l3azlNeVBfM2owc1k1OEpIaW53UGxTM0ZxeUtVenE4empTZVhZTXR1eUkzbDRsZDJxZHZPaG1VT0Q5My16ZFJocWJjZnRvMjd1V0dEV19sVXJvNDI2cm9hczJyWERTaDZJ?oc=5"
+  },
+  {
+   "n": 56,
+   "title": "IMF Approves $2bn Senegal Programme, Waives Debt Misreporting - Voice of Nigeria",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQcEJSTFVzSER0ZV9lb3NQb19IUDA3ejRiekZfWEk3VEQ2Uzd0b2dkeFhkWjN4N1J3ZU0xRFg4MmdQV09DOWt2OC1yVXpXMjFqbm5QdzBjdTdSb1pXUTdONm1SZFVPQ3VNRDhmcF85SWFmazBrdUhwSzYwbzFPLUY5ZWxwNUFVQQ?oc=5"
+  },
+  {
+   "n": 57,
+   "title": "Debt crisis: IMF approves $2bn rescue package for Senegal - Galaxy Television",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNSHBwQW0zdGpLbzBDMUdNZGFmMzFFQ1R5X2hVUjlGWDh1d25hcHBwWV92T3dxd19hTTRxczJHZ3F3V3ZtaEF3dWZHcFhEaVIyaHpPN1pDVG1BRllpcDBsNGdzRnktUUs4Z3pPeTM4eHhuSE51bDkxMkIwNjJFQjRFNXZabXMtdUotbk5nb0p0Sk1TQ0hxQUFvODF3?oc=5"
+  },
+  {
+   "n": 58,
+   "title": "IMF warns Ukraine’s debt remains unsustainable – AAP - Michael West Media",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPaDBjRGhPbHZIYlFQb1lDV3EtUHdSdjhRNnYwMG9BYWNvWUVqM0hCRUpEUE1qVXpiWVUtdU1iU0pSbzhwM2IxMllzUUIyaE8xUTJiTU55V3lRelhvSHdvTVFHNnVQSGJ3cWRfVTNTNTNabjIxRjFqM3U2Um1jSy1EX2J5dw?oc=5"
+  },
+  {
+   "n": 59,
+   "title": "IMF warns Ukraines debt remains unsustainable amid war - anews - A News",
+   "source": "gn-imf-debt",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNUnpsZnNPMi1Ea2tyNG1qQi1nTTFqMkxtUGdyS3l4LTQ3alpUUmd2eUpQOGtyR2QxeGxhZ1RrUkZncndhdGYtcm1TbFVYTTlqYTZUUl84dWhNYkdpUlh4bll4VVl1LTlKcm5qdjRqdVJpSVR4ZUpkLXpURmFCR3FKNHVRLUNRd2VVZTZjV0VSYlJVeGJuSUHSAZsBQVVfeXFMT3BCdFpIWjFreWdJc3lSZVlFWnViRWFnMUI5T1JfNUFXVW5zcGVUME5DMWR2a3p4aUFUbFVlUXh5YVpmOHotX01Rc3hqUXl5UkxpRkdpalhjNjhzOXc1TFR0RUNXWk5jQjl3aWlDQm50aXl2T3dqVUg4R3RibXZxakZEZDE3d0ltaU1xSkVGYkJPS3JxbUNrbm85emM?oc=5"
+  },
+  {
+   "n": 60,
+   "title": "Govt forms committees to develop local currency bond market under IMF programme - Investify",
+   "source": "gn-imf-debt",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQLWpfZldGN0Z6MlN4ZG9DVVlNeHptU1dJNGJPZ3NmYlZ4TVRySl9Jc0dkZTZuVWQ3eHBuZVNoeXNWdWI0OUlieWZVX0J0dGVkQVRoMFlXZGNlWUl1bTdPNEJqWndIVG5qNFkxYkxWa1B4bXpPbkJxWDlvQ0JYRzBHY2g4Mkt1VGtpLVpwZmFCYXFuejMtdEpVb3ZJemNHYmd4djh0NGc3eWJhZHRHVEEzYWN2eXFRVVBHeENMbk1aRQ?oc=5"
+  },
+  {
+   "n": 61,
+   "title": "Lesotho leads African nations with lowest IMF debt in November - Townpress Newspaper",
+   "source": "gn-imf-debt",
+   "published": "2026-11-27",
+   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQRUppMS1WM1BIN3VLQ0VTM1h2c09vaG11QlFtZkFIS0dkc2F5RjhHLXd4cEJVMFZtMW10d1E0Snc3NHlrNTEwbzJONHMyOFF1cm5Sb1RuOHVOVWlQbW9LeUZiM2Z3QzF1Z1hkNjdVZm05SUxfNUhuNUtPZTBGdDhCampRaVJZOXk2bllzRlhGT2Q?oc=5"
+  },
+  {
+   "n": 62,
+   "title": "Angola IMF assessment warns of debt risk, 3.3% growth - DNE Africa",
+   "source": "gn-imf-debt",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBBcmM3Z1JUOFdyRVgzT0ZHYV9hN2thLVJhNWFuUXQ3YWxTMFdsdUpDSWtvbGF1T3BKRjloVHM0aDdFQjEwMnJId2Zrdk9pR3paWkwtSnFjb2NaWUZyakVtaWdkLW9NSGM?oc=5"
+  },
+  {
+   "n": 63,
+   "title": "10 African countries with the highest IMF debt in November 2026 - GhanaWeb",
+   "source": "gn-imf-debt",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPa3dZSnNtV2RZV0R0SHVnYng0ZkF4TlFqVnR0bjdoa21HTzh1Umlmd3ZHcEMtNzF1NFJGN3J4dU9yV3dwZFMwQjYtMUhUZmN3UXBJY002T043THFHQ19JeFlTQmtfaEdtNUJac0JqSEN5ZjRYUnljalduSTNRY3VqSDB5TFFmc21tNkU1WkYtVUZkcG0wdml5aUVqYldnYU5jZm1MWEZaaklVV3FUZzlUa0pfZGQtUUgyeW9B?oc=5"
+  },
+  {
+   "n": 64,
+   "title": "IMF evaluates debt burden of Azerbaijan's state-owned enterprises - Report.az",
+   "source": "gn-imf-debt",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOeU04Xy1FZm5RLTNGR0tLMEZpazRhT2s3RmZDSXRWVzV1aWxtUV9TTms2V3lrTVg1UElRYVJWeVZPOGYxR1ZFcERETTdfQmJRZmtOUW5UVE8teFVuMG03MTZFZjR4aEhyMTI1OWJYNVoxeHk4SEhYTGF5S3VPR2hUZDFJbnRDX1dIVTJ1QmpDVVpycEI2MkVERXl3?oc=5"
+  },
+  {
+   "n": 65,
+   "title": "IMF Board approves $1.2 billion debt for Pakistan - The Express Tribune",
+   "source": "gn-imf-debt",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOZ3A0cXY5VE9nU21ibi1yeXFKVG9iekZPUWtVd2hGcUc3UUU2WDhYaUxxNU1tSVRfT0VwLVhDWmtnWlFoRmpqWWRDMkgyTE9IMHJMN1NDZU5HZmFSNE1TMkVITU9QMndiMFJKSFJmaTQyVHBBY3lKb1k4by1jUXA4VVZqUVZkQVk1TXp3Qw?oc=5"
+  },
+  {
+   "n": 66,
+   "title": "Senegal debt restructuring unjustified, Sonko says - DNE Africa",
+   "source": "gn-imf-debt",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9idmRpTWxHTGxibEVaQTJ4bEl2eFh0eHp4XzNqeFNCTGcxblRzamhyZFhFYkFIaWtUdV9pcE5jSE1fRnBVUDVnWmFKWW1nZjE1anQ2clpQWGIySTJHVFY5Z0tBZDllLWN3UDR5c0ZYN1FTdXR4cGc?oc=5"
+  },
+  {
+   "n": 67,
+   "title": "Latin America sovereign debt outlook - OMFIF",
+   "source": "gn-imf-debt",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE96R1VqcDktV3M0OHNLd3B6NmtBZXN6SmZfX0xfakF4enl2b3M0VEpVcjZNbFFYQnFGS09TT2tmeVZxaXJvMXd4XzJ4TzJldnhoT2NVdUV0c3lObnFMSGUwOHNkTHcyRzhjTHVlbDFKS0ZyVGV1LUlvOWVB?oc=5"
+  },
+  {
+   "n": 68,
+   "title": "Venezuela Debt Sustainability Analysis Estimates 40.3% Debt-to-GDP Threshold for End-2027 Restructuring Close - StreetInsider",
+   "source": "gn-imf-debt",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxPOHRONnVic19XeDlzVjMzeXJsMWxnRThlaDZHU25mdXROSHBhUk9MVmFLcEZ0YllVSlNhNUVONVNWaE9yNElFVDVMbnVyREhYT2dWcUpZN2pHdWsydVNaQ2J3MzVCM3Jjb2o2ZDRFYzRlLUs5ZXdkVjMyS2xFSUg1SllFa0wzZG9vMVRqNXJvc3diVmlsOFRRSzRveVVfc0RTbWdCYmVaSEJPNXdpOFRhNUFjeDl3YjVXZ05aUWtVN2l4ay1QTnBoNW1IcW5JZnJqUU5ON2RBdkJNY2dlR3NPYUhSRWJfdXJwM3JfSEM4bm1IaXF5TWwxRmN3?oc=5"
+  },
+  {
+   "n": 69,
+   "title": "Sovereign debt: H2O AM’s view - Paperjam.lu",
+   "source": "gn-imf-debt",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBpaWdadm5aOGYteXJpWFZ0Z2k5X2NEQ1RkbnJURHg1aWZmRjdKUWVyS1RQREtZRnpaczJldGdaT05kTEJtTlBjZ1AxUGNEZGVtVlBJSms5Y0Z1Uml6MHY4Vk1HN3A1Zw?oc=5"
+  },
+  {
+   "n": 70,
+   "title": "Sovereign debt: how to counter a coming crisis - OMFIF",
+   "source": "gn-imf-debt",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOSHh0WUNUcGFaSWlMSl9JTnRicjRjSUtfZkdLS0lHUXpMdEw0VTJ1VFNaY3FhX3B1SUpwUnlNSVhzeldqU01qakM3dWhFNVRiN1R4ZjZ2UTRLN0VUcXM0cTgwZUtMSUFRVE51NGI5LW9CWExkS1hvX2poWnhCa1hTbUZB?oc=5"
+  },
+  {
+   "n": 71,
+   "title": "African sovereign debt costs strain fiscal capacity, OECD says - Traders Union",
+   "source": "gn-imf-debt",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNbUIxQWZjdEI1V0wySWdwbGEwdjdlSG5jNzJlR3VxSndWdk5PaUwyTFZZcGFTbmNVcVNhLW0zRmtKT2FKbmYtRVJPQXhfMWtkcXZZXzViU1JmUk80Wm1sakhKLVkwUzg1allRMnV2ZkJPRC1kRFFBbXFSZUlpSWxtSE1RTmRLTXV4TlRaV2JHVno1NVFEckhKYXVwSkl0SDg?oc=5"
+  },
+  {
+   "n": 72,
+   "title": "Indonesia Sovereign Debt Sees Fastest Foreign Demand in 18 Months - TradingView",
+   "source": "gn-imf-debt",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOQU1xZFhscDBlVElFMEI0MDYxNklORUR1cGUyR0hmbWpKZEhLUldqZnFaQnNaSzBsRkJ2RU5tQVZKZ0hFa3dMYTlzZFVwYTNiQ0RYeVZqZ1M0YzdMZFVualg1aUxnVndtSllHVlBIbUVZaHBMQlNnSnhVVG00dlM3cUJvQUR5OU82TVB3eVR3ZUdnTHNUTndYOGhXQnRWRkllanhpNW1iSnhkcmVQSmdiSWVWNk1BRDkwcVdXeFd5TkxWQzRmbldn?oc=5"
+  },
+  {
+   "n": 73,
+   "title": "African countries face world's highest sovereign debt interest burden - Financial Nigeria",
+   "source": "gn-imf-debt",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQMTFqR1k3enhaaHRRUUFEQkE5YmlJaktiaDZ1OHNRc3lsTXBwRHlyZnY3TXItdnVoUXRRUjA2c05nNEw0V0lmakRPMjVpT0ZRUjFSRlR1VzFTMHBmRkVlMVQtMWV5WkVudnd1TlZZeGdqQWQ5ekhLQlhzcUY5ZXFGaDdDV3dQUTZwaWstSEFMRGJKc2d3VV9UbUdWY2x1eHlnSFh2SDBhXzhpU2M0SWY0YUZMS0J1Qi0x?oc=5"
+  },
+  {
+   "n": 74,
+   "title": "Sovereign Debt Risks Return as Fiscal and Inflation Concerns Converge - kalkine.ca",
+   "source": "gn-imf-debt",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPZ3NnMGhGS1VyOE9aWV9sQ054M0VNbGo2NXpadkhER3FGTzdCME81OS1zQ19jMUJJSlFzOHE3M2NvcTlWOEI4MWxnTGxpbWg0ZnA0cUtLanhpQ09yT3AyNnBvcmpfSGJYWTRlaWloc1N5RXd1MV9FVzVJZ1pnaHhwS19QTEVjdGpIRE5BVEMyZzZiTzg0X0JUQzc5NGpfbHR1bVNqYndpTVA1UQ?oc=5"
+  },
+  {
+   "n": 75,
+   "title": "The Tokenization Land Grab: Who Wins When Sovereign Debt Goes On-Chain? - FinanceFeeds",
+   "source": "gn-imf-debt",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTFBWaTBtN2ZpdWVDTEM3cnN1RVlGbm0wRXREZjlmamFHVy04aE1NeE5RSjdCTTBBekVENVJ0OUs2cThtSFozWkFCcXEwVWloVDlsNm5xRURvcXk5Z0NoOU5jVTFzaEswUk5aZGFqZVBn?oc=5"
+  },
+  {
+   "n": 76,
+   "title": "Banks in Ghana, South Africa exposed to sovereign debt, impaired solvency – World Bank - MyJoyOnline",
+   "source": "gn-imf-debt",
+   "published": "2026-11-29",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPNkh2WEItX0N1MjlHRXBwcTRmbm9STlhPUk1SNHZwOGNMajJmQ3doTV9hdnB6dThVNGRJSmtGSExUN1Fnd3lVdkkyX1lSb1hfa1QzRThkZVZsd0VwTjBkS3ExekdPQWhYLTZmSnROVUdJUnlhcVRMVUQtNk5BNHBsUWgyN2lyX29vOEhnNVZCb2FrVWQ3M25HMkJOQl80SmtGcnBNSFd2a25PUzRfMVVCMg?oc=5"
+  },
+  {
+   "n": 77,
+   "title": "The Global Sovereign Debt Crisis: How Can Governments Fix It?｜小Lin说 - finance.biggo.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE9jaG1HbTZsYnBmYTA1WVBQZDNvMUhSeFhtRXk1a1N0OVpWNTczR1dDcm01LWNNZkNkd0w4cUFyTDRQLVlya2RJYVhkeTY1TXA0TVBYQVFabjFuVHphN1B3?oc=5"
+  },
+  {
+   "n": 78,
+   "title": "The Sovereign Debt Squeeze: Why Refinancing Capacity Matters More Than the Headline Debt Ratio - Global Banking & Finance Review",
+   "source": "gn-imf-debt",
+   "published": "2026-11-27",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOeG5NMlhxeDVCUExnSnFxbkVreGZBTFVMM1lMSzBwWWdTdG5RajQxWDZKeWpkcVY0SFV3YmJ3MlJDc2dNdllnM1R4WDVZVFR0LVczN05jQUJadEtRVkozUjdWakFmLTVQczNWZmZHQW9SbHg3WDVpNG9WUHZsVVM5c3NMWHR4NGdtMDhCdFdMeExuc2hCVncwUWlUMVBNb3RXRFBZYjhnNHBiV1kxREVKYndqdEwzOUFXVnNyUERrZ0JZaDFJUTBYUnB4OWVlSTg?oc=5"
+  },
+  {
+   "n": 79,
+   "title": "How Invesco Emerging Markets Sovereign Debt Etf (PCY) Affects Rotational Strategy Timing - Stock Traders Daily",
+   "source": "gn-imf-debt",
+   "published": "2026-11-29",
+   "link": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxNRkFqQUJTMGlNc3p1YTNtenlEVDF4SFhJekZmRVBTZXRESzZPTHcybXpzT05NdXEtRUxmczVkTGJlTHdCSXpoM0ZKaUhBMDRwYTduckxTTUZtNlJyTW95dFVRWDR2U01UUjFZZ1dOLUlvZ0tnb19PcEJXY2RaV2R2U2J2UWh3ZmZLS0NGWDRqWWg4WXZOMTVGYnlSVnViRUhwcElmS01XTzNHSnhrMDhBNzhoNHlyMDM3RHctcEVxR2xuYnpzbENZdjJiOUdMNnVoSnVVRkZpRTZzZy1EM2l3X19wZk9ZVk9PZ0Y3ZEdldEItVm1xN1N6eklB?oc=5"
+  },
+  {
+   "n": 80,
+   "title": "Global Sovereign Debt Risks Move Higher on Government Agendas as Fiscal Pressures Persist - kalkine.ca",
+   "source": "gn-imf-debt",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNdkRTXzBMSnpiXzBoWDlmTjRjYWl3T0JsUVVmbVZ0TDRKVUpIQ01sMDRVaC12cl9kRlNjblhiRkFHcVhWckhraGZoWkEyZHFScmlJUVlocmZxWUJqLWJiTzYxZi1BZVpTOUFwUEstU3M0a0FvU1BySnZkVjZJYkV4Uy03bmkwdXhfWlcwamFNQkdFMGxVWGI5alFtYW1PNUMwVF9WTzNVMW9fNElreC0teDRDQTNyYzdxalY0aWhpRGdKUUhOYWc?oc=5"
+  },
+  {
+   "n": 81,
+   "title": "USD/COP Rises 9.2% As Colombian Peso Faces Sovereign Debt Risks - EBC Financial Group",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5WSVNkN2kyTDZJX09aN0Rvc295ZWNMMkhUUzFETE9QRGF6azRKaXo5MWdHYWJQNTJpT2RneDNTVDBHbjd3ZEREMGxUc0Q3b203MW9iRDJEbktzbWszWkwxQVMzLVY3aGgxd2VQbm1TVkdrTzcwYjNjdA?oc=5"
+  },
+  {
+   "n": 82,
+   "title": "Full AI Crash, Sovereign Debt Crisis, a Cyberattack Storm… Ten Potential “Black Swans” for 2027 - PANews",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTFB0VTItOUhhaDd3NG4zQ05fVldsZERvQmNfS2JMNTlWQVNvTGVKazBXRTFyVmJhMDRmX2ZGRDVLQWotSF83TmwzU29ta21MaklHRURtU19fZzB4WV9IVXF1cDhqMVI1STBaMlhDWmNmR3I3RTI1bzU1YXBPMmZFRHM?oc=5"
+  },
+  {
+   "n": 83,
+   "title": "Global Sovereign Debt Risks Becomes a Major Global Macro Focus as Investors Reassess 2027 Risks - kalkine.ca",
+   "source": "gn-imf-debt",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQYmhkbjhTVGFnR2doMFlLSTJkeEpfMVdBUUVXMUhYUE1vRW9tVVl3QWdGWnpzbTE1UWo4MXE5bzloVVJCQ1kyby15MTc2d2RUNDl6bjlMdUx4elF1NlFtaVFhWDFHR29xY0E4b0M5aVRQZ1BTNzJLVXpzZ2h0Vk9hbXJ3eVg3OFRrWHByd1NDczRQTWxPT3ZUOGI0WWtCT1lmTjF4dGJPSkJ3S0pSMTMzSmNHNlNKbnJyWVVWRGNlRlhTZ3QyQUs3Mmtpdi1adw?oc=5"
+  },
+  {
+   "n": 84,
+   "title": "The arithmetic paradox of fiscal consolidation: why sovereign debt accelerates as the budget deficit contracts - Informat.ro",
+   "source": "gn-imf-debt",
+   "published": "2026-12-20",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOQ2tSMkQ5bHZMTWxHT1lkVEhQMy1Rd2dyNWpQd0gyeFl5QloweGRTZDR6c2NqY1VtRVQyMWRsUHBacF9CM05wcTZTQkVuZWlCV3BzbTZsZFBjTjRudy0zNEppbXpqc1FaSVVPMWZqVGtCY1VzajR6RW10VHo1QUdndUJ2SzV6b1lSTVdGdE1lUjdWTENNd2NZNWlKYmJhamNYcVphSA?oc=5"
+  },
+  {
+   "n": 85,
+   "title": "China Fortune Land's nearly 600 billion yuan debt restructuring draft unveiled; Chengfeng consortium to take control with 1.2 billion yuan investment in pivot to computing - BigGo Finance",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1MdGRtV0dJVnp3NE13c0ZtQUctS1lNUkNqOWFCLV9Gcmc4Nkd4T2VkT0tkRzJ2OENaNjViZWNyTXQxanpWUjE0VlAzNjV1UlRKNTIzX1VuaG5TS3BLcDkxcU0xTXBTZldPNVBraE9QZFNueE9PQ0E?oc=5"
+  },
+  {
+   "n": 86,
+   "title": "Why Is the Whole World Caught in a Sovereign Debt Crisis at the Same Time?｜小Lin说 - finance.biggo.com",
+   "source": "gn-imf-debt",
+   "published": "2026-12-05",
+   "link": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE8tUkpidWVlQ3Z0Q1dVd1NmTE5qNHVJaFZ3ZnRiYmlKWkg1OWVQRDBIRjZmVWVyZE02cEd1VXRYRG5jODVIeWVaVU1JTzJyUDNCVFNvQWdRM2VWaE5zY0tB?oc=5"
+  },
+  {
+   "n": 87,
+   "title": "MORE ECB'S LANE: A 'DISORDERLY AND UNWARRANTED DYNAMIC' IN THE SOVEREIGN DEBT MARKET WOULD 'COMPEL US TO INTERVENE' - TradingView",
+   "source": "gn-imf-debt",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxOYkViSnZMVnk0d0JjYy1fbXgzTzFzSEdjaXh3b0RBWTlSVUtGTzhEMzRyajM1dllwVU5jTFRnV3dOWjBDMk12VngyZG9QaVBFanYyRlVMdVBEdjRIMjFFa0xRc2VjWEhhUHQ5U2JlX2tKSmZpa3VycUJrVlg2Nnd3VWZZdC15TUo4UjQ1VUxLOEE4dlNmamdxQVBIcXA2bzdZLXRscDhaZi12d2hJUDhrekdPQXBJZlhKQ2piRXhNbXc0UkwtZWg5VzRMLW0tQlRqT1pJbjdXZFRZUTVyVTZVWnJ2YmdUWVBQMmRfaHJvVnpQaWR6WUFoeXgwNklMQQ?oc=5"
+  },
+  {
+   "n": 88,
+   "title": "Fitch Expects Improvement in Gulf States’ Budgets and Maintains a Neutral Outlook for Sovereign Debt in the Middle East - صحيفة مال",
+   "source": "gn-imf-debt",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPS2drOVdfSkpES1IzbFF0SGZXdE82cGQ5dGJna1VKUGszamtRQ2VfS1V0R01KYjdEcFF5a0RkZXJKVVZhYjBLS0JSWDdnaFkzN1lNYmhiVGl5ZS1wN0xNVVA3U045VHNvZ3p1ZncwVExTSzJ1eHNVbno2MEhWeGFnOFV5aXQ3Ul9xdjhJdzlxcVA?oc=5"
+  },
+  {
+   "n": 89,
+   "title": "African countries face the world’s highest interest burden on sovereign debt, with payments reaching 25% of government revenues, says OECD - OECD",
+   "source": "gn-imf-debt",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMisAJBVV95cUxOWnBMS2Z3YVFfMWp5R3hiQVVKbV9WSlFFXzh1ZHBxaElsZFVJQV84ZWl4dGs4b1FyTVB0cjAzUlF1QVZhamxEbndFOVk3TUc1RXBvN3NsdUlkR3lRSmY4djZtdHlfY19NTE5VR3JiMU8tMWcxV0s4azJDUTc1dGtqcU11WEVSeWhkdnoxUC1weXYtRU1oLXZqejRqSmZMbEJjMzZpQkN6WEVoUXlXRGt1OGQzUEVCR0pnbG1CREJ4N3VqVHZObDdHbnJpaDJPaFlCTGZDUndQXy16UUVWZHJXWVZkeTYxWUV3ZjBRdEg5V3lua2JKZzg2N0dtd0FVQkhScHJXb0x5WnM0ZE95VTZ0RUVISkJSLVBOQlJ3cUxDYXBTWjhPZVpzd0FhSi1oU0tz?oc=5"
+  },
+  {
+   "n": 90,
+   "title": "SIX Maps How to Build a Tokenized Market: Why Sovereign Debt Collateral, Central Bank Money and One Hybrid License Come First - https://genfinity.io/",
+   "source": "gn-imf-debt",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPLWZUWEJzTmVfQXk2dE4wR0MxblZKUU1Wc0E5MUtoaDZmQ1NFS0pVMkFOSmtkeDNuYW9VdG12NDlvRXcwUEFETUI1SWo5a3czeGwyQjBadjlObkVEUmN0U2w1YWhjX0xhX3poNWRuUUlEVHhaVS14czNFSW1PdGlBb3FPYjZQTGM2bGJrbGt4bzg0T2s4TWRQUTdiQ2E?oc=5"
+  },
+  {
+   "n": 91,
+   "title": "Xiao Lin Breaks Down Five Paths to Sovereign Debt Resolution: Greece's Austerity Pushed Its Debt Ratio Up to 180%, and \"Corralling Buyers\" Is the Tactic Countries Actually Use - BigGo Finance",
+   "source": "gn-imf-debt",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBGX1lZU3FoU01XWW53Y0ZVbGYwdlBmTEptSjExSWRvQWs2OVBYd0U5RHJnMGwyWkc0SzY1OXlXeWdDLW9qSVdFOFc3aVpjbW5zbVIzV2FGQ2hjcDg?oc=5"
+  },
+  {
+   "n": 92,
+   "title": "PH DEBT ROSE TO P19.95-T The Philippines’ sovereign debt ballooned to P19.95 trillion as of end-October 2026, according to data released by the Bureau of the Treasury. | via Ted Cordero/GMA News Online Visit www.gmanetwork.com/news for updates. - Facebook",
+   "source": "gn-imf-debt",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPak0wNTdoS1N3TFNWaE1nNVFxcGhxOTVpOTF0RVZLc1FwUzRrZ1RzbTlKaVFRSWI2azBJbG5nbEVDeVIxci1MMjM5UFl0NWVRUFpNX09KM1QzWmpMR1EwVndkVE9Kd2VseEtFU1QxYXBIb2VwRVhmSUkwRERqMGVSSFlvLTRrQjFHRGFiQTJEYTRzQ0NUdHItYkoxZmFBRVZoWjlYYTF4ck40aU5YNG5ZdUJwQ0pUMlRQREVkb0dwYjM5WXR0aS1VczIwbmt6akVBY2c4?oc=5"
+  },
+  {
+   "n": 93,
+   "title": "The Philippines’ running sovereign debt balance ballooned to a new record high of nearly P20 trillion as of the end of October 2026, driven mostly by the peso’s weakness which in turn raised the value of foreign currency denominated obligations. Read more: - Facebook",
+   "source": "gn-imf-debt",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQc1N6UkNMc3YtVzlYeWhxVkREYl82RW9mZXBmWWdKZjNMSEgyd0RqU0FSM1JhNWR1Wkd0Q0lUMnkzYmwyeFRWM25TRGhaamxZQUtGeXQycnM3VzJPWWJPUHo3ZmZlV21EYWpLOVFacWlpYVAtS2FPYU5TdElzOUh6WV95ZS1qYkNhV1NFc2hFZW0tZEFCeXU4VlNDTVlidmVleG9MNFhpX0NVNnFwWVlKRlMxRDZOa0RNUVF6UloyVHF1YW5uYzcxRUltSTlxSzctUk1kag?oc=5"
+  },
+  {
+   "n": 94,
+   "title": "To Stop a Global Sovereign-Debt Crisis, the U.S. Needs Fiscal Reforms - Treasury & Risk",
+   "source": "gn-imf-debt",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNSzdlNW9YUjZ3WXdUamY0TVB2UVZkbDZtR0R5OFcyLVkxTGFwZkwySDJlU2hGbjUzZnoyWFNWQjJVZndIR3dPNWROd2JmaVN4SmxVei1Va3NaNlB2S09waUlGTUVZU1RSd3BiZDEzZmpMNnZNNUFrRFZEYlc1aVBqVmNUV256NWV6cjR0R0FONlZ2RFhIaE9LcGp0ZlVRQlJDZTFFbjhvakxEUQ?oc=5"
+  },
+  {
+   "n": 95,
+   "title": "Pricing climate risks in European sovereign credit ratings and borrowing costs - CEPR",
+   "source": "gn-climate",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQcWFjdXhoNnVhMWJFRXBMbW9acHd2cXhXd1B5aGNpQVd2QnpQMFQyNEV5a1dZYjdDeUVXOHJDZEFIQ0VVc0h0NXRUT0hGbHhtc3dYMVV5WWZtNV9fQVVMSXNOMk9YV0tFZjdfVmtsblM0eGFwdGppRlV4RzJpaWxaVFVqbEhseDVjcHZ5S1dqTWZDU3lXbkIyR2NwaEV6bUFSb1NLR0lheXA3Zw?oc=5"
+  },
+  {
+   "n": 96,
+   "title": "Senegal needs creditor relief to restore debt sustainability - Traders Union",
+   "source": "gn-imf-debt",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQRTdmVEtDcDRuN1EzdXdkaDBiRndfcmNCZVVDMWlOaEh1amNvZDlvVXFOR2Itd2tfRVd2VHNRbVZaM2N1RDRaTFZISWkzbXpROHdXTTE5YktVZzhEWXV5THRRdktKTEljc054dW16LVptOVpPbEpwQ2EwTURmZm5od3VtbHM1OG1vUUtmM2dkY3RteVA3SWtwZDhpdThMV18yU1E?oc=5"
+  },
+  {
+   "n": 97,
+   "title": "Tanzania warned against treating debt sustainability as licence for more borrowing - The Citizen",
+   "source": "gn-imf-debt",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQVHJ1aEZOMmRYcGFSdlJkNDExblpLdWhkSUJ1ZTYxOWkySFp6WVRyeGRCOUJzd211aFpfd3ZZWjhIT0VoWE1feVlXcWd2QW8yeDNjYUR2cmg2d3NxYzdINUh4VDdOOUowbUxMSE5TUHZfT2NuNDNLY2VEd1k0RWxqOXlHaC1kOUM4cXI3UkhkanBQMVVzUS1PQUFpU0E1N2d1SWZsRFpETjZVbFhvRGhlaVU1OVgwQm9zT0xvUjdFM2o0NWFlaHlpTHMxV0R5WVB3U19TTk9lY0ZrczQ?oc=5"
+  },
+  {
+   "n": 98,
+   "title": "G20 Doral Declaration calls for ‘improvement’ in debt sustainability, condemns terrorism financing - OrissaPOST",
+   "source": "gn-imf-debt",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQeEVoMFdfUDlKTEZqT2hiNnMySldNa3ZkSFVTZzhGd3VfYS1ROThjSUpQaTF0V0ZpVlZzeFlyaEQ1VGxNUEdscmNXNVptWk5RaUV2NFN6S1lhMkxPaFdoMktCVWpndW8wVGE3RnZ5NjVqUzNzajk3WXA3eUZNX200TDBaWklraGNBMjQ5R3R3Z21HWjFXM3RRM3hra19yYlVQeE42UmRfM3NCbUhScEdUd3J6bkVUdWNFd0YxYXZEQXfSAcABQVVfeXFMUHhFaDBXX1A5SkxGak9oYjZzMkpXTWt2ZEhVU2c4Rnd1X2EtUTk4Y0lKUGkxdFdGaVZWc3hZcmhENVRsTVBHbHJjVzVabVpOUWlFdjRTektZYTJMT2hXaDJLQlVqZ3VvMFRhN0Z2eTY1alMzc2o5N1lwN3lGTV9tNEwwWlpJa2hjQTI0OUd0d2dtR1oxVzN0UTN4a2tfcmJVUHhONlJkXzNzQm1IUnBHVHdyem5FVHVjRXdGMWF2REF3?oc=5"
+  },
+  {
+   "n": 99,
+   "title": "Seminar Series: Debt Sustainability in a Low Interest Rate World (Invitation only) - Equitable Growth",
+   "source": "gn-imf-debt",
+   "published": "2026-11-29",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOT2FzQWNRcnVuWUs5RDlfS1NqdU1KNmk4X0xrcVZONllYV2FJX3hrR2dvYUdPdEdxUm42Yk54ZUpuSHNtLU1yTFN0NXdqUFkzU3VzaW1RLTNNLU5mYndFQlJFazlQUWRwOUhINTJCbWIwc1ktci1PUmVkcnBhcnRxZWdYdmJaTGc3QkEtdjJna3gtaVVOQnZIX3VZM2pCdXFwcXNlcFRxTldaT01CTVJXbmc5aEp2SUt3cDZN?oc=5"
+  },
+  {
+   "n": 100,
+   "title": "China’s export growth set to slow sharply as public debt rises, World Bank forecasts - CEO Magazyn",
+   "source": "gn-china-econ",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNM3ZyQTB0azh0ZF9BYmhRXzVmSjlsbENKdkhseUVtRWJUd1VodjM1ZG5DdGU2TURaQ3cyYkFZUHlVeWN5YTc1emFzZ1VWMHNhMThxcGYyUmdqY2FfUjhzdVhOLWdid25JbG1GMEZuRlpfYVE3dHY5SVlHUkh2MDNXMDZFMDJoQmVY?oc=5"
+  },
+  {
+   "n": 101,
+   "title": "France's Le Pen says debt risk leaves no room for billions in Ukraine aid",
+   "source": "straits-times",
+   "published": "2026-12-03",
+   "link": "https://www.straitstimes.com/world/europe/frances-le-pen-says-debt-risk-leaves-no-room-for-billions-in-ukraine-aid"
+  },
+  {
+   "n": 102,
+   "title": "China’s 10-year bond yield falls to record 1.5% — CNBC - UA.NEWS",
+   "source": "gn-china-econ",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPQTNjRUN0aWpvT19nN1UyWVBIZ1dEcDJkUUVRX2ozbG1MNVltRzFfM0tXTmd5X2RGTmc0SFZkQjBmZnVSYUVScHo1VlFsN2U0ODllbEJ0b0JqMTV5UmZ4TUVXaEcxdEtUeDZaeFlPR0pIQmg2Yy16VFFyR3VsWFFZUWc0cjdxZzdOUzJxUWM1a1VWNFdVaVNkbFVNQzFBcExYUFNMbQ?oc=5"
+  },
+  {
+   "n": 103,
+   "title": "Oracle's five-year CDS widens to new peak, bond yield hits record high - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNbzdNcFBMNno0ZmI5OU5lWXNKNm5ZeTRMZjFfbWRsM2h0UWpFeW9wZ25kUzlFdmwyTzU0Y0hFQUZTLUpaY0dGNFNocWtQcmVBNXNIMVhtanJYcDlEa0VvdHI5WEJXeVVBRXp1UXBiVnZDQlZiX2twUXNfMzRJeDV0dEs5Ti1iM2dxZEtDbkVBbTBFTXJXZndRVmJlN05tT1AtZmJDc2tRUTM2YXlkU0pr?oc=5"
+  },
+  {
+   "n": 104,
+   "title": "China’s 10-Year Bond Yield Drops Below 1.5% on PBOC Easing Bets - Bloomberg",
+   "source": "gn-fx-rates",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQRVNvQmZMMkpUdjg0Y2xCVFM5U013enpQN05jM095QU1keWV1cGszVkNKcHVLbGxDUHZTa0Y4RTdvaGpkQy1iNWVkSWFfX0ZzYm5mMU5IWHZqR1BqMFdaMGs0bGYtVDhudC1VekVPZldLUWN6eWd5UGN3b2ZXMGRMdWpidUk4bENKOGtrQUhmekctR3BWT096Wjh0N21XaE1qeE00emc3T0hnNlUybVRZaTYyaw?oc=5"
+  },
+  {
+   "n": 105,
+   "title": "China's 10-Year Bond Yield Hits Record Low as Economic Stagnation Fears Grow - Coinpaper",
+   "source": "gn-china-econ",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOV3NaNGk3SXJJb09WVHkxQ0ZLSDNuMFdGejJYUDBwY0FJUDR0TTNXdTNrdkx4bzB5blh0Tmc2ZFJHOTNLdVl0cXRQc2Z6QmxoOThBNk9VempiczJkUDRZdnZ1WExqOXFsVDZOTXR4cW5ISmh4b0dQYm5iZk9EdUlnTmRpb0ptMW9jNC12SWM2bDJ6UlZ1eXFBQzc0MmVfazZuQU4wM2hjTQ?oc=5"
+  },
+  {
+   "n": 106,
+   "title": "India's sovereign green bond market tops $10 bln, steady 'greenium' underscores investor demand - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOemhSWDVyRU5uMU81MG1GWTRNZ0tpaXZRallWcnJHVmphSG5xVEZaN0liTGpHTVBZb19hRGVxU3FjektzMTFCNlBYOWtMMm9Pc19WdHNCZEtad1owS0NRWFd0bDA2M2cwZ0Jwc3A1YjZHVURKamZJNXBrS2VuejBseTFGTnFMMXRjQkdUUm44WHJ0N1JHQnRaSTJua0RHVy1zTnpBOEk5cG5MeUkwckJwWnYxdHFDTlRGcHJwZWphMnlqOHNaZlJPdGs5X21rV0RTbzA0WlNRdw?oc=5"
+  },
+  {
+   "n": 107,
+   "title": "China's 10-Year Bond Yield Falls Below 1.5% as PBOC Easing Bets Rise - TradingView",
+   "source": "gn-fx-rates",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPWnVlaGN2MWR5eGJ0Z3hncTdjTkpWNVVTNnQ5djBaQkNYMDd3Q0dranhBZkZna1hleEhBd0lEVDFpT1VYeEp0am5sSHc4QlFxNEZZV0xGLUFkLVVudnJGQ3h3WVdCY3pmMy1rZEZzVjVNYnY2OEN0M1RPMHZQQ2pZbW5QR1NzakFCbkt2V2d2Mk5vZU1YTFJ5VjVyOUlISGpiZjVZVzVYMWtMaklFVno5RkREUHcxNFZVa3NoSW04aFJTa1VSb0ZEM013?oc=5"
+  },
+  {
+   "n": 108,
+   "title": "China’s 10-year bond yield drops below 1.5% on central bank easing bets - The Edge Malaysia",
+   "source": "gn-pboc",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBOWnVJMDc1VDViN3JUOERlTHBTeVJoRmRib0RwTzZRMlRpVWVEbFEtdDh5ZHowTGlRc0Itb2ZXUzBKazNfcG1ybTJyOF9SUTl2?oc=5"
+  },
+  {
+   "n": 109,
+   "title": "China’s 10-year government bond yield hits record low as central bank vows to watch for irrational trading - 联合早报",
+   "source": "gn-pboc",
+   "published": "2026-12-26",
+   "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPSkRZWXJtSUh0Y2ZiU3dzZFRyXzk1d1dYYkJOZ0NjR1ROOU9QeTJadVhEM2tyQTd4X3lYdUYyNm52bXVyR2dmRi0zVGFEV290bk12QWdtb195b1NNSTR2eWMtZFdHVUs0bnlOSXZRMWRpM29TZGJ6RTJtNWpTbDNSMEhNUlRRQ0huTUlYdGJmWGxiWTJySVdBejcwS2h2UUpJM2ljdGxzYnVSZG1fNWtwVlZfTFByZUZGMnppTER1Tnhyb0lVSjhjWHZsa0VmVS05?oc=5"
+  },
+  {
+   "n": 110,
+   "title": "The Yuan's 4% Rally Is at Risk as China's Bond Yield Falls to a Third of America's - BeInCrypto",
+   "source": "gn-fx-rates",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1QOXY0YThoSW90d3Q2SUx5bzlpVV9IY2ZpRXVNOWQ2SHdqeEdQVDlIaFdOUmllVDZMVVl0d3dwMmZvblE2eXJ1NlBWWWNySEt4LWU0bzRDdmRDekFmRGxXM3Y5QVB3S0k?oc=5"
+  },
+  {
+   "n": 111,
+   "title": "The Yuan's 4% Rally Is at Risk as China's Bond Yield Falls to a Third of America's - Yahoo Finance",
+   "source": "gn-fx-rates",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQWXJlM3NGSVRBZlpsMWdVNzU2eS1JZlFJR3JnbUtPeDVDVHl2QTVIYnVNRk91QUNFMWtHQkdnOGhmUGZNQlR4NXp5QXlZYVczcnk2UHNsUjl3TGhvalNGV0F6NDFROXdleERHV1I2NFhlbEhPTm9lajE0dXFBQWtOVHJjdTBPenhaYW85X2dieG84TGowQWxHcFV3?oc=5"
+  },
+  {
+   "n": 112,
+   "title": "Nonbank Leveraged Trading Strategies in Sovereign Bond Markets: Metrics for Financial Stability Monitoring – Consultation report",
+   "source": "fsb",
+   "published": "2026-12-14",
+   "link": "https://www.fsb.org/2026/12/nonbank-leveraged-trading-strategies-in-sovereign-bond-markets-metrics-for-financial-stability-monitoring-consultation-report"
+  },
+  {
+   "n": 113,
+   "title": "FSB consults on metrics for a common global approach to monitoring nonbank leverage in sovereign bond markets",
+   "source": "fsb",
+   "published": "2026-12-14",
+   "link": "https://www.fsb.org/2026/12/fsb-consults-on-metrics-for-a-common-global-approach-to-monitoring-nonbank-leverage-in-sovereign-bond-markets"
+  },
+  {
+   "n": 114,
+   "title": "Brazil raises $674mn in first panda bond, but cheap yuan debt costs more than it looks - IntelliNews",
+   "source": "gn-fx-rates",
+   "published": "2026-12-12",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOakUwSW5WQnZBbFdSTzdObHJpNlVWU2djR3BqY0xJRlVSMVpBQVN6TU00MXc5MDJXTURuYmtaUjQwRjhXaEdYNG0yOWtVcHhwZjR1RldObUk2Ri1SaVdzbWJ3R3YzWUNsU3Y4MWNSSWNtaWNHZ2otVXExUlJDanZCdTQ2S2w4TEZOLXBBVkNkT3BXcms4Ujk5Q3R1Z01admxuOElrMTY3cnZ6WFFKU3pFRG5wSQ?oc=5"
+  },
+  {
+   "n": 115,
+   "title": "In Depth: China’s Local State Firms Delay Bond Sales as Huafa Debt Worries Spread - Caixin Global",
+   "source": "gn-fx-rates",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOYVlWOGg2c2puSW1LbTZJZ05OcXFKMjZ6U0NvTTVvNi1RdWxZVmxaYy1KV20zVi1nSVY0cHF5ZF9wNXdDWk55R01YUmdQeFRVVW1wM01uSm5FQmdBbjJCUVpvUHlxd09iVFVVQmk0SUFtLWQ0aHpYN3VTYXVUcUhjZTQ3T2pBZ2V1aGc2bzFYQ0xteUY2UVI3UTBtajRFTko0Y0tXWUpjTFdGMWJtdGxBR3ZhRXoxLVRBME5hT2tZQTFUaUk?oc=5"
+  },
+  {
+   "n": 116,
+   "title": "The bond yield that rules the world",
+   "source": "ft",
+   "published": "2026-12-07",
+   "link": "https://www.ft.com/content/1d222396-7af9-45f5-a2b7-92e50b906f67?syn-25a6b1a6=1"
+  },
+  {
+   "n": 117,
+   "title": "How Does the iShares J.P. Morgan USD Emerging Markets Bond ETF (NASDAQ:EMB) Provide Access to EM Debt? - Kalkine",
+   "source": "gn-em",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPQ21FTTZwV0MzckZCM0ViRnlxT2ZfMHVqaks4YnUwT3hyZGxHN1pCZlZ6TjZiNm1ESGxvdnd6YmNOYnB5aklUSGhfbDF0eGVSNFNzM2dIX3o3ZnB1Rno0VlBJTXdHNUluN3gzYVgwTEhvOTNTd3FFd2xnTGhZX0JfM0ZCdWhKQ2tCcHJtbTI2TTlUZUNSZ2lwcXZXcUZjZDFiYUJ1N0VycTVta3A3MTN3X0hWcXBLMkZ3SUc2Qk5yT2xRcGtKRmYwenJkVHN3QmlLaFpHQWVhRVV6QQ?oc=5"
+  },
+  {
+   "n": 118,
+   "title": "Venezuela national assembly approves $27.68 billion budget for 2027",
+   "source": "straits-times",
+   "published": "2026-12-15",
+   "link": "https://www.straitstimes.com/world/venezuela-national-assembly-approves-27-68-billion-budget-for-2027"
+  },
+  {
+   "n": 119,
+   "title": "European bank stocks set for worst year since 2022",
+   "source": "ft",
+   "published": "2026-12-22",
+   "link": "https://www.ft.com/content/7151c063-5106-466a-b450-fb6e15bdf00f?syn-25a6b1a6=1"
+  },
+  {
+   "n": 120,
+   "title": "Africa: Togo to Become First Rated By Africa's New Credit Rating Agency",
+   "source": "allafrica",
+   "published": "2026-12-11",
+   "link": "https://allafrica.com/stories/202612110742.html"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [],
+  "checked": 61,
+  "allowed_count": 193
+ },
+ "analysis": {
+  "score": 92,
+  "deductions": [
+   {
+    "points": 8,
+    "reason": "传导链部分环节无依据（5/7）"
+   }
+  ]
+ }
+}

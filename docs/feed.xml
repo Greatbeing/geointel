@@ -5,8 +5,14 @@
   <link rel="self" type="application/atom+xml" href="https://greatbeing.github.io/geointel/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/index.html"/>
   <id>https://greatbeing.github.io/geointel/feed.xml</id>
-  <updated>2026-12-26T01:31:07Z</updated>
+  <updated>2026-12-27T01:01:06Z</updated>
   <author><name>geointel</name></author>
+  <entry>
+    <title>未来 90 天，新兴市场主权债务重组是否出现新的违约或准违约案例：塞内加尔、巴基斯坦、赞比亚、加纳、埃塞俄比亚中是否至少一国在 90 天内出现未按期支付、宣布暂停偿债或与 IMF 达成需债权人减记的新安排——任一发生即为“是”</title>
+    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-12-27-em-sovereign-default-wave-90d.html"/>
+    <id>https://greatbeing.github.io/geointel/decisions/2026-12-27-em-sovereign-default-wave-90d.html</id>
+    <updated>2026-12-27T01:01:06Z</updated>
+  </entry>
   <entry>
     <title>每日简报 · 2026 年 12 月 26 日</title>
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-12-26.html"/>
@@ -360,11 +366,5 @@
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-11-27-mdb-lending-policy-90d.html"/>
     <id>https://greatbeing.github.io/geointel/decisions/2026-11-27-mdb-lending-policy-90d.html</id>
     <updated>2026-11-27T01:00:12Z</updated>
-  </entry>
-  <entry>
-    <title>每日简报 · 2026 年 11 月 27 日</title>
-    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-11-27.html"/>
-    <id>https://greatbeing.github.io/geointel/digest/2026-11-27.html</id>
-    <updated>2026-11-27T00:47:46Z</updated>
   </entry>
 </feed>
