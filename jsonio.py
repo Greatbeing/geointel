@@ -62,5 +62,6 @@ def load_json(path, default=None):
     try:
         with open(path, encoding="utf-8") as f:
             return json.load(f)
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        log.debug("jsonio.load_failed", path=str(path), error=str(exc)[:160])
         return default

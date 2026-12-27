@@ -9,7 +9,10 @@
 """
 import html
 import json
-import fcntl
+try:  # POSIX 有 fcntl；Windows 用 msvcrt.locking 做同一件事（跨进程建站锁）
+    import fcntl as _fcntl
+except ImportError:  # pragma: no cover — 平台分支
+    _fcntl = None  # type: ignore[assignment]
 import time
 from contextlib import contextmanager
 import site_style
@@ -2638,7 +2641,12 @@ def _build_lock():
         deadline = time.monotonic() + 300
         while True:
             try:
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                if _fcntl is not None:
+                    _fcntl.flock(fd, _fcntl.LOCK_EX | _fcntl.LOCK_NB)
+                else:  # Windows
+                    import msvcrt
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
                 break
             except (BlockingIOError, OSError):
                 if time.monotonic() >= deadline:
@@ -2650,7 +2658,12 @@ def _build_lock():
         finally:
             _BUILD_LOCK = None
             try:
-                fcntl.flock(fd, fcntl.LOCK_UN)
+                if _fcntl is not None:
+                    _fcntl.flock(fd, _fcntl.LOCK_UN)
+                else:  # Windows
+                    import msvcrt
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
             except OSError as exc:
                 log.debug("render.build_unlock_failed", error=str(exc)[:200])
     finally:
