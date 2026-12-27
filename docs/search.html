@@ -447,8 +447,10 @@ svg.chart{display:block;width:100%;height:auto;overflow:visible}
 
 @media (max-width:640px){
   .body .am-thesis{font-size:23px;line-height:1.55}
-  .am-kpi{padding:12px 14px 12px 0}
-  .am-kpi b{font-size:22px}
+  .am-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .am-kpi{padding:12px 8px 12px 0}
+  .am-kpi b{font-size:19px}
+  .am-kpi small{font-size:10.5px}
   .fig-t{font-size:16px}
 }
 
@@ -544,6 +546,22 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
 .body .mh-scenario-wrap table{min-width:640px;margin:10px 0 2px;font-size:13px}
 .mh-judge li{row-gap:6px}
 @media(max-width:760px){.mh-chain-grid{grid-template-columns:1fr;gap:10px}.mh-step{border-right:0;border-bottom:1px solid var(--rule);padding:0 0 8px;margin:0}.mh-step:last-child{border-bottom:0}}
+
+/* ==== 2026-12-27 版面修正 ==== */
+/* .body p 的 text-indent:2em / text-align:justify（特异性 0-1-1）会盖掉组件
+   自己写的 text-indent:0（单类 0-1-0）。结果首屏 kicker / 副标题 / 元信息、
+   图注 Source/Note、台账导语都被缩进 2em；副标题还两端对齐 → 字距被拉开。
+   这里用更高的特异性统一关掉（只列非正文组件段落，正文 p 仍是首行缩进）。 */
+.body p.am-kicker,.body p.am-deck,.body p.am-meta,.body p.mh-jlede,
+.body p.mh-jsum,.body p.mh-fx-sum,.body p.note,.body p.fig-src,.body p.fig-note{
+  text-indent:0; text-align:left}
+/* 窄屏图表：SVG 是 viewBox 等比缩放，缩到 335px 宽时 11.5px 的字只剩 ~5.6px。
+   给图一个横向滚动容器，最小宽度 560px，字回到可读大小。 */
+.fig-plot{overflow-x:visible}
+@media (max-width:640px){
+  .fig-plot{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  .fig-plot svg.chart{min-width:560px}
+}
 
 /* ==== 判断账本层（ledger_view） ==== */
 .lv-strip{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:0;align-items:stretch;

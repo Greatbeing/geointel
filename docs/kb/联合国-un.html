@@ -444,8 +444,10 @@ svg.chart{display:block;width:100%;height:auto;overflow:visible}
 
 @media (max-width:640px){
   .body .am-thesis{font-size:23px;line-height:1.55}
-  .am-kpi{padding:12px 14px 12px 0}
-  .am-kpi b{font-size:22px}
+  .am-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .am-kpi{padding:12px 8px 12px 0}
+  .am-kpi b{font-size:19px}
+  .am-kpi small{font-size:10.5px}
   .fig-t{font-size:16px}
 }
 
@@ -542,6 +544,22 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
 .mh-judge li{row-gap:6px}
 @media(max-width:760px){.mh-chain-grid{grid-template-columns:1fr;gap:10px}.mh-step{border-right:0;border-bottom:1px solid var(--rule);padding:0 0 8px;margin:0}.mh-step:last-child{border-bottom:0}}
 
+/* ==== 2026-12-27 版面修正 ==== */
+/* .body p 的 text-indent:2em / text-align:justify（特异性 0-1-1）会盖掉组件
+   自己写的 text-indent:0（单类 0-1-0）。结果首屏 kicker / 副标题 / 元信息、
+   图注 Source/Note、台账导语都被缩进 2em；副标题还两端对齐 → 字距被拉开。
+   这里用更高的特异性统一关掉（只列非正文组件段落，正文 p 仍是首行缩进）。 */
+.body p.am-kicker,.body p.am-deck,.body p.am-meta,.body p.mh-jlede,
+.body p.mh-jsum,.body p.mh-fx-sum,.body p.note,.body p.fig-src,.body p.fig-note{
+  text-indent:0; text-align:left}
+/* 窄屏图表：SVG 是 viewBox 等比缩放，缩到 335px 宽时 11.5px 的字只剩 ~5.6px。
+   给图一个横向滚动容器，最小宽度 560px，字回到可读大小。 */
+.fig-plot{overflow-x:visible}
+@media (max-width:640px){
+  .fig-plot{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  .fig-plot svg.chart{min-width:560px}
+}
+
 /* ==== 判断账本层（ledger_view） ==== */
 .lv-strip{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:0;align-items:stretch;
  margin:30px 0 8px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule-2);
@@ -587,4 +605,4 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
  .lv-strip>div{border-left:0;border-top:1px solid var(--rule);padding:12px 0}
  .lv-thesis dl{grid-template-columns:1fr}.lv-thesis{padding:18px}}
 @media print{.lv-strip{display:none}.lv-thesis{background:none}}
-</style></head><body><div class="top"><a class="brand" href="/geointel/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-250.00 -162.00 998.00 236.00" role="img" aria-label="geointel"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="-150" cy="-50" r="70"/><path d="M -220 -50 H -80"/></g><rect x="-112" y="-122" width="26" height="26" style="fill:var(--accent,#9b2c1f)"/><g fill="none" stroke="currentColor" stroke-width="16.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 100.00 -50.00 A 50.00 50.00 0 0 1 0.00 -50.00 A 50.00 50.00 0 0 1 100.00 -50.00 M 100.00 -50.00 V 30 A 32.00 32.00 0 0 1 68.00 62.00"/><path d="M 126.00 -50.00 H 226.00 A 50.00 50.00 0 1 0 211.36 -14.64"/><path d="M 352.00 -50.00 A 50.00 50.00 0 0 1 252.00 -50.00 A 50.00 50.00 0 0 1 352.00 -50.00"/><path d="M 388.00 0.00 V -100"/><path d="M 418.00 0.00 V -50.00 A 50.00 50.00 0 0 1 518.00 -50.00 V 0"/><path d="M 556.00 0.00 V -145 M 542.00 -100.00 H 574.00"/><path d="M 614.00 -50.00 H 714.00 A 50.00 50.00 0 1 0 699.36 -14.64"/><path d="M 740.00 0.00 V -152.00"/></g><g fill="currentColor" stroke="none"><rect x="379.00" y="-142.00" width="18.0" height="18.0"/></g></svg></a><nav><a href="/geointel/index.html">简报</a><a href="/geointel/macro.html">区域宏观研究</a><a href="/geointel/pillars.html">主线</a><a href="/geointel/decisions.html">决策备忘录</a><a href="/geointel/track-record.html">战绩</a><a href="/geointel/search.html">检索</a><a class="lang-switch" href="/geointel/en/">EN</a></nav></div><div class="wrap"><header class="masthead"><p class="kicker">知识库 · 机构</p><h1 class="dateline q">联合国（UN）</h1></header><div class="body"><p class="lede">机构</p><p>别名：UN</p><h2>要点</h2><ol><li>联合国因安全理事会僵局面临领导层真空，安理会再次未能就António Guterres继任者达成一致。</li><li>两名联合国幕后官员被提名为Guterres年底退休后的临时替代人选。</li></ol><h2>事实与出处</h2><ul><li>联合国因安全理事会僵局而面临领导层真空。 <small>[<a href="https://www.theguardian.com/world/2026/dec/16/prospect-of-leaderless-un-exposes-deep-divisions-and-protracted-procedures" rel="noopener">原文</a>]</small></li><li>联合国安全理事会再次未能就António Guterres的继任者达成一致。 <small>[<a href="https://www.theguardian.com/world/2026/dec/16/prospect-of-leaderless-un-exposes-deep-divisions-and-protracted-procedures" rel="noopener">原文</a>]</small></li><li>两名联合国幕后官员被提名为Guterres年底退休后的临时替代人选。 <small>[<a href="https://www.theguardian.com/world/2026/dec/16/prospect-of-leaderless-un-exposes-deep-divisions-and-protracted-procedures" rel="noopener">原文</a>]</small></li></ul><h2>修改历史</h2><ul><li>2026-12-17 create</li></ul></div><footer class="colophon"><span class="slogan">判断留痕，到期对账。</span><span>只基于抓取材料</span><span class="foot-links"><a href="/geointel/methodology.html">方法论</a> · <a href="/geointel/alerts.html">触发告警</a> · <a href="/geointel/calibration.html">概率校准</a> · <a href="/geointel/kb.html">知识库</a></span><span>12 月 27 日 10:47 UTC 更新</span></footer></div></body></html>
+</style></head><body><div class="top"><a class="brand" href="/geointel/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-250.00 -162.00 998.00 236.00" role="img" aria-label="geointel"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="-150" cy="-50" r="70"/><path d="M -220 -50 H -80"/></g><rect x="-112" y="-122" width="26" height="26" style="fill:var(--accent,#9b2c1f)"/><g fill="none" stroke="currentColor" stroke-width="16.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 100.00 -50.00 A 50.00 50.00 0 0 1 0.00 -50.00 A 50.00 50.00 0 0 1 100.00 -50.00 M 100.00 -50.00 V 30 A 32.00 32.00 0 0 1 68.00 62.00"/><path d="M 126.00 -50.00 H 226.00 A 50.00 50.00 0 1 0 211.36 -14.64"/><path d="M 352.00 -50.00 A 50.00 50.00 0 0 1 252.00 -50.00 A 50.00 50.00 0 0 1 352.00 -50.00"/><path d="M 388.00 0.00 V -100"/><path d="M 418.00 0.00 V -50.00 A 50.00 50.00 0 0 1 518.00 -50.00 V 0"/><path d="M 556.00 0.00 V -145 M 542.00 -100.00 H 574.00"/><path d="M 614.00 -50.00 H 714.00 A 50.00 50.00 0 1 0 699.36 -14.64"/><path d="M 740.00 0.00 V -152.00"/></g><g fill="currentColor" stroke="none"><rect x="379.00" y="-142.00" width="18.0" height="18.0"/></g></svg></a><nav><a href="/geointel/index.html">简报</a><a href="/geointel/macro.html">区域宏观研究</a><a href="/geointel/pillars.html">主线</a><a href="/geointel/decisions.html">决策备忘录</a><a href="/geointel/track-record.html">战绩</a><a href="/geointel/search.html">检索</a><a class="lang-switch" href="/geointel/en/">EN</a></nav></div><div class="wrap"><header class="masthead"><p class="kicker">知识库 · 机构</p><h1 class="dateline q">联合国（UN）</h1></header><div class="body"><p class="lede">机构</p><p>别名：UN</p><h2>要点</h2><ol><li>联合国因安全理事会僵局面临领导层真空，安理会再次未能就António Guterres继任者达成一致。</li><li>两名联合国幕后官员被提名为Guterres年底退休后的临时替代人选。</li></ol><h2>事实与出处</h2><ul><li>联合国因安全理事会僵局而面临领导层真空。 <small>[<a href="https://www.theguardian.com/world/2026/dec/16/prospect-of-leaderless-un-exposes-deep-divisions-and-protracted-procedures" rel="noopener">原文</a>]</small></li><li>联合国安全理事会再次未能就António Guterres的继任者达成一致。 <small>[<a href="https://www.theguardian.com/world/2026/dec/16/prospect-of-leaderless-un-exposes-deep-divisions-and-protracted-procedures" rel="noopener">原文</a>]</small></li><li>两名联合国幕后官员被提名为Guterres年底退休后的临时替代人选。 <small>[<a href="https://www.theguardian.com/world/2026/dec/16/prospect-of-leaderless-un-exposes-deep-divisions-and-protracted-procedures" rel="noopener">原文</a>]</small></li></ul><h2>修改历史</h2><ul><li>2026-12-17 create</li></ul></div><footer class="colophon"><span class="slogan">判断留痕，到期对账。</span><span>只基于抓取材料</span><span class="foot-links"><a href="/geointel/methodology.html">方法论</a> · <a href="/geointel/alerts.html">触发告警</a> · <a href="/geointel/calibration.html">概率校准</a> · <a href="/geointel/kb.html">知识库</a></span><span>12 月 27 日 12:56 UTC 更新</span></footer></div></body></html>
