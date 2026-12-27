@@ -742,3 +742,29 @@ USDJPY 161.7→160.0、USDCNY 6.70→6.75），2/4 当前成立。
 - pick 打分未调（L1a 只扩了候选池）。
 - grounding 闸门没动（50.4% / 180 unsourced 仍是实测）。
 - trigger_lint 2 个旧错、BRENT/WTI/HHGAS 过期、collect 13h 告警未处理。
+
+## 2026-12-27：区域宏观研究页版面修正
+
+用户：“区域宏观研究版面格式有些小问题”。用 Playwright 量了线上页（1440/820/390）后修的：
+
+1. **缩进/两端对齐泄漏**：`.body p{text-indent:2em; text-align:justify}`（0-1-1）比
+   `.am-deck` / `.am-kicker` / `.am-meta` / `.mh-jlede` / `.mh-jsum` / `.mh-fx-sum` /
+   `.note` / `.fig-src` / `.fig-note` 自己的 `text-indent:0`（0-1-0）更具体 →
+   首屏副标题缩进 34px 且被 justify 拉开字距（“布 油 周 涨”）；图注/导语同样中招。
+   修：新增 `.body p.<class>{text-indent:0; text-align:left}` 覆盖规则。
+2. **手机 KPI 第三块换行**：`auto-fit minmax(160px,1fr)` 在 335px 只剩 2 列 →
+   ≤640px 改 `repeat(3,minmax(0,1fr))`，`b` 字号 22→19px（实测 111.55px×3，文字不裁）。
+3. **手机图表字太小**：SVG viewBox 680 缩到 335px，11.5px 字只剩 5.6px →
+   `charts.figure` 加 `.fig-plot` 包裹，≤640px `overflow-x:auto` + `svg min-width:560px`。
+4. **Figure 4 未对齐**：`.am-figs .fig` 的 margin 归零只对 .am-figs 生效，`.mh-journal`
+   里的 Figure 4 仍是浏览器默认 `figure{margin:1em 40px}` → 桌面右缩 40px、手机 255px。
+   修：`.am-figs .fig` → `.fig`（全局）。
+5. 汇率节副标题 “1/3 个月变动” 与表头（1周/1月/3月）不一致 → “1周 / 1月 / 3月变动”。
+
+顺带：rebase 了云机 12-25 的 `fcntl` 建站锁提交——Windows 无 fcntl，本地 70 个测试 error。
+加 `_fcntl = None` 回退 + `msvcrt.locking` 分支；`jsonio.load_json` except 补 log.debug。
+另修一个预存在 flaky：fix_numeric_triggers 的 plan_for 守卫读本地行情，数据过期即失败
+→ 测试注入 eval_fn。
+
+验证：Playwright 量得 text-indent 全 0、text-align left、KPI 3 列、4 个 fig-plot 335px（内容 560 可滚）、
+表格/图表容器外无溢出；862 tests OK、ruff/mypy 干净、CI 绿（7731955f3）。线上已发布 58d5e82f8。
