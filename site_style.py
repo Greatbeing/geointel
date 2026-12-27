@@ -407,7 +407,7 @@ details.dec-archive .index-list{margin-top:10px}
 .am-sec-r{color:var(--ink-3);letter-spacing:.08em;text-transform:none;font-size:11px}
 
 /* 图 */
-.am-figs .fig{margin:30px 0 10px;padding:0}
+.fig{margin:30px 0 10px;padding:0}
 .fig-cap{margin:0 0 12px;text-indent:0;display:block}
 .fig-n{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;
  text-transform:uppercase;color:var(--accent);margin-bottom:5px}
