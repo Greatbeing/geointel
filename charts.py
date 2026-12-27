@@ -81,7 +81,7 @@ def figure(number, title, subtitle, svg, source, note="", legend_items=None):
         '<span class="fig-t">%s</span>'
         '<span class="fig-s">%s</span>'
         '</figcaption>'
-        '%s%s'
+        '<div class="fig-plot">%s</div>%s'
         '<p class="fig-src">Source: %s</p>%s'
         '</figure>' % (_e(number), _e(title), _e(subtitle), svg, leg_html,
                        _e(source), note_html))

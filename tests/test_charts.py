@@ -224,5 +224,27 @@ class ChartColorTest(unittest.TestCase):
         self.assertNotIn("fig-legend", out)
 
 
+class LayoutRegressionTest(unittest.TestCase):
+    """2026-12-27 版面修正：组件段落缩进泄漏 + 手机 KPI 三列 + 图表滚动容器。"""
+
+    def test_figure_has_plot_wrapper(self):
+        out = charts.figure("1", "t", "s", "<svg></svg>", "src")
+        self.assertIn('class="fig-plot"', out)
+
+    def test_css_overrides_body_p_indent_for_components(self):
+        import site_style
+        css = site_style.CSS
+        self.assertIn(".body p.am-deck", css)
+        self.assertIn(".body p.am-kicker", css)
+        self.assertIn(".body p.fig-src", css)
+        self.assertIn("text-indent:0", css.split(".body p.am-deck")[1][:200])
+
+    def test_mobile_kpi_three_columns_and_fig_plot_scroll(self):
+        import site_style
+        css = site_style.CSS
+        self.assertIn("grid-template-columns:repeat(3,minmax(0,1fr))", css)
+        self.assertIn(".fig-plot{overflow-x:auto", css)
+
+
 if __name__ == "__main__":
     unittest.main()

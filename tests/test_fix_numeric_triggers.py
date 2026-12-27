@@ -179,7 +179,9 @@ class ApplyTest(unittest.TestCase):
             with io.open(path, "w", encoding="utf-8") as f:
                 json.dump(memo, f, ensure_ascii=False, indent=1)
 
-            plan = fx.scan(src)
+            # 注入 eval_fn：plan_for 的硬守卫会读本地行情，本机数据过期时会把改动拦下来
+            # （"序列数据已过期"）——测试不该依赖本地库的新鲜度。
+            plan = fx.scan(src, eval_fn=lambda *a, **k: ("not-fired", ""))
             self.assertEqual(sum(len(t) for _p, _d, t in plan), 1)
             bdir = os.path.join(d, "backups")
             n, backup = fx.apply(plan, src, stamp="20260101T000000Z", backup_root=bdir)

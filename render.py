@@ -2530,7 +2530,7 @@ def build_amro(decision_entries):
             + figures + '</section>') if figures else '')
         + _amro_read_block()
         + (('<section class="am-fx"><div class="am-sec-h"><span>区域汇率与风险信号</span>'
-            '<span class="am-sec-r">6 个货币 · 1/3 个月变动</span></div>'
+            '<span class="am-sec-r">6 个货币 · 1周 / 1月 / 3月变动</span></div>'
             + fx_panel + '</section>') if fx_panel else '')
         + '<section class="am-notes"><div class="am-sec-h"><span>口径</span></div>'
         + '<ul class="caliber">'
