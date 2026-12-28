@@ -1,0 +1,1123 @@
+{
+ "scenarios": [
+  {
+   "name": "A 低烈度：无独立性事件，韩元贬值<5%",
+   "prob": 52
+  },
+  {
+   "name": "B 中度：韩元贬值≥5%但无央行公开对抗",
+   "prob": 30
+  },
+  {
+   "name": "C 高烈度：央行公开拒绝时间表/行长辞职威胁",
+   "prob": 18
+  }
+ ],
+ "triggers": [
+  {
+   "id": "t1",
+   "description": "韩国央行公开拒绝或质疑迁址时间表（主体+动作+对象三组同时命中）",
+   "keywords": [
+    "Bank of Korea",
+    "BOK",
+    "韩国央行",
+    "韩国银行",
+    "reject",
+    "refuse",
+    "拒绝",
+    "反对",
+    "relocation",
+    "relocate",
+    "迁址",
+    "搬迁",
+    "Seoul",
+    "首尔",
+    "timetable",
+    "时间表"
+   ],
+   "keyword_groups": [
+    [
+     "Bank of Korea",
+     "BOK",
+     "韩国央行",
+     "韩国银行"
+    ],
+    [
+     "reject",
+     "refuse",
+     "oppose",
+     "拒绝",
+     "反对",
+     "质疑"
+    ],
+    [
+     "relocation",
+     "relocate",
+     "move",
+     "迁址",
+     "搬迁",
+     "Seoul",
+     "首尔",
+     "timetable",
+     "时间表"
+    ]
+   ],
+   "exclude_keywords": [
+    "North Korea",
+    "朝鲜",
+    "travel advisory",
+    "旅游"
+   ],
+   "threshold": 2,
+   "type": "count",
+   "action": "将情景C概率上调至30%以上，启动货币转换窗口评估，对冲比例上调一档"
+  },
+  {
+   "id": "t2",
+   "description": "韩国央行行长以辞职相威胁或公开暗示辞职",
+   "keywords": [
+    "governor",
+    "行长",
+    "resign",
+    "resignation",
+    "辞职",
+    "step down",
+    "quit",
+    "Bank of Korea",
+    "韩国央行"
+   ],
+   "keyword_groups": [
+    [
+     "governor",
+     "行长",
+     "Bank of Korea",
+     "韩国央行"
+    ],
+    [
+     "resign",
+     "resignation",
+     "step down",
+     "quit",
+     "辞职",
+     "辞任"
+    ]
+   ],
+   "exclude_keywords": [
+    "prime minister",
+    "总理",
+    "president",
+    "总统"
+   ],
+   "threshold": 1,
+   "type": "count",
+   "action": "立即冻结新增韩元计价提款定价，重估对冲比例，向预算风险准备追加拨备"
+  },
+  {
+   "id": "t3",
+   "description": "美元/人民币升至6.75以上（美元走强传导至韩元压力的代理指标）",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 6.75,
+   "type": "value",
+   "action": "提前执行下一期货币转换窗口，锁定美元计价提款成本",
+   "series": "USDCNY",
+   "op": ">=",
+   "window": 1
+  },
+  {
+   "id": "t4",
+   "description": "VIX升至22以上（全球风险厌恶升温，新兴市场货币承压）",
+   "keywords": [],
+   "keyword_groups": [],
+   "exclude_keywords": [],
+   "threshold": 22,
+   "type": "value",
+   "action": "将对冲比例上调一档，暂停非必要的新增外币提款",
+   "series": "VIX",
+   "op": ">=",
+   "window": 1
+  }
+ ],
+ "confidence": "low",
+ "review_date": "2027-03-27",
+ "thesis": {
+  "state": "美国政策利率4.14%（2026-12-22）、2年期美债4.85%、10年期5.02%、实际利率2.86%，美元广义指数125.9（2026-12-18），全球美元融资条件偏紧；但情报材料中无任何韩国央行迁址冲突的直接证据，韩元与韩国国债利差数据材料不足。",
+  "priced": "市场已定价美国高利率延续（2年期4.85%高于政策利率4.14%约71bp，硬数据表2026-12-22），美元强势（DXY广义125.9，2026-12-18），VIX 15.7（2026-12-23）显示风险溢价温和。韩元与韩国国债利差未被硬数据表覆盖，市场对其定价不可读。",
+  "view": "90天内升级为货币政策独立性事件的概率约18%，韩元贬值≥5%但无公开对抗的概率约30%，两者合计48%。核心判断：迁址冲突本身在材料中不可观测，主要风险来自美元强势外溢而非韩国国内政治。",
+  "edge": "与市场一致——材料中无韩国特定信息，无法形成有依据的分歧。仍值得跟踪是因为美元强势（DXY 125.9）对新兴市场货币的外溢压力是唯一可读的传导渠道。",
+  "chain": [
+   "美国政策利率4.14%+2年期4.85% → 美元广义指数125.9 [硬数据表2026-12-18] → 新兴市场货币承压",
+   "美元强势 → 韩元贬值压力 → 若叠加迁址冲突 → 韩国国债利差走阔 [材料不足，无韩国数据]",
+   "迁址冲突 → 央行独立性争议 → 公开拒绝/辞职威胁 [材料中无任何韩国迁址报道]"
+  ],
+  "drivers": [
+   {
+    "variable": "美元广义指数",
+    "series": "DTWEXBGS",
+    "range": "125–130",
+    "scenario": "B/C"
+   },
+   {
+    "variable": "VIX",
+    "series": "VIX",
+    "range": "14–22",
+    "scenario": "A/B"
+   },
+   {
+    "variable": "美元/人民币",
+    "series": "USDCNY",
+    "range": "6.65–6.80",
+    "scenario": "A/B"
+   },
+   {
+    "variable": "韩国迁址冲突报道密度",
+    "series": "",
+    "range": "0–5条/月",
+    "scenario": "C"
+   }
+  ]
+ },
+ "forecasts": [
+  {
+   "id": "f1",
+   "question": "2027-01-04 美元/人民币 ≥ 6.72",
+   "prob": 30.0,
+   "resolution": {
+    "series": "USDCNY",
+    "op": ">=",
+    "value": 6.72,
+    "date": "2027-01-04"
+   }
+  },
+  {
+   "id": "f2",
+   "question": "2027-01-11 VIX ≥ 20",
+   "prob": 25.0,
+   "resolution": {
+    "series": "VIX",
+    "op": ">=",
+    "value": 20.0,
+    "date": "2027-01-11"
+   }
+  },
+  {
+   "id": "f3",
+   "question": "2027-01-27 10年期美债收益率 ≥ 5.00%",
+   "prob": 45.0,
+   "resolution": {
+    "series": "DGS10",
+    "op": ">=",
+    "value": 5.0,
+    "date": "2027-01-27"
+   }
+  },
+  {
+   "id": "f4",
+   "question": "2027-03-27 美元/人民币 ≥ 6.80",
+   "prob": 35.0,
+   "resolution": {
+    "series": "USDCNY",
+    "op": ">=",
+    "value": 6.8,
+    "date": "2027-03-27"
+   }
+  },
+  {
+   "id": "f5",
+   "question": "2027-03-27 美国高收益债利差 ≥ 4.00pp",
+   "prob": 30.0,
+   "resolution": {
+    "series": "USHY",
+    "op": ">=",
+    "value": 4.0,
+    "date": "2027-03-27"
+   }
+  }
+ ],
+ "short_forecasts": 2,
+ "trigger_lint": {
+  "errors": 0,
+  "warns": 0,
+  "codes": {},
+  "findings": []
+ },
+ "question": "未来 90 天，韩国央行与政府就迁址首尔的冲突是否升级为货币政策独立性事件：韩国央行是否公开拒绝迁址时间表、行长是否以辞职相威胁，或韩元兑美元是否在 90 天内贬值超过 5% 且韩国国债利差走阔——任一发生即为“是”",
+ "generated_at": "2026-12-28T01:00:10Z",
+ "horizon_days": 90,
+ "items_used": 120,
+ "previous_memo": null,
+ "previous_scenarios": null,
+ "sources": [
+  "gn-china-macro",
+  "gn-commod",
+  "gn-em",
+  "gn-eurozone",
+  "gn-fx-rates",
+  "gn-geopolitics",
+  "gn-pboc",
+  "gn-reuters-macro"
+ ],
+ "materials": [
+  {
+   "n": 1,
+   "title": "US Dollar Index (DXY) prolongs uptrend amid Fed bets, geopolitics - FXStreet",
+   "source": "gn-geopolitics",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPWEhzdm9hQVhVcHUxbHAxU0dvUHNlTnFLeE8wdEpMc2tkM05ZTkk2R1lrbDVtNjIwU1diSVpFb0VqMFBFS05rYm4yOFRETUZ3ZlVfdGc2dnNOODlHc05rbElfbGdmZl9QaVhtRFNkN2I0SEgyM1RxSTU1Z0R1MTFxWDlleWo4aVJoLURCU1N6LUpadTd1WHJjdWIwbVRRZnBrcERGZzVZM1UwNk0xMV84TkduY2toVW9pQlM3eE11clc4bzJiUDkw?oc=5"
+  },
+  {
+   "n": 2,
+   "title": "New Zealand Dollar extends recovery vs softer USD; reacts little to PBOC rate decision - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOaTlraXBrQXR1UXE2TVNiYzBueDAtekFUbXpUTkU3X3h4MDkzNGVFZnB2SDJzbENhc1NoRjd6TmlIUUxwQmszZnNCb21OSFBTclNyWl9xeUh0ZWo2MDFIWWlwaXpjdGlvUlBIaE9wWE9Jbmk1OTVfaGpvdk1MdTl5SEsweURmVmh0VVFyMEtfdGpKcWNCa0Y4RjI1QS1oZnFJWmNCRnpfV21VdDZidGlBWkVvVUJDREg5SkdkYndJNTVrYkhLRDNj?oc=5"
+  },
+  {
+   "n": 3,
+   "title": "Gold Price Forecast — XAU/USD ($3,691) $3,880 Upside Target on PBOC's 25th Month and 105.76 Dollar Peak - TradingNEWS",
+   "source": "gn-china-macro",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPWVVvS1pfYXhTdG9jUDZVdXpqSDVzQVFIT1BYbVRwUUY1R1NzdDJCcEprZ3hrVTJWYm96MjdkbEJMUkxUcW1aaURvRE1fZzVKVkdoWnJxMzRZWDJiWXR5Tm5jWEpBR0J5aXRSdDVRMGtubk5JM3hmVGFCMXRyWlRiMURUTnNDMTJ1RmZiMWpJa0ZNY0RwZ0VMWDlKLU9Ma2t1NnBVbUYzbEctc29JYnlvNkJ6R3d3Z2NYbWFRQjQ2ejk?oc=5"
+  },
+  {
+   "n": 4,
+   "title": "China’s 10-year government bond yield hits record low as central bank vows to watch for irrational trading - 联合早报",
+   "source": "gn-pboc",
+   "published": "2026-12-26",
+   "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPSkRZWXJtSUh0Y2ZiU3dzZFRyXzk1d1dYYkJOZ0NjR1ROOU9QeTJadVhEM2tyQTd4X3lYdUYyNm52bXVyR2dmRi0zVGFEV290bk12QWdtb195b1NNSTR2eWMtZFdHVUs0bnlOSXZRMWRpM29TZGJ6RTJtNWpTbDNSMEhNUlRRQ0huTUlYdGJmWGxiWTJySVdBejcwS2h2UUpJM2ljdGxzYnVSZG1fNWtwVlZfTFByZUZGMnppTER1Tnhyb0lVSjhjWHZsa0VmVS05?oc=5"
+  },
+  {
+   "n": 5,
+   "title": "VIEW Fed unanimously raises rates; Treasury yields pull back - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPYm1zeERaeTgxcy1oSkRKMVhxRGlVYlBiOFVJZUpuM2VzWWRreW9xZnc2VUpudnExUHpRV2lrd3cwNHUzZUdfaUdmai1qMkNSS2dDTDdTRkR5M0RfcUR1UGdnNDA1X05IVm1zWnVRYVhzSDdic2htVVlYSWlRaE9PdFVTdDVFWU9PVU5pVVl0Uk51bk5zXzg3ajNmaw?oc=5"
+  },
+  {
+   "n": 6,
+   "title": "PBOC Sets Yuan Reference Rate Slightly Weaker vs. USD - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOX1lCVVVIY09LOVlvZHZpRzJVZjhtMzVzZnd0aEhoNUp3b2duMlhjZmNqNF9QNHR0c1FMODVBTkItWkRHdF90dEg1dTRrb0FmNDM1M2RFNVpQVkNFNzZNTGZUUTh4bG9WSmt1QjZRZEctM3RfOHZKaEhxT0JuS2NuT3MyOUZvTExVa3d2T3Z2TzEtX2E3M25GWQ?oc=5"
+  },
+  {
+   "n": 7,
+   "title": "Stablecoin demand bolsters dollar, lowers Treasury yields, BIS study shows - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxPQmlhTmJZZWFsN21IcnhIcTNuQnYzTHJaT1djSndUWVB3N1p3T3pmNEdRVjFhd0VhQ1lFenlWdFhnMk5rdzR3cGhCRGF4WmtGVDctd0tnaHRUVVp4NS1tYVA4V2hhQ0ItdzhoU1AwQ0F6Mm5ESm5pUEVhZXd6OExRTmRyQzhsazZoUzhXY0pmYU5qTGpvd0hhTHJsU01QQzl3VXFOSGJmaDBqc25iVXBMM19ha3k4VE1L?oc=5"
+  },
+  {
+   "n": 8,
+   "title": "PBOC Fixes USD/CNY at 6.7087, Stronger Than Expected - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNZmhfXzFVakVPOUQtNVl2aldUcGtFSGZhZHBBR0xjTFMzb05sWG9ZZG9NZkhqdUphSXcxT0lKOG9NUVY4QTlqb1Z3cUF5SmxHamhMRGJxaDhYd0RmbFdLUVA0OEs1R0hXSDllRDJsM2QzbU1WbERGNklmZE5xaXpKbDBBMzdQQUp1cGNTeE5wdkxlYkZoSzFJ?oc=5"
+  },
+  {
+   "n": 9,
+   "title": "AUD/USD Steadies Near 0.647 After PBOC Rate Hold - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQeVY1WGQwNjFGSnVyNGtBbHF5TzM4bXJfTklGUTRNYzFtS3J5RnBwQ0VsQkFjTlAySzJfUkhVMjgzaVgwd2FyXzFYVExUMl9DdG95NWJZemxmazFRdE9VcGtmMXhrdEgtN1FNSmpNZi1hT3lJSE04ZzhHeFZFZ29BUUNoRUlaQzExd2tUY0JnSEROeHM?oc=5"
+  },
+  {
+   "n": 10,
+   "title": "PBOC Sets USD/CNY Fix at 6.7083, Stronger Than View - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxOdkc1ZWFqQzg0YWhwbTFkeFozUlFvdkFORzBLYjNOR1lHUE1UbnZWY0FDS1UtcXhUS1pjZFJ6QlQ0cEhvSnhFZE5QR2JqSWYxenNiTEhsRFVSdkZkRHJjLUlGbFNOZS1FSmhMRzVrRVdYRksxNGprN0JMY0p2bGZKRENGcGF6TDFVZUliMkZWSXM5bkFYbkE?oc=5"
+  },
+  {
+   "n": 11,
+   "title": "Kiwi Firms for 3rd Day as Softer USD Offsets PBoC Hold - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQNFVONWR6OXU2bE1CSU9TRXREYm4tS1BDOE9WQ2F1Sl9FR2x0N1JDbkkwdDY1cGp5WVBvd1RtOExmT2MxQmNZQWlqTzRRM0Rtc0FRXzRtQ1NzZHQyRXNYSWQxUTVSb1l2NmNhMzQxeGZRVzVPaUU1b0lOSFNJd3dfekg1dkZXTTRVems2aFpqaEZtZ295YVdINzZjZw?oc=5"
+  },
+  {
+   "n": 12,
+   "title": "PBOC Nudges USD/CNY Fix Lower to 6.7060 on Tuesday - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxObVBYbEw3T2JtSXJIdkRIbVQ3Wk5kcGFXbktkeFMwaVJMMVdUMk11dmx1UElsZVdtb0dmcFJKeGJOcUhUc081UFdCWTRNcUpsX0RUOTM3WFhINnpvaHFoWkxHb1RwNzFWc0V5U3NJMXBSM3JENE9yMk90dnZnT0VFTER6SnJoTmk5RFFnd2ZUbU8yc213WVE?oc=5"
+  },
+  {
+   "n": 13,
+   "title": "PBOC Nudges Yuan Fixing Higher Against US Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPRXVTa1lfazNmQWtGWUR1TmRrU1ExNUVDeUNfcDk4aGJWR1d4ZDVvVWdCcDlXMDQ5ZjBZSVVGamVfLTlhLU40WDJwenZsUWk0UjFLblF1TUcwd3MydndNb2pORFlzU1h3Wjh6Uk1lQ3FyQ2lXRjkxNVZIbW12ZVdBU2Z5aldqQnNTNkZBSWlkb25VTEE?oc=5"
+  },
+  {
+   "n": 14,
+   "title": "PBOC Nudges Yuan Fix Stronger Against US Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQcjdXTnN2Tk5MRGZEUjFmd3FYUTEzZ1pRa1pwaVdINi1QTUdEb084eU05cWt6TDhQdWFFODluRGV6VU56RDVjbnlCVnAtcnk0WTVrclI2bGRMV3pEbGZSc2tOc3AwUnoxeWVweWo0SmE4Z094a0pOVEJtLXlnaC01Y0hXTkRGTmJUOU9xX2U4S3ZjU1ltamtSdFlLUGtPVWVpQTRRb0c2aw?oc=5"
+  },
+  {
+   "n": 15,
+   "title": "Australian Dollar holds ground after PBoC rate decision - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxPYW1nZ2UwTmplVk5FVGlkT1E1eHlFREtReDlJLXBCR19jMlluODBrNzd1TGhteXVEdnlpOEd6R3BYX0ZMZ3czTFk1YTlpTW1NZ1J5Q0UxV3JCQms4dW8wU2FFa1FDOTVKaW05VE5mZlpnc3ZpVG5oQ0p1OTlrT3dHT2hNSTZqY2FCblNVdWVFZHdrV2dPRkZvQ25zRzVFRVU?oc=5"
+  },
+  {
+   "n": 16,
+   "title": "Gold rebounds as dollar, Treasury yields retreat; on track for weekly loss - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOT3J5LWhXT01JekxvZlpHNC02VkpuS1pTTXBJbXR4Q0JnbDJyaVhiMk00X3Q3UGt4R3BpVmVaY3h6a2JrWUNnTG1MeFNkdzJSV0hucFVhM3Fhd1dHaEUydHRTajlRRVBfX0lGcTJUNWdCUkUxSkRiMUQzc0M3U0pqZU03QVV0ZUo2WHZzNEt3MnBFZnlGc1dNT2dNbnRsSXJoT3ZjaWdZQnI?oc=5"
+  },
+  {
+   "n": 17,
+   "title": "PBOC Nudges Yuan Fix Slightly Stronger Against the Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPXzZ1QXVYaV9OekdOb0R0Sjg5RFVKRGVMS2dPWlREVjFuUzdMOFJ4enBRRTJGcHM0QzFKcjFxRjBvcl9OTWlLblZiMzVta1RjY0F5LTlQR2t4SlhrdUFtRmJ4VDRDQ1R5M1lQWXFUeU12MURja1Fxb3lqWEthRzdGUWxROTgwZ2tGbHlxeGZiZnVXQXBLZVhQVzZ5Njd0NjZ0eGc?oc=5"
+  },
+  {
+   "n": 18,
+   "title": "PBOC Marginally Lowers Daily Yuan Fix Against the Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxONEw0X3N6c0JoVDhiVXR5c3dUSE4zVERscWpzeW12ai0xZ1hqVlYxYVF0ZTlzTS1LM0VrQTBBMlRDUUVzSGpGUENITG83Q1FSQnlaSGNScXFockZ5c3dKY3M1dUZhaW1wSy1mQkZ0T2JhWnhDcVdVRUl0NzNJZ2ZZNkhyT2pMcGRudVcxMy1XbXZ2aHNRMlRjVjZjSDJ5aG1X?oc=5"
+  },
+  {
+   "n": 19,
+   "title": "PBOC Lifts Daily Yuan Fix Slightly Against US Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxNWWx4c2VOR2F0X0xkeUdoQ0RyQm02MTY5Tk9JeVMyTi1LQVUwWldOdXY0dmV1dzhkVXhpaEdLT1BnRFZCM0UwenBtZWdGTnhUWENNdWJhWjF4UUlrTTBYTGJMN2NjNGZOdUoyaWZfS0J5RVhBd1ZMM1FHMVFPQUZuaTBJU2c0OXAtS1ZROWdLNkt2YzBMVlpydg?oc=5"
+  },
+  {
+   "n": 20,
+   "title": "PBOC Marginally Raises Daily Yuan Fix Against the Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOUmJnV2hVaXliX0VLakQtMllodEF1N1RqMU9LUENNVWJRZ1NLZFVsMVFIUVpnUW9BdDBsUzhLX1FHT2xRRmhGNlpDNUtRbjJld3p4d29TRW1tRWV0dTRIcWcyQUFZdHlqUms4NVEtYTQ3X3lQd2U1NlNCWThVaDd0VWdYeWNjbnRWejNRMUJpLVRXWGMzNi1qRmZXUENpVGFO?oc=5"
+  },
+  {
+   "n": 21,
+   "title": "Treasury, Eurozone Bond Yields Move in Opposite Directions After Fed’s Hawkish Shift - Yahoo Finance",
+   "source": "gn-eurozone",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNa1JVNmVwa3hYQXBuSjRoZExha3h6bnpIWHYzanQ1UFJUNHcxNUltUy16VHdfOUVXQnFpUkFiQmp2SlRMc0dobXBJcUdTdmozbU9ObXZRdlF0aFBPVTdDeUdfb2o3VGFlcXFTSks5Z0ppc2ozODJVS0pCbDhKNkptczBZZV91QjZOS3hhd1dyMkhFTmpST1YzNXhFYXRTNFpr?oc=5"
+  },
+  {
+   "n": 22,
+   "title": "PBOC sets USD/CNY reference rate at 6.7080 vs. 6.7075 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPY1dSb19vY2x3VXBSTEd2S1pNV1p6UmxRNG1NZlhqQzVmU0ZfcHlBeThORExBMmhQYjFKVWxLLVBxSTJkaVliczhoUWhRSEEwR2FTNmk4WnNLRXYyNU1aeTFEQWdsdm9tenlTLVc5ZWRMMEpLbmhpQkRLYnpaVU9oSHVlLUJQd1dJaEpWNmcwSmRSNmxmWDRzN2owQkZEYnhnZmIwZg?oc=5"
+  },
+  {
+   "n": 23,
+   "title": "PBOC sets USD/CNY reference rate at 6.7052 vs. 6.7079 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPYzVVUjBFaEpLczZlckg5UDRrZXdNaDV4emJvcE9ocmRIZlFYZzVieEh4VlptV0NWcGlCSzhUdFJGRVdxMFJ0QzJxUUdpR1FJVzc4R1RhU3h6RWhiaS03TFQwM0dKN3g1akxNbzRZeG13WjRYa09kTHczcjR2QXluNkhyc2tpdXFXbDcxM3BJM2ROYTZodGFidEg4SzNlUU5vVm5nSQ?oc=5"
+  },
+  {
+   "n": 24,
+   "title": "PBOC sets USD/CNY reference rate at 6.7050 vs. 6.7052 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxObHJjQVVuQ3JjSnhTaGdsLW5jNnB6dmY1RGR4M3ZTMnVMWmV2TXNFeUFtU3lHTTl2RFpkQU9tNFdpcl8zOWxKODlLWEN5TlEzOHpwMElhQWs1VEVjcmJQZnFxYXhYLVpUeWs3ZGhXUEUxbGhBRlh1MlVsT3c0c0d1OGs3TkdtOUdHc1dvYTFNWTBaYWJTRjA1S1daS0Y1Y19scDZ3Rw?oc=5"
+  },
+  {
+   "n": 25,
+   "title": "PBOC sets USD/CNY reference rate at 6.7073 vs. 6.7050 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPVHJsRTRuSGRxU2hwb0dFY3dLTUZsd29EeHBxUVlkaWgzR3pwc2xCZjVzeWFkYjY1VU1PQVFfZDF1dzNJZV9SRC1FZExESm40aHc5ejhFd1djU2Y3YnhsdnBzRkRwTXVDOTg0U0QwaHhqckZkTVpjZ01BVUt6QlhPVVBpb1V0WGJneFZVdDRXUjg3TnNLOWVfdXltS2c1M200Y3BKZg?oc=5"
+  },
+  {
+   "n": 26,
+   "title": "PBOC sets USD/CNY reference rate at 6.7081 vs. 6.7062 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOUXRjWDJjTUlMZFQ1ZkV1TXpSRF9heFNhMzFNbVhaUHdnRERaS3ZlSXkwajZpNDJ4UU9wT0RuSmc5dzU5ZGFEdXRxd3ptcV94WVlaSHpBRF9NVVJTS1pCYkZZcnItV2VkOUdWZFFfakktNVNhLVhuclE4b0k5SkJzbjN2bmNzNlBJQVl5NWlacVRSUWxYTlZoMGQtRU5SRUJheUN0dA?oc=5"
+  },
+  {
+   "n": 27,
+   "title": "PBOC sets USD/CNY reference rate at 6.7088 vs. 6.7053 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQV0RvT3pNb3ZDbTNQWU5Sc0xTVzFwRFBsZVl2NjI1UW9JU2RFR3p5WG9GVnJmZ3d1bE04M2ZtZXFyOTd5c2dXMWU0QkM1bUdRbVFDU3BuQUJCWkZsV3VHTGZCXzkzcUNSdnpvMTNpOHJlbW1jalNNdXJEZHRWV2JZMVVLY1UzcjE0bTQ0VXc4bGpWS0h3dFhBMGZtcGJ6bFlISnZEMQ?oc=5"
+  },
+  {
+   "n": 28,
+   "title": "PBOC sets USD/CNY reference rate at 6.7057 vs. 6.7088 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNeUUtbTYwYlhpZGRYZ3RRVmZGMllDaFc3Y2g1Mml4dGc4dmtlMkNqVVFOdlUwN1I2dDVpTEE2ejFjOTdZU1dQSVE5b1A2cXF3a3Zaa0h3QlZyMWg3TjZ1T09KUHh2c21ub0hOTTlCZmc4LTlBWXRVa1NiNzlzZjAwVG9YdXN5eHhIYmV5TFhZaFFtSExKZ0lncTNUbEpubWd4SkRFQw?oc=5"
+  },
+  {
+   "n": 29,
+   "title": "PBOC sets USD/CNY reference rate at 6.7061 vs. 6.7066 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOWnZUV1dhSEY0bkxwakJtTWF4MXNzQkdjZ2dERXVZenZyNkVXQ0t0SDhLcGc0dW0xM1RraTF5U0lWMWNVdl9oLWljalNnYmhSdHZ4aE1hd2FLR3VRbjhPcW5KeXZGZDM3ano1RzU4SktVVldrQm9BMnlrVnFMODdUSWhtZ2kwZ2J2MTB5b0NISDlTMWMweWZzcUhXd2t0XzhYakgwYw?oc=5"
+  },
+  {
+   "n": 30,
+   "title": "PBOC sets USD/CNY reference rate at 6.7087 vs. 6.7061 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNdXhpeTJCZjdvNlFfN2VWMF90OHUwdnpLOEF2Q0IwUm85Zm9XSWNUeW95QjlRb0NjcTZZSUdCR2E4TGhQVXdUazd5eFJSS2MzLWM0MXFlOWxENzh4N2syaTE3dDZjaC1Yb0dVUmlhYll5bVh2dFlyblU2Z09RVmxjbTBRbEJ5emlyeE1PQ1ZoUkJBbWNESTJpVjVnREVWTk1BdWw4eQ?oc=5"
+  },
+  {
+   "n": 31,
+   "title": "PBOC sets USD/CNY reference rate at 6.7060 vs. 6.7087 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOLWlLUXRfbkdyU0tPdDVBY2pzc1JrYndkTmFEUVJ6Nkd1aTZZaUU4UjNHRUJzQzRNRmtndDYzakttWm9PRmJ4NThBTUt1QlRyYkRqakFaTmNROUJGNXJZX0x5WFY3aFFNclVjdEhVc2RncUZ5ZUNvQVpCZHl1eU9CRURqblVKc0lGMVlrYU9VQVYxTEczeUU2UHBwNnppYWRlVXhqSg?oc=5"
+  },
+  {
+   "n": 32,
+   "title": "PBOC sets USD/CNY reference rate at 6.7083 vs. 6.7060 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOeGJYa0ZWWTV0T0xjZFNCNHlqYmxPWmlDbkVCSWtWa0QzOUlLbUtHSC1EbW9LVEhXLVFwc29XRzhfdWdhRVpkanRoZFc2T0NIRlo5dDlqUEpndEE4X0xELWtYVmlzQW1UdTQtYXR6alNTVUs4ci1JNUUwVlUwRWpycTFTZzR2SnVKQnVjaENwQk1FTHBvZ2J4LTl1QnVfa1hxNUFfVg?oc=5"
+  },
+  {
+   "n": 33,
+   "title": "PBOC sets USD/CNY reference rate at 6.7060 vs. 6.7083 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNbHNhWjhBZ0ZKNVNUNVR4V01fZWhYTnB5SUdxdTAzU2d6WkZsYzBpVVNHRmE4a1lfOUxCX2dXelpjNmozUUludjVpd2RJejNFTmxtM0N3cVpJQ0x6M2h0WGREX25HMUJUbWFUN2o4N1haVlMxcUt2cEVOSjViVjJIZ3ZxWkl3aGpsSVg1bHppUHczYjk5bmlTRGpMY0g0MmRmbEZ6eg?oc=5"
+  },
+  {
+   "n": 34,
+   "title": "PBOC sets USD/CNY reference rate at 6.7081 vs. 6.7060 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQQXN2YkNYb1MwZ051UGlqYjZ6Y2tDcTBubDViRzRhdjdlWVRPN3ZnOXJpd1pGSEpmVVM1NHJycXpwVGNnX09IR1p4LWQtRWdTQUcxZ3dSdUc2N3hSRkw3eUFkU1dhMGVLTHVLRWNodmVFMk1GNHphY1NTU0VwY2FsbGRoZUt1WFZrM0x0OExGMFhXckxPVXpUdV82cGdieVBnaW11cg?oc=5"
+  },
+  {
+   "n": 35,
+   "title": "PBOC sets USD/CNY reference rate at 6.7040 vs. 6.7081 previous - FXStreet",
+   "source": "gn-fx-rates",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOQXNCdWJHMWV5SWxKa0VOVXFrakx2ZmFLMkRnUXlhNkk2MjgzVTV6Z0k5ZDhodlFqc3JkRnprSjVUQ3d0dzZaOUQ3ZVl5T3FyczlmbjlJZXN5R19adDBMZXlvRTdoMG5aVkhod1BlZ00tN1JoRHdWaVBHaUxPQVZ1SENjdGhWWWF6Y29OWGNqMG81SWk3RkJXQWp0MExnZENqOGFWeA?oc=5"
+  },
+  {
+   "n": 36,
+   "title": "PBOC Slightly Nudges Daily Yuan Fix Against U.S. Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPenhyU25UZm9ZU25EZTJHQ1lPcnVKdHdnQ210Y3JaeERWb0NEZDNpZ2V1cDAybk9feEtoRmV0eEtsampwVm50U0NLQ1N6ZFpIWlJ4b3ZsTTZJM1dUdE9qakVwRGlUOWhzeDJGeE1YWkI5Smd2S3NEcl82eTFJZEplSW54c3g2dENjblpkanV2LUhWdzItNmgzQkVoNA?oc=5"
+  },
+  {
+   "n": 37,
+   "title": "PBOC Nudges Yuan Fix Higher Against Dollar to 6.7088 - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPZFVZOXJaejNYSFdsbF9KTHVNWVpaLUxoTkl0RzNIMzZtbnNKZkU1cUtubjY0UEVfUzhzUTdjUVVJNG1ReHNXQ05mQmJqLTFmd1JVZjRkNGF2eU0wWTk4WUN4VVAzVzd1MXFNdnJ2bUxOaFh3NWtjVm5NTTZCSnU1ckRHdlBMZ1JyNHBQeTNkRHAwSXNabWR3Nw?oc=5"
+  },
+  {
+   "n": 38,
+   "title": "Australian Dollar remains steady following PBoC rate decision - www.tmgm.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPT3VHV1RZakdVbUYyUTI3dGg4TWtVdXlxU1NSVERobnQwUXA0bGFsX09LNmtXT0d5MDEyZ3A4YVpzODFKaGQ1azlSdkdLQm9wbG4zamtWZHRYZWZ5R19OdWI3YU5IdW55NXdxdDNuQ2lYanVKREJzYmlpQ2NDY21wOE1RbmNBN1MtbGhOTGRMc3hFNlludWNOdjNCQUtMZERrZXFfUUhKaFdGb19WaGhHRUU0alcwMFZta3hoQUs0dlEtZw?oc=5"
+  },
+  {
+   "n": 39,
+   "title": "Following PBoC rate decision, Australian Dollar remains steady - www.tmgm.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOcmpFbWM4WWRtY0ZKMDNxMm5WVlBlb3BKbWJhWGtRQzYzNkZBVno5cDhSRi1hbmRnTndQSDEzS041UnItLVVnNmY5M3h6WDVKY0QwNTAwSlpXVG9SakgzNVEtcG83d1lkMGc2dFVWQTBVbEZpZHRfb2t4bFlPQU51WDJPLWxwOHg5alBua1piaHpSSldlUXZYSW1lMDBuWTJsVkd6TmlTRkFGd2l4U3U2SmxWdE16aEdHRGxzbWlOLVZHZw?oc=5"
+  },
+  {
+   "n": 40,
+   "title": "PBOC To Issue RMB60B Central Bank Bills in HK on Wed - AAstocks",
+   "source": "gn-pboc",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPWktsN19sVHpSRHh0Q0VWVExRWDlhR0ZUeGVlSnQ4UWVwR3VQdExUdmcxWHQyNmJ3WEVPLUVDWkNlSTlVWUxYLXNqc2lSeTZLcjlGWm1nX2d1VEtRU2pHM0FoSl9iem5rWkstTDFYM2Z3TXhISnlsbThCSVBMOXNacGdxQmZVdw?oc=5"
+  },
+  {
+   "n": 41,
+   "title": "China's central bank to maintain moderately loose monetary policy: PBOC - 巴士的報",
+   "source": "gn-fx-rates",
+   "published": "2026-12-26",
+   "link": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOS1M5bGxMNEdfUmJ6YjRidV9hdkpEeFd3SGxmRFVrQjVKeTlMdEFWWWFsUzk2N25hQ3kwSWlleDkxc0E4TUNxbFB5bEgtSEJoZ0RzeUZfelpZcU9hVTVYSkxRMzZJaUFCR3NzY2hIbHNuU1ZaRFRnNHlJdDB0ODMycEg4N21UaDllWmIyeVVyemtoWm1FYlM4cnRfQTk4Q2NCRVd0MFRhdEtvZjNyenRta3RJOEoyUnJSSG5kRWln?oc=5"
+  },
+  {
+   "n": 42,
+   "title": "PBOC lowers USD/CNY reference rate to 6.7069 from 6.7080 - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOQ3hackM5TWswN0Y0dGw0NFFQM2VBMjM2RTVUekdjUkt2TGpPczFpVk1HeGpHcTFSUXkzY0FjSFVUejBST1JvbXM1Qm85dkFRZHVNcHpxcjcyc0NHcVBuejJPb2dLanRnN1E3OVlXcXQ5TGJJbm1OVzhSS3U5a0g5NXoxeG5KaDJSdU1SWFlkbTBkNVA2WlAzSWdFLTNuRHVBQlEyS2Myd3dpMzBPYThyM3ZfR3ZKblVEREo1aWlKVXhILWlLdkJ3?oc=5"
+  },
+  {
+   "n": 43,
+   "title": "PBOC lifts USD/CNY reference rate to 6.7080 from 6.7075 - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOa1doNW52OTR2UjNtQ2F3Z0dqMFEwYzl4THUxcTBic3J6VGJfWG1DaEpQa2l6N2xHMy1pdU5RNVc4S192LWpRNFc0Rm1xeHFwUnA5dWZ4SkxkZUxVWUFBU3diRWtYQXpIdWlMa0NxWTg2WTdUS2tEdzdzNUF2VTVBd2RFei1Cdmk4WEozUWFkMkg1M1lHVjdvNTV5VWpVei1KaWNSbC1CbXdCWFBJRkVmQlNFZU5vVHNCb0EwMVd4X1E2dVRhb2Nz?oc=5"
+  },
+  {
+   "n": 44,
+   "title": "PBOC lowers USD/CNY reference rate to 6.7052 from 6.7079 - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-03",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNanlpNWhVLXkyUE1DUHlUdFJMMGV1aElrVDlyQ2wtYzZqMnc4TVk5MUdsckxnck9Mb2pTS1VIS2lGNjRXNUlldHg0akIzNlpBNTZxZnlRRFVzdVBqdWxaVjRPNzdsLWh2MXh5a202V1pXUXBmbzFSQm1xbHVRcHdsYmRfdGcwenBpZFVKSmFsVW0wLV9FMGk4dFBGZlVOLTRHcWdnQ0RPUndta0pfdTdpckNwRnVWdjI3UDFPYVhndmEwa0JqbFlR?oc=5"
+  },
+  {
+   "n": 45,
+   "title": "6.7053: PBOC fixes USD/CNY reference rate versus 6.7081 previously - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOVEFoaTcyeTgyanQ3b195SmRReUJfbEE3WXZnWHB5OHQ1ZkdiSzlZYWgwblY1eDBsVnp4QlN4d3ZXeFNiY0JvLXM1Y0RLbWtZaXBFdUprcmNEejVpV3dDa05tUmhFbE9lc2NiaE5RM0F6NlZfTFprWGxMY09UeWI1Tk9WYlZFYmpwdzk5dXlIdzQ1MXdYd3NReDNRTEhicmpJNTMza1BkU215YlFKMGp3aVk5N0Y2WjdaM2FVZi0wSnM4RUVu?oc=5"
+  },
+  {
+   "n": 46,
+   "title": "PBOC lowers USD/CNY reference rate to 6.7053 from 6.7081 - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNcWFnN3huU3FKcUhPSzdJdDhRMVA1eVJnQS1YZnNkamRIMUg4Umh0S1ZrcFZRYWc3MUp5S2p1eFdNaFBpQ3ZiS0ZzZGtyT21iVU5TV1ZaVW5ONDlRMWZEdXJncVRoZzkya2hSUWJuTkdIbjJVTS05Z2gxZGZlTWRnOUNnV0F5Tkc2VWJwNHg1b2lBbW9HbkVYWURZczZpWV9DSGhibHJDV0lWTW44RUsxNjhtV1l1bzZxbEtzUmNmQ0ctZVF1YUZr?oc=5"
+  },
+  {
+   "n": 47,
+   "title": "PBOC raises USD/CNY reference rate to 6.7088 from 6.7053 - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPeDA1Z1FnaERlRGw2bzRWZFE3dkpBV3RVV3p2M2stb1FiMkFOLVdDZlhMSjQ1VlZLYy16NzZzTURNNVZlM3hlaEZGSWhuT3ppWTRieFhHUDc5ZXcwdWd2LU9IQ2JmWkRvcEoxN05ORFJObm5Xb0RKRm9lNnFGOFVEVUw3RmxjaS1GcVlkeVZqZjJVN1U4VURfUmEyUkh2eVlTbWs3Y3RRanQ3eXMzSWRVQUpabFY3bEdqd0owSTVlRG1pbkVmelY4?oc=5"
+  },
+  {
+   "n": 48,
+   "title": "PBOC lowers USD/CNY reference rate to 6.7061 from 6.7066 - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOZlM0SEJ5Y1lONkdReHI2UGQ2N05ESEMxYzhkRmM3cHJ6VWVFQTZweE1rbHJuRVFDa0JybkIzNjMyNDFyNFlqTmE4STlVaWhzWk9zSjZJOTRrMEo4WWJBWFhfaGl1dWJMX1VCSjk2UzRNU2xYak5mVm9uS1VQNFY1OW9LM0VzNlRMZ2FzRENGRlVmbTIwQjh0a1ZBa2k4OUp3X1N5MnRhVlIyTmV6NTBGZFU4V0dGZTAzbmZNQzlwZjhtclI3NTNZ?oc=5"
+  },
+  {
+   "n": 49,
+   "title": "PBOC lowers USD/CNY reference rate to 6.7060 from 6.7087 - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPdExIVlgtWEF0M2pmc3daZW42cmFKNUYzYlpiYTRYTjR5dGIzaFA5bGNlMmJmTTBDRGc1SWFKLXdiZG9mY2E0ZWlocHVUS1RYNEo3MXl6WUtvSzg5cEVuSEszUmR6cHM1dzNLUlg5WDA4N0pJLTZFM2VxQVFOS255UmpQZm1IaDZ0NWgwRGdRVjd6X1JOcllMVUVIaUZraHZseFJldGRxb2dZeUNMNkpSdktlLWFmWjVuS1oyeDEyMjFoNlRfbzBV?oc=5"
+  },
+  {
+   "n": 50,
+   "title": "PBOC raises USD/CNY reference rate to 6.7083 from 6.7060 - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPSFB2X254TWhfSlhhV1BGZE5nR0JIeG9hNTFmcHRxMzNYaU16dV9vRGhlUjRocnVNTGliX0kyb1BTLTNHMnpoVUc5d0ZmMENXbTg0QXNGdkhEc1pNQkNBV05uX2ZYTHJJUGZwSnlUYjRscGsyV2FlR3J0MVhWTzRsU1NiRTJ4eHh3TWlYcFltazRYb1ZuZUVoUlVPU0pZdDRCd2VIMUV2QUR0OExXTHdSVV9yZEM5WXdFMlZSdlhiRmd4NG16Z3dJ?oc=5"
+  },
+  {
+   "n": 51,
+   "title": "PBOC raises USD/CNY reference rate to 6.7083 from 6.7060 - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNU1BZUEFGbmd3TlNnemRUaUN2THBjOUpPMUl4REVOb2xUVnBPM0R3RnJacUZOSGZOMG5JVWhOLVAxcUtsc2Ywc0RMNXoxZTktMlZlZTQ2R216U2JwRV9xZ2xlRnpjSkpBakNyUHVVWjRfMTItMHUtNkt2NHVEWXdHaEVPdjhIQXdzYXo5RGNoTmpRTnFCdWhaMGpJTHBPX3BrVERyOFZ3eFB4MUdqVm1zUEtCbG9CU0xXRXZZUGVMbTU4YldmQXZV?oc=5"
+  },
+  {
+   "n": 52,
+   "title": "6.7060: PBOC fixes USD/CNY reference rate versus 6.7083 previously - www.tmgm.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQUXBSTk1TYUJrN2RJcHlLaC1mSGZjbkJBUklRZXBuWGtMYW1ZMG4tN0dnczY4LVVHb05rUXRpbC1KdDdTbzRPdm11ZTctelpXWHR4Yk0zVnVrRzhyZzZvLVlGV1Z3UGx0dThqQVJHQXB4VFRPaGQ0RVdoemRWR1FjWWlUVmE0SGRFbDJXVFZNZWJvdGdKc2RCcWNyRU02OW42eHhQZHE5akdEZ00xcS14WnpiX1ZzUzRURm9MTGxIaGxMcVgy?oc=5"
+  },
+  {
+   "n": 53,
+   "title": "PBOC Nudges Yuan Fix Weaker at 6.7079 vs US Dollar - TradingPedia",
+   "source": "gn-fx-rates",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNcldlYkRGYm5PaF9fSGxrS3hkRU5DN1BXOHVjR2IwOEJBZzRJNVBRUEhmVmkxczVvTGJCWnJqcXNzVzV6QjZRVE1VTTNiSldrTzk3SFA2eFNXUG5HaXJ3NlpTQUtDc2tiekxMN2RuNEJBU0x1TG9BQXFfWGRoTXhnd01SZGg0cjZtZFNDeGVsZDgxZ0swa3c?oc=5"
+  },
+  {
+   "n": 54,
+   "title": "PBoC nudges USD/CNY fix higher, reinforcing renminbi stability and favouring range-bound trading - VT Markets",
+   "source": "gn-fx-rates",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQOTlUU205cmh3U2c5WHN3THpTU1ZjVVhRRzA2dFJpdG9iazBGLWdFc044WmZCWmxyNFBuZllXWjQ0eXJoUUlZZkVGZWNBa2tsdHl4SG5QdERybUtSc1M4a2NDRUpoSUxEWngyS1NzSFdtY2pmZWFhTjJsWElINFo3VVB2RXBrTXVXZzZMMkpIZEN5ZXJDRE5ZZXU3VEFwTXlwNFAzWW5nREJqdUVTclZlWkFYWllORkxWampnWmFWRlRad2pIcWY4M1FTTUwyUXg2NHVlTWlSS3BTUXc?oc=5"
+  },
+  {
+   "n": 55,
+   "title": "PBoC nudges USD/CNY fix higher, reinforcing renminbi stability and favouring range-bound trading - VT Markets",
+   "source": "gn-fx-rates",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNTFhFei1oNVhaUDFYdG13RklJOXJ3SHNGc3l2N3lsS2lFbUhmdkJPcVNaZmx3d2xveU04QTdQY0tMaXp1NzhlNmVCQmFJdERrbW9LcEtKdkhBN2dzTkhjcG1oZ2JFdUNaODd2ajFycDl1R1RKd0ZXcWswUDF0bXRMYzVYc0lyOTlQekVTTThoOFhrZzQ5RjlzM1ZFUndGOUF6VGdpdzEzbFNiNmJXRXQxcU41VHJwTHhoM2xEeGNaNzRVX20wUHBLbWY4YkY4Vkh3QkxLS3pxZGs?oc=5"
+  },
+  {
+   "n": 56,
+   "title": "PBoC sets USD/CNY midpoint at 6.7079 vs exp. 6.6670 (prev. 6.7069) - Newsquawk",
+   "source": "gn-fx-rates",
+   "published": "2026-12-02",
+   "link": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNaEdvTnV0d0ItaXhWMGdjZnZITGZIXzBuTjBrWW1HYjhlTzFtdVVjWGVzcGtSMGpNX1lFUjRVSDB1SGxHcXMwY3FNMUVDSUNaUUFha2w2Qk5oOHRCM0VfdFo3TEhKSkIzcGNGMHNIXzBJQTJVbjk4TTNhQ2FEX0RoZ0I1RnJ0ZXZnc0RfaXYtV3I0aE9UT1UyWDBn?oc=5"
+  },
+  {
+   "n": 57,
+   "title": "PBOC sets USD/CNY reference rate at 6.7050 vs. 6.7052 previous - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQTl84Q1pwM0FGeFE0UFpoM0F1NDFrTThtR0ptNm5fcEduakoxQ0pyNHJnOWRWLWtzOFM3WEd2dm5oWlRQQ3M1RnduZFJlQUZVbFNQNXA5NTVJMmJrRWdrWkRyd1o5OUpEaFpXR1ExNUJYSFktYUVWWE16R2FqMTB5UE1wb2JIS1FkVzIxVmlyelM5dkM1QzJRVGF4cXJUNkVQSGJKMDhjM0xTeTNGdnRrSm5DOUYwc0J0UU5heXBOTjhiMDR6UjhB?oc=5"
+  },
+  {
+   "n": 58,
+   "title": "PBOC sets USD/CNY reference rate at 6.7050 vs. 6.7052 previous - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQbWRvS2k3UVMwSlpsNTNmdzJtYmlYc0hPaTZJME14VHRRakpoWWxKVU1aaUJBS3E1WUc2d0hKZUxOSTZSWnVUZGZhdEl2V1lMY2xpUGxJQ3BadFQ0X2hnRTV0emh2RjA1MEVKcC16dDhCeTJORGlidElHd3dzYkZfU2J2LWFMenR2a3hJS1d3S2tRcjZYQ3IzRnlPZDNmOWw5MGljS2hYdmp6bXhfSjVLa2IzYlI0aVN6dTMyV3hrMTNzTXM?oc=5"
+  },
+  {
+   "n": 59,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.6663 – Reuters estimate - investingLive",
+   "source": "gn-fx-rates",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPOEdRMC1sZlBGNFhITmRtWTNrd2JtSDZiLUdZWXE0UTZzOGU2bFRVNGtCNG56ZW1FTVJsOW9XSUM1dUx1ejVwSUdSVUh5RkJSUnZoeWVKNlJXOFZIeU04ODViY0VBRWwxNU9kd0pleXZtOWwwbDNsRV91ZjJCb05KYjFva3VnWnZfamZ6MlJLNGNzRVl6eEQtcFVvR3ljQzJUV2wwUGZITmo3cGVZc1I0WmE1VHg4dDZBVnc?oc=5"
+  },
+  {
+   "n": 60,
+   "title": "6.7062: PBOC fixes USD/CNY reference rate, compared with 6.7073 previously - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNQS03UVE4STJHRTROUTU0dHJ5TUJFZkhLcThpS3pNcHhpZndpYzhrV3NXbnd1M2NnRVRZY0hYY0NYRkNVVml1RkNLYnVUTjdNSmRLa0VLSDBEek15NjhrYlc1ZndkZllOLTBPR2JqQnR6RlJHUGcxSXpYcDk1RGpMdW5UUzJfY0V2Rl93MmtiSmJCdU5sS2JRWG41QWNxQWR6blBycDlrWUpNYTNUYkRxcDViSnpZQlU0TU5tYzVRLTRJR202?oc=5"
+  },
+  {
+   "n": 61,
+   "title": "6.7081: PBOC fixes USD/CNY reference rate, compared with 6.7062 previously - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPSTNWR0dBS241MkJMSUstWFp6dktteW9mR2k3Ykw5eGIxZ1RmRHRVS3lHTTdFY0tXV1dkaWU2MF95WllZLTl4aERydldXNlZEbGktSDlBdW95Q01ZdnlJYWk1RDZYY3BzaVhmUGZESV9UbmlmUkZDbWlxNld5dlRKSDRfVk9hQUxKV2VVdHZFa0Q1VXM0SkJQZm0wVFQ0bnJVaHo1Q29nS2xOR2VvZTJwMjJUMVRrTUVXMi1fLXp3Vl9MRFlX?oc=5"
+  },
+  {
+   "n": 62,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.6698 – Reuters estimate - investingLive",
+   "source": "gn-fx-rates",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQa2YwdTJULWRRdWZVbjUxY0VVeTdyWVZEcXZuOHVTWkRXdXM2clpaZXg3WGQxd1doVUJGSThBaTZuRHlUY3YycjhiRGpUV1lFM0s1MUk0dTBYWjloT1lpZ0RHZ2ZIeUFURWlpbmdFWC1RNmttbWF3Z1F6a0lHNk1OWGktaG1nUG9EM3RNNHBDNmJHS0dOMFN0MjVESEhBc1p6cEhfREgtUG9Lc3BILTZPN0l2d0tlcktZVGc?oc=5"
+  },
+  {
+   "n": 63,
+   "title": "PBOC sets USD/CNY reference rate at 6.7088 vs. 6.7053 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOM096dnpvV1M2MDl6UVVWVXRSOWJ1NDlpbGRfc2NYU2J1eTJ4Q1BabC02U3IxZGN2Y0JkdTR3YnMwaE9PemljOUxRckc4VlFHb2NLbUI0R0R5R0QyMmV5bm9YUDJGdVAtV28yLUE1SldqaXNNaE5OaFBhclN3a0J5c3l5RkxZM0VnZmtoU0VFTktpQUpoX1FUUmQ5c2pabjFDZWFWajV5MmJWazBVRmNRZ29TaGNVbW8yY0JHek45czRmVlE?oc=5"
+  },
+  {
+   "n": 64,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.6842 – Reuters estimate - investingLive",
+   "source": "gn-fx-rates",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPdmlLZzd5eGs5Rkx2YnRNQW5jVWdnZXViVWpFdTdjTkR6V3BsaXFaUGQwSTh5THd5bXBEVUZzQlBSaXlLVWI3MHN0clhZUktwWXNNa3hhendzS3JVOWRyQzRPdU9HaVN3NGYzbEwtM196bFIxTWVhWUZDZTdMTTBua2NJQ3JranF4aDZPb1VRY1luV3R1ZWQtekZWTVVDSTRiMlAzd0Z4cDNxYmNWOUdpN21MSmFGclV4RWc?oc=5"
+  },
+  {
+   "n": 65,
+   "title": "6.7057: PBOC sets USD/CNY reference rate, compared with 6.7088 previously - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOVm9qeGRWWE5KR0dLamxCSU5hMzA5bXNQOTZ4aFFvOUc3LUplZkNwZGJyalh2eWQyalZPbHJKX3JOSzdrdG9aMGRnYUpNdVRQdE14aDZ2azNjRVgtT2hZalZySHBuRUFBQk5lQk5rR2d4d2dPTmdKcmZNclBaX08zdm90VFhCa3k3QkVhUTVtVVRhY3pjRlZYQ3IyUllVUjcyQm5CVWtBbFVZcWViTFZJZzduRWh2UDRkSmFSOFZGa1RJTnli?oc=5"
+  },
+  {
+   "n": 66,
+   "title": "PBOC sets USD/CNY reference rate at 6.7057 vs. 6.7088 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPUVRJeUJOZHlFdGQxeDd4U0VsWlluMk1JTjMwbmo4Y0UwWXFVMlJBOEFRQVNWNnZ1bGdONVEzZkl2MkdVRFFzTC1wQjY1RFpYVlFmS05tQnhNTkdoQTdMcFhzSHBrV29mOERsblRsUjhHejB3Q2JrOG5SYWVod2pKR1R6eURVTVdpZnVFT09naUlFQ1VLNFhra0FUbFUwcU9lVk84NWhEMFY0eWtlTFBUNmVwWVZpWE1PYTlOZGNFYk1haks5NElZ?oc=5"
+  },
+  {
+   "n": 67,
+   "title": "6.7066: PBOC fixes USD/CNY reference rate, compared with 6.7057 previously - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQbmgwcHQ5ZlZ6UGxPTUJFY3c0Y1NTSHBaSXNUVVFtVHViWWpwaldNTDYzbXNpZi1jTEFWVmE4NkdRSFEyTjNuQ09hVmdWdUVKQldwWGNNT0kweUJFcWc1enJLWDRpSGpvS1gydS1YSnFYNm44bVdGTGtJTlZNZVd6VF9RWGREQ2xzWklKSkVRM08zbGRvVFIxdl81X0hEQnIzampzRlI1U1VrTkVYa2FYeUFSZU5WWVJJRGxNMWVhZmlLNkNF?oc=5"
+  },
+  {
+   "n": 68,
+   "title": "PBOC sets USD/CNY reference rate at 6.7066 vs. 6.7057 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNT2l0TWJpRV9hRDhyRk9YXy1yYTZxSmRRbVNqdEEtUXJPTjlDZkYtZ0FSY0pNVW1BbVlXZHN0X3ZkSUJqdU52VC1zYy1uZFhUNFN0dFhzemQxNlV1aV9fRDJhVVJvTnB2VzMxLTBRNVlocVVHZlg3bkhCSUt6ZmMzR0wxSWd6bTZqR1FwUjJYV2NpeFBVbFNZZWFYZVBQSHJtZGstYWtvTjA5X3RwSGFpZDUtMWtWZm9pYU40QkxSU01qaF9sR0dn?oc=5"
+  },
+  {
+   "n": 69,
+   "title": "PBOC’s USD/CNY reference rate moves to 6.7066 from 6.7057 - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOV05uenN0SEdaMHlDSWwzZzdfSkJCU2tJTDJOdXRLY1VTaWxBTTlnY05CRHFxeDFMQ19WV01BZTEwbWVzdXAzOG1kU2JyYllKWlhpeVZGVUZKRzNVVHh4OGJFZndmOEFJMEI3OG1iVmkyUTBXQ0t4SUY2eUt4R1BybmpTejJ0NzNxYy0wS2xjQzdsUlMzQUlVdkpkLUpoZUw3MVRoQXJJRk1mVFpERnlSczRWa0U5aGhIbUQ0bFM3bTVRanNnXzFr?oc=5"
+  },
+  {
+   "n": 70,
+   "title": "PBOC sets USD/CNY reference rate at 6.7066 vs. 6.7057 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOZkJ3ZEpwb2lxeDFGR0I2OFlqOEJpMHp3aGg1bGhPdzQtY01qek1QX1pfVzJpOW5kUWJOSjMzT0tQNmp3OGU5RWcxd25JWnJDcDdoaWhvYVZEWDJRaVNqREN6UzZSbmx3ODIteFQtemxlUFdDVDh1b2h4Wm1BUFVpTXFPVnF1dTlhTE9SNm1sODF1MGd3X0hrR0RSdHNabzZPLUpfYUk3T2U1eEJLZ2U2UXhKQmRETVhJdXVxU0hwUGtNTjg?oc=5"
+  },
+  {
+   "n": 71,
+   "title": "6.7061: PBOC fixes USD/CNY reference rate, compared with 6.7066 previously - www.tmgm.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQSnZZSWowWEVNLU1HeXlZX2h2MzFJaTNSNXcxM21ZV0ozRjdTSEZCRXllUGNRdTU4Uk5WYWVSM3RQWjVWYVBhZllPb3U5R29HSUJ4ZzlNZlRId0VhR3BoamtKQzBzQ1pHU1BBT3hlNmtURDFIbzUxNjgxTVViVTBDak1aRXdrYVBVdFk1OFVKWW9ob2ZON1ZCeHBIWDVKdzlwMk8yR2FpTmlMZlBMNS1ZX3h3V242VnVReU1CT25sX2szWUVm?oc=5"
+  },
+  {
+   "n": 72,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.6960 – Reuters estimate - investingLive",
+   "source": "gn-pboc",
+   "published": "2026-12-16",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPRlByYXFQUnhTNTdJYTNscm5Nb0hFdFE5NlZpT0dYb2syRWQ0bWRRcHFObl9wMWNocThLa05zMjhGNFZUVklxR3FJeWh6UGpjdkNmMUEwSHVseC1tS1l1MnNNWXNyNDRtWjRXeEExWjV1SUwzUnlBRXhYX09XalJLYmE5VUpRNTZoVU9zaW9KZDVkanJ6aGwyQkNobW9tbE8zbUlBMTFSRG8yZjNrVDR2Y1A2YUoyTmVELXc?oc=5"
+  },
+  {
+   "n": 73,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.6933 – Reuters estimate - investingLive",
+   "source": "gn-fx-rates",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPdkFreGNUazZqdklFZ3Vsa3BaM0NlZlFkOFBMVU9ER2hPSnJhcHJ2bGFOWEVWSy1zaUt4dmRCNE14QnF6bGdGLWtMTzZIZGxGSmdmUG9mVWlZS1Q4dldVbzduTTZfQi1OWU04WlpHNThsVmJTYUVrdndoTk1tZHpUUTlIQnM0cUR4LUt0R01MVEVBS1NoMUlEYzB6cHg4dUpGTnpETjQwTDhSaU4yRkF3MXQ4RHVJY0k?oc=5"
+  },
+  {
+   "n": 74,
+   "title": "PBOC sets USD/CNY reference rate at 6.7087 vs. 6.7061 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOaWNrMDdvRmlpSHhTc19ZMXp6LWd2OHYwNnBjLU95RFA4MXlnbDd5Qk9ZSEd3dm1uSUJXZC05ZlYyQ2p1RjlZVVR4MmxGYmE1SEozVEN4TVBjMkczTEg5UkRaMmtzLXFhWWNTaEpBX2ZicTBNSGMxNXRCbjFsT2dkem5admhKX2FZdS1rQWVnZndtY0RubVBiYXNfZFFsVl9iUDJTcnduS3oyOUdFUGV5YU96QV8zWkQxdHliejZQWF9ucUpfQ2s0?oc=5"
+  },
+  {
+   "n": 75,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.7015 – Reuters estimate - investingLive",
+   "source": "gn-fx-rates",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNenpvZEc0X0NYT2NGTk5XSFpTZ21mYm5WMno4SUJZOVlfdFdWLURGQXU3TlR5VHVSVHBZa2NuZWVRQVpsU0FBLURlOGRJNTgzdjlYVWNNcEpjT29tTDdzQUpqX051RG03OElnUEpsMTE1eGxxQ3dqek9wYkc0bmZMdTM0UWlBWnhKajhscUxpWGlKZWJ6c05RRlRaQjhpZXV1emlXbnlMZ0s4aHZCcUhBeDVmUm5YTFdBd1E?oc=5"
+  },
+  {
+   "n": 76,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.7241 – Reuters estimate - investingLive",
+   "source": "gn-fx-rates",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQTnN6Rm5TYzFIR3N1eE1XNVJsR09sUUloT2RXNVVzMFcxWU1Ha3Z6OTFkZWU0UGtrby1RSkd3TklSdERBVmd1X3kzZGo4eFBadjdEbTkyY2hoaFc1dm44UThZSkpPWmtKWHJjY1ZJUHRDbDFtSW9rQThFemR3aTNLdnk5ZHZmemN2NjdHM2xiTWtqNzJKVXlUTXZyMXdaTW9PYlJKRThHd2YyeDBSMkc3RDVNV1JFXzJSZmc?oc=5"
+  },
+  {
+   "n": 77,
+   "title": "6.7060: PBOC fixes USD/CNY reference rate, compared with 6.7087 previously - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxOREhfdDRjUFJYN3JBMG1KV21YS0FOdHBjQnJ0bzhmMDMzczZ4UTBJMVdlMHZ4ZkpCZ1pBWURLbmNNbk9KZkt2Q2tydHBnZW5rdUxic1pBTUNycmVVemIwbGlwZU52ektITVJSV3dsaTEzdHRzeHZOU1Y0OXI0dlBycHJ6RzZoY3c1OEtqdzNRMU1Zd2NyZzRyZmFpR0N2a3huZk93YzlaamJEOG5ITmxOSG9IcmtqQ3I0dUJqUzBEbURUUkUw?oc=5"
+  },
+  {
+   "n": 78,
+   "title": "PBOC raises USD/CNY reference rate to 6.7087 from 6.7061 previously - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNcEx6elJySnE1TXJKYlBBVWtFZ25QYkQ1dFV0M3VMNGF1NWowLUdHZG1zbExzVldJWVE0amJGLXBYXzlpTUJlYWlqX19MSzZpalhuYnZZR3AtVUtycW5ycUtEdlVBZDZyeFlXUDJfcWtONEFOaG9vcTI4ZkhVSXVmNXBoYm9HWGVyM1dFNWJmUER2a1V4ZGhmelh0aTJJSUdveFlhTER6emtDTzBieEJ1RVBwUWUxR0tkbFBRcHlpem1sNXlDV2lz?oc=5"
+  },
+  {
+   "n": 79,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.7104 – Reuters estimate - investingLive",
+   "source": "gn-fx-rates",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPQXd0SkpnVm9DOThrVjNKQjRrai1NR3A4WUdCUUluUFd2STVwYVNPQ0EtckVlOEw3ZklqODlGeGkyLXktU0M3RTl5U3V1R3FVY1RoUTM5UjJvUmxHMWxwSEpoOUM1OWhUQUtJZENzY1lqWlRFczlMWEhnaXNrM1kzMzUya0MtSlVlV3d2OWY5eFlOQkhaTlVBUUQ0UEo4eTU3TlpYS0FRTGc1amlzcGFBZmhsZExrS1N4Tmc?oc=5"
+  },
+  {
+   "n": 80,
+   "title": "PBOC sets USD/CNY reference rate at 6.7083 vs. 6.7060 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQcXlYMmpnVzYwTUZvLVgxR2lLMGFqQ3IwbXNhNzZBekZyekRUWUstZnhJWGtJc0xESGZzOTgxQzdFcFR2RjJoRHhwSzU4TWdvUjkxa1NwdVNNMmZaRTBQdlVQblBhLVRqZFEwTThrQmI0RFlDaUJHMHhHYUJLbFhLN0ZqV2QxS1ZpZnVxQ2h2dGJsYXFwaEZldV8tODZrUE01Q3cxeVVLcEdkQ3piVmpUMjFDNml1WXlHOUxBOXBrejJ5MTQ?oc=5"
+  },
+  {
+   "n": 81,
+   "title": "6.7083: PBOC fixes USD/CNY reference rate, compared with 6.7060 previously - www.tmgm.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxPMHZlYTR3R25VSEhqR1htX0ttT0hGU0xFSW14QXd3RzlHVmFvdThfd0hWVlRGV1lZTWpaLVdIMjhYMHROWDhybWwxV3RielF6NzVZaDZHVWg4bHl4eTZQZXdaRU1paTFyRVZ5YzBPaENjZHNLNWNTdm0xYllCdFNfcGE4Q2w2Q1RicGdyQ0pLUkdzY3VEbTVXT2NPYTFmazAzLVl0LWtITFhYcmV2YlZuUU9xNmNKdUR4dkhsUVJZZ2xoR2N5?oc=5"
+  },
+  {
+   "n": 82,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.7104 – Reuters estimate - TradingView",
+   "source": "gn-pboc",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPQ0N2SzlRTVV6d3BVdWFXYk90MW9vb296V1ZUSkhKQmZ4WGM3SndzazRGQ1lYUlZTNEhPQURYUmZhc3RtYVl1bWRnWWlBWjRRZlhaNmNQZnM5ZnlZbWt4blRHTFFFU0FjWS15ODdlbnYtbjZlREowUDdaVC1UZTFxd2w4RHhtclJQdEd5amlvSWlpR29vcEdJV3hMZTQ1dXo4ZWxPVjFBSV9BeGo2MzhKNEhFR1JKZzNlRXVyNDlHdnJkY2dscnJONUwwODNhckRKXy1n?oc=5"
+  },
+  {
+   "n": 83,
+   "title": "PBOC sets USD/CNY reference rate at 6.7060 vs. 6.7083 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxONXJINnM0b1pLRkVuRFhMeXdCTU1tcnRGTk1Bek9oOUY0MUFWOEowdlRwRmFCbHRXSG4tLTV6cVdVZmNWSHFRT0REdWI2bE5RTGZ6VnZBelFJNGJsbzV0YTc5VFpxZkVpdEZUeEtMRkZQeUZ1YTJ3X1o5dWtyemsySEpMR1dUN2RTb09LcC1rMzRSZUEtRmdJS3JVTWJhc0VPUjE4ZlpWVDcwQTNfaUpVbHE2RkZhR3RubzVuV1l5dG9McXNwTHEw?oc=5"
+  },
+  {
+   "n": 84,
+   "title": "PBOC sets USD/CNY reference rate at 6.7060 vs. 6.7083 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOZlNHRndwV3ZWTWxLMHBta1hacmg4cWpFTXo3X2o0VFFuX2p6a2NIcTJMTmZlQnowRzFPeXI1R1BaZ3FMbnhTNU1GWDNic0FfcTZ3SHhuSVVVZlVra2xVNVg2THpKVF92bEo1LU52Q0dXQl9kaTIxMjFNMjRvQzhZTms0ZnpXc0tuVDRVWW8zN1VGZGloaUFjNE5DQkhJaEs3TTh5VVdQdmRUWXNpNWZ0Q1RURmJkb3R2YjNBV1BydnYzWUk?oc=5"
+  },
+  {
+   "n": 85,
+   "title": "PBOC sets USD/CNY reference rate at 6.7081 vs. 6.7060 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNVUd4VjJlU2QzM1lFblg1VVJZR1BrU2pEVWVDd3o1QkM0aTRNaTRtLXpuaUFjWkFZRnc1S2FJc20zZGFNTl9MTFZzV0t6Z25qTTVrbXk1UFF0N1hUYWM4TVhhUUZDdl9XXzVyekUtMEFpdnFDSUlLTFExemEtb3RoOUlmeXdxRzVtTjVyUHVydnljaFF2VmdLZjN4OUppYkJkZkpocHctTFdpSVctM3pPOG13TE1tOEVQZFhKSGNONk0taUNUVkhV?oc=5"
+  },
+  {
+   "n": 86,
+   "title": "PBOC sets USD/CNY reference rate at 6.7081 vs. 6.7060 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQQm5wTjBjTGNHdG44b3FJRG1TQTNqU1dWU1BoVE9yLVItWlNNek1Ma1d2ZTh5ZnRXZzFEQjJBMDhnWVkzajFrTUVtbFRqRWg0S3RHZjdTZ01VdWFuU2dvemppNjJpdzV5X3h6ZVkwSW0zb3hYSm80eS1mVXVYclo4N0F0S3Z1V2ZFYzZDeEdsT0Z4ZFZ6N1pDRHFzOXAtVGhsbTlIUllMMDZXd2RlNGxyNlM2N2hvUE0zLUZsbE5sLXlEWms?oc=5"
+  },
+  {
+   "n": 87,
+   "title": "6.7081: PBOC sets USD/CNY reference rate, compared with 6.7060 previously - www.tmgm.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQdGRhWWFfTmRIWlBZamo2dk1Cd19JdnRYNkN0azRrenloMW9TeW9YdlJTaUhjOWpEX3NfeDlPWFQ4QzZFT3ltM05BS0dYcE9zRnJuOC03OVhrSmp6WVI2eFlRd2otem9TM3lLTTloQmRHeTZiSmMtbVJJbmt0OU4xNTUxSzExYXA0Tkh2UWJvemJac0ZHVS1lRWM3LU94YkRIb0IzV1hlRlMwOXlTOTgyQUZRRE5YTk03dW0zRUNNd2JWZDhn?oc=5"
+  },
+  {
+   "n": 88,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.7071 – Reuters estimate - investingLive",
+   "source": "gn-fx-rates",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOME0xQkZLRXoyOFRVVG00WURPS2dnbTVnUDdMRGphcUdKSXhBTGF4ZVZPc2gtQm8yOU5BQk1kSUhSQWZMcndGRWpOdWJCRzRYeDd0dVc4TjdOc2xRMDNlZG4yeWJlNGRBMnlkRHJ0ajcxcHYxZHlXRDQ1UE8tNjFWNjZOdU9wa1RhQVk1MEJ4QkRhU0lOUVVld2ZPbmpYNWpWeFdDMVBQVlpfTEJ4UVlwcEJObUhfMFRfcFE?oc=5"
+  },
+  {
+   "n": 89,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.7026– Reuters estimate - TradingView",
+   "source": "gn-pboc",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNYkRZZ1R4ZThYbGprT0c0VTdfMk5kT2NvSVRGRk03anVzVElralJxTDJuS1ZxbFZLb0ZFYW1GRXdwR25nZllGVWtKMGxPTXlBd0JwaDc0UVZXd2tsVDBZT291YTN4UGhiR0llNXFaWDRyVEdjSWtBdWtMZU55M3JralZUckhvaS1HQTJKZTJORWdhcjhFRWMwY1ZfX2JObEx2QVJZYWxrWnhFQk9DbXhYaTlMLVRHMzJCZEtWZ3V6VXh4UHAtdjBKY0pKVDlWNVl1Vm9z?oc=5"
+  },
+  {
+   "n": 90,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.7036 – Reuters estimate - investingLive",
+   "source": "gn-fx-rates",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOT3hPN3E1YnRmQU5iUTE4OGN2Sk1jV2dGemxIQ0trdnRsM2xDNThKVkgtOW5fZ3YtbWdEdHd2d0pQc3I2SVJ6VGwyOFN1UmZSMEVmdVJ1Q202eUVaMU01V1dfc1dPUTMzSHZ6SVpKZTZmUGpoVS1hRDktSFZDMi1Uc3ZMN3JoYTZ6MG1ZaWo1bDFPRDJwTC1oOFJWTDEzTTBDZmRSYkYtRkNEU1BTZ3hzU1FIYU1nbU9QVFE?oc=5"
+  },
+  {
+   "n": 91,
+   "title": "PBOC sets USD/ CNY mid-point today at 6.7081 (vs. estimate at 6.7071) - TradingView",
+   "source": "gn-fx-rates",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPOWxoVEkyaDRNUzljR2U1LW1xY0VWbnNFVGlibExHQjBCMGlPc19wRUJ0U3BYbTRqUFJOelFOSmVhZVRhcllqV0J2ZzNlaGRTeE1QVXk3M3dtVThEeXJwSGxlb0h0QnI5ZkF5R3B6UDk2YVhRNC0wQXFGWVZjX0h6d29nbGhrNkx1Q01uZTZRb2VXaUxBSlJYSmZVSjZkWlUtYmRDczFiaXZESTd1V05FNjl1dDQ4N2JmenpIZVN4WmIzNk0?oc=5"
+  },
+  {
+   "n": 92,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.7071 – Reuters estimate - TradingView",
+   "source": "gn-pboc",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxNUXVUM3A1OUtHZTBiV19xMEh2aGNvT0duZXFMd2tDWFg1cEQyQXdDbDY3QzlTcWpPTzJ2UVV4bVg3V2U4Zmdhb2xfZEFjZ3M3RnpCRjZiNmhiYm5GWkJKT3JxZE02NkZMTFRiYmtINVVZa05rVjdrLS1UY3BTSlo4Mkc5YXpZbHNDbmFjeVJDLWZaenF6S2xocnVpWmJYSHlGSU8wNWUtRkt6SXJGdUxUTWFZeURPd2NiY0JtRmhqdUlGTncyWFhEcmNoalRDTXE4NTMw?oc=5"
+  },
+  {
+   "n": 93,
+   "title": "PBOC sets USD/CNY reference rate at 6.7040 vs. 6.7081 previous - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNVXIwLUxXeDZlY1dEYm1OT3VVZXZBUmNTZXY4ME4yY0Z5bkFDR1d4VWJrMlE2dGJmTm5ZVXp3MG5Fc3NwVlZhWEZ0Z2xBZG5iSkRDSDU3LTlSbURCS2twcFkzRlpWY1hXYkpTV2x6YjlvbHpPSHNzRVpjZldDRXFmMWltTDRmdmVhRWVsMm9ETThWY25VS2ZqWmZKTG1qclc1QlpDdXg5TU8zQ0VUS05TeHJVQjhwNjQ0Q2JmaXIzNnRwX1NmSUV3?oc=5"
+  },
+  {
+   "n": 94,
+   "title": "6.7040: PBOC fixes USD/CNY reference rate, compared with 6.7081 previously - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQMGNqMG4zMTVEdExTTjRPWm5CVm80RUFsTW1LTjJwQmgwd3E0UUV4VmhpcmFGSWxvRko1QV9jYTB5VE9MSnc1TjFJTXJWckpPcUw4S3U5U2poS2hfTnV4M0hxNG1ESWVwSkdBNXZEQmdGZEM1VWpqLUNKSzg1bTZfOUtMMVhqU2tWT0ZlWWwxSlpzRXVrWmcxOFdGTHFmUjg0QkVsYVlrMTdQZTdaYzl6MlBJcVh5M25HYmMyR2MwT1lJVS1q?oc=5"
+  },
+  {
+   "n": 95,
+   "title": "PBOC is expected to set the USD/CNY reference rate at 6.7036 – Reuters estimate - TradingView",
+   "source": "gn-pboc",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxQSV8zZE8zeHFBOVJaaXVCSVFKaC1pbXdQN1J4NlUtWWZ1Y0tTdDZTc3lETUs4V1BicVpVWDVHQjJkTVJZbmFvYTh2VGdvZUt5dC1FdTlnZC1DYXdWQklubmEyN24tTGI0czcwQ1pNMUhWUFZCNG43MUtlbXYxX3M5TWIwYUtWY25pMDVlWHhraXQxS3o0QjFlR0FLWGhTX3JyWEJHM3VuSUpudTRpeU05SHZTUHdkbXZ2MVBLNWdFekh6VHBkSjdMRkl6Wnl5b3RoVl9Z?oc=5"
+  },
+  {
+   "n": 96,
+   "title": "Emerging-Market Currencies Slip as Fed Rate Path Boosts Dollar - Livemint",
+   "source": "gn-em",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOSXd2bmVIaVFCcEo1ZXpjOGNzdzBqaG1tWlVaWXBWcjhUSmVKb1VJZzBnZ201dGYwc0R6LXRmOUZnVnh2ZlRBcXN6QnlDeEpOT2lZSmsyYVl5Z29wdDZybjFaeGU0eWJWMlBNWFFnVktiaXppcUJXcGVqUmQwakxHX3BicEg2SGtYOEF1SDZneFY3Sk1JeTJlVjVCOFlKTlJSbEtacXhRVW95b1p6dlh2MTF5UdIBuAFBVV95cUxPLWVqSDhwQUZvelZ5X3ZwMTBvekxjM1MxVVQyWEVfTGVjbDF4d193RjJITXhRLVo1RVpteDVUekJ3VEdybVEzYWNnWXJGSm5aVFFNdU1PSHgya0ZYQUxEWTk2b0JVSHdWZldIYnZGV0t0S1c5eW9wSGhiWWZveU5NaGJFcVlYWHlULTR0eTVtNHZWUVotVzNENzRiRHlzNXd5SFg5ZXBveEFYNHZNbms3MENIcGE4TFY4?oc=5"
+  },
+  {
+   "n": 97,
+   "title": "Australian Dollar holds modest gains after China PMI as USD stays firm - FXStreet",
+   "source": "gn-china-macro",
+   "published": "2026-12-01",
+   "link": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOZ011cGJoaVV6alZMcFZoRE80VEhKQ1dTMlBMTDBsNmZQVkt4Z0U2R1FoN3JkVHZYa19pYjJ2Qk01akNLVHRmZ0tFc25oeXlkZHhPQ2RMSGdZWEZoc3luTXhjWDJnbmdfRHZlRGhwZHByYWp4cE45ZGZyaVpaSXBYS3FIYXBGdXlJOHJ3YkFGYUxLcTVlRlgzUHIxOUQyVHhjSlZpWmpCUE52enRhd09FLXk4NzFOU3pDdnpHVFl3enplLW9jQ2c?oc=5"
+  },
+  {
+   "n": 98,
+   "title": "USD/CNY reference rate set at 6.7080 by PBOC, against 6.7075 previously - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNLXM5eGJSNmtGeko3RXlCMTJQcmVNZkQxQUNndHhhRTd4OXE0YVozMGo2N00xcFpSa0d5Ui13Sy1JSktmcmliNEZ2NXdLM2xSQ0lhYVZiZVBUVjQ5OENRNHJFLVhiLTA2Znp5bjhGS1JwOEUzMU9KcXlFeW54NE5wRTM2emQ5bW5ncEdVU0Q1SEVuY29RUnkxODNfNnRwdzJ2bmJ6Z1lCN1FxLTE4UG1oUHB1Wk82bjBmcHc2c1hrOVl1VExNU1BJ?oc=5"
+  },
+  {
+   "n": 99,
+   "title": "PBOC’s USD/CNY reference rate edges down to 6.7050 from 6.7052 - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPb2k1MGJBdV9QSmFmaE94N1hIbXczUTRySnd1SHp3Y1BfQURKdHVwTDc5MHIyNlZwVm5MNzVqdldzOFVDazJLNGN0V3FWUk5Kd1A3NllESm1HSW9YSmp5Z0xSZm4wOWFxa2tvS0RuUWQ4VkttNDNFeGtzd25wdzRWRkJyUFY5WUV5cHZDTzlkdEliZGlUSVpkNWM3QU1SbXRuMEc2ZHB5MDY0STFNazdHdFJvN1J0WDN5MFM2NWxUV24tanJpMmRZ?oc=5"
+  },
+  {
+   "n": 100,
+   "title": "USD/CNY reference rate lowered to 6.7060 by PBOC from 6.7087 previously - www.tmgm.com",
+   "source": "gn-pboc",
+   "published": "2026-12-18",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOMERfV3dOSXJyOWZyZkxqQl91T1p6M2JiVkh0cDU5RkN2dVdqeGU4QVpJa1dBM014amRETlNtTjVVZlh6c2tSWWlhdkh6MlNKQmRfMTR4SjJTcThRN0lOY0VQWFJidEJWVzFLQm9LNG5QdmZYV0ppVjhURjhWeWtSak9NaE0tVlN6TEZfZjhXM2gyaDh3b0NJWWNHNEZBOEdQQXRtaFRrbDhzRnFzT0YxWnJFMHllQThpVnh5MFczSFc4NDJJRDRr?oc=5"
+  },
+  {
+   "n": 101,
+   "title": "PBOC sets USD/ CNY reference rate for today at 6.7083 (vs. estimate at 6.7104) - TradingView",
+   "source": "gn-fx-rates",
+   "published": "2026-12-21",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNYXg2QWF0YklHcnl5eF93SXhLT2VaTEJoSHB6aExyN19JTHJYaFQtRVRCa0pIZ3FoZWhkWFk4ZmQyNzBxY0FHVENwSGF6Q3VfUWhkemZBTEhfNDlKeDdMUFVkN2U5Tnp1S21hZVNzRGhmODl0QkNmZFh0YlZxZ2hkTktWRVhJa01ycHFhcXhqWVJVanA2QVpfNXMtTzFlb1lUdW1kWG9Uam9mRkRWRDdnc2lPWWV2TFpobGw3Z0pYLTlhTDltN1hzSEpuM0V1V28?oc=5"
+  },
+  {
+   "n": 102,
+   "title": "PBOC sets USD/ CNY reference rate for today at 6.7060 (vs. estimate at 6.7026) - TradingView",
+   "source": "gn-fx-rates",
+   "published": "2026-12-22",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxPcUhsbEY5dzhhUkpSbmxkM1ZKUDRNT0hRaW13VHlNRXNnc1VfRkh3Q2ZBUjhEdThReHM1dWZySC1oMHJfWTdUVnJTZktycmpyMVRHTHp6TUY4TnVJaFM4SkYzUTVYRzh4MHJ3M05QOVJwLXliTFRaRHRmQWR4YnFjUjVqUkQxUnQyUV8yYTFhNl9YWmR4NlRycTZUaE9oTjFOSnZveWdYR3p4NkQteHdlOVpyZDU5NmlvcFdCeGYwVEh2ODVKTmh0anhGTnRwb2M?oc=5"
+  },
+  {
+   "n": 103,
+   "title": "PBOC fixes USD/CNY reference rate at 6.7081, up from 6.7060 previously - www.tmgm.com",
+   "source": "gn-china-macro",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxNblVFNU5RNGN3UVZwVXpHM05vNUlYZ0dTSExNWWlXSS1ta05iUlg0bDFjUS1ZVEF6T3Q4ZHpXbUtwVkpVMXJCTWxaVmtKSmNWVTAwYTIzdDFHVC04Q1pxS1pEZ29HbHI1WDFtTkhvc0w2ekVVZktvaWVjcTUwRFZOWmZVYTRUbjlGdGFaRUg1QXYxVVBVZ0liMTVRRVVzZ2JCamlpbFlNcFZ4S2NNZ2k3MlNpcm5fbnhmNXdhTVRuc1ZsMnFVcjJv?oc=5"
+  },
+  {
+   "n": 104,
+   "title": "PBOC sets USD/ CNY reference rate for today at 6.7040 (vs. estimate at 6.7036) - TradingView",
+   "source": "gn-fx-rates",
+   "published": "2026-12-24",
+   "link": "https://news.google.com/rss/articles/CBMizwFBVV95cUxORmEyVGVKOWszWWNMcG5rb3llS0czd05sZ0dNTnFUMjExOWZhSXA1Yk11eHA3M3UzWTRSQzZtYzc0enhneDk2SU1Fc3VMWjRlNFlGOVdHczIxSEd1RmZNNTdvem8xd1lFU00tOEpPbjFJNjl1c0NaaGstdVJvOXFBQm9tNHgtcVg5UlBtcmNwaUxnQ1E1QWR1U19XbU1DNFM4WXg1NlZSRUhjSmtHWWRwZ09IblJaUHVoTUktbU5lbmJGLUpVV2ZwUm1uaVpBYUk?oc=5"
+  },
+  {
+   "n": 105,
+   "title": "USD/CNY reference rate set at 6.7073 by PBOC, compared with 6.7050 previously - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQcVcwbkwwS0ozVHU3Z2FuaWtRSnFTc1R0TU14a2RqNlFjbFd3bkJtS0tEWlUyNnBNTVc2M3ZWRUlRUUloUTlvTi1ZQ05tWEN6dHktdk5LQ0JpVE1lbGRIdldBVkM3djdqLWpTZXZfN1FBN1BQTWxiYkdQZ05DMFpaZmd4eVM3RENLVlp6RmswYmNiNV9MNHdjcXlhOS1FcmFTUTVCWHd1RXVGaG94ZVNBMllvRkpMWEplWERacE9KQVAyVGNiTWNN?oc=5"
+  },
+  {
+   "n": 106,
+   "title": "USD/CNY reference rate set at 6.7062 by PBOC, compared with 6.7073 previously - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOZHI1SW0yV25FbS1va09sbUFTdjFwalUxdHNpX2d5NC1SVzZqRWdnZncwOTFQUnRxR1VqZkcxWTE2dWxfbmFIWHZOZTlCc2R3UjB5UlZVS3VlWk9nR0IwbEJxRlV0Ym03ZjI1NkhqZnBabklMN2pUVUZ6S1diMFJHRF9EZE5OOEpxZU56N29ZMUNUOElQS1RJM0YzWGRJbmZCajB6aWJSMzlwOXdQMXVMaERWQVFvMHo3V3A1ZzhHek5EcG43M3lz?oc=5"
+  },
+  {
+   "n": 107,
+   "title": "PBOC’s USD/CNY reference rate set at 6.7053, compared with 6.7081 previously - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-10",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPV0xBQ2o2OGd6MDk0RnZweXppZ1VGWU1OczZzTE1sNzNPdzlsRHhncXQydEJ1OUE3bXJKbTc0NldZY2FnZU1xWjAxXzNCZU1NVkVDUl9uQTdFZEJTd2ZELUVlTWFIVE9rMlQzZU1hUjl1Y29TcVJVMVNOcVFvb09oSHBGN0VEel82em1waDZaUmFYZkRubGRuTElPS0x1X3VJcHNkcXpaVXl2MjVOWEhYX2FwNlZEaWptN295UTkzQkR2QU12SkRZ?oc=5"
+  },
+  {
+   "n": 108,
+   "title": "USD/CNY reference rate set at 6.7088 by PBOC, compared with 6.7053 previously - www.tmgm.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-11",
+   "link": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPS2tRVkpBSkdUYmJrRXlfWUp3aUl4SlVjekhiRTR6OFB5SGFjZkZac0hCVHVvTTZwVS1UY3VEY1oyV2czU0pseWJyY3E2MXZnWlNGb216SFdEU01Qd3lLX0VZSGxyb1BHQ280WmFld2ZXTlFseXZsem9jSmZkWW1hdXBPYzFuSTNMWGloQjhVNWF3eVliYnBZQXZCUjlIeWRkWEtVMkxFMklfcmZJeTM1emdvZUloWXFoYVpwWHBDZnBBQVpxS0Zv?oc=5"
+  },
+  {
+   "n": 109,
+   "title": "FX Market Summary: 3.3% Core PCE, Fed Hike Bets Lift Dollar - FinanceFeeds",
+   "source": "gn-geopolitics",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOdGVzZzVfQjFGdU9DdzNYYl9CTmZyMmd1Q0M3U0RIS2xGdGxwV0FNUmtKcHFDOVlRRkxTRE00WTI5LXZzWlEya2Rvd3JJZ2dJdmQtWFBObDJWTGtKcDVrY3pxOWR1VG5pMWJLSXZ4OTd2a2lJcWdWTkZPaEladC1wN3hFcXFLRE1aSThYZXJMR1F5OVNMenFrdUxmSXYxT0tqTWtDdml2QzBORkV6SFhOUnd0d3VSLXE2MFlzZw?oc=5"
+  },
+  {
+   "n": 110,
+   "title": "China's yuan eases as dollar gains on Fed tightening bets - marketscreener.com",
+   "source": "gn-fx-rates",
+   "published": "2026-12-04",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOczRBdUtERWR2eDFSLWRia3hEUHU1QVVmTUlSLXE1djBwQkxwZlFXVXMwdU5PRS1FY0pvX3FIMUkyT0FqQS1YWlZISzhkaE4zOXlGOUtGM1JFUEVRakFkNzU4OTFlTnlobFhRdkoxZ21DRW9SbDVMV3JrbVNEeW5nS0JvVjg5MzV4V2JfMkxNYzVoVTJFOTBUaTRqaGpEWERDUWRCUWcweVlQYldrWURr?oc=5"
+  },
+  {
+   "n": 111,
+   "title": "Stocks rise along with tech shares; US dollar up before Fed decision - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-09",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNM2hRWHhYbU0zWTZPeGxSVjZjR1hUeER5UGhjV1FzNjAxYkxCTWMydk1HVFhkRnctUzJJbUpMZVFjUEp0N2tEMjFFb1NjVHdtdmFfLVFNbjFsR1ZBWV90X1RuOWJvVld0OTJCWUtMUEpYdHVyNnJuYU9ScUFpeWRVOWkzQQ?oc=5"
+  },
+  {
+   "n": 112,
+   "title": "Dollar holds near 21-month peak as markets brace for Fed hike - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-08",
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxONjdNV25jVGVlRlBVeWwxVnNwN2dsdGU0WENZRHBYTmpPMl9ueUtKUC1Ob0xKaTNDemlzYW9RRnJ6cEI0YlFJMUp4TGZWS3ZBTHoxMVktaEVmcDhKWXE4TzFrY3lZZExqenJac09mYmtsUjcxeDhWeF96Umtaekppdl9adnl3S0dXT1M4eHJzNHJiay1iT3E5VjJhUk1obV9Ja2NVajZGNDc?oc=5"
+  },
+  {
+   "n": 113,
+   "title": "Gold falls on dollar strength, higher energy prices stir hawkish Fed bets - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-14",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNSXRObjVLaVl3djVRaFFNb2tlNm1ZM0hCNF9QN05aRVo4dk9FRGJlSmw2c3JqVUpuQzNzRUJyLVBmb3hTZzA4WkxqWEhDS0pOZjJoZXhJRU9SbDNaTVRwYjU1dUFnTEpobWl1WGtsWnJITEx1d1kweDBoSlFyanJTa0NYdGcyRUdteWZtNW1WMTdKcTBOenc?oc=5"
+  },
+  {
+   "n": 114,
+   "title": "Russian Central Bank raises official exchange rates for dollar, euro, yuan - Fana News -",
+   "source": "gn-fx-rates",
+   "published": "2026-12-06",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPc3BtaVFGS19JTzF4VmdzbXJtcXNnRTBpdHFtdFJqRkM3WWlqbWdzTmJGS3g0QVY1UjBpRlc3eVNOMDlBOFJiYW9wSFBqbjllMVFfb0hBZEw3SUNZSm1Vb3U0eVpIbDZETGRZTFotRm1TNWZfOWtEVTdCQ1ZxSXNUbVFKaUxPLXpaTFEtQTlKempSSXlRVU1TVmlBNm1wU204VVByaUJFckV5bjZ4RnJJ?oc=5"
+  },
+  {
+   "n": 115,
+   "title": "US dollar hits record high as markets watch global central bank rates - IDNFinancials",
+   "source": "gn-fx-rates",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNbUVUNklFc2xrb1didFRkZVJHU1dTVjlzdElHU3RkQnVZblhYV2JCX1NhT2txeEhBUmJTRjhBamlDbEJ6U1NVSDkydUl0YWZkUS1mRXE4azE3bXRWMzJvY1BVbHNMY3hMbWhOSjB1S2hnR0UxVE9LSlQxUEt0Vk1Ua1p1VE5VWVhJczJoZ250bk9PZFZjYkw3eXgxV2NyMWNmU0cwNlNXX1NkcFdBQzBv?oc=5"
+  },
+  {
+   "n": 116,
+   "title": "Dollar at one-year high; pressure ahead from central bank rate moves - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-15",
+   "link": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOdEVqRnFqNDk3VHdQdGV4a2xwbTRLUmR2YzZxdzBTV2JyMkV5ZVpady1BdjRoZTVlZ3JDMjlWd2F1bkZ0RGRHblZKRHFod1MyY01zMnIwWVh5MWc0U0Z6alJWUGpxeHc4QjRuXzYxNUVSOTRMN0NPS2ZDai1Wdkl6LXZOM3NKWWI3cFRuRGNzOW5aZTEwblVUbkVzMUs5UmNneEVqOWFhQXV4SDdG?oc=5"
+  },
+  {
+   "n": 117,
+   "title": "Gold fails near $3,700 as Fed hike bets and geopolitics lift USD | FXStreet - شبكة تواصل الإخبارية",
+   "source": "gn-geopolitics",
+   "published": "2026-11-30",
+   "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5hX1diR1FHS3dzR2IwQnZvNS1UakhnWEVUbV9wLU9vUFpucUpsSEgwUmppTThQSkp3Z094ZzM1SjZfNzB2SVJhXzU5UXBMbXZwRVlv?oc=5"
+  },
+  {
+   "n": 118,
+   "title": "Stocks fall with Tesla, Nvidia; US yields and dollar ease ahead of Fed - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-07",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQRjl1dU1ObkZRWVdHZ1VuZkNpU3NJeW5JS1BtSU95X3lXS01yXzY0MHBNWGZWbzItZTYwYUZBNzY2ZHMxUlMtWm5yUGUwMTduMjFkVWhCd2Y2QmhpaThLNG9hUVRXQ3ZyZnE4WGNPQUw4bko2eGFrdl8xeG14REJkdExaOA?oc=5"
+  },
+  {
+   "n": 119,
+   "title": "Gold prices mixed as stronger dollar, Fed rate outlook weigh on bullion - Investing.com",
+   "source": "gn-commod",
+   "published": "2026-12-23",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxOOUJPZ0lUZ2NnMmVLT1VKWndtUllvM0EwbmEyR0d1VEpkZ1RDcUZEOE1XUGlwakltQVN4TzNxNmY0WW11ek5QeTF6OHhXVzZiYmlLTllhdzBvengtVmlxdURLX05WTDNNd2VSckdVNzlXWGdPeTBCSzExN2NDUWhuek5Kal9kZmVvUEFZbndLLXdZSkZiT1oxR2dLYTdBVkdVZ3NZdnVMUjl1ZEk3YkVrZXFHR3d2SGlGQVB5RWlTSEZYNE1LM0hGaTJSWHFaaGJXbVE?oc=5"
+  },
+  {
+   "n": 120,
+   "title": "Gold rises from two-week low as dollar eases, Fed outlook caps gains - Reuters",
+   "source": "gn-reuters-macro",
+   "published": "2026-12-17",
+   "link": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNbGVXb0VYbm9NejRFdkpmZ3BJN0pIU2JOcmtISS1xZVQtRkdMUmtBU2QzTWQtbjRHS3J3U25tNTc5Yk1yNXF4SVE3c1BzMjNVck9jTjBzTTE2LWJQYVA4RU9hbXZxMzE4YnlqYW9pS2FaUWJ5X3p6dUFQV1VFbkNEYmRMMGx3cjlUZ09xTUZzSUlfS3RKMmFNQWlvT080bmRBLWRzS1RZNVFuUQ?oc=5"
+  }
+ ],
+ "grounding": {
+  "unsupported_numbers": [
+   197.0
+  ],
+  "checked": 81,
+  "allowed_count": 210
+ },
+ "analysis": {
+  "score": 77,
+  "deductions": [
+   {
+    "points": 15,
+    "reason": "与市场无分歧：洞察有限"
+   },
+   {
+    "points": 8,
+    "reason": "传导链部分环节无依据（1/4）"
+   }
+  ]
+ }
+}

@@ -94,14 +94,14 @@
   "slug": "em-sovereign-default-wave-90d",
   "question": "未来 90 天，新兴市场主权债务重组是否出现新的违约或准违约案例：塞内加尔、巴基斯坦、赞比亚、加纳、埃塞俄比亚中是否至少一国在 90 天内出现未按期支付、宣布暂停偿债或与 IMF 达成需债权人减记的新安排——任一发生即为“是”",
   "latest_memo": "2026-12-27",
-  "generated_today": true,
-  "detail": "written: 2026-12-27-em-sovereign-default-wave-90d.md  scenarios=3 triggers=5 forecasts=5  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  },
  {
   "slug": "bok-relocation-independence-90d",
   "question": "未来 90 天，韩国央行与政府就迁址首尔的冲突是否升级为货币政策独立性事件：韩国央行是否公开拒绝迁址时间表、行长是否以辞职相威胁，或韩元兑美元是否在 90 天内贬值超过 5% 且韩国国债利差走阔——任一发生即为“是”",
-  "latest_memo": "",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-28",
+  "generated_today": true,
+  "detail": "written: 2026-12-28-bok-relocation-independence-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 1 个数字在材料里找不到出处（前 3 个：197.0）  structural=100/100"
  }
 ]

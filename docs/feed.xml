@@ -5,8 +5,14 @@
   <link rel="self" type="application/atom+xml" href="https://greatbeing.github.io/geointel/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/index.html"/>
   <id>https://greatbeing.github.io/geointel/feed.xml</id>
-  <updated>2026-12-27T01:31:08Z</updated>
+  <updated>2026-12-28T01:00:10Z</updated>
   <author><name>geointel</name></author>
+  <entry>
+    <title>未来 90 天，韩国央行与政府就迁址首尔的冲突是否升级为货币政策独立性事件：韩国央行是否公开拒绝迁址时间表、行长是否以辞职相威胁，或韩元兑美元是否在 90 天内贬值超过 5% 且韩国国债利差走阔——任一发生即为“是”</title>
+    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-12-28-bok-relocation-independence-90d.html"/>
+    <id>https://greatbeing.github.io/geointel/decisions/2026-12-28-bok-relocation-independence-90d.html</id>
+    <updated>2026-12-28T01:00:10Z</updated>
+  </entry>
   <entry>
     <title>每日简报 · 2026 年 12 月 27 日</title>
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-12-27.html"/>
@@ -360,11 +366,5 @@
     <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/decisions/2026-11-28-sovereign-fiscal-external-90d.html"/>
     <id>https://greatbeing.github.io/geointel/decisions/2026-11-28-sovereign-fiscal-external-90d.html</id>
     <updated>2026-11-28T01:10:12Z</updated>
-  </entry>
-  <entry>
-    <title>每日简报 · 2026 年 11 月 28 日</title>
-    <link rel="alternate" type="text/html" href="https://greatbeing.github.io/geointel/digest/2026-11-28.html"/>
-    <id>https://greatbeing.github.io/geointel/digest/2026-11-28.html</id>
-    <updated>2026-11-28T00:23:11Z</updated>
   </entry>
 </feed>
