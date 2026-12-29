@@ -37,9 +37,9 @@
  {
   "slug": "global-yield-curve-90d",
   "question": "未来 90 天 10 年期美债收益率（DGS10）是否突破 5%：上行主要来自期限溢价（TP10）还是实际利率（DFII10），2s10s 是陡峭化还是平坦化",
-  "latest_memo": "2026-12-13",
-  "generated_today": false,
-  "detail": ""
+  "latest_memo": "2026-12-29",
+  "generated_today": true,
+  "detail": "written: 2026-12-29-global-yield-curve-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 1 个数字在材料里找不到出处（前 3 个：800.0）  structural=100/100"
  },
  {
   "slug": "global-growth-inflation-90d",
@@ -101,7 +101,7 @@
   "slug": "bok-relocation-independence-90d",
   "question": "未来 90 天，韩国央行与政府就迁址首尔的冲突是否升级为货币政策独立性事件：韩国央行是否公开拒绝迁址时间表、行长是否以辞职相威胁，或韩元兑美元是否在 90 天内贬值超过 5% 且韩国国债利差走阔——任一发生即为“是”",
   "latest_memo": "2026-12-28",
-  "generated_today": true,
-  "detail": "written: 2026-12-28-bok-relocation-independence-90d.md  scenarios=3 triggers=4 forecasts=5  grounding: 1 个数字在材料里找不到出处（前 3 个：197.0）  structural=100/100"
+  "generated_today": false,
+  "detail": ""
  }
 ]
