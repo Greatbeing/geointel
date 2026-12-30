@@ -403,15 +403,27 @@ def resolve(spec, items, due_grace=DEFAULT_GRACE, today=None, chat=None, cache=N
                                                 _host(top.get("link")))}
 
 
-def window_items(store_mod, due, lookback=DEFAULT_LOOKBACK, grace=DEFAULT_GRACE):
-    """取 [due-lookback, due+grace] 的条目。
+def window_items(store_mod, due, lookback=DEFAULT_LOOKBACK, grace=DEFAULT_GRACE,
+                 not_before=None):
+    """取 [max(due-lookback, not_before), due+grace] 的条目。
 
+    not_before 传报告/预测发布日期：预测发布前已经发生的事件不能被当成预测命中，
+    所以窗口下界不得早于发布日。缺省 None 保留旧行为（仅测试/兼容调用）。
     用 store.between() 而不是 window()：后者只能从「今天」往回数，一旦事件窗口
     已经过去（结算延迟、补跑）就永远查不到条目，事件会被误判为「未发生」。
     """
     from datetime import date, timedelta
     d0 = date.fromisoformat(str(due)[:10])
-    lo = (d0 - timedelta(days=lookback)).isoformat()
+    lo_d = d0 - timedelta(days=lookback)
+    if not_before:
+        try:
+            nb = date.fromisoformat(str(not_before)[:10])
+        except ValueError:
+            log.warn("macro_events.bad_not_before", value=str(not_before)[:40])
+        else:
+            if nb > lo_d:
+                lo_d = nb
+    lo = lo_d.isoformat()
     hi = (d0 + timedelta(days=grace)).isoformat()
     try:
         # 上限必须给足：28 天窗口在高峰期有 2 万+ 条，limit 太小会按时间倒序把
@@ -423,7 +435,7 @@ def window_items(store_mod, due, lookback=DEFAULT_LOOKBACK, grace=DEFAULT_GRACE)
     except Exception as exc:  # noqa: BLE001
         log.warn("macro_events.window_failed", error=str(exc))
         return []
-    lo_o = d0.toordinal() - lookback
+    lo_o = lo_d.toordinal()
     hi_o = d0.toordinal() + grace
     out = []
     for r in rows or []:

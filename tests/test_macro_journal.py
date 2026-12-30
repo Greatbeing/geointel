@@ -112,6 +112,29 @@ class BuildAndSettleTest(unittest.TestCase):
         self.assertEqual(s["hits"], 3)
         self.assertEqual(s["hit_rate"], 100.0)
 
+    def test_event_settlement_ignores_news_before_report_date(self):
+        """回归：周报发布前已发生的 BOJ 加息不能把发布后的命题判成命中。"""
+        import store
+        table = ("## 本期论点\n\n| 编号 | 判断 | 概率 | 期限 | 证伪阈值 | 结算命题 | 证据 |\n"
+                 "|---|---|---|---|---|---|---|\n"
+                 "| J1 | 日本央行一周内加息 | 40% | 1周 | BOJ 会议 | event:BOJ_HIKE@2026-12-27 | [E1] |\n")
+        with open(os.path.join(self.weekly, "2026-12-20.md"), "w", encoding="utf-8") as f:
+            f.write(table)
+        rows = [{"title": "Bank of Japan raises rates", "link": "https://www.boj.or.jp/x",
+                 "published": "2026-12-10"},
+                {"title": "Other news", "link": "https://www.reuters.com/y",
+                 "published": "2026-12-22"}]
+        orig = store.between
+        store.between = lambda lo, hi, limit=1500, categories=None: [
+            r for r in rows if lo <= r["published"][:10] <= hi]
+        try:
+            mj.sync(self.weekly, self.journal, today=date(2027, 1, 5))
+        finally:
+            store.between = orig
+        got = {x["id"]: x for x in mj.load_journal(self.journal)}
+        self.assertEqual(got["J1"]["status"], "resolved")
+        self.assertFalse(got["J1"]["occurred"])
+
     def test_unresolvable_when_no_observation(self):
         r = mj.sync(self.weekly, self.journal, today=date(2027, 4, 1),
                     history_fn=lambda s: [])

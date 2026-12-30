@@ -183,6 +183,28 @@ class HistoricalWindowTest(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(calls["range"], ("2026-11-29", "2026-12-27"))
 
+    def test_window_excludes_items_before_report_date(self):
+        """回归：报告日 2026-12-20 的 BOJ_HIKE@2026-12-27 不能被报告前新闻判命中。"""
+        calls = {}
+
+        class FakeStore:
+            def between(self, lo, hi, limit=1500):
+                calls["range"] = (lo, hi)
+                rows = [
+                    {"title": "Bank of Japan raises rates",
+                     "link": "https://www.boj.or.jp/x", "published": "2026-12-10"},
+                    {"title": "Other news", "link": "https://www.reuters.com/y",
+                     "published": "2026-12-22"},
+                ]
+                return [r for r in rows if lo <= r["published"][:10] <= hi]
+
+        rows = me.window_items(FakeStore(), "2026-12-27", not_before="2026-12-20")
+        self.assertEqual(calls["range"], ("2026-12-20", "2027-01-03"))
+        self.assertEqual([r["title"] for r in rows], ["Other news"])
+        r = me.resolve("event:BOJ_HIKE@2026-12-27", rows, today=date(2027, 1, 5))
+        self.assertEqual(r["status"], "resolved")
+        self.assertFalse(r["occurred"])
+
     def test_window_items_falls_back_to_window(self):
         class LegacyStore:
             def window(self, days, limit=1500):

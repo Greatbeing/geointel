@@ -304,14 +304,16 @@ def sync(weekly_dir=WEEKLY_DIR, journal_path=JOURNAL_PATH, today=None, history_f
         elif prev is None:
             added += 1
         if e["status"] == "open" and e.get("op") == "event":
-            key = e.get("event")
+            key = (e.get("event"), e.get("report"), e.get("due"))
             if key not in news_cache:
                 try:
                     import macro_events
                     import store
-                    news_cache[key] = macro_events.window_items(store, e["due"])
+                    news_cache[key] = macro_events.window_items(
+                        store, e["due"], not_before=e.get("report"))
                 except Exception as exc:  # noqa: BLE001 — 新闻源坏了，下轮再试
-                    log.warn("macro_journal.event_window_failed", event=key, error=str(exc))
+                    log.warn("macro_journal.event_window_failed", event=e.get("event"),
+                             error=str(exc))
                     news_cache[key] = None
             items = news_cache[key]
             if items is not None:
