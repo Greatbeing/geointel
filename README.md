@@ -109,10 +109,11 @@ python3 render.py                    # 生成 docs/ 静态站
 python3 macro_collect.py             # 更新 10+3 年度指标快照
 python3 macro_weekly_report.py       # 生成当周带来源索引的宏观周报
 python3 forecast.py --settle         # 结算到期子预测并看校准摘要
-python3 -m unittest discover -s tests
+GEOINTEL_LLM_OFFLINE=1 python3 -m unittest discover -s tests   # 离线跑测试，禁止真实 LLM 调用
 ```
 
 只需要 Python 标准库与 SQLite FTS5。LLM 走本机 magpie 网关 `127.0.0.1:3425`。
+（测试默认也是离线的：tests/test_00_offline_default.py 在 import 期 setdefault 该变量。）
 
 问题带 `pillar` 字段决定用哪张框架卡片；手动单题不带主线时按旧 prompt 生成，老行为不变。
 
