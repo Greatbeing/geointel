@@ -567,19 +567,11 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
 /* ==== English edition (en_site.py) ==== */
 /* English typography: the Chinese editorial default (first-line indent 2em + justify)
    reads badly in English and made some paragraphs indented while components were not.
-   English paragraphs are flush left, left-aligned, with a readable measure; tables and
-   figures keep the full column width. */
+   English paragraphs are flush left, left-aligned. Every block (text, lists, boxes,
+   figures, tables, cover) uses the same content-column width: no narrower 48em text
+   column that left prose out of line with the figures and tables beside it. */
 html[lang="en"] .body p{text-indent:0; text-align:left}
 html[lang="en"] .body > p{margin:0 0 .95em}
-html[lang="en"] .body > p:not(.en-call):not(.en-src),
-html[lang="en"] .body blockquote p,
-html[lang="en"] .body > ul, html[lang="en"] .body > ol,
-html[lang="en"] .ql-report p, html[lang="en"] .ql-report ul, html[lang="en"] .ql-report ol{
-  max-width:48em}
-html[lang="en"] .ql-report .ql-toc ol, html[lang="en"] .ql-report p.ql-kicker,
-html[lang="en"] .ql-report p.ql-sub, html[lang="en"] .ql-report p.ql-toc-h,
-html[lang="en"] .ql-report p.fig-src, html[lang="en"] .ql-report p.fig-note,
-html[lang="en"] .body p.fig-src, html[lang="en"] .body p.fig-note{max-width:none}
 html[lang="en"] .body p.lede{font-size:18px; line-height:1.7}
 html[lang="en"] .body ul li::marker{content:"•  "; font-size:11px}
 html[lang="en"] .body h2, html[lang="en"] .body h3{letter-spacing:.01em}
