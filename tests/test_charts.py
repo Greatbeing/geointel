@@ -110,7 +110,7 @@ class MacroPageArchitectureTest(unittest.TestCase):
     """信息架构：长文不再铺在宏观页上（用户 2026-12-22 要求）。"""
 
     def test_weekly_and_quarterly_bodies_not_inlined(self):
-        with open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "render", "__init__.py"), encoding="utf-8") as f:
             src = f.read()
         i = src.index("def build_amro(")
         body = src[i:src.index("\ndef ", i + 10)]

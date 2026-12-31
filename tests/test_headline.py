@@ -65,13 +65,13 @@ class NamingTest(unittest.TestCase):
         self.assertNotIn("10+3 周度宏观研究报告", src)
 
     def test_render_uses_new_name(self):
-        with open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "render", "__init__.py"), encoding="utf-8") as f:
             src = f.read()
         self.assertNotIn("10+3 周度宏观研究报告", src)
         self.assertIn("10+3宏观研究周报", src)
 
     def test_hk_scope_explained(self):
-        with open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "render", "__init__.py"), encoding="utf-8") as f:
             src = f.read()
         self.assertIn("为什么单列中国香港", src)
         self.assertIn("不是 10+3 的成员", src)
