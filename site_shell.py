@@ -53,8 +53,10 @@ NAV_ITEMS = [("简报", "/index.html", "digest"),
              ("战绩", "/track-record.html", "track-record"),
              ("检索", "/search.html", "search")]
 
-# 英文站的导航（四页）。英文站是中文站的「精简镜像」：同一份数据、同一套账本，
-# 只保留英文读者最需要的内容；完整中文站仍在 /index.html 等。
+# 英文站的导航（四页）。两个站的分工（2026-12-31 定的定位）：
+#   中文站 =「账本」：每日简报、决策备忘录、告警、校准、知识库、检索，全量、日更；
+#   英文站 =「作品」：这四页 + 英文原生周报/季报，周更 + 季更，给第一次来的人五分钟看懂。
+# 同一份数据、同一套账本；不翻译中文页，也不做双语镜像。完整中文站仍在 /index.html 等。
 EN_NAV_ITEMS = [("Home", "/en/index.html", "home"),
                 ("10+3 Macro", "/en/macro.html", "macro"),
                 ("Track record", "/en/track-record.html", "track-record"),
