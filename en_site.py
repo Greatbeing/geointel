@@ -61,6 +61,24 @@ def _read_json(path, default=None):
         return default
 
 
+def _call_class(text):
+    """Font size class for the headline: long English headlines shrink to stay on one line."""
+    n = len(text or "")
+    if n <= 42:
+        return "en-call lg"
+    if n <= 55:
+        return "en-call md"
+    if n <= 68:
+        return "en-call sm"
+    if n <= 82:
+        return "en-call xs"
+    return "en-call xxs"
+
+
+def _call_html(text):
+    return '<p class="%s">%s</p>' % (_call_class(text), _e(text))
+
+
 def _series_label(code):
     return SERIES_EN.get(code, code)
 
@@ -271,7 +289,7 @@ def _home_body(state, weekly):
                     'regenerated with every build.</p>')
     if weekly and weekly.get("headline"):
         body.append('<h2>Latest 10+3 weekly call</h2>')
-        body.append('<p class="en-call">%s</p>' % _e(weekly["headline"]))
+        body.append(_call_html(weekly["headline"]))
         if weekly.get("deck"):
             body.append('<p class="en-sub">%s</p>' % _e(weekly["deck"]))
         body.append('<p><a href="%s">Read the English summary →</a></p>' % href("/en/macro.html"))
@@ -418,7 +436,7 @@ def _macro_body(weekly, jrows, figures=""):
                     % (_e(weekly.get("day") or ""),
                        (" · " + _e(weekly["range"])) if weekly.get("range") else ""))
         if weekly.get("headline"):
-            body.append('<p class="en-call">%s</p>' % _e(weekly["headline"]))
+            body.append(_call_html(weekly["headline"]))
         if weekly.get("deck"):
             body.append('<p class="en-sub">%s</p>' % _e(weekly["deck"]))
     if jrows:

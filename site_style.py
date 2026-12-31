@@ -572,7 +572,13 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
 
 /* ==== English edition (en_site.py) ==== */
 .en-call{font-family:var(--serif);font-size:27px;line-height:1.4;font-weight:600;
-  letter-spacing:.002em;margin:8px 0 8px;max-width:26em}
+  letter-spacing:.002em;margin:8px 0 8px;max-width:none}
+/* 英文标题比中文长：按长度分档字号，保证桌面端像中文站一样一行放下。 */
+.en-call.lg{font-size:34px}
+.en-call.md{font-size:30px}
+.en-call.sm{font-size:25px}
+.en-call.xs{font-size:21px}
+.en-call.xxs{font-size:18px}
 .en-sub{font-size:15px;line-height:1.8;color:var(--ink-2);margin:0 0 18px;max-width:38em}
 .en-src{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);margin:20px 0 4px;text-indent:0}
@@ -581,7 +587,7 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
   font-variant-numeric:tabular-nums}
 .en-table td.en-id{font-family:var(--mono);font-size:11px;white-space:nowrap;color:var(--ink-3)}
 .en-table td.en-spec{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
-@media (max-width:640px){.en-call{font-size:23px;line-height:1.45}}
+@media (max-width:640px){.en-call,.en-call.lg,.en-call.md,.en-call.sm,.en-call.xs,.en-call.xxs{font-size:23px;line-height:1.45}}
 """
 
 # 判断账本层（可选模块）：缺失时保留基础样式，相关板块自动降级不渲染。

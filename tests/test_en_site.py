@@ -137,5 +137,31 @@ class EnglishWeeklyEvidenceTest(unittest.TestCase):
         self.assertNotIn("越南", gdp[0]["text"])
 
 
+class EnglishAuditRegressionTest(unittest.TestCase):
+    def test_headline_size_class_scales_with_length(self):
+        short = "VIX is too low"
+        long = "Japan's JGB curve is breaking down faster than the BOJ can defend"
+        self.assertEqual(en_site._call_class(short), "en-call lg")
+        self.assertEqual(en_site._call_class(long), "en-call sm")
+        self.assertIn('class="en-call sm"', en_site._call_html(long))
+        self.assertIn("&lt;b&gt;", en_site._call_html("<b>x</b>"))
+
+    def test_source_name_en_prefers_english_name(self):
+        name = en_macro_weekly.source_name_en("scmp")
+        self.assertEqual(name, "South China Morning Post")
+        self.assertEqual([c for c in name if "\u4e00" <= c <= "\u9fff"], [])
+
+    def test_news_evidence_uses_english_source_names(self):
+        from datetime import date
+        items = [{"title": "BOJ holds rates", "source": "scmp",
+                  "published": "2026-12-26 08:00:00", "summary": "x",
+                  "link": "https://example.com/1"}]
+        with mock.patch("render.amro_material", return_value={"published": items, "regional": []}):
+            rows = en_macro_weekly.build_news_evidence(items, date(2026, 12, 21), date(2026, 12, 27))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["source"], "South China Morning Post")
+        self.assertNotIn("南华", rows[0]["source"])
+
+
 if __name__ == "__main__":
     unittest.main()

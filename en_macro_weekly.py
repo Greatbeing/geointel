@@ -176,6 +176,23 @@ def build_data_evidence(snapshot):
     return out
 
 
+_SRC_EN = None
+
+
+def source_name_en(sid):
+    """Source id -> English display name (sources.json `name`), fallback to id."""
+    global _SRC_EN
+    if _SRC_EN is None:
+        try:
+            with open(os.path.join(HERE, "sources.json"), encoding="utf-8") as f:
+                _SRC_EN = {x["id"]: (x.get("name") or x.get("name_zh") or x["id"])
+                           for x in json.load(f).get("sources", [])}
+        except (OSError, ValueError) as exc:
+            log.warn("en_weekly.sources_unreadable", error=str(exc)[:160])
+            _SRC_EN = {}
+    return _SRC_EN.get(sid or "", sid or "")
+
+
 def build_news_evidence(items, start_day, end_day):
     """E# — English originals from the week's feed (selection mirrors the Chinese weekly)."""
     import render
@@ -195,7 +212,7 @@ def build_news_evidence(items, start_day, end_day):
             continue
         out.append({
             "id": "E%d" % (len(out) + 1), "kind": "news", "title": title,
-            "source": render._source_name(item.get("source")) or item.get("source") or "",
+            "source": source_name_en(item.get("source")),
             "date": str(item.get("published") or "")[:10],
             "summary": re.sub(r"\s+", " ", item.get("summary") or "").strip()[:900],
             "url": item.get("link") or "",
