@@ -323,6 +323,45 @@ def brier_skill_score(brier, n):
     return 1.0 - float(brier) / base
 
 
+def wilson_interval(successes, total, z=1.96):
+    """Wilson score 置信区间（比例用）。
+
+    相比 Wald 区间，Wilson 在小样本（n<20）和极端比例（0 或 1）附近仍然
+    收敛合理，不会出现 [−5%, 105%] 这种越界区间。
+
+    参数 successes/total 可以是 int 或 float（后者适合把概率平均值
+    当作期望成功数来算「平均命中率」的区间）。
+    返回 (lo, hi) 比例（0-1），total<=0 时返回 None。
+    """
+    if total is None or total <= 0:
+        return None
+    n = float(total)
+    p = float(successes) / n
+    z2 = float(z) * float(z)
+    denom = 1.0 + z2 / n
+    centre = p + z2 / (2.0 * n)
+    margin = (z / denom) * ((p * (1.0 - p) / n + z2 / (4.0 * n * n)) ** 0.5)
+    lo = max(0.0, (centre - margin) / denom)
+    hi = min(1.0, (centre + margin) / denom)
+    return lo, hi
+
+
+MIN_CALIBRATION_SAMPLE = 10
+
+
+def calibration_verdict(n_reviewed):
+    """样本量门槛说明：n_reviewed < MIN_CALIBRATION_SAMPLE 时的告警文案。
+
+    返回 None 表示样本量足够，不需要告警。
+    """
+    if n_reviewed is None or n_reviewed < MIN_CALIBRATION_SAMPLE:
+        remaining = max(0, MIN_CALIBRATION_SAMPLE - int(n_reviewed or 0))
+        return ("样本仅 %d 份，尚不足以说明校准能力（门槛 %d 份，还差 %d 份）；"
+                "在攒够门槛前，累计 Brier 只能看趋势，不能当结论。"
+                % (int(n_reviewed or 0), MIN_CALIBRATION_SAMPLE, remaining))
+    return None
+
+
 def brier_score(probs, occurred_idx):
     """Brier 分数。probs 为 0-1 的概率列表；occurred_idx 为实际发生的情景下标，
     None 表示实际走向不在列出的情景里。返回 (brier, calibration 0-100 分)。

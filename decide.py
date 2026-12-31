@@ -30,6 +30,7 @@ import memo
 import render
 import score as scoring
 import store
+import wayback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -476,6 +477,21 @@ def run_question(q, out_dir, now):
     except Exception as exc:  # noqa: BLE001
         # 分析分算不出来不阻断落盘，但要留痕：否则读者会以为这份 memo 是 0 分
         log.warn("decide.analysis_score_failed", error=str(exc)[:200])
+    # P3：材料链接 Wayback 存档（不阻断主流程；GEOINTEL_WAYBACK_ENABLED=1 才生效）
+    try:
+        wb_map = wayback.archive_materials(meta.get("materials") or [])
+        if wb_map:
+            # 把存档 URL 写回 materials 条目，供战绩页/知识库可溯源性审计使用
+            for m_entry in meta.get("materials") or []:
+                link = m_entry.get("link")
+                if link and link in wb_map and wb_map[link]:
+                    m_entry["archived"] = wb_map[link]
+            archived_n = sum(1 for v in wb_map.values() if v)
+            log.info("decide.wayback_archived", slug=slug,
+                     total=len(wb_map), archived=archived_n)
+    except Exception as exc:  # noqa: BLE001
+        log.warn("decide.wayback_failed", slug=slug, error=str(exc)[:200])
+
     jsonio.dump_json(os.path.join(out_dir, name + ".json"), meta, indent=1)
 
     header = ("---\n"

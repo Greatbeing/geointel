@@ -43,6 +43,12 @@ try:
 except Exception as exc:  # noqa: BLE001
     log.debug("render.ledger_view_unavailable", error=str(exc)[:200])
 
+_score: Any = None
+try:
+    import score as _score  # noqa: E402
+except Exception as exc:  # noqa: BLE001
+    log.debug("render.score_unavailable", error=str(exc)[:200])
+
 
 
 
@@ -334,7 +340,19 @@ def build_track_record(rows, question_map, unscored=0):
     stats.append("已复盘 <strong>%d</strong> 份" % len(reviewed))
     stats.append("待复盘 <strong>%d</strong> 份" % len(pending))
     if briers:
-        stats.append("累计 Brier <strong>%s</strong>（越低越好）" % _fmt_brier(sum(briers) / len(briers)))
+        avg_brier = sum(briers) / len(briers)
+        stats.append("累计 Brier <strong>%s</strong>（越低越好）" % _fmt_brier(avg_brier))
+        # P4：Brier Skill Score（相对无信息基准）
+        if _score is not None:
+            # 情景数：用所有 reviewed 中各行情景数的众数（或平均值），不精确时退化
+            sc_counts = [len(r.get("scenarios") or []) for r in reviewed if r.get("scenarios")]
+            avg_n = round(sum(sc_counts) / len(sc_counts)) if sc_counts else None
+            bss = _score.brier_skill_score(avg_brier, avg_n) if avg_n else None
+            if bss is not None:
+                bss_pct = "%.1f%%" % (bss * 100)
+                bss_txt = (("优于无信息 <strong>+%s</strong>" % bss_pct)
+                           if bss > 0 else ("劣于无信息 <strong>%s</strong>" % bss_pct))
+                stats.append("相对无信息 BSS " + bss_txt)
     else:
         stats.append("累计 Brier <strong>—</strong>")
     if reviewed:
@@ -347,6 +365,13 @@ def build_track_record(rows, question_map, unscored=0):
         '和实际发生了什么。Brier 分累计越低，预测越准；没到期的先欠着，不猜。</p>',
         "<p>" + " · ".join(stats) + "</p>",
     ]
+    # P4：样本不足警告（< MIN_CALIBRATION_SAMPLE 份时，Brier 无统计意义）
+    if _score is not None:
+        verdict = _score.calibration_verdict(len(reviewed))
+        if verdict:
+            parts.append(
+                '<p class="note" style="text-indent:0;color:var(--warn,#b05d00);font-size:13px">'
+                "⚠ " + html.escape(verdict) + "</p>")
     if unscored:
         parts.append(
             '<p class="note" style="text-indent:0;color:var(--ink-3);font-size:13px">'

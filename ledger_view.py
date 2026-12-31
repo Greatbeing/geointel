@@ -14,6 +14,12 @@ import log
 import os
 from datetime import date
 
+try:
+    import score as _score
+except Exception as _exc:  # noqa: BLE001 — score 不可用时校准表退回旧口径
+    log.debug("ledger_view.score_unavailable", error=str(_exc)[:120])
+    _score = None  # type: ignore[assignment]
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DECISIONS = os.path.join(HERE, "out", "decisions")
 LEDGER = os.path.join(HERE, "forecasts.jsonl")
@@ -169,20 +175,43 @@ def summary(rows):
 
 def calibration_table(rows):
     done = [r for r in rows if r.get("settled") and r["settled"].get("status") == "resolved"]
-    if len(done) < 5:
+    n_done = len(done)
+    if n_done < 5:
         return ('<p class="note lv-empty">已结算 %d 条，满 5 条后显示分档校准：'
-                '说 70%% 的事，是否七成成真。</p>' % len(done))
+                '说 70%% 的事，是否七成成真。</p>' % n_done)
     out = []
     for lo, hi in ((0, 20), (20, 40), (40, 60), (60, 80), (80, 101)):
         b = [r for r in done if lo <= float(r.get("prob") or 0) < hi]
         if not b:
             continue
-        mp = sum(float(r["prob"]) for r in b) / len(b)
-        hr = 100.0 * sum(1 for r in b if r["settled"].get("occurred")) / len(b)
-        out.append('<tr><td>%d–%d%%</td><td class="num">%d</td><td>%s</td><td>%s</td></tr>'
-                   % (lo, min(hi, 100), len(b), _bar(round(mp, 1)), _bar(round(hr, 1))))
-    return ('<div class="lv-wrap"><table class="lv-table"><thead><tr><th>概率档</th><th class="num">条数</th>'
-            '<th>平均给出</th><th>实际成真</th></tr></thead><tbody>%s</tbody></table></div>' % "".join(out))
+        n_b = len(b)
+        mp = sum(float(r["prob"]) for r in b) / n_b
+        n_hit = sum(1 for r in b if r["settled"].get("occurred"))
+        hr = 100.0 * n_hit / n_b
+        # P4：Wilson 置信区间（子预测以二元成真/未成真计）
+        ci_txt = ""
+        if _score is not None:
+            ci = _score.wilson_interval(n_hit, n_b)
+            if ci is not None:
+                lo_ci, hi_ci = ci
+                ci_txt = (' <small class="ci">95%% CI [%.0f–%.0f%%]</small>'
+                          % (lo_ci * 100, hi_ci * 100))
+        out.append('<tr><td>%d–%d%%</td><td class="num">%d</td><td>%s</td>'
+                   '<td>%s%s</td></tr>'
+                   % (lo, min(hi, 100), n_b, _bar(round(mp, 1)),
+                      _bar(round(hr, 1)), ci_txt))
+    # P4：样本不足警告（n_done < MIN_CALIBRATION_SAMPLE）
+    verdict_note = ""
+    if _score is not None:
+        v = _score.calibration_verdict(n_done)
+        if v:
+            verdict_note = ('<p class="note" style="color:var(--warn,#b05d00);font-size:12px">'
+                            '⚠ %s</p>' % html.escape(v))
+    table = ('<div class="lv-wrap"><table class="lv-table"><thead>'
+             '<tr><th>概率档</th><th class="num">条数</th>'
+             '<th>平均给出</th><th>实际成真</th></tr></thead>'
+             '<tbody>%s</tbody></table>%s</div>' % ("".join(out), verdict_note))
+    return table
 
 
 def home_strip(rows, track_href):
