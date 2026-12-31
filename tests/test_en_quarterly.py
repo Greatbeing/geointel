@@ -3,7 +3,8 @@ import os
 import re
 import sys
 import unittest
-from datetime import date
+from datetime import date, timedelta
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -158,6 +159,29 @@ class EnglishQuarterlyRenderTest(unittest.TestCase):
         self.assertIn("- [E1](", out)
         self.assertIn("A headline · BBC World · 2026-12-20", out)
         self.assertEqual(re.findall(r"[\u4e00-\u9fff]", out), [])
+
+
+class EnglishQuarterlyNewsSamplingTest(unittest.TestCase):
+    def test_news_sampled_across_quarter_weeks(self):
+        from collections import Counter
+        calls = []
+
+        def fake_between(start, end, limit=1500, categories=None):
+            calls.append((str(start)[:10], str(end)[:10]))
+            end_d = date.fromisoformat(str(end)[:10])
+            return [{"title": "Headline %s q%d" % (end, i), "source": "scmp",
+                     "published": (end_d - timedelta(days=i)).isoformat() + "T08:00:00",
+                     "link": "https://example.com/%d" % i, "region": "asia"}
+                    for i in range(5)]
+
+        with mock.patch("store.between", side_effect=fake_between):
+            rows = eq.build_quarterly_news_evidence(date(2026, 12, 31), limit=90)
+        self.assertEqual(len(calls), 14)
+        self.assertEqual(set(Counter(r["date"][:7] for r in rows)),
+                         {"2026-10", "2026-11", "2026-12"})
+        self.assertEqual([r["id"] for r in rows], ["E%d" % i for i in range(1, len(rows) + 1)])
+        self.assertEqual(rows[0]["source"], "South China Morning Post")
+        self.assertEqual(rows, sorted(rows, key=lambda r: r["date"]))
 
 
 if __name__ == "__main__":

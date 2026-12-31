@@ -17,7 +17,7 @@ import json
 import os
 import re
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -200,30 +200,69 @@ def build_quarterly_market_evidence(as_of):
     return out
 
 
+def _week_ranges(start, end):
+    """Split [start, end] into 7-day windows (the last one clipped to end)."""
+    out = []
+    d = start
+    while d <= end:
+        w_end = min(d + timedelta(days=6), end)
+        out.append((d, w_end))
+        d = w_end + timedelta(days=1)
+    return out
+
+
 def build_quarterly_news_evidence(as_of, limit=90):
-    """E# quarterly news: English originals, deduplicated across the quarter."""
+    """E# quarterly news: English originals, sampled evenly across the quarter's weeks.
+
+    store.between() returns newest-first rows and truncates at its limit; querying a whole
+    quarter returned 90 items all dated 12-21/12-22 — the last two days. Query week by week,
+    take a few unique titles per week and interleave so the whole quarter is represented.
+    """
     import render
+    import store
     start, end, _label = quarter_bounds(as_of)
-    try:
-        import store
-        items = store.between(start.isoformat(), end.isoformat(), limit=20000,
-                              categories=render.AMRO_REGIONAL_CATEGORIES)
-    except Exception as exc:  # noqa: BLE001
-        log.warn("en_quarterly.news_failed", error=str(exc)[:160])
-        return []
-    seen, out = set(), []
-    for it in items or []:
-        title = english_title(re.sub(r"\s+", " ", it.get("title") or "").strip())
-        if not title or title in seen:
+    weeks = _week_ranges(start, end)
+    per_week = max(1, (limit + len(weeks) - 1) // len(weeks))
+    buckets = []
+    for ws, we in weeks:
+        try:
+            items = store.between(ws.isoformat(), we.isoformat(), limit=3000,
+                                  categories=render.AMRO_REGIONAL_CATEGORIES)
+        except Exception as exc:  # noqa: BLE001
+            log.warn("en_quarterly.news_failed", week=ws.isoformat(), error=str(exc)[:160])
             continue
-        seen.add(title)
-        out.append({"id": "E%d" % (len(out) + 1), "kind": "news", "title": title,
-                    "source": source_name_en(it.get("source")),
-                    "date": str(it.get("published") or "")[:10],
-                    "url": it.get("link") or "",
-                    "country_code": it.get("region") or ""})
-        if len(out) >= limit:
+        seen_w, picked = set(), []
+        for it in items or []:
+            title = english_title(re.sub(r"\s+", " ", it.get("title") or "").strip())
+            if not title or title in seen_w:
+                continue
+            seen_w.add(title)
+            picked.append({"id": "", "kind": "news", "title": title,
+                           "source": source_name_en(it.get("source")),
+                           "date": str(it.get("published") or "")[:10],
+                           "url": it.get("link") or "",
+                           "country_code": it.get("region") or ""})
+            if len(picked) >= per_week:
+                break
+        buckets.append(picked)
+    out, seen, idx = [], set(), 0
+    while len(out) < limit:
+        progressed = False
+        for b in buckets:
+            if idx < len(b):
+                r = b[idx]
+                if r["title"] not in seen:
+                    seen.add(r["title"])
+                    out.append(r)
+                    progressed = True
+                    if len(out) >= limit:
+                        break
+        if not progressed:
             break
+        idx += 1
+    out.sort(key=lambda r: r.get("date") or "")
+    for n, r in enumerate(out, 1):
+        r["id"] = "E%d" % n
     return out
 
 

@@ -347,5 +347,27 @@ class StaleEntryCleanupTest(unittest.TestCase):
             tmp.cleanup()
 
 
+class NewsSamplingTest(unittest.TestCase):
+    def test_news_is_sampled_across_weeks(self):
+        from collections import Counter
+        from datetime import timedelta
+        from unittest import mock
+
+        def fake_between(start, end, limit=1500, categories=None):
+            end_d = date.fromisoformat(str(end)[:10])
+            return [{"title": "标题 %s %d" % (end, i), "source": "scmp",
+                     "published": (end_d - timedelta(days=i)).isoformat() + "T08:00:00",
+                     "link": "https://example.com/%d" % i, "region": "asia"}
+                    for i in range(5)]
+
+        with mock.patch("store.between", side_effect=fake_between):
+            rows = qr.build_quarterly_news_evidence(date(2026, 12, 31), limit=90)
+        self.assertEqual(len(rows), 70)
+        self.assertEqual(set(Counter(r["date"][:7] for r in rows)),
+                         {"2026-10", "2026-11", "2026-12"})
+        self.assertEqual([r["id"] for r in rows], ["E%d" % i for i in range(1, 71)])
+        self.assertEqual(rows[0]["source"], "scmp")
+
+
 if __name__ == "__main__":
     unittest.main()
