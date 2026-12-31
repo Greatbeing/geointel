@@ -327,6 +327,10 @@ def _id_max(packet):
 REQUIRED_SECTIONS = ("Highlights", "I.", "II.", "III.", "IV.", "Quarterly judgements",
                      "Data and method")
 
+# minimum words per chapter — the model under-writes the middle chapters when only asked in the
+# prompt (a 1,400-word draft passed every structural check while asking for 2,400-2,900 words)
+CHAPTER_MIN_WORDS = (("## I.", 450), ("## II.", 300), ("## III.", 240), ("## IV.", 280))
+
 TITLE_RE = re.compile(r"(?m)^TITLE:\s*(.+?)\s*$")
 
 
@@ -349,6 +353,22 @@ def validate(text, packet):
     missing = [s for s in REQUIRED_SECTIONS if ("## " + s) not in t]
     if missing:
         raise ValueError("missing sections: %s" % ", ".join(missing))
+    short = []
+    for marker, minimum in CHAPTER_MIN_WORDS:
+        i = t.find(marker)
+        if i < 0:
+            continue
+        block = t[i + len(marker):]
+        nxt = re.search(r"(?m)^## ", block)
+        if nxt:
+            block = block[:nxt.start()]
+        words = len(block.split())
+        if words < minimum:
+            short.append("%s is %d words (minimum %d)" % (marker.strip("# "), words, minimum))
+    if short:
+        raise ValueError("too short: %s — expand each chapter to the requested length with the "
+                         "mechanism, evidence, counter-evidence and regional implication; do not "
+                         "pad with repetition" % "; ".join(short))
     ids = {r["id"] for r in packet}
     used = set(re.findall(r"\[([EDM]\d+)\]", t))
     bad = sorted(used - ids)
@@ -406,9 +426,10 @@ def generate(packet, chat=None, max_tokens=16000, timeout=1200, model=None):
                         "(E1–E%d, D1–D%d, M1–M%d); never use an ID outside them."
                         % _id_max(packet) +
                         "\nReturn the full report again, fixing only these issues: cite only "
-                        "IDs that exist in the pack, keep every required section, and make "
-                        "every scorecard settlement proposition parseable. Do not shorten the "
-                        "report.",
+                        "IDs that exist in the pack, keep every required section, make every "
+                        "scorecard settlement proposition parseable, and expand any chapter that "
+                        "is below the minimum word count to the requested length. Do not shorten "
+                        "the report.",
                         system=SYSTEM_PROMPT[:1200], max_tokens=max_tokens,
                         timeout=timeout, model=model)
     return text.strip()

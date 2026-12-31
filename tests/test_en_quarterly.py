@@ -86,6 +86,24 @@ Text [D1].
 """
 
 
+def _long_report(text):
+    """Pad each chapter to the minimum word count so the length gate passes."""
+    for mark, minimum in (("## I.", 460), ("## II.", 310), ("## III.", 250), ("## IV.", 290)):
+        i = text.find(mark)
+        j = text.find("\n## ", i + 4)
+        if j < 0:
+            j = len(text)
+        block = text[i:j]
+        filler = " More evidence on the transmission channel is recorded in the pack [D1]."
+        while len(block.split()) < minimum:
+            block = block.rstrip() + filler
+        text = text[:i] + block + text[j:]
+    return text
+
+
+REPORT_LONG = _long_report(REPORT)
+
+
 class EnglishQuarterlyEvidenceTest(unittest.TestCase):
     def test_annual_evidence_is_english(self):
         rows = eq.build_annual_evidence(SNAP)
@@ -122,7 +140,11 @@ class EnglishQuarterlyEvidenceTest(unittest.TestCase):
 
 class EnglishQuarterlyValidateTest(unittest.TestCase):
     def test_accepts_complete_report(self):
-        self.assertTrue(eq.validate(REPORT, PACKET))
+        self.assertTrue(eq.validate(REPORT_LONG, PACKET))
+
+    def test_short_chapters_fail(self):
+        with self.assertRaisesRegex(ValueError, "too short"):
+            eq.validate(REPORT, PACKET)
 
     def test_scorecard_parsed_with_quarterly_title(self):
         rows = macro_journal.parse_scorecard(REPORT)
@@ -133,16 +155,16 @@ class EnglishQuarterlyValidateTest(unittest.TestCase):
 
     def test_rejects_missing_section(self):
         with self.assertRaises(ValueError) as ctx:
-            eq.validate(REPORT.replace("## IV. Special topic: reserve adequacy", "## Topic"), PACKET)
+            eq.validate(REPORT_LONG.replace("## IV. Special topic: reserve adequacy", "## Topic"), PACKET)
         self.assertIn("missing sections", str(ctx.exception))
 
     def test_rejects_unknown_citation(self):
         with self.assertRaises(ValueError) as ctx:
-            eq.validate(REPORT + "\nExtra claim [E99].\n", PACKET)
+            eq.validate(REPORT_LONG + "\nExtra claim [E99].\n", PACKET)
         self.assertIn("E99", str(ctx.exception))
 
     def test_rejects_missing_highlights_bullets(self):
-        broken = REPORT.replace(
+        broken = REPORT_LONG.replace(
             "- Most people read Asia's currency moves as a dollar story; the evidence says "
             "buffer [M1][D1].\n- Second bullet with a number [E1].\n", "No bullets here.\n")
         with self.assertRaises(ValueError) as ctx:
@@ -157,7 +179,7 @@ class EnglishQuarterlyTitleTest(unittest.TestCase):
         self.assertTrue(body.startswith("## Highlights"))
 
     def test_missing_title_fails_validation(self):
-        _title, body = eq.extract_title(REPORT)
+        _title, body = eq.extract_title(REPORT_LONG)
         with self.assertRaisesRegex(ValueError, "title line"):
             eq.validate(body, PACKET)
 
@@ -235,10 +257,11 @@ class EnglishQuarterlyGenerateTest(unittest.TestCase):
 
         def fake_chat(prompt, system=None, max_tokens=0, timeout=0, model=None):
             calls.append({"model": model, "max_tokens": max_tokens, "timeout": timeout})
-            return REPORT
+            return REPORT_LONG
 
         out = eq.generate(PACKET, chat=fake_chat, model="group/steady", timeout=60)
-        self.assertEqual(out.strip(), REPORT.strip())
+        self.assertEqual(out.strip(), REPORT_LONG.strip())
+        self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0]["model"], "group/steady")
         self.assertEqual(calls[0]["timeout"], 60)
         self.assertEqual(calls[0]["max_tokens"], 16000)
