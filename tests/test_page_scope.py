@@ -40,11 +40,11 @@ class DecisionIndexScopeTest(unittest.TestCase):
                          "首页不应再有决策备忘录区块")
 
     def test_page_has_only_research_sections(self):
-        with io.open(os.path.join(ROOT, "render", "__init__.py"), encoding="utf-8") as f:
+        with io.open(os.path.join(ROOT, "render", "macro.py"), encoding="utf-8") as f:
             src = f.read()
         start = src.find("def build_amro(")
         end = src.find("\ndef ", start + 10)
-        body = src[start:end]
+        body = src[start:] if end < 0 else src[start:end]
         for keep in ("区域汇率与风险信号", "年度指标", "口径"):
             self.assertIn(keep, body, "缺少应有小节：" + keep)
         for gone in ("当前判断与结局", "情报材料（"):
