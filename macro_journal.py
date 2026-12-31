@@ -105,28 +105,29 @@ def _cells(line):
 
 
 def _col_map(header):
-    """按表头关键字定位列下标（兼容旧 6 列 / 新 7 列）。"""
+    """按表头关键字定位列下标（兼容旧 6 列 / 新 7 列 / 英文周报表头）。"""
     idx = {}
     for i, name in enumerate(header):
-        if "编号" in name:
+        n = str(name or "").strip().lower()
+        if "编号" in name or n in ("id", "#"):
             idx.setdefault("id", i)
-        elif "判断" in name:
+        elif "判断" in name or n.startswith("judgement") or n.startswith("judgment"):
             idx.setdefault("claim", i)
-        elif "置信" in name or "概率" in name:
+        elif "置信" in name or "概率" in name or "probability" in n or n in ("prob", "prob."):
             idx.setdefault("conf", i)
-        elif "期限" in name:
+        elif "期限" in name or "horizon" in n:
             idx.setdefault("horizon", i)
-        elif "证伪" in name:
+        elif "证伪" in name or "falsifier" in n:
             idx.setdefault("falsify", i)
-        elif "结算" in name:
+        elif "结算" in name or "settlement" in n:
             idx.setdefault("spec", i)
-        elif "证据" in name:
+        elif "证据" in name or n == "evidence":
             idx.setdefault("evidence", i)
     return idx
 
 
 # 记分卡可能出现在这些标题下：周报用「本期论点」，季报用「季度判断」。
-SCORECARD_TITLES = ("本期论点", "季度判断", "判断记分卡")
+SCORECARD_TITLES = ("本期论点", "季度判断", "判断记分卡", "This week's thesis", "Judgement scorecard")
 
 
 def parse_scorecard(md, titles=SCORECARD_TITLES):

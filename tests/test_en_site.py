@@ -1,4 +1,4 @@
-"""English edition: chrome, the four pages, graceful fallbacks, translation checks."""
+"""English edition: chrome, the four pages, English weekly parsing, graceful fallbacks."""
 import os
 import sys
 import tempfile
@@ -8,9 +8,33 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import en_i18n  # noqa: E402
+import en_macro_weekly  # noqa: E402
 import en_site  # noqa: E402
+import macro_journal  # noqa: E402
 import site_shell  # noqa: E402
+
+WEEKLY_MD = """# 10+3 Weekly Macro Research — week ending 2026-12-27
+
+> Monitoring window: 2026-12-21 to 2026-12-27 · Generated: 2026-12-27 03:00 UTC · Scope: 10+3
+
+## This week's thesis
+**Energy and Treasuries hit together, Asia still complacent**
+
+Brent jumped 11.7% to 93.0 and the 10y Treasury sits at 5.02% [M1], yet VIX fell 34% [M2].
+
+| ID | Judgement | Probability | Horizon | Falsifier | Settlement proposition | Evidence |
+|---|---|---|---|---|---|---|
+| J1 | 10y Treasury breaks 5.20% | 55% | 1 month | DGS10 back below 4.80% | DGS10 >= 5.20 @2027-01-25 | [M1] |
+| J2 | VIX rises above 20 | 40% | 1 month | VIX falls below 13.0 | VIX >= 20.0 @2027-01-25 | [M2] |
+
+## Core judgements this week
+
+1. **Fact**: ... [M1]. **Inference**: ... [M2].
+
+## Data notes and limitations
+
+- Annual data; observation years differ [D1].
+"""
 
 
 class EnglishChromeTest(unittest.TestCase):
@@ -47,7 +71,9 @@ class EnglishBuildTest(unittest.TestCase):
 
     def test_build_does_not_raise_when_data_is_missing(self):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as here:
-            with mock.patch.object(en_site, "HERE", here):
+            with mock.patch.object(en_site, "HERE", here), \
+                    mock.patch.object(en_site, "EN_WEEKLY_DIR", os.path.join(here, "wk")), \
+                    mock.patch.object(en_site, "EN_JOURNAL_PATH", os.path.join(here, "j.json")):
                 r = en_site.build(site_dir=d)
             self.assertEqual(r["en_pages"], 4)
 
@@ -59,35 +85,56 @@ class EnglishBuildTest(unittest.TestCase):
         self.assertNotIn("%%", body)
 
 
-class TranslationTest(unittest.TestCase):
-    def test_translate_batch_rejects_missing_numbers(self):
-        calls = []
+class EnglishWeeklyParseTest(unittest.TestCase):
+    def test_parse_headline_deck_and_window(self):
+        head, deck, rng = en_site._parse_weekly(WEEKLY_MD)
+        self.assertEqual(head, "Energy and Treasuries hit together, Asia still complacent")
+        self.assertIn("Brent jumped", deck)
+        self.assertEqual(rng, "2026-12-21 to 2026-12-27")
 
-        def fake_chat(prompt, **kw):
-            calls.append(kw.get("check"))
-            ok, why = kw["check"]({"items": [{"i": 1, "en": "no digits here"}]})
-            self.assertFalse(ok)
-            self.assertIn("number", why)
-            return {"items": [{"i": 1, "en": "US CPI rose 2.4% year on year"}]}
+    def test_english_scorecard_is_parsed_by_macro_journal(self):
+        rows = macro_journal.parse_scorecard(WEEKLY_MD)
+        self.assertEqual([r["id"] for r in rows], ["J1", "J2"])
+        self.assertEqual(rows[0]["claim"], "10y Treasury breaks 5.20%")
+        self.assertEqual(rows[0]["prob"], 55)
+        self.assertEqual(rows[0]["spec"], "DGS10 >= 5.20 @2027-01-25")
+        st = macro_journal.parse_settle(rows[0]["spec"])
+        self.assertEqual(st["series"], "DGS10")
 
-        got = en_i18n.translate_batch(["美国CPI同比上涨2.4%"], chat_json=fake_chat)
-        self.assertEqual(got["美国CPI同比上涨2.4%"], "US CPI rose 2.4% year on year")
+    def test_english_weekly_builds_native_pages_from_files(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as wk:
+            p = os.path.join(wk, "2026-12-27.md")
+            with open(p, "w", encoding="utf-8") as f:
+                f.write(WEEKLY_MD)
+            with mock.patch.object(en_site, "EN_WEEKLY_DIR", wk), \
+                    mock.patch.object(en_site, "EN_JOURNAL_PATH", os.path.join(wk, "journal.json")):
+                r = en_site.build(site_dir=d)
+            self.assertEqual(r["en_pages"], 4)
+            self.assertTrue(os.path.exists(os.path.join(d, "en", "macro-weekly", "2026-12-27.html")))
+            with open(os.path.join(d, "en", "macro-weekly", "2026-12-27.html"), encoding="utf-8") as f:
+                h = f.read()
+            self.assertIn("Energy and Treasuries hit together", h)
+            self.assertIn("J1", h)
 
-    def test_translate_batch_accepts_valid(self):
-        def fake_chat(prompt, **kw):
-            ok, why = kw["check"]({"items": [{"i": 1, "en": "VIX closes above 20.0"}]})
-            self.assertTrue(ok, why)
-            return {"items": [{"i": 1, "en": "VIX closes above 20.0"}]}
 
-        got = en_i18n.translate_batch(["VIX 收于 20.0 上方"], chat_json=fake_chat)
-        self.assertIn("VIX 收于 20.0 上方", got)
+class EnglishWeeklyEvidenceTest(unittest.TestCase):
+    def test_market_evidence_has_english_labels(self):
+        rows = en_macro_weekly.build_market_evidence()
+        if not rows:
+            self.skipTest("no market data in this checkout")
+        text = " ".join(r.get("text", "") for r in rows)
+        self.assertNotIn("美债", text)
 
-    def test_cache_roundtrip(self):
-        with tempfile.TemporaryDirectory() as d:
-            p = os.path.join(d, "en_translations.json")
-            en_i18n.save_cache({"a": "A"}, p)
-            self.assertEqual(en_i18n.load_cache(p), {"a": "A"})
-            self.assertEqual(en_i18n.load_cache(os.path.join(d, "nope.json")), {})
+    def test_data_evidence_is_english(self):
+        snap = {"countries": {"VN": {"english": "Viet Nam", "name": "越南", "indicators": {
+            "gdp_growth": {"code": "x", "observations": [
+                {"year": 2024, "value": 7.1}, {"year": 2025, "value": 8.0}]}}}},
+            "indicators": {"gdp_growth": {"label": "实际 GDP 增速", "unit": "%", "digits": 1}}}
+        rows = en_macro_weekly.build_data_evidence(snap)
+        gdp = [r for r in rows if "Real GDP growth" in r["text"]]
+        self.assertEqual(len(gdp), 1)
+        self.assertIn("Viet Nam", gdp[0]["text"])
+        self.assertNotIn("越南", gdp[0]["text"])
 
 
 if __name__ == "__main__":

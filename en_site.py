@@ -3,17 +3,18 @@
 
 Four pages, built from the same live data as the Chinese site:
   /en/index.html        Home — what it is, the record so far, how a memo works
-  /en/macro.html        10+3 Macro Research — the latest weekly edition
+  /en/macro.html        10+3 Macro Research — the latest English weekly edition
   /en/track-record.html Track record — the sub-forecast ledger and its Brier scores
   /en/methodology.html  Methodology
 
-Chinese-only text (weekly headline/deck, J-claims, question titles) is looked up in
-out/en_translations.json (filled by en_i18n.py); a missing entry falls back to the
-Chinese original — never breaks the build. Everything else is data: no LLM here.
+English-first: the weekly edition (en_macro_weekly.py) is written directly in English
+from English originals; nothing is translated. The weekly full pages live under
+/en/macro-weekly/<date>.html. Missing data falls back gracefully — never breaks the build.
 """
 import html
 import json
 import os
+import re
 from datetime import date
 
 import log
@@ -58,19 +59,6 @@ def _read_json(path, default=None):
     except (OSError, ValueError) as exc:
         log.debug("en_site.read_failed", path=str(path), error=str(exc)[:120])
         return default
-
-
-def _translations():
-    try:
-        import en_i18n
-        return en_i18n.load_cache()
-    except Exception as exc:  # noqa: BLE001 — translations are optional
-        log.debug("en_site.translations_unavailable", error=str(exc)[:120])
-        return {}
-
-
-def _tr(tr, text):
-    return (tr or {}).get(text) or text
 
 
 def _series_label(code):
@@ -141,27 +129,68 @@ def _state():
     return out
 
 
-def _weekly(tr):
-    """Latest weekly edition: day, date range, headline, deck (translated when available)."""
+EN_WEEKLY_DIR = os.path.join(HERE, "out", "en", "macro-weekly")
+EN_JOURNAL_PATH = os.path.join(HERE, "out", "en", "journal.json")
+
+
+def _weekly_files():
     try:
-        import render
-        rows = render._macro_weekly_rows()
-    except Exception as exc:  # noqa: BLE001
-        log.debug("en_site.weekly_failed", error=str(exc)[:120])
-        return None
-    if not rows:
-        return None
-    r = rows[0]
-    return {"day": r.get("day") or "", "range": r.get("range") or "",
-            "headline": _tr(tr, r.get("thesis") or ""),
-            "deck": _tr(tr, r.get("deck") or "")}
+        return sorted(n for n in os.listdir(EN_WEEKLY_DIR) if n.endswith(".md"))
+    except OSError as exc:
+        log.debug("en_site.weekly_dir_missing", error=str(exc)[:120])
+        return []
 
 
-def _journal(tr):
-    """Latest weekly judgement scorecard (J1..Jn) in English."""
+def _parse_weekly(md):
+    """headline / deck / monitoring window from an English weekly markdown."""
+    head = deck = rng = ""
+    m = re.search(r"(?m)^## This week's thesis\s*$", md or "")
+    if m:
+        block = md[m.end():].split("\n## ", 1)[0]
+        lines = [ln.strip() for ln in block.splitlines() if ln.strip()]
+        if lines:
+            mh = re.match(r"^\*\*(.+?)\*\*\s*(.*)$", lines[0])
+            if mh:
+                head = mh.group(1).strip()
+                rest = mh.group(2).strip()
+                lines = ([rest] if rest else []) + lines[1:]
+            else:
+                head = lines[0]
+                lines = lines[1:]
+            dl = []
+            for ln in lines:
+                if ln.startswith("|"):
+                    break
+                dl.append(ln)
+            deck = " ".join(dl).strip()
+    m2 = re.search(r"Monitoring window:\s*([^\n·]+)", md or "")
+    if m2:
+        rng = m2.group(1).strip()
+    return head, deck, rng
+
+
+def _weekly():
+    """Latest English weekly edition: day, window, headline, deck (native English)."""
+    names = _weekly_files()
+    if not names:
+        return None
+    name = names[-1]
+    day = name[:-3]
+    try:
+        with open(os.path.join(EN_WEEKLY_DIR, name), encoding="utf-8") as f:
+            md = f.read()
+    except OSError as exc:
+        log.warn("en_site.weekly_unreadable", day=day, error=str(exc)[:160])
+        return None
+    head, deck, rng = _parse_weekly(md)
+    return {"day": day, "range": rng, "headline": head, "deck": deck}
+
+
+def _journal():
+    """Latest English weekly judgement scorecard (J1..Jn), from the English ledger."""
     try:
         import macro_journal as mj
-        ent = mj.load_journal()
+        ent = mj.load_journal(EN_JOURNAL_PATH)
     except Exception as exc:  # noqa: BLE001
         log.debug("en_site.journal_failed", error=str(exc)[:120])
         return [], ""
@@ -182,12 +211,15 @@ def _journal(tr):
         status = e.get("status") or "open"
         if status == "open":
             status_txt = ("Open · %d days left" % days) if days is not None and days >= 0 else "Open"
+        elif status == "resolved":
+            status_txt = "Resolved"
         else:
             status_txt = str(status).capitalize()
-        rows.append({"id": e.get("id") or "", "claim": _tr(tr, e.get("claim") or ""),
+        rows.append({"id": e.get("id") or "", "claim": e.get("claim") or "",
                      "prob": e.get("prob"), "spec": e.get("spec") or "",
                      "due": due, "status": status_txt,
-                     "falsify": _tr(tr, e.get("falsify") or "")})
+                     "falsify": e.get("falsify") or "",
+                     "report": e.get("report") or ""})
     return rows, latest
 
 
@@ -302,8 +334,6 @@ def _macro_body(weekly, jrows):
             body.append('<p class="en-call">%s</p>' % _e(weekly["headline"]))
         if weekly.get("deck"):
             body.append('<p class="en-sub">%s</p>' % _e(weekly["deck"]))
-        body.append('<p class="note">Headline and deck translated from the Chinese edition; '
-                    'the full report is in Chinese.</p>')
     if jrows:
         body.append('<h2>Judgement scorecard</h2>')
         body.append('<p>Each weekly edition carries 3–4 numbered judgements with a probability, a '
@@ -330,10 +360,11 @@ def _macro_body(weekly, jrows):
                 body.append('<li><strong>%s</strong> — %s</li>' % (_e(j["id"]), _e(j["falsify"])))
             body.append('</ul>')
         if weekly and weekly.get("day"):
-            body.append('<p><a href="%s">Read the full weekly report (Chinese) →</a> · '
-                        '<a href="%s">Archive</a></p>'
-                        % (href("/macro-weekly/%s.html" % weekly["day"]),
-                           href("/macro-weekly/index.html")))
+            body.append('<p><a href="%s">Read the full English report →</a> · '
+                        '<a href="%s">Archive</a> · <a href="%s">Chinese edition</a></p>'
+                        % (href("/en/macro-weekly/%s.html" % weekly["day"]),
+                           href("/en/macro-weekly/index.html"),
+                           href("/macro-weekly/%s.html" % weekly["day"])))
     body.append('<h2>What the weekly covers</h2><ul>')
     for title, desc in SECTIONS_EN:
         body.append('<li><strong>%s</strong> — %s</li>' % (_e(title), _e(desc)))
@@ -354,7 +385,7 @@ def _macro_body(weekly, jrows):
     return "".join(body)
 
 
-def _track_body(rows, state):
+def _track_body(rows, state, jrows=None):
     summ = {"settled": state.get("settled"), "brier": state.get("brier"), "open": state.get("open")}
     tiles = []
     if summ.get("settled") is not None:
@@ -412,6 +443,23 @@ def _track_body(rows, state):
             '<table class="en-table"><thead><tr><th>Proposition</th><th>Prob.</th><th>Current</th>'
             '<th>Due</th><th>Outcome</th><th>Brier</th></tr></thead><tbody>%s</tbody></table></div>'
             % "".join(trs))
+    if jrows:
+        body.append('<h2>Weekly judgement ledger (English edition)</h2>')
+        body.append('<p>The English weekly edition writes its own judgement scorecard. Each row '
+                    'is settled by the system on its due date against the named market series and '
+                    'scored with a Brier score, exactly like the sub-forecasts above.</p>')
+        jr = []
+        for j in jrows:
+            jr.append('<tr><td class="en-id">%s</td><td>%s</td><td class="en-num">%s%%</td>'
+                      '<td class="en-spec">%s</td><td>%s</td><td>%s</td></tr>'
+                      % (_e(j["id"]), _e(j["claim"]),
+                         _e("%g" % j["prob"]) if isinstance(j.get("prob"), (int, float)) else "—",
+                         _e(j["spec"]), _e(j["due"]), _e(j["status"])))
+        body.append(
+            '<div class="macro-table-wrap" role="region" aria-label="Weekly judgement ledger" '
+            'tabindex="0"><table class="en-table"><thead><tr><th>#</th><th>Judgement</th>'
+            '<th>Prob.</th><th>Settlement proposition</th><th>Due</th><th>Status</th></tr>'
+            '</thead><tbody>%s</tbody></table></div>' % "".join(jr))
     body.append(
         '<h2>How the scoring works</h2>'
         '<p><strong>Brier = (1/N) × Σ (pᵢ − oᵢ)²</strong>, where p is the probability stated and o is '
@@ -520,18 +568,62 @@ def _methodology_body():
 def build(out_dir=None, site_dir=None):
     """Write the four English pages into <site_dir>/en/. Returns a small summary dict."""
     site = site_dir or os.path.join(HERE, "docs")
-    tr = _translations()
     state = _state()
-    weekly = _weekly(tr)
-    jrows, report_day = _journal(tr)
+    weekly = _weekly()
+    jrows, report_day = _journal()
     ledger = _ledger()
 
     en_dir = os.path.join(site, "en")
     os.makedirs(en_dir, exist_ok=True)
+    wk_dir = os.path.join(en_dir, "macro-weekly")
+    os.makedirs(wk_dir, exist_ok=True)
 
     def _write(name, html_text):
         with open(os.path.join(en_dir, name), "w", encoding="utf-8") as f:
             f.write(html_text)
+
+    # English weekly full pages + archive (native English markdown -> html)
+    try:
+        from render import md2html
+    except Exception as exc:  # noqa: BLE001
+        log.warn("en_site.md2html_unavailable", error=str(exc)[:160])
+        md2html = None
+    wk_names = _weekly_files()
+    wk_meta = []
+    for name in wk_names:
+        day = name[:-3]
+        try:
+            with open(os.path.join(EN_WEEKLY_DIR, name), encoding="utf-8") as f:
+                md = f.read()
+        except OSError as exc:
+            log.warn("en_site.weekly_page_unreadable", day=day, error=str(exc)[:160])
+            continue
+        head, deck, rng = _parse_weekly(md)
+        wk_meta.append((day, head))
+        if md2html is None:
+            continue
+        body = ('<p class="note"><a href="%s">← All English editions</a> · '
+                '<a href="%s">10+3 Macro</a></p>' % (href("/en/macro-weekly/index.html"),
+                                                    href("/en/macro.html"))
+                + md2html(md))
+        with open(os.path.join(wk_dir, day + ".html"), "w", encoding="utf-8") as f:
+            f.write(site_shell.page(
+                "10+3 Weekly Macro Research", "week ending %s" % day, body, "macro",
+                big=False, lang="en", urlpath="/en/macro-weekly/%s.html" % day,
+                description="10+3 weekly macro research, %s: %s" % (day, head or "English edition")))
+    if wk_names:
+        rows_html = "".join(
+            '<li><a href="%s">%s</a> <span class="note">%s</span></li>'
+            % (href("/en/macro-weekly/%s.html" % day), _e(day), _e(head))
+            for day, head in reversed(wk_meta))
+        with open(os.path.join(wk_dir, "index.html"), "w", encoding="utf-8") as f:
+            f.write(site_shell.page(
+                "10+3 Weekly Macro Research — archive", "English editions · weekly",
+                '<p class="lede">Every English edition of the 10+3 weekly macro research, newest '
+                'first. Each edition is written directly in English from the English originals '
+                'of the collected material.</p><ul class="index-list">%s</ul>' % rows_html,
+                "macro", big=False, lang="en", urlpath="/en/macro-weekly/index.html",
+                description="Archive of the English 10+3 weekly macro research editions."))
 
     _write("index.html", site_shell.page(
         "geointel", "Sovereign lending · judgement ledger · settled on schedule",
@@ -551,7 +643,7 @@ def build(out_dir=None, site_dir=None):
 
     _write("track-record.html", site_shell.page(
         "Track record", "Brier · settled · on the record",
-        _track_body(ledger, state), "track-record", big=False, lang="en",
+        _track_body(ledger, state, jrows), "track-record", big=False, lang="en",
         description="Every sub-forecast geointel has written, what happened when it settled, and "
                     "its Brier score.",
         urlpath="/en/track-record.html"))

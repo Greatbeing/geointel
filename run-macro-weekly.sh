@@ -11,6 +11,13 @@ if [ "$report_rc" -ne 0 ]; then
   exit "$report_rc"
 fi
 
+# English edition: written directly in English from English originals (no translation).
+python3 en_macro_weekly.py 2>&1 | tee -a "$LOG"
+en_rc=${PIPESTATUS[0]}
+if [ "$en_rc" -ne 0 ]; then
+  echo "macro weekly: English edition generation failed; Chinese report still published" | tee -a "$LOG"
+fi
+
 python3 render.py 2>&1 | tee -a "$LOG"
 render_rc=${PIPESTATUS[0]}
 # 同上：死链（rc=3）只告警不阻断——周报刚生成，压着不发更糟。
