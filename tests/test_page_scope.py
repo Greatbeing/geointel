@@ -32,7 +32,7 @@ class DecisionIndexScopeTest(unittest.TestCase):
         self.assertIn("旧版", html)
 
     def test_home_has_no_decision_section(self):
-        with io.open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+        with io.open(os.path.join(ROOT, "render", "__init__.py"), encoding="utf-8") as f:
             src = f.read()
         start = src.find('write("index.html"')
         body = src[max(0, start - 4000):start]
@@ -40,7 +40,7 @@ class DecisionIndexScopeTest(unittest.TestCase):
                          "首页不应再有决策备忘录区块")
 
     def test_page_has_only_research_sections(self):
-        with io.open(os.path.join(ROOT, "render.py"), encoding="utf-8") as f:
+        with io.open(os.path.join(ROOT, "render", "__init__.py"), encoding="utf-8") as f:
             src = f.read()
         start = src.find("def build_amro(")
         end = src.find("\ndef ", start + 10)

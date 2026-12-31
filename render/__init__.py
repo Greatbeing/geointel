@@ -27,7 +27,7 @@ import sys
 from datetime import date, datetime, timezone
 from typing import Any
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, "out")
 SITE = os.path.join(HERE, "docs")
 
@@ -752,7 +752,7 @@ DECISION_TERMS = (
 
 # ---- G3：区域透镜配置驱动 ----
 # 10+3 板块口径以 lenses/asean3.json 为准；文件缺失或损坏时退回上面的内置值，不让页面挂掉。
-LENS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lenses")
+LENS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lenses")
 
 
 def load_lens(lens_id):
