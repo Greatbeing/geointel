@@ -170,6 +170,9 @@ class EnglishAuditRegressionTest(unittest.TestCase):
             "Chang Junhong attends the 3rd BRICS Finance meeting")
         self.assertEqual(en_macro_weekly.english_title("BOJ holds rates - Reuters"),
                          "BOJ holds rates - Reuters")
+        self.assertEqual(
+            en_macro_weekly.english_title("LPR (loan prime rate) - 人民银行 - 中国人民银行"),
+            "LPR (loan prime rate)")
 
 
 if __name__ == "__main__":

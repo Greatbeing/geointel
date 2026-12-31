@@ -202,7 +202,12 @@ def english_title(title):
     e.g. "Chang Junhong attends ... - 中华人民共和国财政部" -> "Chang Junhong attends ...".
     The title is an English original; only the feed-appended publisher name is Chinese.
     """
-    return _PUBLISHER_ZH_RE.sub("", title or "").strip()
+    t = title or ""
+    while True:
+        nxt = _PUBLISHER_ZH_RE.sub("", t).strip()
+        if nxt == t:
+            return t
+        t = nxt
 
 
 def build_news_evidence(items, start_day, end_day):
