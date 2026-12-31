@@ -553,7 +553,8 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
    图注 Source/Note、台账导语都被缩进 2em；副标题还两端对齐 → 字距被拉开。
    这里用更高的特异性统一关掉（只列非正文组件段落，正文 p 仍是首行缩进）。 */
 .body p.am-kicker,.body p.am-deck,.body p.am-meta,.body p.mh-jlede,
-.body p.mh-jsum,.body p.mh-fx-sum,.body p.note,.body p.fig-src,.body p.fig-note{
+.body p.mh-jsum,.body p.mh-fx-sum,.body p.note,.body p.fig-src,.body p.fig-note,
+.body p.en-call,.body p.en-sub,.body p.en-src{
   text-indent:0; text-align:left}
 /* 窄屏图表：SVG 是 viewBox 等比缩放，缩到 335px 宽时 11.5px 的字只剩 ~5.6px。
    给图一个横向滚动容器，最小宽度 560px，字回到可读大小。 */
