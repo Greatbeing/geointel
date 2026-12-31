@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """en_site.py — the English edition of geointel.
 
-Five pages, built from the same live data as the Chinese site:
+Four pages, built from the same live data as the Chinese site:
   /en/index.html        Home — what it is, the record so far, how a memo works
-  /en/macro.html        10+3 Macro Research — the latest English weekly edition
-  /en/quarterly.html    10+3 Regional Quarterly Report — the latest English quarterly edition
+  /en/macro.html        10+3 Macro Research — the latest weekly edition, the charts and the
+                        latest 10+3 Regional Quarterly Report in full (as on the Chinese site)
   /en/track-record.html Track record — the sub-forecast ledger and its Brier scores
   /en/methodology.html  Methodology
 
 English-first: the weekly edition (en_macro_weekly.py) and the quarterly report
 (en_quarterly_report.py) are written directly in English from English originals; nothing
-is translated. Full pages live under /en/macro-weekly/<date>.html and
-/en/quarterly/<date>.html. Missing data falls back gracefully — never breaks the build.
+is translated. Full report pages live under /en/macro-weekly/<date>.html and
+/en/quarterly/<date>.html (archive: /en/quarterly/index.html). Missing data falls back
+gracefully — never breaks the build.
 """
 import html
 import json
@@ -37,6 +38,8 @@ SERIES_EN = {
     "VIX": "VIX", "DE10Y": "Germany 10y Bund", "JP10Y": "Japan 10y JGB",
     "COPPER": "Copper", "T10YIE": "10y breakeven inflation", "DFII10": "10y TIPS real yield",
     "TP10": "10y term premium", "UNRATE": "US unemployment rate",
+    "USDIDR": "USD/IDR", "USDTHB": "USD/THB", "USDMYR": "USD/MYR", "USDPHP": "USD/PHP",
+    "USDSGD": "USD/SGD", "USDKRW": "USD/KRW",
 }
 OPS_EN = {">=": "≥", ">": ">", "<=": "≤", "<": "<"}
 
@@ -442,27 +445,137 @@ def _quarterly_page_body(day, label, parsed, md, chinese_url=None):
             + _en_report_html(_strip_en_report_head(md), lib) + '</section>')
 
 
-def _quarterly_card(q):
-    """Compact quarterly block for the macro page (the full text lives on its own page)."""
-    if not q:
+def _en_fx_signals(chg):
+    """Same deterministic FX thresholds as the Chinese macro page, English labels."""
+    labels = []
+    m1 = (chg or {}).get("30d")
+    m3 = (chg or {}).get("90d")
+    if m1 is not None and abs(m1) >= 2.0:
+        labels.append("Volatile")
+    if m3 is not None and m3 >= 6.0:
+        labels.append("Depreciation pressure")
+    elif m3 is not None and m3 >= 4.0:
+        labels.append("FX stress")
+    return labels
+
+
+def _en_fx_panel():
+    """Regional FX and risk signals — one table, same data as the Chinese macro page."""
+    try:
+        import market_collect
+        rows = market_collect.regional_rows()
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.fx_unavailable", error=str(exc)[:120])
         return ""
-    label = q.get("label") or ""
-    hl = "".join('<li>%s</li>' % _e(x) for x in (q.get("highlights") or [])[:3])
-    body = ['<section id="quarterly">',
-            '<p class="en-src">QUARTERLY RESEARCH · %s</p>' % _e(label),
-            '<h2>10+3 Regional Quarterly Report</h2>',
-            '<p class="lede">The quarterly flagship edition, written directly in English from '
-            'the English originals: highlights, four chapters, a quarterly judgement scorecard, '
-            'an appendix of World Bank indicators and a numbered evidence index (%s items).</p>'
-            % _e(q.get("n_src") or 0)]
-    if hl:
-        body.append('<ul>%s</ul>' % hl)
-    body.append('<p><a href="%s">Read the full quarterly report →</a> · <a href="%s">All '
-                'editions</a> · <a href="%s">Chinese edition</a></p>'
-                % (href("/en/quarterly.html"), href("/en/quarterly/index.html"),
-                   href(q.get("chinese_url") or "/quarterly/index.html")))
-    body.append('</section>')
-    return "".join(body)
+    if not rows:
+        return ""
+
+    def pct(x):
+        return "—" if x is None else "%+.2f%%" % x
+
+    out = ['<div class="macro-table-wrap" role="region" aria-label="Regional FX and risk signals" '
+           'tabindex="0"><table class="en-table"><thead><tr>'
+           '<th>Currency</th><th>Latest</th><th>Date</th><th>1w</th><th>1m</th><th>3m</th>'
+           '<th>Signal</th></tr></thead><tbody>']
+    fired = []
+    for r in rows:
+        ch = r.get("chg") or {}
+        labels = _en_fx_signals(ch)
+        if labels:
+            fired.append((SERIES_EN.get(r.get("series") or "", r.get("label") or ""),
+                          " ".join(labels)))
+        cls = ' class="risk-high"' if labels else ""
+        label = SERIES_EN.get(r.get("series") or "", r.get("label") or "")
+        out.append('<tr%s><th scope="row">%s%s</th><td class="en-num">%s</td>'
+                   '<td class="en-num">%s</td><td class="en-num">%s</td><td class="en-num">%s</td>'
+                   '<td class="en-num">%s</td><td class="en-status">%s</td></tr>'
+                   % (cls, _e(label), " (stale)" if r.get("stale") else "",
+                      _e(r.get("value_text") or ""), _e(r.get("date") or ""),
+                      pct(ch.get("7d")), pct(ch.get("30d")), pct(ch.get("90d")),
+                      _e(" ".join(labels) if labels else "—")))
+    out.append("</tbody></table></div>")
+    if fired:
+        out.append('<p class="mh-fx-sum">This edition: <strong>%d</strong> of %d currencies '
+                   'triggered a threshold signal — %s.</p>'
+                   % (len(fired), len(rows),
+                      ", ".join("%s (%s)" % (_e(n), _e(t)) for n, t in fired)))
+    else:
+        out.append('<p class="mh-fx-sum">This edition: none of the %d currencies triggered a '
+                   'threshold signal.</p>' % len(rows))
+    out.append('<p class="note">Signals are deterministic thresholds: a 1-month move of 2% or '
+               'more is labelled volatile; a 3-month depreciation of 4% or more against the dollar '
+               'is labelled FX stress and 6% or more depreciation pressure. A dash means inside '
+               'the thresholds. A positive change means the dollar strengthened and the local '
+               'currency weakened. Data as of each series’ latest observation date.</p>')
+    return "".join(out)
+
+
+def _en_notes():
+    """口径 — the same notes as the Chinese macro page, in English."""
+    return ('<section class="am-notes"><div class="am-sec-h"><span>Notes</span></div>'
+            '<ul class="caliber">'
+            '<li><b>Evidence</b> Reports cite numbered evidence (E# intelligence / D# annual '
+            'panel / M# market pricing). No number without a source; “insufficient evidence” '
+            'where the material is thin; a failed citation check refuses the report.</li>'
+            '<li><b>Data</b> Annual indicators come from the World Bank with the observation year '
+            'shown; the latest years differ across economies and are not a same-year '
+            'cross-section. Market data come from public series and carry their observation '
+            'date.</li>'
+            '<li><b>Scoring</b> Every weekly judgement (J#) carries a probability and a '
+            'machine-readable settlement proposition; the system settles it against market data '
+            'on the due date and records the Brier score. The quarterly judgements (Q#) follow '
+            'the same rule.</li>'
+            '<li><b>Scope</b> 10+3 means the ten ASEAN economies plus China, Japan and Korea — '
+            '13 members. Evidence is drawn from public sources, including official releases, '
+            'AMRO and the ASEAN Secretariat.</li>'
+            '<li><b>Why Hong Kong SAR is listed separately</b> Hong Kong SAR is not a 10+3 '
+            'member — it is a special administrative region of China and does not occupy a '
+            'member seat. Its dollar is pegged and it has its own monetary and statistical '
+            'system; merging its data into the mainland would mix two different monetary '
+            'arrangements. It is therefore shown separately and never merged into member '
+            'aggregates or substituted for the mainland.</li>'
+            '</ul></section>')
+
+
+def _read_cards(weekly, quarterly):
+    """深读 — read-in-full cards: the weekly report and the quarterly report."""
+    cards = []
+    if weekly and weekly.get("day"):
+        cards.append(
+            '<a class="am-card" href="%s">'
+            '<span class="am-card-k">Weekly · %s</span>'
+            '<span class="am-card-t">10+3 Weekly Macro Research</span>'
+            '<span class="am-card-d">This week\'s thesis, fact and inference, transmission, '
+            'risk scenarios, next week\'s watchlist and the evidence index.</span>'
+            '<span class="am-card-go">Read in full →</span></a>'
+            % (href("/en/macro-weekly/%s.html" % weekly["day"]),
+               _e(weekly.get("range") or weekly.get("day") or "")))
+    if quarterly and quarterly.get("day"):
+        cards.append(
+            '<a class="am-card" href="%s">'
+            '<span class="am-card-k">Quarterly · %s</span>'
+            '<span class="am-card-t">10+3 Regional Quarterly Report</span>'
+            '<span class="am-card-d">Cycle position, economy divergence, special topic, '
+            'quarterly judgements and policy implications, with appendix tables.</span>'
+            '<span class="am-card-go">Read in full →</span></a>'
+            % (href("/en/quarterly/%s.html" % quarterly["day"]),
+               _e(quarterly.get("label") or "")))
+    if not cards:
+        return ""
+    chinese = []
+    if weekly and weekly.get("day"):
+        chinese.append('<a href="%s">weekly</a>'
+                       % href("/macro-weekly/%s.html" % weekly["day"]))
+    if quarterly and quarterly.get("day"):
+        chinese.append('<a href="%s">quarterly</a>'
+                       % href("/quarterly/%s.html" % quarterly["day"]))
+    zh = ('<p class="note">Chinese editions: %s · <a href="%s">All quarterly editions</a></p>'
+          % (" · ".join(chinese), href("/en/quarterly/index.html"))) if chinese else (
+        '<p class="note"><a href="%s">All quarterly editions</a></p>'
+        % href("/en/quarterly/index.html"))
+    return ('<section class="am-read"><div class="am-sec-h"><span>Read in full</span>'
+            '<span class="am-sec-r">Full reports and evidence index</span></div>'
+            '<div class="am-cards">%s</div>%s</section>' % ("".join(cards), zh))
 
 
 def _series_count():
@@ -476,6 +589,8 @@ def _series_count():
 
 def _home_body(state, weekly, quarterly=None):
     k = state
+    qurl = (("/en/quarterly/%s.html" % quarterly["day"])
+            if quarterly and quarterly.get("day") else "/en/quarterly/index.html")
     tiles = []
     if k.get("sources_total"):
         tiles.append(("%s/%s" % (k.get("sources_ok"), k.get("sources_total")),
@@ -524,7 +639,7 @@ def _home_body(state, weekly, quarterly=None):
             body.append('<p class="en-sub">%s</p>' % _e(hl[0]))
         body.append('<p><a href="%s">Read the full quarterly report →</a> · '
                     '<a href="%s">All editions</a></p>'
-                    % (href("/en/quarterly.html"), href("/en/quarterly/index.html")))
+                    % (href(qurl), href("/en/quarterly/index.html")))
     body += [
         '<h2>How a memo works</h2>',
         '<ul>'
@@ -556,12 +671,13 @@ def _home_body(state, weekly, quarterly=None):
         '<li><a href="%s">10+3 Macro Research</a> — the latest weekly edition, with its judgement '
         'scorecard.</li>'
         '<li><a href="%s">10+3 Regional Quarterly Report</a> — the quarterly flagship edition, with '
-        'its judgement scorecard, appendix tables and evidence index.</li>'
+        'its judgement scorecard, appendix tables and evidence index (published in full on the '
+        '10+3 Macro page).</li>'
         '<li><a href="%s">Track record</a> — every sub-forecast, what happened, and its Brier score.</li>'
         '<li><a href="%s">Methodology</a> — how judgements are written, checked and settled.</li>'
         '<li><a href="%s">中文站</a> — the full Chinese site: daily brief, decision memos, trigger '
         'alerts, calibration, knowledge base and search.</li>'
-        '</ul>' % (href("/en/macro.html"), href("/en/quarterly.html"),
+        '</ul>' % (href("/en/macro.html"), href(qurl),
                    href("/en/track-record.html"), href("/en/methodology.html"),
                    href("/index.html")),
         '<h2>Status</h2>',
@@ -709,41 +825,67 @@ def _en_figures():
     return "".join(lib.get(k, "") for k in ("growth", "inflation", "buffer"))
 
 
-def _macro_body(weekly, jrows, figures="", quarterly=None, extras=None):
-    body = [
-        '<p class="lede">A weekly, evidence-grounded read on the 10+3 region — growth and inflation, '
-        'external buffers, financial conditions — and the judgements that follow, each with a '
-        'probability and a settlement date.</p>',
-    ]
-    if weekly:
-        body.append('<p class="en-src">LATEST EDITION · %s%s</p>'
-                    % (_e(weekly.get("day") or ""),
-                       (" · " + _e(weekly["range"])) if weekly.get("range") else ""))
-        if weekly.get("headline"):
-            body.append(_call_html(weekly["headline"]))
-        if weekly.get("deck"):
-            body.append('<p class="en-sub">%s</p>' % _e(weekly["deck"]))
+def _macro_body(weekly, jrows, figures="", quarterly=None, extras=None, jfigure=""):
+    """10+3 Macro Research, following the Chinese macro page framework.
+
+    定调 (am-lede) → 判断记分卡台账 (mh-journal, with the judgement-life figure) → 图证
+    (am-figs) → 深读 (am-read cards for the weekly and the quarterly) → 区域汇率与风险信号
+    (am-fx) → 口径 (am-notes). The quarterly report belongs to this page: it is not a separate
+    nav item on the Chinese site either.
+    """
     extras = extras or {}
-    tiles = []
+    quarterly = quarterly or {}
+    body = []
+    # ---- 1. 定调: kicker, thesis, deck, KPIs, meta links ----
+    if weekly or quarterly:
+        body.append('<section class="am-lede">')
+        if weekly:
+            body.append('<p class="am-kicker">10+3 REGIONAL MACRO RESEARCH · %s</p>'
+                        % _e(weekly.get("day") or ""))
+            if weekly.get("headline"):
+                body.append(_call_html(weekly["headline"]))
+            if weekly.get("deck"):
+                body.append('<p class="am-deck">%s</p>' % _e(weekly["deck"]))
+        tiles = []
+        if jrows:
+            probs = [j["prob"] for j in jrows if isinstance(j.get("prob"), (int, float))]
+            sub = ("probabilities %g–%g%%" % (min(probs), max(probs))) if probs else "this edition"
+            tiles.append((str(len(jrows)), "judgements", sub))
+        if extras.get("series"):
+            tiles.append((str(extras["series"]), "market series",
+                          "rates / FX / risk / commodities"))
+        if quarterly:
+            tiles.append((str(quarterly.get("label") or ""), "quarterly research",
+                          "10+3 Regional Quarterly Report"))
+        if tiles:
+            body.append('<div class="am-kpis">%s</div>' % "".join(
+                '<div class="am-kpi"><b>%s</b><span>%s</span><small>%s</small></div>'
+                % (_e(v), _e(l), _e(s)) for v, l, s in tiles))
+        meta = []
+        if weekly and weekly.get("range"):
+            meta.append(_e(weekly["range"]))
+        if weekly and weekly.get("day"):
+            meta.append('<a href="%s">This week’s full report</a>'
+                        % href("/en/macro-weekly/%s.html" % weekly["day"]))
+        if quarterly and quarterly.get("day"):
+            meta.append('<a href="%s">Quarterly research</a>'
+                        % href("/en/quarterly/%s.html" % quarterly["day"]))
+        if meta:
+            body.append('<p class="am-meta">%s</p>' % " · ".join(meta))
+        body.append('</section>')
+
+    # ---- 2. 判断记分卡台账 ----
     if jrows:
-        probs = [j["prob"] for j in jrows if isinstance(j.get("prob"), (int, float))]
-        sub = ("probabilities %g–%g%%" % (min(probs), max(probs))) if probs else "this edition"
-        tiles.append((str(len(jrows)), "judgements", sub))
-    if extras.get("series"):
-        tiles.append((str(extras["series"]), "market series", "rates / FX / risk / commodities"))
-    if quarterly:
-        tiles.append((str(quarterly.get("label") or ""), "quarterly research",
-                      "10+3 Regional Quarterly Report"))
-    if tiles:
-        body.append('<div class="am-kpis">%s</div>' % "".join(
-            '<div class="am-kpi"><b>%s</b><span>%s</span><small>%s</small></div>'
-            % (_e(v), _e(l), _e(s)) for v, l, s in tiles))
-    if jrows:
-        body.append('<h2>Judgement scorecard</h2>')
-        body.append('<p>Each weekly edition carries 3–4 numbered judgements with a probability, a '
-                    'falsifier and a machine-readable settlement proposition. The system settles '
-                    'them on the due date against the named market series and records the Brier '
-                    'score.</p>')
+        body.append('<section class="mh-journal" id="journal">')
+        body.append('<div class="mh-hero-top"><h2>Judgement scorecard</h2>'
+                    '<span class="mh-range">Settled from market data · scored with Brier</span></div>')
+        body.append('<p class="mh-jlede">Each weekly edition carries 3–4 numbered J judgements '
+                    'with a probability, a horizon and a falsifier, bound to a machine-readable '
+                    'settlement proposition (e.g. <code>USDJPY ≤ 158 @2027-01-20</code>). The '
+                    'system settles them against the named market series on the due date — no '
+                    'human in the loop — and the hit rate and Brier scores are public.</p>')
+        if jfigure:
+            body.append(jfigure)
         rows_html = []
         for j in jrows:
             rows_html.append(
@@ -764,38 +906,33 @@ def _macro_body(weekly, jrows, figures="", quarterly=None, extras=None):
             for j in fals:
                 body.append('<li><strong>%s</strong> — %s</li>' % (_e(j["id"]), _e(j["falsify"])))
             body.append('</ul>')
-        if weekly and weekly.get("day"):
-            body.append('<p><a href="%s">Read the full English report →</a> · '
-                        '<a href="%s">Archive</a> · <a href="%s">Chinese edition</a></p>'
-                        % (href("/en/macro-weekly/%s.html" % weekly["day"]),
-                           href("/en/macro-weekly/index.html"),
-                           href("/macro-weekly/%s.html" % weekly["day"])))
+        body.append(
+            '<p class="note">Settlement basis: the last observation on or before the due date '
+            '(up to seven days back) is compared with the threshold; range propositions check '
+            'whether the reading falls inside the band. No usable observation is marked '
+            'unresolvable — the system does not guess or backfill. Brier is lower-is-better '
+            '(0.25 ≈ a coin flip).</p>')
+        body.append('</section>')
+
+    # ---- 3. 图证 ----
     if figures:
-        body.append('<h2>10+3 in three charts</h2>')
-        body.append(figures)
-    if quarterly:
-        body.append(_quarterly_card(quarterly))
-    body.append('<h2>What the weekly covers</h2><ul>')
-    for title, desc in SECTIONS_EN:
-        body.append('<li><strong>%s</strong> — %s</li>' % (_e(title), _e(desc)))
-    body.append('</ul>')
-    body.append(
-        '<h2>Coverage and data</h2>'
-        '<p>The board covers the 13 members of 10+3 — the ten ASEAN economies plus China, Japan and '
-        'Korea. Hong Kong SAR is followed as a separately listed economy: it is not a member and its '
-        'data are not merged with the mainland’s. The annual comparison table uses the World Bank '
-        'Indicators API (real GDP growth, CPI inflation, current account, reserves in months of '
-        'imports, ILO-modelled unemployment, central government debt): annual frequency, and the '
-        'latest observation year differs by economy. Market pricing comes from 29 public series. '
-        'Every evidence item is numbered — E# intelligence, D# annual panel, M# market pricing — '
-        'and the citation check refuses a report that cites a non-existent number or leaves a '
-        'paragraph uncited.</p>'
-        '<p>The quarterly 10+3 research report follows the AMRO flagship format — highlights, four '
-        'chapters, a quarterly judgement scorecard, appendix tables and an evidence index — and is '
-        'written in English from English originals: <a href="%s">read the latest edition →</a> · '
-        '<a href="%s">archive</a> · <a href="%s">Chinese edition</a>.</p>'
-        % (href("/en/quarterly.html"), href("/en/quarterly/index.html"),
-           href("/quarterly/index.html")))
+        body.append('<section class="am-figs"><div class="am-sec-h"><span>Charts</span>'
+                    '<span class="am-sec-r">Data behind this edition’s judgements</span></div>'
+                    '%s</section>' % figures)
+
+    # ---- 4. 深读 (weekly + quarterly read-in-full cards) ----
+    body.append(_read_cards(weekly, quarterly))
+
+    # ---- 5. 区域汇率与风险信号 ----
+    fx = _en_fx_panel()
+    if fx:
+        body.append('<section class="am-fx" id="fx"><div class="am-sec-h">'
+                    '<span>Regional FX and risk signals</span>'
+                    '<span class="am-sec-r">6 currencies · 1w / 1m / 3m change</span></div>'
+                    '%s</section>' % fx)
+
+    # ---- 6. 口径 ----
+    body.append(_en_notes())
     return "".join(body)
 
 
@@ -1062,7 +1199,8 @@ def build(out_dir=None, site_dir=None):
         elif os.path.exists(os.path.join(site, "quarterly", "index.html")):
             chinese = "/quarterly/index.html"
         quarterly = {"day": day, "label": label, "highlights": parsed["highlights"],
-                     "n_src": parsed["n_src"], "chinese_url": chinese}
+                     "n_src": parsed["n_src"], "chinese_url": chinese,
+                     "parsed": parsed, "md": first_md}
         for d, lab, par, text in q_meta:
             c_url = ("/quarterly/%s.html" % d
                      if os.path.exists(os.path.join(site, "quarterly", d + ".html")) else None)
@@ -1070,28 +1208,10 @@ def build(out_dir=None, site_dir=None):
             with open(os.path.join(q_dir, d + ".html"), "w", encoding="utf-8") as f:
                 f.write(site_shell.page(
                     "10+3 Regional Quarterly Report", "%s · Quarterly research" % lab, body,
-                    "quarterly", big=False, lang="en",
+                    "macro", big=False, lang="en",
                     urlpath="/en/quarterly/%s.html" % d,
                     description="10+3 Regional Quarterly Report %s: cycle position, economy "
                                 "divergence, special topic and quarterly judgements." % lab))
-        _write("quarterly.html", site_shell.page(
-            "10+3 Regional Quarterly Report", "%s · Quarterly research" % label,
-            _quarterly_page_body(day, label, parsed, first_md, chinese or None),
-            "quarterly", big=False, lang="en", urlpath="/en/quarterly.html",
-            description="The latest 10+3 Regional Quarterly Report: highlights, four chapters, "
-                        "a quarterly judgement scorecard, appendix tables and evidence index."))
-    else:
-        _write("quarterly.html", site_shell.page(
-            "10+3 Regional Quarterly Report", "English editions · quarterly",
-            '<p class="lede">The English edition of the 10+3 Regional Quarterly Report has not '
-            'been generated yet. It follows the AMRO AREO format — highlights, four chapters, a '
-            'quarterly judgement scorecard, appendix tables and an evidence index — and is '
-            'written in English from English originals.</p>'
-            '<p>The Chinese edition is available at <a href="%s">10+3 区域季度研究报告</a>.</p>'
-            % href("/quarterly/index.html"),
-            "quarterly", big=False, lang="en", urlpath="/en/quarterly.html",
-            description="The English edition of the 10+3 Regional Quarterly Report."))
-
     rows_html = "".join(
         '<li><a href="%s">%s</a> <span class="note">10+3 Regional Quarterly Report · '
         'published %s · %d evidence items</span></li>'
@@ -1105,8 +1225,18 @@ def build(out_dir=None, site_dir=None):
             'highlights, four chapters, a quarterly judgement scorecard, appendix tables and '
             'an evidence index.</p><ul class="index-list">%s</ul>'
             % (rows_html or "<li>No editions yet.</li>"),
-            "quarterly", big=False, lang="en", urlpath="/en/quarterly/index.html",
+            "macro", big=False, lang="en", urlpath="/en/quarterly/index.html",
             description="Archive of the English 10+3 Regional Quarterly Report editions."))
+
+    # The quarterly report lives inside the 10+3 Macro page; a standalone /en/quarterly.html
+    # is not a nav destination (the Chinese site has no /quarterly.html either).
+    stale_q = os.path.join(en_dir, "quarterly.html")
+    if os.path.exists(stale_q):
+        try:
+            os.remove(stale_q)
+            log.info("en_site.stale_quarterly_page_removed", path=stale_q)
+        except OSError as exc:
+            log.warn("en_site.stale_quarterly_remove_failed", error=str(exc)[:160])
 
     _write("index.html", site_shell.page(
         "geointel", "Sovereign lending · judgement ledger · settled on schedule",
@@ -1116,9 +1246,12 @@ def build(out_dir=None, site_dir=None):
                     "sovereign lending and 10+3 regional macro.",
         urlpath="/en/index.html"))
 
+    figlib = _en_figure_library(jrows)
+    figures = "".join(figlib.get(k, "") for k in ("growth", "inflation", "buffer"))
     _write("macro.html", site_shell.page(
-        "10+3 Macro Research", "ASEAN+3 · 13 economies · weekly research",
-        _macro_body(weekly, jrows, _en_figures(), quarterly, {"series": _series_count()}),
+        "10+3 Macro Research", "Report · judgements · data · intelligence",
+        _macro_body(weekly, jrows, figures, quarterly, {"series": _series_count()},
+                    figlib.get("judgment", "")),
         "macro", big=False, lang="en",
         description="A weekly, evidence-grounded read on the 10+3 region: growth, inflation, "
                     "external buffers, financial conditions, and falsifiable judgements with "
@@ -1139,7 +1272,7 @@ def build(out_dir=None, site_dir=None):
                     "lending and 10+3 regional macro.",
         urlpath="/en/methodology.html"))
 
-    return {"en_pages": 5, "weekly": bool(weekly), "quarterly": bool(q_meta),
+    return {"en_pages": 4, "weekly": bool(weekly), "quarterly": bool(q_meta),
             "jrows": len(jrows), "ledger_rows": len(ledger)}
 
 

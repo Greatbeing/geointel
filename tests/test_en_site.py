@@ -43,8 +43,10 @@ class EnglishChromeTest(unittest.TestCase):
         doc = site_shell.page("geointel", "kicker", "<p>x</p>", "home", lang="en")
         self.assertIn('<html lang="en">', doc)
         nav = doc.split("<nav>")[1].split("</nav>")[0]
-        for label in ("Home", "10+3 Macro", "Quarterly", "Track record", "Methodology", "中文"):
+        for label in ("Home", "10+3 Macro", "Track record", "Methodology", "中文"):
             self.assertIn(label, nav)
+        # the quarterly report is part of 10+3 Macro, not a separate nav destination
+        self.assertNotIn("Quarterly", nav)
         self.assertIn("Judgement on record, settled on schedule.", doc)
         self.assertIn("Based only on collected material", doc)
         self.assertNotIn("区域宏观研究", nav)
@@ -57,13 +59,13 @@ class EnglishChromeTest(unittest.TestCase):
 
 
 class EnglishBuildTest(unittest.TestCase):
-    def test_build_writes_five_pages(self):
+    def test_build_writes_four_pages(self):
         with tempfile.TemporaryDirectory() as d:
             r = en_site.build(site_dir=d)
-            self.assertEqual(r["en_pages"], 5)
+            self.assertEqual(r["en_pages"], 4)
             self.assertTrue(os.path.exists(os.path.join(d, "en", "quarterly", "index.html")))
-            for name in ("index.html", "macro.html", "quarterly.html", "track-record.html",
-                         "methodology.html"):
+            self.assertFalse(os.path.exists(os.path.join(d, "en", "quarterly.html")))
+            for name in ("index.html", "macro.html", "track-record.html", "methodology.html"):
                 p = os.path.join(d, "en", name)
                 self.assertTrue(os.path.exists(p), name)
                 with open(p, encoding="utf-8") as f:
@@ -79,10 +81,11 @@ class EnglishBuildTest(unittest.TestCase):
                     mock.patch.object(en_site, "EN_JOURNAL_PATH", os.path.join(here, "j.json")), \
                     mock.patch.object(en_site, "EN_QUARTERLY_DIR", os.path.join(here, "q")):
                 r = en_site.build(site_dir=d)
-            self.assertEqual(r["en_pages"], 5)
-            with open(os.path.join(d, "en", "quarterly.html"), encoding="utf-8") as f:
+            self.assertEqual(r["en_pages"], 4)
+            with open(os.path.join(d, "en", "quarterly", "index.html"), encoding="utf-8") as f:
                 q = f.read()
-            self.assertIn("has not been generated yet", q)
+            self.assertIn("No editions yet", q)
+            self.assertFalse(os.path.exists(os.path.join(d, "en", "quarterly.html")))
 
     def test_methodology_mentions_brier_and_limitations(self):
         body = en_site._methodology_body()
@@ -116,7 +119,7 @@ class EnglishWeeklyParseTest(unittest.TestCase):
             with mock.patch.object(en_site, "EN_WEEKLY_DIR", wk), \
                     mock.patch.object(en_site, "EN_JOURNAL_PATH", os.path.join(wk, "journal.json")):
                 r = en_site.build(site_dir=d)
-            self.assertEqual(r["en_pages"], 5)
+            self.assertEqual(r["en_pages"], 4)
             self.assertTrue(os.path.exists(os.path.join(d, "en", "macro-weekly", "2026-12-27.html")))
             with open(os.path.join(d, "en", "macro-weekly", "2026-12-27.html"), encoding="utf-8") as f:
                 h = f.read()
@@ -269,23 +272,31 @@ class EnglishQuarterlyPageTest(unittest.TestCase):
             r = en_site.build(site_dir=d)
         return r, d
 
-    def test_quarterly_pages_and_archive(self):
+    def test_quarterly_lives_in_macro_page_and_archive(self):
         r, d = self._build()
-        self.assertEqual(r["en_pages"], 5)
+        self.assertEqual(r["en_pages"], 4)
         self.assertTrue(r["quarterly"])
-        for name in ("quarterly.html", os.path.join("quarterly", "2026-12-31.html"),
+        for name in (os.path.join("quarterly", "2026-12-31.html"),
                      os.path.join("quarterly", "index.html")):
             self.assertTrue(os.path.exists(os.path.join(d, "en", name)), name)
-        with open(os.path.join(d, "en", "quarterly.html"), encoding="utf-8") as f:
+        self.assertFalse(os.path.exists(os.path.join(d, "en", "quarterly.html")))
+        with open(os.path.join(d, "en", "macro.html"), encoding="utf-8") as f:
             h = f.read()
+        # the quarterly report is a read-in-full card on the macro page (Chinese framework)
+        self.assertIn("Quarterly · 2026Q4", h)
         self.assertIn("10+3 Regional Quarterly Report", h)
-        self.assertIn("ql-cover", h)
-        self.assertIn("Quarterly judgements", h)
-        self.assertIn("Figure 1", h)
+        self.assertIn("/geointel/en/quarterly/2026-12-31.html", h)
+        self.assertIn("Read in full", h)
+        with open(os.path.join(d, "en", "quarterly", "2026-12-31.html"), encoding="utf-8") as f:
+            qh = f.read()
+        self.assertIn("ql-cover", qh)
+        self.assertIn("Quarterly judgements", qh)
+        self.assertIn("Appendix: Key macroeconomic and financial indicators", qh)
+        self.assertIn('aria-current="page">10+3 Macro', qh)
 
     def test_toc_anchors_match_heading_ids(self):
         _, d = self._build()
-        with open(os.path.join(d, "en", "quarterly.html"), encoding="utf-8") as f:
+        with open(os.path.join(d, "en", "quarterly", "2026-12-31.html"), encoding="utf-8") as f:
             h = f.read()
         ids = set(re.findall(r'<h[23] id="([^"]+)"', h))
         anchors = re.findall(r'ql-toc-l\d"><a href="#([^"]+)"', h)
@@ -300,21 +311,37 @@ class EnglishQuarterlyPageTest(unittest.TestCase):
         st = macro_journal.parse_settle(rows[0]["spec"])
         self.assertEqual(st["series"], "DGS10")
 
-    def test_macro_page_has_kpi_and_quarterly_card(self):
+    def test_macro_page_has_kpi_and_quarterly_section(self):
         _, d = self._build()
         with open(os.path.join(d, "en", "macro.html"), encoding="utf-8") as f:
             h = f.read()
         self.assertIn("am-kpis", h)
         self.assertIn("quarterly research", h)
-        self.assertIn("QUARTERLY RESEARCH", h)
-        self.assertIn("/geointel/en/quarterly.html", h)
+        self.assertIn("Quarterly · 2026Q4", h)
+        self.assertIn("Read in full", h)
+        self.assertNotIn("/geointel/en/quarterly.html", h)
+        # Chinese macro page framework: lede → read cards → notes (always present)
+        for marker in ("am-lede", "am-read", "am-notes", "caliber"):
+            self.assertIn(marker, h)
 
     def test_home_page_links_quarterly(self):
         _, d = self._build()
         with open(os.path.join(d, "en", "index.html"), encoding="utf-8") as f:
             h = f.read()
         self.assertIn("Latest 10+3 quarterly report", h)
-        self.assertIn("/geointel/en/quarterly.html", h)
+        self.assertIn("/geointel/en/quarterly/2026-12-31.html", h)
+
+    def test_figure_library_is_english(self):
+        lib = en_site._en_figure_library([])
+        if not lib.get("growth"):
+            self.skipTest("no macro snapshot in this checkout")
+        for key in ("growth", "inflation", "buffer"):
+            self.assertIn(key, lib)
+        text = " ".join(lib.values())
+        self.assertIn("Vietnam", text)
+        self.assertIn("China (mainland)", text)
+        self.assertNotIn("中国内地", text)
+        self.assertNotIn("国内生产总值", text)
 
 
 class EnglishChartTest(unittest.TestCase):

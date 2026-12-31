@@ -358,12 +358,14 @@ def validate(text, packet):
     return True
 
 
-def generate(packet, chat=None, max_tokens=24000):
+def generate(packet, chat=None, max_tokens=16000, timeout=1200):
+    """Generate the report. timeout is raised: a full quarterly edition is long, and the
+    default 420 s cut it off at the gateway before the first chapter finished."""
     if not packet:
         raise ValueError("empty evidence packet; refusing to generate")
     chat = chat or llm.chat
     prompt = SYSTEM_PROMPT.format(evidence=evidence_text(packet))
-    text = chat(prompt, system=SYSTEM_PROMPT[:1200], max_tokens=max_tokens)
+    text = chat(prompt, system=SYSTEM_PROMPT[:1200], max_tokens=max_tokens, timeout=timeout)
     for attempt in range(3):
         try:
             validate(text, packet)
@@ -380,7 +382,8 @@ def generate(packet, chat=None, max_tokens=24000):
                         "IDs that exist in the pack, keep every required section, and make "
                         "every scorecard settlement proposition parseable. Do not shorten the "
                         "report.",
-                        system=SYSTEM_PROMPT[:1200], max_tokens=max_tokens)
+                        system=SYSTEM_PROMPT[:1200], max_tokens=max_tokens,
+                        timeout=timeout)
     return text.strip()
 
 
