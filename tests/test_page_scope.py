@@ -32,9 +32,10 @@ class DecisionIndexScopeTest(unittest.TestCase):
         self.assertIn("旧版", html)
 
     def test_home_has_no_decision_section(self):
-        with io.open(os.path.join(ROOT, "render", "__init__.py"), encoding="utf-8") as f:
+        with io.open(os.path.join(ROOT, "render", "digest.py"), encoding="utf-8") as f:
             src = f.read()
         start = src.find('write("index.html"')
+        self.assertGreaterEqual(start, 0, "首页构建已不在 render/digest.py？")
         body = src[max(0, start - 4000):start]
         self.assertNotIn("决策备忘录（最新", body,
                          "首页不应再有决策备忘录区块")
