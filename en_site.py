@@ -320,7 +320,94 @@ def _home_body(state, weekly):
     return "".join(body)
 
 
-def _macro_body(weekly, jrows):
+EN_NAMES = {"BN": "Brunei", "KH": "Cambodia", "ID": "Indonesia", "LA": "Laos",
+            "MY": "Malaysia", "MM": "Myanmar", "PH": "Philippines", "SG": "Singapore",
+            "TH": "Thailand", "VN": "Vietnam", "CN": "China (mainland)", "HK": "Hong Kong SAR",
+            "JP": "Japan", "KR": "Korea"}
+
+
+def _en_figures():
+    """English figures for the 10+3 board — same World Bank snapshot as the Chinese page."""
+    try:
+        import charts
+    except Exception as exc:  # noqa: BLE001
+        log.warn("en_site.charts_unavailable", error=str(exc)[:160])
+        return ""
+    snap = _read_json(os.path.join(HERE, "out", "macro", "indicators.json"), {}) or {}
+    countries = snap.get("countries") or {}
+    if not countries:
+        return ""
+
+    def obs(code, key):
+        row = ((countries.get(code) or {}).get("indicators") or {}).get(key) or {}
+        vals = [o for o in (row.get("observations") or [])
+                if o.get("value") is not None and o.get("year")]
+        if not vals:
+            return None, None
+        vals.sort(key=lambda o: int(o["year"]))
+        return vals[-1]["value"], int(vals[-1]["year"])
+
+    names = {c: EN_NAMES.get(c, c) for c in countries}
+    ecol = charts.colors_by_label(names)
+    out = []
+
+    rows, years = [], set()
+    for code, label in names.items():
+        v, y = obs(code, "gdp_growth")
+        if v is None:
+            continue
+        rows.append((label, float(v), str(y)))
+        years.add(y)
+    if len(rows) >= 5:
+        rows.sort(key=lambda r: r[1], reverse=True)
+        yr = ("%d" % max(years)) if len(years) == 1 else "mixed years"
+        out.append(charts.figure(
+            "1", "10+3 real GDP growth: layered, not synchronised",
+            "(%%, annual observation %s)" % yr,
+            charts.hbar(rows, unit="%", highlight="Vietnam", colors=ecol),
+            "World Bank annual indicators",
+            "Sorted by growth. The observation year is shown under each economy; Myanmar is "
+            "the only contraction. Hong Kong SAR is listed separately (not a 10+3 member).",
+            legend_items=charts.economy_legend(names)))
+
+    inf = []
+    for code, label in names.items():
+        v, _y = obs(code, "inflation")
+        if v is not None:
+            inf.append((label, float(v)))
+    if len(inf) >= 5:
+        inf.sort(key=lambda r: r[1], reverse=True)
+        out.append(charts.figure(
+            "2", "Inflation has split in two: %s%% at one end, %s%% at the other"
+            % (round(inf[0][1], 1), round(inf[-1][1], 1)),
+            "(CPI inflation, %, latest observation year)",
+            charts.lollipop(inf, unit="%", colors=ecol),
+            "World Bank annual indicators",
+            "Below zero is deflation. The two ends are more than 8 points apart — the region "
+            "has no single monetary-policy stance.",
+            legend_items=charts.economy_legend(names)))
+
+    pts = []
+    for code, label in names.items():
+        rv, _ = obs(code, "reserves_months")
+        cv, _ = obs(code, "current_account")
+        if rv is None or cv is None:
+            continue
+        pts.append((label, float(rv), float(cv), ""))
+    if len(pts) >= 5:
+        out.append(charts.figure(
+            "3", "External buffers: thin reserves and a current-account deficit sit bottom-left",
+            "(x: reserves in months of imports; y: current account, % of GDP)",
+            charts.scatter(pts, "Reserves (months of imports)", "Current account",
+                           colors=ecol),
+            "World Bank annual indicators",
+            "The shaded lower-left quadrant is doubly weak: reserves below the median and a "
+            "current-account deficit. Colour = economy, the same in every chart.",
+            legend_items=charts.economy_legend(names)))
+    return "".join(out)
+
+
+def _macro_body(weekly, jrows, figures=""):
     body = [
         '<p class="lede">A weekly, evidence-grounded read on the 10+3 region — growth and inflation, '
         'external buffers, financial conditions — and the judgements that follow, each with a '
@@ -365,6 +452,9 @@ def _macro_body(weekly, jrows):
                         % (href("/en/macro-weekly/%s.html" % weekly["day"]),
                            href("/en/macro-weekly/index.html"),
                            href("/macro-weekly/%s.html" % weekly["day"])))
+    if figures:
+        body.append('<h2>10+3 in three charts</h2>')
+        body.append(figures)
     body.append('<h2>What the weekly covers</h2><ul>')
     for title, desc in SECTIONS_EN:
         body.append('<li><strong>%s</strong> — %s</li>' % (_e(title), _e(desc)))
@@ -635,7 +725,7 @@ def build(out_dir=None, site_dir=None):
 
     _write("macro.html", site_shell.page(
         "10+3 Macro Research", "ASEAN+3 · 13 economies · weekly research",
-        _macro_body(weekly, jrows), "macro", big=False, lang="en",
+        _macro_body(weekly, jrows, _en_figures()), "macro", big=False, lang="en",
         description="A weekly, evidence-grounded read on the 10+3 region: growth, inflation, "
                     "external buffers, financial conditions, and falsifiable judgements with "
                     "settlement dates.",
