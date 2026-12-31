@@ -3,13 +3,13 @@
 > 这份清单是 PR #68（`feat/v2-rewrite`）里 `docs/REVIEW.md` 的 v1 评审结论，
 > **经我在当前 main 上重新实测后**整理的待办。凡是与旧评审不一致的数字，以本文件为准。
 >
-> 实测基线（2026-12-15，main `0f0df978`；render.py 数字于 2026-12-30 复测更新）：
+> 实测基线（2026-12-15，main `0f0df978`；文件行数于 2026-12-31 render 拆包后复测更新）：
 >
 > | 项 | 数值 | 测法 |
 > |---|---|---|
-> | 根目录 `.py` | 39 个 / 12,443 行 | `glob *.py` |
-> | 最大单文件 | `render.py` 3,085 行（`build()` 3 行壳 + `_build_locked` 396 行；顶层函数 87 个） | 行数统计 |
-> | 第二大 | `watch.py` 668 / `store.py` 594 / `decide.py` 583 / `kb.py` 554 | 行数统计 |
+> | 根目录 `.py` | 54 个 / 17,667 行（另有 `render/` 包 7 文件 3,355 行） | `glob *.py` |
+> | 最大单文件 | `render/macro.py` 1,773 行（`render/__init__.py` 411 行，`_build_locked` 65 行纯调度；拆包后顶层函数 102 个，原 87 个） | 行数统计 |
+> | 第二大 | `en_site.py` 1,444 / `watch.py` 697 / `decide.py` 679 / `store.py` 666 | 行数统计 |
 > | `sys.path.insert` | 9 处 | grep |
 > | 静默 `except: pass` | **1 处**（`log.py`，日志模块自身；有测试守卫） | grep |
 > | `print()` / `log.*()` 调用 | 114 / 20 | grep |
@@ -327,7 +327,8 @@ DGS10≥5 等），19 条转人工读数，1 条保留 count（数值是事件�
    `weekly_summary._parse_date` / `macro_weekly_report._parse_published`）。
    有的按 UTC、有的按本地时区，日界附近会差一天。风险高于前两项，动之前
    要先写清「哪个函数该用哪个时区」。
-2. **`render._build_locked()` 396 行**，I/O 与计算混在一处（已拆出 4 个纯底座，这是第二层）。
+2. ~~**`render._build_locked()` 396 行**，I/O 与计算混在一处（已拆出 4 个纯底座，这是第二层）。~~
+   ✅ 2026-12-31 已随 render 拆包解决（`_build_locked` 现为 65 行纯调度，见下方 P0）。
 3. `store.search` 的 `except sqlite3.OperationalError: got = []` 已改记日志，
    但语义仍是「降级为兜底材料」——更好的做法是带 `degraded` 标记落进 memo。
 
@@ -342,7 +343,7 @@ DGS10≥5 等），19 条转人工读数，1 条保留 count（数值是事件�
   是假的，那个参数已删。
 
 ---
-## P0 — 可维护性：`render.py` 是上帝文件（**已拆第一层**）
+## P0 — 可维护性：`render.py` 是上帝文件（**已拆包**，2026-12-31）
 
 **原状**：2,240 行，内含 CSS 字符串、Markdown 解析器、12 个页面构建器、
 透镜过滤、引用本地化、告警清洗。改任何一页都要通读全文件。
@@ -351,17 +352,38 @@ DGS10≥5 等），19 条转人工读数，1 条保留 count（数值是事件�
 `site_paths.py` 15 行（BASE/href）、`site_style.py` 372 行（CSS）、
 `md.py` 197 行（markdown）、`site_shell.py` 129 行（品牌/导航/page）。
 `render.py` 2,554 → **1,912 行**（2026-12-15）；**2026-12-30 复测：3,085 行、87 个顶层函数，
-`build()` 3 行壳 + `_build_locked` 396 行（最大函数）**（拆包不减少编排层，只减少同文件里的异质内容）。
+`build()` 3 行壳 + `_build_locked` 396 行（最大函数）**。
 
-**等价性验证**：重构前拍 323 个产物文件的快照，重构后重渲染逐字节比对——
+**等价性验证（2026-12-15）**：重构前拍 323 个产物文件的快照，重构后重渲染逐字节比对——
 9 个页面不同，定位后确认只有页脚构建时刻（`02:38` vs `02:40 UTC`）；
 归一化时间戳后 **323 文件 0 差异**。
 
-**剩余**：`_build_locked()` 396 行 + 11 个页面构建器仍在同一文件里。
-下一步可按数据形状分组成 `pages_memo.py` / `pages_region.py` / `pages_kb.py`，
-但收益递减（异质内容已抽走），且每次都要重跑逐字节 diff。
-**不建议**改成 `render/` 包 + `__init__` 再导出——`#68` 自己就因此产生了
-`__init__ ↔ builder` 的语义环。
+**2026-12-31 拆包（步骤 1–8，提交 `3882eaa57`..`c58ab47f2`）**：
+`render.py` → `render/` 包，共 7 文件 3,355 行——
+
+| 文件 | 行数 | 内容 |
+|---|---|---|
+| `render/__init__.py` | 411 | 门面：再导出全部原 `render.xxx` API；`HERE/OUT/SITE`、`_lv`/`_score`、建站锁、`build()` + `_build_locked`（65 行，按页依次调度的编排壳） |
+| `render/common.py` | 277 | 共享工具：路径/写文件/JSON、评分行、引用本地化、方法学页 |
+| `render/track_record.py` | 286 | 战绩页、校准页 |
+| `render/macro.py` | 1,773 | 宏观研究页（10+3 区域、汇率、指标、周报/季报、图表） |
+| `render/digest.py` | 371 | 简报/告警清洗与页面、首页 |
+| `render/decisions.py` | 218 | 决策备忘页与材料节 |
+| `render/__main__.py` | 19 | 包 CLI 入口（`python3 -m render`） |
+
+- **兼容性**：原 146 个 `render.xxx` 顶层名字全部保留（仅不再泄露 `date/html/json/math/sys` 等 stdlib 偶然导入，仓库内无引用）。`HERE/OUT/SITE/_lv/_score` 仍定义在 `__init__.py`，子模块经 `common.pkg()` 惰性取包属性，`mock.patch.object(render, "SITE" / "OUT" / ...)` 照常生效。
+- **依赖无环**：`common`（叶）← `track_record` / `macro`；`common`+`macro` ← `digest`；`common`+`digest` ← `decisions`；`__init__` 汇总再导出。无导入期循环。`md.py` 留在根目录（共享叶子，不反向 import render；`render.md2html is md.md2html`）。
+- **等价性 / 验证**：每步全量测试（最终 **1,017 tests OK / 8 skipped**，拆前基线 1,016）、`ruff check` 0、`mypy .` 154 文件 0 错误；覆盖率 **74.9%**（拆前 74.8%，门禁 70%）；依赖方向与 API 面用 AST 对比原 `render/__init__.py`。
+- **入口变化**：`python3 render.py` → `python3 -m render`（`run-*.sh`、README、`publish.sh` 提示同步）。
+
+**剩余**：`render/macro.py` 1,773 行仍是最大单文件（原宏观段整体迁入，未再细分）；
+`_build_locked()` 已瘦身为 65 行纯调度。后续若再拆 `macro.py`（图表/周报/季报），
+仍需重跑逐字节 diff。
+
+**经验**：2026-12-15 曾判断「不建议改成 `render/` 包 + `__init__` 再导出——
+`#68` 自己就因此产生了 `__init__ ↔ builder` 的语义环」——这次用惰性 `common.pkg()`
+取包属性避开了导入期环，`__init__` 不在导入时反向依赖 builder；monkeypatch
+兼容性靠「状态留在 `__init__`、子模块运行期读包属性」保证。
 
 ---
 
@@ -454,7 +476,7 @@ DGS10≥5 等），19 条转人工读数，1 条保留 count（数值是事件�
 
 ## P1 — 采集无增量、无条件请求
 
-**证据**：`ETag` 0 处；`market_collect.py` 每次拉 35 天全量；`render.py` 每次全量重建。
+**证据**：`ETag` 0 处；`market_collect.py` 每次拉 35 天全量；`render/` 每次全量重建。
 
 **影响**：信源从 30 增到 300 时采集时间线性爆炸；CI 里渲染是分钟级。
 
