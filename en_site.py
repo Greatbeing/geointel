@@ -568,17 +568,16 @@ def _read_cards(weekly, quarterly):
             % (href("/en/macro-weekly/%s.html" % weekly["day"]),
                _e(weekly.get("range") or weekly.get("day") or "")))
     if quarterly and quarterly.get("day"):
+        # card title = report name (like the weekly card); the article headline is on the cover
         cards.append(
             '<a class="am-card" href="%s">'
             '<span class="am-card-k">Quarterly · %s</span>'
-            '<span class="am-card-t">%s</span>'
-            '<span class="am-card-d">10+3 Regional Quarterly Report · cycle position, economy '
-            'divergence, special topic, quarterly judgements and policy implications, with '
-            'appendix tables.</span>'
+            '<span class="am-card-t">10+3 Regional Quarterly Report</span>'
+            '<span class="am-card-d">Cycle position, economy divergence, special topic, '
+            'quarterly judgements and policy implications, with appendix tables.</span>'
             '<span class="am-card-go">Read in full →</span></a>'
             % (href("/en/quarterly/%s.html" % quarterly["day"]),
-               _e(quarterly.get("label") or ""),
-               _e(quarterly.get("title") or "10+3 Regional Quarterly Report")))
+               _e(quarterly.get("label") or "")))
     if not cards:
         return ""
     chinese = []

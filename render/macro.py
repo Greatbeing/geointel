@@ -1695,22 +1695,16 @@ def _amro_read_block():
                _e(latest.get("range") or latest.get("day"))))
     qfiles = _quarterly_files()
     if qfiles:
-        qday, qpath = qfiles[0]
-        try:
-            with open(qpath, encoding="utf-8") as _f:
-                qtitle = _quarter_title(_f.read())
-        except OSError as exc:  # noqa: BLE001 — 读不到就退回通用名，卡片照出
-            log.warn("render.quarterly_card_unreadable", path=qpath, error=str(exc)[:120])
-            qtitle = ""
+        qday = qfiles[0][0]
+        # 深读卡片标题用报告名（与周报卡片「10+3宏观研究周报」一致）；观点式标题只在季报封面
         cards.append(
             '<a class="am-card" href="%s">'
             '<span class="am-card-k">季报 · %s</span>'
-            '<span class="am-card-t">%s</span>'
-            '<span class="am-card-d">10+3 区域宏观研究季报 · 周期定位、逐经济体分化、专题分析、'
+            '<span class="am-card-t">10+3 区域宏观研究季报</span>'
+            '<span class="am-card-d">周期定位、逐经济体分化、专题分析、'
             '季度判断与政策建议，附指标附录。</span>'
             '<span class="am-card-go">阅读全文 →</span></a>'
-            % (href("/quarterly/%s.html" % qday), _e(_quarter_label(qday)),
-               _e(qtitle or "10+3 区域宏观研究季报")))
+            % (href("/quarterly/%s.html" % qday), _e(_quarter_label(qday))))
     if not cards:
         return ""
     return ('<section class="am-read"><div class="am-sec-h"><span>深读</span>'

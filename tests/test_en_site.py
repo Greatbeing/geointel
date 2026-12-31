@@ -284,8 +284,9 @@ class EnglishQuarterlyPageTest(unittest.TestCase):
             h = f.read()
         # the quarterly report is a read-in-full card on the macro page (Chinese framework)
         self.assertIn("Quarterly · 2026Q4", h)
-        self.assertIn("10+3 Regional Quarterly Report", h)
-        self.assertIn("Asia&#x27;s currency stress is a buffer story, not a dollar story", h)
+        # read card shows the report name; the article headline stays on the quarterly cover
+        self.assertIn('<span class="am-card-t">10+3 Regional Quarterly Report</span>', h)
+        self.assertNotIn("Asia&#x27;s currency stress is a buffer story, not a dollar story", h)
         self.assertIn("/geointel/en/quarterly/2026-12-31.html", h)
         self.assertIn("Read in full", h)
         with open(os.path.join(d, "en", "quarterly", "2026-12-31.html"), encoding="utf-8") as f:

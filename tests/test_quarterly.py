@@ -294,9 +294,11 @@ class QuarterlyPanelTest(unittest.TestCase):
                   encoding="utf-8") as f:
             idx = f.read()
         self.assertIn("2026Q4 · 美元是真正的主导变量，不是本地需求", idx)
-        # 深读卡片标题也用报告标题
+        # 深读卡片标题用报告名（观点式标题只在季报封面）
         card = render._amro_read_block()
-        self.assertIn("美元是真正的主导变量，不是本地需求", card)
+        self.assertIn('<span class="am-card-t">10+3 区域宏观研究季报</span>', card)
+        self.assertIn("季报 · 2026Q4", card)
+        self.assertNotIn("美元是真正的主导变量，不是本地需求", card)
 
     def test_archive_and_print_page(self):
         render._quarterly_panel()
