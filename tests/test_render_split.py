@@ -72,6 +72,18 @@ class MdModuleTest(unittest.TestCase):
         self.assertIn('class="src"', out)
 
 
+class CliEntryTest(unittest.TestCase):
+    def test_python_m_render_entry_exists(self):
+        # 拆成包后 `python3 render.py` 不再可用，run-*.sh 改走 `python3 -m render`；
+        # 缺了 render/__main__.py 时 python -m render 会报「cannot be directly executed」。
+        path = os.path.join(ROOT, "render", "__main__.py")
+        self.assertTrue(os.path.exists(path))
+        with io.open(path, encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn("def main(", src)
+        self.assertIn("sys.exit(main())", src)
+
+
 class HrefTest(unittest.TestCase):
     def test_href_only_prefixes(self):
         self.assertEqual(site_paths.href("/macro.html"), site_paths.BASE + "/macro.html")

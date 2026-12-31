@@ -105,7 +105,7 @@
 ./run-collect.sh                     # 采集，并评估触发条件
 ./run-digest.sh                      # 今日简报
 ./run-decide.sh "未来 90 天美联储是否再加息：DFF 相对泰勒规则与 2 年期隐含路径的偏离" --horizon 90 --slug fed-path
-python3 render.py                    # 生成 docs/ 静态站
+python3 -m render                    # 生成 docs/ 静态站
 python3 macro_collect.py             # 更新 10+3 年度指标快照
 python3 macro_weekly_report.py       # 生成当周带来源索引的宏观周报
 python3 forecast.py --settle         # 结算到期子预测并看校准摘要
@@ -176,7 +176,7 @@ python3 -m pip install --user --break-system-packages "ruff==0.15.11" "mypy==2.4
 | `decide.py` | 决策备忘录（框架推导结构），落盘即评结构分与分析分 |
 | `watch.py` | 触发条件：关键词组、排除词、LLM 复核、推送去重 |
 | `score.py` · `review.py` | 结构分、情景 Brier 与校准 |
-| `render.py` | 离线可读的静态站，单文件 CSS，无外链；导航 6 项，其余页面在页脚 |
+| `render/` | 离线可读的静态站（common / digest / decisions / track_record / macro 子模块），单文件 CSS，无外链；导航 6 项，其余页面在页脚 |
 | `llm.py` | 网关客户端：预算翻倍重试，失败换模型；本机网关挂了可回退备用 OpenAI 兼容端点 |
 
 </details>

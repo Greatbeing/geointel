@@ -19,7 +19,7 @@ if [ "$1" = "--questions" ]; then
   kbrc=$?
   tail -3 /tmp/geointel-kb.log
   python3 health.py record kb $kbrc --note "$(tail -c 300 /tmp/geointel-kb.log 2>/dev/null)" >/dev/null 2>&1
-  python3 render.py > /tmp/geointel-render.log 2>&1
+  python3 -m render > /tmp/geointel-render.log 2>&1
   rrc=$?
   tail -2 /tmp/geointel-render.log
   python3 health.py record render "$rrc" --note "$(tail -c 300 /tmp/geointel-render.log 2>/dev/null)" >/dev/null 2>&1

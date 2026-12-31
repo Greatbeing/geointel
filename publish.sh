@@ -103,7 +103,7 @@ count_html() {
 # 太高会把有意精简也拦下。可用 MIN_PAGES / MIN_KB 覆盖。
 validate_docs() {
   local d="$1" n kb
-  [ -d "$d" ] || { echo "publish: 拒绝发布——docs/ 不存在（先跑 render.py）"; return 1; }
+  [ -d "$d" ] || { echo "publish: 拒绝发布——docs/ 不存在（先跑 python3 -m render）"; return 1; }
   [ -f "$d/index.html" ] || { echo "publish: 拒绝发布——docs/index.html 缺失（渲染未完成？）"; return 1; }
   [ -f "$d/search.json" ] || { echo "publish: 拒绝发布——docs/search.json 缺失"; return 1; }
   n=$(count_html "$d")
