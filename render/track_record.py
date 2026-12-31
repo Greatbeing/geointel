@@ -1,4 +1,286 @@
 """render.track_record -- 预测战绩页：Brier 累计、到期待复盘、预测 vs 结果。
 
-占位骨架（第 1 步提交）：函数将在后续提交中从 render/__init__.py 搬入。
+含 track-record.html 与 calibration.html 两个页面的构建函数。
 """
+import html
+import json
+import os
+import re
+from datetime import datetime, timezone
+
+import log
+from site_paths import href
+from site_shell import page
+
+from .common import _fmt_brier, cn_date, load_json, load_score_rows, pkg, write
+
+
+def _memo_scenarios(stem, row=None):
+    """情景（名字 + 概率）。
+
+    台账行里本来就带 scenarios（scores.jsonl 在入账时写了一份），
+    所以先看行、读不到再回落到备忘录 JSON——少一次文件读，也不怕 JSON 被搬走。
+    """
+    scen = (row or {}).get("scenarios")
+    if scen:
+        return [(str(s.get("name")), s.get("prob")) for s in scen
+                if isinstance(s, dict) and s.get("name")]
+    path = os.path.join(pkg().OUT, "decisions", stem + ".json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    out = []
+    for s in (data.get("scenarios") or []):
+        if isinstance(s, dict) and s.get("name"):
+            out.append((str(s["name"]), s.get("prob")))
+    return out
+
+
+def _due_reviews_block(rows):
+    """到期待复盘区块：复核日已过、还没登记结果的备忘 + 自动建议。
+
+    提醒必须落在**站面**上：这台部署没配 webhook，飞书推送那条路是关的，
+    只靠「人会自己去看 out/reviews/」等于没有提醒。
+    建议只作参考、不计分——确认仍走 review.py --occurred，否则等于自我打分。
+    """
+    try:
+        import review
+        import review_draft
+
+        today = datetime.now(timezone.utc).date()
+        due = review.due_reviews(rows, today)
+        drafts = review_draft.load_drafts()
+        nxt = review.next_review(rows, today)
+    except Exception as exc:  # noqa: BLE001 — 站面提示失败不能阻断建站
+        log.warn("render.due_reviews_failed", error=str(exc)[:200])
+        return ""
+
+    if not due:
+        if not nxt:
+            return ""
+        return ('<h2 id="due">到期待复盘</h2><p class="lede">当前没有已过复核日的备忘录；'
+                "最近一份将在 %s 到期。</p>" % cn_date(nxt[0].isoformat()))
+
+    parts = ['<h2 id="due">到期待复盘（%d 份）</h2>' % len(due),
+             '<p class="lede">复核日已到、还没登记实际走向的备忘录。'
+             "下面是系统按库内材料给的建议，<strong>只作参考、不计分</strong>："
+             "确认或改一个词之后才进台账。</p>"]
+    muted = 'style="text-indent:0;color:var(--ink-3);font-size:13px;margin:4px 0 10px"'
+    for row in due:
+        stem = str(row.get("memo") or "")
+        d = drafts.get(stem) or {}
+        q = html.escape(str(d.get("question") or row.get("question") or stem))
+        meta = "复核日 %s" % cn_date(str(row.get("review_date") or "")[:10])
+        scen = _memo_scenarios(stem, row)
+        if scen:
+            meta += " · 当时情景：" + " / ".join(
+                "%s %s%%" % (html.escape(name),
+                             ("%g" % prob) if isinstance(prob, (int, float)) else "—")
+                for name, prob in scen)
+        parts.append('<p style="margin:14px 0 0"><strong><a href="%s">%s</a></strong></p>'
+                     % (href("/decisions/" + stem + ".html"), q))
+        parts.append("<p %s>%s</p>" % (muted, meta))
+
+        suggested = d.get("suggested")
+        reason = html.escape(str(d.get("reason") or ""))
+        if suggested and suggested != "unclear":
+            parts.append("<p>自动建议：<strong>%s</strong>（置信度 %s）%s</p>"
+                         % (html.escape(str(suggested)),
+                            html.escape(str(d.get("confidence") or "—")),
+                            ("　理由：" + reason) if reason else ""))
+        elif suggested == "unclear":
+            parts.append("<p>自动建议：<strong>无法判断</strong>%s</p>"
+                         % (("　" + reason) if reason else ""))
+        else:
+            parts.append("<p %s>还没有自动建议——每日任务会按库内材料生成草稿。</p>" % muted)
+
+        window = d.get("window") or {}
+        if window and window.get("complete") is False:
+            gap = window.get("gap_days")
+            parts.append("<p %s>⚠️ 材料只覆盖到 %s，距复核日还有 %s 天。"
+                         "此时的「无法判断」是数据没到，不是没有证据。</p>"
+                         % (muted, html.escape(str(window.get("latest_material") or "（无）")),
+                            gap if gap is not None else "?"))
+
+        evidence = d.get("evidence") or []
+        if evidence:
+            items = []
+            for e in evidence[:6]:
+                link = str(e.get("link") or "")
+                title = html.escape(str(e.get("title") or ""))
+                label = ('<a href="%s" rel="nofollow">%s</a>'
+                         % (html.escape(link), title)) if link else title
+                items.append("<li>%s %s｜%s</li>"
+                             % (html.escape(str(e.get("published") or "")),
+                                html.escape(str(e.get("source") or "")), label))
+            parts.append('<ul class="plain-list">' + "".join(items) + "</ul>")
+
+        occurred = (str(suggested) if suggested and suggested != "unclear"
+                    else "<情景名或 none>")
+        parts.append('<p %s>确认：<code>python3 review.py --memo out/decisions/%s.md '
+                     '--occurred &quot;%s&quot;</code></p>'
+                     % (muted, html.escape(stem), html.escape(occurred)))
+    return "".join(parts)
+
+
+def build_track_record(rows, question_map, unscored=0):
+    """生成战绩页正文（render.build 调用；导航 key 为 track-record）。
+
+    rows: load_score_rows 的结果；question_map: {memo stem: 首页问题文本}（无则用行里的 question）。
+    unscored: 有页面但尚未进台账的备忘录份数。台账只收已评分的，
+    这里必须把缺口说清，否则读者会以为 39 份文件凭空少了两份。
+    累计 Brier 只对已复盘（outcome 非 None）的 memo 计算；预测 vs 结果
+    逐条列出：主情景（最高概率）→ 实际走向 → 命中与否。
+    """
+    reviewed = [r for r in rows if r.get("outcome")]
+    pending = [r for r in rows if not r.get("outcome")]
+    briers = [r["outcome"]["brier"] for r in reviewed
+              if isinstance(r["outcome"].get("brier"), (int, float))]
+    n_hit = sum(1 for r in reviewed if r["outcome"].get("top_hit"))
+    n_cover_fail = sum(1 for r in reviewed if r["outcome"].get("coverage_failure"))
+
+    stats = []
+    stats.append("已复盘 <strong>%d</strong> 份" % len(reviewed))
+    stats.append("待复盘 <strong>%d</strong> 份" % len(pending))
+    if briers:
+        avg_brier = sum(briers) / len(briers)
+        stats.append("累计 Brier <strong>%s</strong>（越低越好）" % _fmt_brier(avg_brier))
+        # P4：Brier Skill Score（相对无信息基准）
+        score_mod = pkg()._score
+        if score_mod is not None:
+            # 情景数：用所有 reviewed 中各行情景数的众数（或平均值），不精确时退化
+            sc_counts = [len(r.get("scenarios") or []) for r in reviewed if r.get("scenarios")]
+            avg_n = round(sum(sc_counts) / len(sc_counts)) if sc_counts else None
+            bss = score_mod.brier_skill_score(avg_brier, avg_n) if avg_n else None
+            if bss is not None:
+                bss_pct = "%.1f%%" % (bss * 100)
+                bss_txt = (("优于无信息 <strong>+%s</strong>" % bss_pct)
+                           if bss > 0 else ("劣于无信息 <strong>%s</strong>" % bss_pct))
+                stats.append("相对无信息 BSS " + bss_txt)
+    else:
+        stats.append("累计 Brier <strong>—</strong>")
+    if reviewed:
+        stats.append("最高概率情景命中 <strong>%d/%d</strong>" % (n_hit, len(reviewed)))
+        stats.append("覆盖失败 <strong>%d</strong> 次" % n_cover_fail)
+    if unscored:
+        stats.append("<strong>%d</strong> 份尚未入账（无结构分，不计入上数）" % unscored)
+    parts = [
+        '<p class="lede">每一条决策备忘录都要在复核日对答案：当时给的概率分布，'
+        '和实际发生了什么。Brier 分累计越低，预测越准；没到期的先欠着，不猜。</p>',
+        "<p>" + " · ".join(stats) + "</p>",
+    ]
+    # P4：样本不足警告（< MIN_CALIBRATION_SAMPLE 份时，Brier 无统计意义）
+    score_mod = pkg()._score
+    if score_mod is not None:
+        verdict = score_mod.calibration_verdict(len(reviewed))
+        if verdict:
+            parts.append(
+                '<p class="note" style="text-indent:0;color:var(--warn,#b05d00);font-size:13px">'
+                "⚠ " + html.escape(verdict) + "</p>")
+    if unscored:
+        parts.append(
+            '<p class="note" style="text-indent:0;color:var(--ink-3);font-size:13px">'
+            "本页只列已入台账的备忘录；另有 %d 份已有页面但尚未入账，"
+            "补评后会自动进入本表，计数以台账为准。</p>" % unscored)
+
+    # 到期未复盘：复核日已过的备忘 + 自动建议（提醒必须落在站面上）
+    parts.append(_due_reviews_block(rows))
+
+    # 每条备忘录：预测 vs 结果
+    parts.append("<h2>预测 vs 结果</h2>")
+    if not rows:
+        parts.append("<p>还没有备忘录进入战绩表。</p>")
+    else:
+        items = []
+        for r in rows:
+            o = r.get("outcome")
+            name = r.get("memo") or ""
+            q = question_map.get(name) or r.get("question") or name
+            day = r.get("memo_date") or (name[:10] if re.match(r"^\d{4}-\d\d-\d\d", name) else "")
+            scen = r.get("scenarios") or []
+            if not scen:
+                # 旧战绩行/部分数据库没有 scenarios：退回备忘录自己的 json 取情景，
+                # 否则备注里只剩一个悬空的「· 」。
+                memo_extra = load_json(os.path.join(pkg().OUT, "decisions", name + ".json"))
+                scen = memo_extra.get("scenarios") or []
+                if not isinstance(scen, list):
+                    scen = []
+            top = max(scen, key=lambda s: s.get("prob") or 0) if scen else None
+            link = href("/decisions/" + name + ".html")
+            if o is None:
+                state = "待复盘（%s）" % (r.get("review_date") or "复核日待定")
+                detail = top and ("预测主情景：%s %s%%" % (top.get("name"), top.get("prob"))) or ""
+            else:
+                state = "已复盘"
+                hit = "命中" if o.get("top_hit") else "未命中"
+                lines = ["预测主情景：%s" % (top.get("name") if top else "—")]
+                lines.append("实际走向：%s" % (o.get("occurred") or "—"))
+                lines.append("Brier %s" % _fmt_brier(o.get("brier")))
+                detail = " · ".join(lines) + " · %s" % hit
+            note = state if not detail else "%s · %s" % (state, detail)
+            note = note.rstrip(" ·")  # 兜底：绝不以「· 」或「·」结尾
+            items.append(
+                '<li><div class="when">%s</div><div><p class="what"><a href="%s">%s</a></p>'
+                '<p class="note">%s</p></div></li>'
+                % (html.escape(day or "—"), link, html.escape(str(q)),
+                   html.escape(note)))
+        parts.append('<ul class="index-list">' + "".join(items) + "</ul>")
+
+    parts.append(
+        '<p class="note" style="text-indent:0;color:var(--ink-3);font-size:13px">'
+        "Brier 分对多情景概率分布打分（0 完美，2 最差）；只在复核日登记了实际走向后计入。"
+        "登记由人完成——系统不猜「发生了什么」。</p>")
+    return "".join(parts)
+
+
+def _unscored_memos(out_dir, score_rows):
+    """有备忘录页面但还没入 scores.jsonl 台账的份数（战绩页计数要对得上文件数）。"""
+    try:
+        names = {os.path.splitext(n)[0] for n in os.listdir(out_dir) if n.endswith(".md")}
+    except OSError:
+        return 0
+    scored = {r.get("memo") for r in score_rows or []}
+    return len(names - scored)
+
+
+def build_track_record_page(all_questions, lv_rows=None):
+    """写 track-record.html（战绩页）；返回 score_rows 供首页/主线复用。"""
+    score_rows = load_score_rows()
+    unscored_n = _unscored_memos(os.path.join(pkg().OUT, "decisions"), score_rows)
+    track_body = build_track_record(score_rows, all_questions, unscored=unscored_n)
+    lv = pkg()._lv
+    if lv:
+        rows = lv_rows or []
+        try:
+            _s = lv.summary(rows)
+            track_body = (
+                lv.home_strip(rows, "#forecasts")
+                + '<h2 id="forecasts">子预测台账</h2>'
+                '<p class="lede">每份备忘录附 3–5 条绑定市场序列的二元命题（7 / 30 / 90 天）。'
+                '到期由系统按行情自动结算并计 Brier，不经人手；这是最快、最硬的对账。</p>'
+                + lv.forecast_table(rows, href("/decisions/"),
+                                    empty="首批子预测随下一份备忘录生成，7 天后开始结算。")
+                + "<h2>子预测校准</h2>" + lv.calibration_table(rows)
+                + '<h2>情景对账</h2>' + track_body)
+        except Exception as exc:  # noqa: BLE001
+            log.warn("render.track_body_failed", error=str(exc)[:200])
+    write("track-record.html",
+          page("预测战绩", "复盘 · Brier · 预测 vs 结果", track_body,
+               "track-record", big=False, urlpath="/track-record.html"))
+    return score_rows
+
+
+def build_calibration_page():
+    """概率校准页：正文由 review.py 现算，保证永远和 scores.jsonl 同步，
+    并共用本页当前的 8 项导航；review 不可用或出错时不阻断建站。"""
+    try:
+        import review
+        cal_body = review.build_page_content()
+    except Exception:
+        cal_body = None
+    if cal_body:
+        write("calibration.html",
+              page("概率校准", "复盘 · Brier 分 · 命中率", cal_body,
+                   "calibration", big=False))
