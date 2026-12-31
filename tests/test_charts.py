@@ -110,10 +110,11 @@ class MacroPageArchitectureTest(unittest.TestCase):
     """信息架构：长文不再铺在宏观页上（用户 2026-12-22 要求）。"""
 
     def test_weekly_and_quarterly_bodies_not_inlined(self):
-        with open(os.path.join(ROOT, "render", "__init__.py"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "render", "macro.py"), encoding="utf-8") as f:
             src = f.read()
         i = src.index("def build_amro(")
-        body = src[i:src.index("\ndef ", i + 10)]
+        end = src.find("\ndef ", i + 10)
+        body = src[i:] if end < 0 else src[i:end]
         # 宏观页不应再内嵌周报全文与季报全文（不把面板的返回 HTML 拼进正文）
         self.assertNotIn("+ _macro_weekly_panel()", body)
         self.assertNotIn("+ _quarterly_panel()", body)
