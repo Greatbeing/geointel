@@ -1,0 +1,496 @@
+{
+ "date": "2026-12-31",
+ "generated_at": "2026-12-31T01:30:49Z",
+ "items": [
+  {
+   "title": "Economic Bulletin, January 2027 - 재정경제부",
+   "source": "gn-kr-official",
+   "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE85c3NnMF9BandQOHVrTlpPM0Q4bVFmN2tzb1k3SXBFcENJYlBTSGpmZnYzTGxycmxEVHExOEJlbUMzQkIxdjQ4cmV3aVdrVGxsUkFqVWpSZ0RDMDNUY21aUlNXRll1MDRMRnBtdFFtT1ZwZEJuOTdWQ3p1Vk5hUQ?oc=5",
+   "published": "2026-12-30T23:51:57Z",
+   "category": "official"
+  },
+  {
+   "title": "REC secures $300 million from New Development Bank for renewables - Energynews.pro",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOSldzckNyU0FNMGhHajFUOVBMSTJtVDhaN3BzM1ptZVo2YjNoVUtGOTlSY2NaZFpVazc0bXNyLTJFUTJuRjFVcUU5MmlmOVVjbjRRRFVTODIzbWxNTWhCUnNXTG50cVcyaGhQRHRJNVVaSnhRUlNLOGpEbFhmVGJfQ29vMmV5d1J4VUoyY25UTWY?oc=5",
+   "published": "2026-12-31T00:05:19Z",
+   "category": "ifi"
+  },
+  {
+   "title": "US urges companies to accelerate efforts to upgrade encryption",
+   "source": "ft",
+   "link": "https://www.ft.com/content/6310144b-27b6-4157-816e-99761d277ee7?syn-25a6b1a6=1",
+   "published": "2026-12-30T22:27:46Z",
+   "category": "finance"
+  },
+  {
+   "title": "AI's massive funding needs test Japan's penchant for bank deposits",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/markets/ai-s-massive-funding-needs-test-japan-s-penchant-for-bank-deposits",
+   "published": "2026-12-31T01:21:56Z",
+   "category": "world"
+  },
+  {
+   "title": "US stocks slip after Fed minutes hint at further rate rises",
+   "source": "ft",
+   "link": "https://www.ft.com/content/f68a9c97-3391-4b6b-9108-01383187b6bf?syn-25a6b1a6=1",
+   "published": "2026-12-30T21:14:13Z",
+   "category": "finance"
+  },
+  {
+   "title": "2-Year-Old Ant Startup Valued Over 10 Billion Yuan: Its Unstoppable Ambition Finally Unveiled - 36Kr",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE51LTJ2VVNyVmowdWVZbFluVUZvblFjVFVteEpLZGI0U2JFR0VDUnZLWGNSQ0dKQ2RMZ0tuTDhRR2c2V3hsdjhYNWVNMXdfbW9ZRFpF?oc=5",
+   "published": "2026-12-31T01:10:52Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "2026 Most Profitable Companies: The Surprising List That No Longer Includes Your Familiar Industry Leaders - 36Kr",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE15eFllRG80NlpvQVF6MkladFhnaGRVVVhQLWFTMWhPUTdSVXp5Nll2QWVXdFFyS2c3OVlMbmRzczBNZnVkRklXcnJzMnFOUjlzaURz?oc=5",
+   "published": "2026-12-31T01:10:51Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Key facts: Tencent revenue rose 8%, adjusted profit fell 6%; Youtu Lab work moved to units - TradingView",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQelcwQ0szTFcwM0g2ODA5SEFiTTY2N1BmVHVvX0FIUV9JOF91VkpvNk9RLWc4SHNfd0xTQ0ZiOXk0R2dPSGotRE8zZTJnd2hHT3RnRFBKenNrSm1QcTgtREJJejVYeWlBYXhQSWRtMTZWWXdVWVFhQ3UtdWlwbUN0YS1NcmMwT2R4c09FcTV4M1c5VWYtMlZUa092NEVZcko2ZTZxM2pkNld0aE5YbldOTkE5cjVIOHI5OEdfSW9LdTUtN29kTHVONU1LUTRVaEt0WndIMEhWcWk1RVlBcmE5TA?oc=5",
+   "published": "2026-12-31T01:00:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Li Auto chip business gets $29.85 million follow-on investment, to become non-wholly owned unit - CnEVPost",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPNEJkeTVqVDBZQy1pRWtFb01TY1VZS1licnVOVzZYekVOSFcyOF9HZGZ5QUphR3RhWFF6eXpqVVk1aGMydUc3azNocWlTc2NEci1tV0tseTgzaWFrZ3ZKem1IU0V4NlRwd19VOVJWUHk4dXYzRDNUUGl3eUpFOFVYTXE0dS1YX3c?oc=5",
+   "published": "2026-12-31T00:15:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Magnesium prices rallied to 16,000 yuan at year-end, up 1.59% for 2025; SMM analyzes the market outlook. - Shanghai Metals Market",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMigwJBVV95cUxORVpOd09VUjNWczcwSHFIT1BfelRIRkY3SWRRM19ja1VjY3FaaVNjMEs1RkRrNnNMMVlhUlFxcnRMb0QteERUb0xSekx1ZFdnZWR0Z1lFeXVvcEFWUTZhanJTbWIxVXRqUXV1NXoxWDJjS3I3LTEwSmZDTUtPbUh6SUpjcUtRanN4WTJsNWNveXhyeXB6UFREWHhuY2xQSUdLcW1DcGlqdl9IeWNualhhaUd5eXVoVDh6N1k3Wll0cXRNSm5IbXlISVNZcDk0YUxFSlNLdGRiS1dheFpnNEh6cmdzNE9UV1NsNDZLT2ZwSGs2bklwR2F2V0RNcFJtMkZzTGd3?oc=5",
+   "published": "2026-12-31T00:13:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Maybank Incident due to Application-Specific Weaknesses; MAS and CSA Work with Financial Institutions to Reinforce Cyber Defences - Monetary Authority of Singapore",
+   "source": "gn-sg-official",
+   "link": "https://news.google.com/rss/articles/CBMivAFBVV95cUxPNGJBX0RPdTZRU21aZk1hVzZKWUdCemFUTHlfUlpWTHRCUnRMV1hVZktZSkU0SGMwUEVXX1ZKREFwY0F6WnJZbHBuNVNxcjRYU3RfOHJ3UEVLeFF2OFFmcjVlUUwta0dqN3c0cDJ3cm5uTlR0RVRVSTQtM09PZm5uNnhoQlhNNTdkeVFHR3Q0SXBEeTlqWUV5MmJfa1ZTNlpYYWk4dGN1RUhhTTdIejlFazVPZDBxdnhKdlFvXw?oc=5",
+   "published": "2026-12-30T16:27:55Z",
+   "category": "official"
+  },
+  {
+   "title": "Labubu challenger Yuy gains ground in fierce China character goods market",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/media-entertainment/labubu-challenger-yuy-gains-ground-in-fierce-china-character-goods-market",
+   "published": "2026-12-30T23:21:45Z",
+   "category": "world"
+  },
+  {
+   "title": "South Korean investors strap in for AI's wild ride",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/opinion/south-korean-investors-strap-in-for-ai-s-wild-ride",
+   "published": "2026-12-30T23:21:45Z",
+   "category": "world"
+  },
+  {
+   "title": "Fujitsu plans $1.8bn quantum computing build-up in Japan",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/technology/fujitsu-plans-1.8bn-quantum-computing-build-up-in-japan",
+   "published": "2026-12-30T23:21:45Z",
+   "category": "world"
+  },
+  {
+   "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+   "source": "fed",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+   "published": "2026-12-30T19:00:00Z",
+   "category": "finance"
+  },
+  {
+   "title": "Guidelines to Notice PSN02 on Prevention of Money Laundering and Countering the Financing of Terrorism - Digital Payment Token Service - Monetary Authority of Singapore",
+   "source": "gn-sg-official",
+   "link": "https://news.google.com/rss/articles/CBMiwgNBVV95cUxQeFBDM0hsY1VHRW5qSDQwajFpSE5fcl9zSzRKRkx0VzZWR040SVZjc25mMzlnbHFmUG9aMHp5NUZzd2Rzd21tNENBb0lNWnNJbWdyZExtbzZNblhfdWRxaTAwWEtBcUpDbTEyNnBRa0J3S1NyMy1DLTRuYlYySXE5NkxLdzBVWHo4NkIyeFAyV3c1dWl5dTRDSXJBWXFhZHNOVG9GRHRnbTRRellRQlZrNXpvZTg1ZWYzUXItMVVGc0hSR1pxekU0YTRNMzMyM2VhVGMtRE5VY1NSS0Y1aGhHY1Z2Tnp2UzlkSWxnVVNrVFYyUmJXTmNDRV95V2RHVk5sUEpxM3JXRElYMGJuQUxoT3U4S2xBTHc2NmZuY2dlMTBGNVFZU3dfNnhnaVpCZS02Zmx6YjR3eFJmZUluTjJHSDU2NWI3OEdZckFLZ0xWVXg3YkwtdzdNa1JUYWRJUkpUZnZUalowd1V3MVNHaTdfXzJXZ3FESC16TWx4SU51YzVuOXVUeUQ3UlZYLXJtbGNoLXpFNC1mNzlMdWM5d3pORjU4T3RJcUx6ZEYzeUdkbWp0Z3BsNDNreUxNdGc1NDl1cmc?oc=5",
+   "published": "2026-12-30T14:51:45Z",
+   "category": "official"
+  },
+  {
+   "title": "30 Years After IMF Crisis: From 'Size' to 'Strength,' South Korea Faces Another Test With $1 Trillion in Exports - 뉴스1",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5CalJHbVRnWEpBbTViVndNZzRaSURkRnJ4R0dlZTlsNnVtc1cyOWZ2a1BWbEtXMWVYUFRkeXo3VTEzT01yZ0JlMmxseGtaUmFqS0lHdEZB?oc=5",
+   "published": "2026-12-30T21:34:44Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "6.6988: PBOC fixes USD/CNY reference rate versus 6.6998 previously - www.tmgm.com",
+   "source": "gn-china-macro",
+   "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxObzBidXAzekNJNFVkSUVJMlprTC1wSW5nUDZ3VGUwTWRqYTdFUkFDQkZKZnh4RmR6WEVMZ29Mem90aDhFTnhWQmV5WWJwVHltZ2FrSTJnWk93V2E4bjdBd2hqQklySlA2RjJZM0trb2o4TnJ3V3lwcGtsWnBBeXRRdGxKUnZFZDZoRHUxcE5TUzJ6b3FLdHN4cGFLSjlSbG9QVW9LRzVBNFZUcTZGbWxlT1YwNkhydnJaN3FIZmZxQVRoamk0?oc=5",
+   "published": "2026-12-31T01:19:01Z",
+   "category": "finance"
+  },
+  {
+   "title": "Fed December meeting minutes show strong lean to more rate hikes, heightened inflation concern - Reuters",
+   "source": "gn-reuters-macro",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNOEVIUWxKaG53UXROWGlEUllCOU5lZWZiX1JVbGFTZHVxN21rNGRUR0gxd0g3c3hHWEUtcmU3SWFEQi16VUNJNmJQSWFCSllxRFdrTmRRekhsd0xwRWM0THo2RUgwaTJzSVJwa2FyTWc0WC1kSTB5LTJpZEZQS19iR0I0TFE2Q1E1TTNUNTVCMlg0OE5VbV9iSkplY3dlczVqdVdOaGMwbUtYVjdhNHB4NHZGMlk?oc=5",
+   "published": "2026-12-30T20:50:41Z",
+   "category": "finance"
+  },
+  {
+   "title": "‘A day of reckoning’: landmark report condemns failures to investigate abuse at Epstein’s New Mexico ranch",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/us-news/2026/dec/30/jeffrey-epstein-report-new-mexico-ranch",
+   "published": "2026-12-31T01:09:30Z",
+   "category": "world"
+  },
+  {
+   "title": "Global insights shape future-ready construction industry leaders as participating professionals learn how AI can be leveraged for more humane builds",
+   "source": "scmp",
+   "link": "https://www.scmp.com/presented/news/hong-kong/topics/fce-2026-graduation-ceremony/article/3378560/global-insights-shape-future-ready-construction-industry-leaders-participating-professionals-learn",
+   "published": "2026-12-31T01:00:14Z",
+   "category": "world"
+  },
+  {
+   "title": "Judge rejects Google, Meta and TikTok bid to block California youth social media law",
+   "source": "guardian-world",
+   "link": "https://www.theguardian.com/technology/2026/dec/30/california-social-media-law-meta-google-tiktok",
+   "published": "2026-12-31T00:57:15Z",
+   "category": "world"
+  },
+  {
+   "title": "Israeli drone strikes Syrian passenger bus in north Lebanon",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/video/newsfeed/2026/12/31/aje-onl-nf_israeli-drone-strikes-syrian-bus-in-north-lebanon-301226?traffic_source=rss",
+   "published": "2026-12-31T00:45:45Z",
+   "category": "world"
+  },
+  {
+   "title": "Al Jazeera cameraman killed in drone strike on hotel in eastern Sudan",
+   "source": "aljazeera",
+   "link": "https://www.aljazeera.com/news/2026/12/31/al-jazeera-cameraman-killed-in-drone-strike-on-hotel-in-eastern-sudan?traffic_source=rss",
+   "published": "2026-12-31T00:40:46Z",
+   "category": "world"
+  },
+  {
+   "title": "Free shipping isn’t free: Hong Kong reckons with the costs of cheap online shopping",
+   "source": "scmp",
+   "link": "https://www.scmp.com/news/hong-kong/society/article/3379855/free-shipping-isnt-free-hong-kong-reckons-costs-cheap-online-shopping",
+   "published": "2026-12-31T00:30:08Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan startup Telexistence opens physical AI data collection hub in Philippines",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/technology/artificial-intelligence/japan-startup-telexistence-opens-physical-ai-data-collection-hub-in-philippines",
+   "published": "2026-12-30T20:03:08Z",
+   "category": "world"
+  },
+  {
+   "title": "Japan 'very well positioned' in AI data center optical tech: AWS exec",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/editor-s-picks/interview/japan-very-well-positioned-in-ai-data-center-optical-tech-aws-exec",
+   "published": "2026-12-30T20:03:08Z",
+   "category": "world"
+  },
+  {
+   "title": "SMFG's acquisition of India's Yes Bank adds 'final piece' of Asia strategy",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/business-deals/smfg-s-acquisition-of-india-s-yes-bank-adds-final-piece-of-asia-strategy",
+   "published": "2026-12-30T20:03:08Z",
+   "category": "world"
+  },
+  {
+   "title": "Fujifilm to deploy real-time AI diagnostics in medical imaging",
+   "source": "nikkei-asia",
+   "link": "https://asia.nikkei.com/business/technology/artificial-intelligence/fujifilm-to-deploy-real-time-ai-diagnostics-in-medical-imaging",
+   "published": "2026-12-30T20:03:08Z",
+   "category": "world"
+  },
+  {
+   "title": "Appointment of Jay Mens as Director of Policy Planning",
+   "source": "state-gov",
+   "link": "https://www.state.gov/releases/office-of-the-spokesman/2026/12/appointment-of-jay-mens-as-director-of-policy-planning",
+   "published": "2026-12-30T19:56:44Z",
+   "category": "policy"
+  },
+  {
+   "title": "AUD/USD Price Forecast: Aussie Breaks 0.6480 on Fed Minutes, China PMI Next - FXLeaders",
+   "source": "gn-china-macro",
+   "link": "https://news.google.com/rss/articles/CBMilAFBVV95cUxORGludnB1YnhYQXcxUlVoREt5LUM5cXZxRlUxbGxWMFJMSmV6M2hOWFFSX0RDNm9zWWdYdUg1b3Nuckh3dHpuX2pBeHBDd0JsX0liSW96LWgyenZCcjI3dXdIM2NWMkVQRXQzZjc4RjBFdG5abDdXb0V5QnUxa1N2ajN4dFpQZFNORUwtYl9qLXNiRElL?oc=5",
+   "published": "2026-12-31T00:04:34Z",
+   "category": "finance"
+  },
+  {
+   "title": "AIIB reforms seen to ease Philippines financing costs - Philstar.com",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQNUVrV0FzMUJOamxJMGpwcmNKNDk1aVowM0tPNy1SMktnVTJLa0hHYllINTBCMlluR3c1UlVJUFd3YzZYWmU0RFRJdTVDSTFVMXZoRkI2NkNpS3NITW1iYjVJa2F1QUJ6a3o0eDk3ZF9Bb0t4LU5fT1NHVHc4NFRMb1p4ODA5NjZnWTMtLVM0VU0xZ1lmNDllWHJLVHE1Q2w1SHJueFJ30gGsAUFVX3lxTE5PcXkzeGdFeXZ4WXhDeDdnV2FRUm1hMEFFM2h1TmExU3JraWtsVFV1R3l5TVpmUjlnbVNEU3VYSzlZNExzTExTTkdLNEY1dy1hbHdVNmdlblk3VjBKcHQ2ZnRERWFTdGtRVm43RWdOeFhKWmlickF6WTNmN2dXSGRQTEF6VDdNOGd0SUFKYjZkZ1Y0bnZYSmRUSTZFb00tVVhwak5CX0lGeG5Qa2E?oc=5",
+   "published": "2026-12-30T16:00:00Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Arthur Yuen on Navigating the Evolving Cyber Risk Landscape - Hong Kong Monetary Authority",
+   "source": "gn-hk-official",
+   "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTFA2ajZzd3N6TnhTNGZxbVd6UGVjd0VJQjZ2WGNERzMtV2ZRbU1aYllMS1hTX29jWllmSzExWUZBamRVbkplVU8zVk82U1RGZTdKd0NaRGtIOF8zRXRnZU5sZ1dYbkNLYTJQVk8yZGxsY2xVWEF1Q3hV?oc=5",
+   "published": "2026-12-30T12:45:59Z",
+   "category": "official"
+  },
+  {
+   "title": "Kering CEO apologises after describing top Gucci customers as ‘cows to be milked’",
+   "source": "ft",
+   "link": "https://www.ft.com/content/8110d108-6e20-4e38-9283-b09c7b2e0463?syn-25a6b1a6=1",
+   "published": "2026-12-30T15:36:20Z",
+   "category": "finance"
+  },
+  {
+   "title": "US strikes won’t deliver a brighter future for Cuba",
+   "source": "ft",
+   "link": "https://www.ft.com/content/ebb38f9d-05be-4d36-a44c-45fff3ea6fde",
+   "published": "2026-12-30T15:28:52Z",
+   "category": "finance"
+  },
+  {
+   "title": "Oil shocks, AI jitters and a crypto crash — 2026 in charts",
+   "source": "ft",
+   "link": "https://www.ft.com/content/55277b24-a341-446d-aaf7-90c57b4c020e?syn-25a6b1a6=1",
+   "published": "2026-12-30T15:27:47Z",
+   "category": "finance"
+  },
+  {
+   "title": "China advanced options to assault Taiwan, says Pentagon",
+   "source": "ft",
+   "link": "https://www.ft.com/content/552872be-eb20-4701-b502-966645aa9b8d?syn-25a6b1a6=1",
+   "published": "2026-12-30T15:16:47Z",
+   "category": "finance"
+  },
+  {
+   "title": "Türkiye: Türk Eximbank Green Infrastructure Project Türk Eximbank Economic Recovery Project under the Energy, Food Security and Economic Resilience Facility - Asian Infrastructure Investment Bank (AIIB)",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNT0JtRUdJVzN6X3dtRGFuTWxPV2hPbjVHOHcwWTR3UUJVZm8zZkYzZThuSEJtUno4NUd3M0YzY0NHdFJBb21PZFk5Ui1XekhMSkk4RDNZVkRtMlE5QXRDY3Z2V3M2UGIyWWpxNU9VaDd0VDZ1a3pZeGhaR0p1eGJlNDhBblRSVjhQWmtOa1VDLXNDREljWGltWGRoXzN3SjM0QzROcThyWTRwQWxIOUIw?oc=5",
+   "published": "2026-12-30T14:52:11Z",
+   "category": "ifi"
+  },
+  {
+   "title": "Press Release - 기획예산처",
+   "source": "gn-kr-official",
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxPVFdid09DZzJZUEVwc1g3OGpoV0xtLWR3R2Qyb0RIZFRma3dFeFdNdWNPdFd4dVc5dUtkaGkwbW1mNnZnQVV6eFhqWU15Tm0wVjBuTjNiUUtiWFRkMWlnRW9jRzdKWUdONjRUVld0eXlVdk1NYnBGVDhzS0NNdG9kdUF3VWRBOTBTMWhF?oc=5",
+   "published": "2026-12-30T11:38:50Z",
+   "category": "official"
+  },
+  {
+   "title": "Secretary Rubio’s Call with Canadian Minister of Foreign Affairs Anand",
+   "source": "state-gov",
+   "link": "https://www.state.gov/releases/office-of-the-spokesman/2026/12/secretary-rubios-call-with-canadian-minister-of-foreign-affairs-anand-3",
+   "published": "2026-12-30T17:48:36Z",
+   "category": "policy"
+  },
+  {
+   "title": "Secretary Rubio’s Call with Colombian President De La Espriella",
+   "source": "state-gov",
+   "link": "https://www.state.gov/releases/office-of-the-spokesman/2026/12/secretary-rubios-call-with-colombian-president-de-la-espriella-4",
+   "published": "2026-12-30T17:22:28Z",
+   "category": "policy"
+  },
+  {
+   "title": "George Soros gives Open Society Foundations control of family office",
+   "source": "ft",
+   "link": "https://www.ft.com/content/d48689bc-896b-49d0-af7d-1a6423838a2e?syn-25a6b1a6=1",
+   "published": "2026-12-30T14:00:03Z",
+   "category": "finance"
+  },
+  {
+   "title": "Wall Street’s elite investment banks leave rivals in the dust",
+   "source": "ft",
+   "link": "https://www.ft.com/content/bd04fe55-0173-41f9-b2aa-ca587ab2e596?syn-25a6b1a6=1",
+   "published": "2026-12-30T14:00:03Z",
+   "category": "finance"
+  },
+  {
+   "title": "Documentaries in 2026: you can see everything and still learn nothing",
+   "source": "ft",
+   "link": "https://www.ft.com/content/cb8ee4e3-2adb-4422-a483-51e46065acb3?syn-25a6b1a6=1",
+   "published": "2026-12-30T14:00:03Z",
+   "category": "finance"
+  },
+  {
+   "title": "Branko Milanovic: IMF podcast on The Post-Global World is out - Traders Union",
+   "source": "gn-imf-debt",
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNRzEtSVRqYlAzVjlZVVhuNHlyNWdZMEtZXzd1RFRlOTlaeE8yaEdrR2gwdDFQNmdYVEdCLVNMeUhxbXcta2hhWVg5czhFSW1NN0ZTaUxHb1ZFSTlwSl91c1VycVV2Sm14SThfMG5DUkQ2RVZsZTluQTV3X3FRZzZHTjJBM3NSZWhy?oc=5",
+   "published": "2026-12-30T17:05:54Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "China’s fiscal overhaul, Xi-Trump summits: the year’s biggest economic stories - South China Morning Post",
+   "source": "gn-china-econ",
+   "link": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOYzN5YjRVSmM5MWFHMVE1QTd6NWMteWRYTm9IWEhUSmpOTzlHZGtYTzhLX3JISUxxdVdYa2RBNGNaSGVwNWZsTmZJWVR2UURCZ2M0THl6ckZTRzhZYzhqZXRmRC00QThkVi1XRTR1OGd0Y2p1SElrV21hYVIxY1I0MlJIMWpiZ09Ba3N3SEpEcTdGMGtiQTFqQ3I0RVFqUDlRN2VQUHBnU3VpWjIyYW1kWXBzYUZGTld1UlVYbWFPVEo4Rnc5RVZvbdIByAFBVV95cUxPbnVMdEpIOEJwMGVLZWdWYkNRdlllS1lmcXRwMkFCbW1VMHktTnB4LVRpR0Ita0NpT3ZrVURKVHpSZW5MU2J3UjJEOU1MekVjT3Q0M2tLQUVHQTctMmZfZklFZVdBQUxjd2ozdWFPSnZjc0JrczlxUW0zeWFGUWcwWk41TDFqdHN0Z2JqMGZ3alBFSno3dERiR1FmczRSWHl6R2N5aUtyZ1VvaTBXMzRKUC15S1VPd3paTDhvOFJ4cVhLdXh0NkZlTA?oc=5",
+   "published": "2026-12-31T01:00:23Z",
+   "category": "finance"
+  },
+  {
+   "title": "Parties finalize choices for March by-election - Taipei Times",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9YT25FNkRrOTF4RUFZVVgwMlZ6UXZsYnRpVzhLZXRzQmxrOVJiVVZYOTYwZFNIek9IYzRXczZOM0VhU3RMajN1X2R1UWdYeS10WXRYSUZVcGl6d0lqMXpXMWVieG5pMWRmc0NpZ1M5LURrNk1VYUlkeTZ3?oc=5",
+   "published": "2026-12-30T16:00:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "US airlines urge Trump not to impose 10% tariffs on imports of Brazilian airplanes - Reuters",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNUFNvLXNaQkNxdTZRbkpQNkVZMlZ1OG1Od0FKTGtZbUJGX2ZZWVB5QVdfTHdtR3ROMXN1REpmZ2loaUEwV2xMVFRLTUJ3NWFzOVE5TVl3MmM0eWR3TktORHlYMDZBZjJacTNUcTRza0ZjdGI5UnJKM2dNWEE1dnRZUmpXVDNaeTNkX2FFT3g3OUNzQk95eUh6S1psdFlZS2xjU1FxalBzOWktUjEyMkVITW9PSjkyLXExdGkyVDhWc1R6TnRMc2xJYWYwUHJJOWNQ?oc=5",
+   "published": "2026-12-31T00:27:09Z",
+   "category": "trade"
+  },
+  {
+   "title": "US airlines urge Trump not to impose 10% tariffs on imports of Brazilian airplanes - The Lufkin Daily News",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMijgJBVV95cUxOTTBrRWJQbEg2UTd1ZWZQZlNaZml6VXBRREwtNG5zUzdFcDRyVnh4Ni1lZzc1UHFVQVRVRzFfTkNyRm11d0QteUp4UUFCeUtoNTRBbkNzdm9CSkdvaWxLX0NteE9SNWpXZlpfVVVncE85SENhN2ZZU1hOZFBxQ29XR2pYaXpRZ2V2aUpKZVV4djVUZnNmYWxTckV3MDZhUWFyMzJxRkhCZ2pJTEMxdHRlbndCbGxuWWNaNXVjakZ1YjRQX1ctcnNRamV2NFZneW1kZUJtSy1BU0pYTjhBLWxvNzgxa3kwR0xYM2sySXpLUno5dk1CUjdvRUFSdzRJSFlJX2xJdk1jMkpQbk9QZkE?oc=5",
+   "published": "2026-12-31T00:26:56Z",
+   "category": "trade"
+  },
+  {
+   "title": "China revives EV subsidies of nearly $2,000 and cuts off gas cars - Electrek",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9uM1dXeUk3eXFHU3hSRW0tWDJxc2Eydk82aV9BM0dRMnBTZ2EtMjJsam9PTXZsaWRpZGtpbV9VYzN2U1ZKdXU3QVhRaU81VERTeWpzYTY3a3FLRVQ2OGhtUkpucC12d3ZTN1E1c2ZJSGxpM3g5d2dQMWlmUF8?oc=5",
+   "published": "2026-12-30T15:50:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Hope for international trade war resolutions among must-watch issues as Manitoba enters 2027 - Winnipeg Free Press",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPaTRCUURNMGtXVE51VkJubm9JSlVQOExsM3lIcTNQUmQtRDZKREI0UHgweHkyR2M4cFF0TU0xVkpVLTJXb1MwTUFVZjB2VGVycDNCN3djYnNwejcxblFlanBubWE3MHA3R0RwODdMam5nRG0wSmpjMTdaOURMN2xtclZJLVNIdVpsYUhaS29wTDE5c3hESlZYTG10d1h3Rzdfb1AwTWdrX1pNWXZmNHlBUg?oc=5",
+   "published": "2026-12-31T00:18:51Z",
+   "category": "trade"
+  },
+  {
+   "title": "Canadian furniture makers brace for higher U.S. tariffs as deadline looms - The Globe and Mail",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOUGYyR0l5N0F4MVlqc1ItZVR5a0J0NUFzSEtzYjI1X2QxVlcwdHJtdHViTFNaSWVQRmF6cFNtRWZ3ZTlGelhkTndXc01iMk9xbU91MnI4NURuRmZsbVRiVHYwT1N0bm9xQXhGSjQ1N0UxXzB1QlZrMHBob1BGNWJxVDhLSGJWQ1RvNm41YWhmTUoza0Q3Yjd0MldfSEdEYk9GeDF2QVdKR1lLZUZOb3c?oc=5",
+   "published": "2026-12-30T23:58:29Z",
+   "category": "trade"
+  },
+  {
+   "title": "China fires off new EV subsidies to spark demand - TradingView",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNRkJiaFBWb2xZMU0yVy0zWHcxaWZ1amlBSEk0eXFJS3N0b1AtTVFKc0M3eFczYjR0bnlxR0hvTFZpeE1nZk9GMGZxbWQ0SV9paWRfQTBlck1leXBoaHozdm5INVlXb3ItSWhGdDNzSnF1TzhwY2o2TjBKRUx1emRuZ0M2VXlwRlRhU2l6Mlk0cHpuLTFpQjIyZzhERHJQaFpaVnFHV3dFZHRJcS1uUG9pVg?oc=5",
+   "published": "2026-12-30T15:23:30Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "MAS Imposes Composition Penalty on 3 Financial Institutions for AML/CFT Breaches - Monetary Authority of Singapore",
+   "source": "gn-sg-official",
+   "link": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxQOEo4bTlYa2hieE1OQXptQVlyT1dDZWhZdFVQZ3JLOWRtWnh3NFkta2tiT2VNOTdrRjdrQktQRDZOZkIwemRvSGRIWWcyU0VqNkpPTGFDbFFCU2JPbkF4S3BPUGM0c21WRXl0dEljdHFKN0pYNUpZRXppS2wwdkExdmlJYVVYOGpTRzdMcDR2X1Eya0VlWktVZGpIdGdwOU5PLWZHd21kVGtOQnVubEZaeC1Td1BVX2pYSm5sTXkzQmdHendHTklsV2JZd0ltMjRBRHFVa3Zsa2hmc2xlVFFaTW9pQk8?oc=5",
+   "published": "2026-12-30T09:32:05Z",
+   "category": "official"
+  },
+  {
+   "title": "Rongjun Technology raises tens of millions of yuan in Series B for wheel control tech - Dealroom",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxORlZyOWlsb3U2UTFBVUJyZ3dlck1oQ2FSNF8tbUxxaVZCb19UVkZwZEt2MG9TX3hLaXFEdDBDZWFOUjFBaTBsbmE1clJQLVRVZnpjR3lTZ2hYUlBfMjJHRlF0blY3dEt3UFpJeXQ5N3I4dzkxdE4xS19GNjctTDBtR0trQ0VfTzRLUm1JQ0pjQlJHZmZ2ZG9lLUlIUGhzVmR3ZjBSVzdfYzc2WU9pRmVVWkJISXZsTUlYaTlF?oc=5",
+   "published": "2026-12-30T14:30:23Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "AIIB reforms to give PH more flexible terms - Manila Standard",
+   "source": "gn-aiib-ndb",
+   "link": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPNzlhTThuenh4M3pSVVNaV3FUUmtiNm1qU3JKb0RGNlZkakRJWGVPRGxzSHZhXzhYMXdXeWhtdnV2SjhGbjJMckx4aldTcFQ3cmxhSUhxcHFsWGphd2RtbVhIQ2FDQlZ5ZEdXX0hqSm5XcGFya3czWElHZnZoR3BwNEF5TWRDNGd5U2NzdHFB?oc=5",
+   "published": "2026-12-30T11:23:00Z",
+   "category": "ifi"
+  },
+  {
+   "title": "HKMA Bulletin (Issue 03/2026) - Hong Kong Monetary Authority",
+   "source": "gn-hk-official",
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOZ21rVm1ERlRfd0VzS3hBcFc4cHROX2NqX0x1dXFNU2doOWVILXExT2dQSHNlQVphdERSOUtPSmhOakI0ZnVmRnc5b1NkT2t0LTlidTR3cFBhV0xhMzcxMFJLY2IwNExnRlo2RmNOSWxNWFRKTjNUaVpJcEQxSS1mVUpkOA?oc=5",
+   "published": "2026-12-30T08:35:46Z",
+   "category": "official"
+  },
+  {
+   "title": "Neta Auto Affiliate Newly Added as Judgment Debtor for Over 110 Million Yuan - Gasgoo",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPN2k0VFJzVEhoQ2Zwd3Fpd0VBV2s2dHgxT0ZMNnRqS1dVMmRWaV9VNDM1VjFvUWlZZzY2cXQ5SE5yU1UxRHRwY1FrVFk1TXZDZ21DX1hNb3BWTExTQ0RNckV3Q2gtR0E4bzRIbEdNQ1NJdWJ2aG5Tc1BTemhtTFFoOFNwUHdhZzJxOEZELURqRjgtaFk5aEhHVktXaHJOYnFFTmZwdWJwN25NRkpmMWdOTlRlWW9hY1gwaHVYX2x5VnZxcy1fSDV4UEUxRGVRUHRlRnc?oc=5",
+   "published": "2026-12-30T14:13:41Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Cabinet Suppliers Warn Against Delay on Imposing Tariffs - Kitchen & Bath Design News",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQc0pHcHE0NEZ3R190SG5hT29mckN5Zm5yRVN6dzFSbWRXNlhqUXFBTV9KUEQxSDZzQUczSkRHZXczRFZyUXprdE5Hbkpyc3l2WndZMGU0TnUzenpudHNPUXlFX1pKUTZzYm00SkVQUy0weFlIRUhCRXF6YXU2TUF6M2hTTGhFYWNLdVU5ajFpQTF5QmpEU2c?oc=5",
+   "published": "2026-12-30T22:18:04Z",
+   "category": "trade"
+  },
+  {
+   "title": "Seeds | QJ Robots Completes Series B1 Funding Round Worth Hundreds of Millions of Yuan - Gasgoo",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxOcHFlMk82VHhKSXJkVnBFemNSTkdPN2tKTU9wZDZBQms0NkxVRzl0RFFyNURIV3hJTGtLZ2tWZlM1RXZIdkg2dGpGazN6X1lqbEt4bkM1blZZT19KTzB0WVFtQXQzQlRTUFEwRzA4Q0ZhVkR4VVJmZXZOVldfcEtwUlVJUWdKY0RIb3NkTDlnOF9CUUx3TzJiYnFvRGo0VnNzMEZBS25fSlB0LWpwdV9icVFtYjJTd1lSQnozSzduV3JuUmkxQlVHLW15TzhUaFUzaVAyRG9CU2R1OWcwbzRJ?oc=5",
+   "published": "2026-12-30T14:07:12Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "China's Zotye Auto closes below 1 yuan for first time, delisting risk looms - BigGo Finance",
+   "source": "gn-fx-rates",
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB2R19VMHFlQ2R5X2ZNX0VTa1o2V2JfNThvc0hUVkdvUng4N25qY2MxY3NqdEdmM0hUX19kZnFrZFVZdDNuakxuSHE5U3VncHV3N3c2WDhXNXJ0YlRpTVFnMmo2ZVF0ZTNZZTctSFNKbWhxVVdzUEE?oc=5",
+   "published": "2026-12-30T14:05:00Z",
+   "category": "macro_policy"
+  },
+  {
+   "title": "Twin Brothers Celebrate Milestone Promotion WIth Shared Commitment to Service",
+   "source": "defense-gov",
+   "link": "https://www.war.gov/News/News-Stories/Article/Article/4687538/twin-brothers-celebrate-milestone-promotion-with-shared-commitment-to-service",
+   "published": "2026-12-30T17:31:10Z",
+   "category": "security"
+  },
+  {
+   "title": "Mexico wants to resume oil deliveries to Cuba despite Trump's threat of tariffs and sanctions - Українські Національні Новини (УНН)",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQQWNLai1tWGFtUU5MbmppSl9CbHplMEc4d0xnc1UyTmt0VEM0aE9uNFJOTGtKRlRiVWJqM2tOM3lrc0NkWlpCRHF2Z3JWaExCdTctczFiSlJlU2l4SGhJdlE1ajBTNmUyUHRMOG1saG9IeEJyQk1tSnlKdk5HMURrQzFlN0FmWnJoXzAtZHk1WXltZVVYclV4NFhkR2t6TGJlMXY0b0pITkMtaU1yYWhhTXlPRFlsUdIBtAFBVV95cUxPeG5WVVRtTFZ4SG1GQ0FrVTl1OG1lSnRJSVpzc0ttVVhONFJxdEozaHVnN2F4MEtlM2pwMkRlM284QmRUSDJwRE5ITi1tcGVMU3JSRzhaeEZnakhPMzMxdkdNSVpURVl5dXpLNzd5b1JkbGlkN0hMbDNPNzMxN3dnUThiTkNRYTJGX1lneFZ2cm5NZXpIY0Y2eldDNjJnWGREM0NoNmpuLUlMNkFZWDY5ZmRzMlk?oc=5",
+   "published": "2026-12-30T21:23:02Z",
+   "category": "trade"
+  },
+  {
+   "title": "AMRO Monthly Roundup – December 2026",
+   "source": "amro-main",
+   "link": "https://www.amro-asia.org/amro-monthly-roundup-december-2026",
+   "published": "2026-12-30T03:41:40Z",
+   "category": "amro"
+  },
+  {
+   "title": "T-7A Red Hawk Links Simulators, Jets With Shared Software",
+   "source": "defense-gov",
+   "link": "https://www.war.gov/News/News-Stories/Article/Article/4687460/t-7a-red-hawk-links-simulators-jets-with-shared-software",
+   "published": "2026-12-30T16:46:53Z",
+   "category": "security"
+  },
+  {
+   "title": "Will China rescue the oil market again in 2027? - Middle East Online",
+   "source": "gn-mideast",
+   "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTFBEU183b1BRYVk1TkZ6T2I4dEJjZ2QwQ2hYZVJKT3dWLUdjVzVkY01pVkNEMlB4YXp4U2lxOUJwQ2Exd25EUk1sR0FPbmEyTVVyQW42VF9yZEVRYlU4enUxOFJwWFBJYVlpLTdIT1hrTEl3UlZYV1I2aVc4SF9SQQ?oc=5",
+   "published": "2026-12-30T21:06:39Z",
+   "category": "security"
+  },
+  {
+   "title": "Looking back: The lasting effects of Trump's tariff war with China - NPR",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNUkwwYVNhM3RsWTFSLTNfR2Fxb0R4YTVlcGNLdXlCMGI0THQ0a2xIaWhHaWpRUW41SjQtXzF0YlJBQ1ZXZUFPZERCNVhTQUJySUFOeTg3QWk2WUR5OGdwczJ4eXF5Yl8zQ202VE4tVnNlTTdnRWM1M3NmMUoyVk11TDVLeERSWWJlUHZJU003Mzl0Z3phWnBrWTdBMWZWb0p6RE5JZElBRG10TnpkclE?oc=5",
+   "published": "2026-12-30T20:30:00Z",
+   "category": "trade"
+  },
+  {
+   "title": "Supreme Court rewind 2026: Tariffs, voting, birthright citizenship - Shelby News",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxPbjdudE1xalUzMms5MlZVcVJyanRNVTFMdUFXZXl1UFhMV0JHaHNUMmE2THpzZlJfMFZsdTk1UHVWdF9LYjI2NUx2NEJWWGE2c0JVd0lZbmNWX2pkWXdpWTBXSjVYLS1NYm5YX093MXNuTlBiS1hSd2Rzc0R4eUdWLWN3alUzQW5DNmdxdGV3cXEyekdMRkVyaGg4NkVRWjA3M3htc3RZMEVKbUlSTVJqRnVUWUYxalhrOWpZeG52TmljejhzZThJN2xwRVZPRUVpaGtvYlVhQkN0RTBQcXNoMERvZHVFSTExTXc?oc=5",
+   "published": "2026-12-30T20:10:25Z",
+   "category": "trade"
+  },
+  {
+   "title": "Will Trump's tariffs and MAGA policies survive in 2027? - CityNews Winnipeg",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPRmEtNHlUcmhXMzZPZ0JfLV85T0pyWHVTM1B5WDFsZ2x4WjE3QkpsZ1JXWWxxSDNCX1l1ZmtkSVhUaUQyVmtEWkVrUmk2X3VFWml3djVWQi1XLTQ3Nkk5NGh0MFpXbHJHdl9TbU9pZTExdUtSMURkVkRDamx5S2EzeXZLRWlyaFFaUmZsdlliQnhZb3Z3ekNQSTdvdk5VZmcxMHc?oc=5",
+   "published": "2026-12-30T19:39:56Z",
+   "category": "trade"
+  },
+  {
+   "title": "EU-Mexico Deal Cuts 86% of Agri-Food Tariffs and Boosts Trade 35% - Mexico Business News",
+   "source": "gn-trade",
+   "link": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPcHZPLWY5QmFxRVdQUGx4X3A1SjRyRUZmVkhuSlJ2ckxZZS1CUXNSWlJBUmdRWTE2eDdPY05qQkg2V1VTQmhNcExnMDFoeW1BYVFkdy1iM043WDNlY180Qmt0dTFFdGJmRFFzVFV1M2Y0djdkR053Nk1oWThqSlJTM2NCTGZVN0lYZEhuMEVVZm1mekhWVkxucGNXVFdFU1JmbVJsNXZZSi03SXd5eUdpZ0hPNWY?oc=5",
+   "published": "2026-12-30T19:29:34Z",
+   "category": "trade"
+  }
+ ]
+}
