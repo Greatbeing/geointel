@@ -342,11 +342,9 @@ def _parse_quarterly(md):
         if m:
             title = re.sub(r"\*\*|__|`", "", m.group(1)).strip()
             break
-    if not title or title.startswith("10+3 Regional Quarterly Report"):
-        m = re.search(r"(?m)^##\s+I[.、]\s*(.+)$", md or "")
-        title = re.sub(r"\*\*|__|`", "", m.group(1)).strip() if m else ""
-    return {"meta": meta, "highlights": highlights, "toc": _en_toc(md),
-            "title": title or "10+3 Regional Quarterly Report",
+    if title.startswith("10+3 Regional Quarterly Report"):
+        title = ""  # generic type name: the article has no headline yet
+    return {"meta": meta, "highlights": highlights, "toc": _en_toc(md), "title": title,
             "n_src": len(re.findall(r"(?m)^- \[[EDM]\d+\]", md or ""))}
 
 
@@ -444,13 +442,13 @@ def _en_cover(day, label, parsed):
     return (
         '<section class="ql-cover">'
         '<p class="ql-kicker">10+3 REGIONAL QUARTERLY · QUARTERLY RESEARCH</p>'
-        '<h2 class="ql-title">%s</h2>'
-        '<p class="ql-sub">%s · 10+3 Regional Quarterly Report · Cycle position, economy '
+        + (('<h2 class="ql-title">%s</h2>' % _e(parsed.get("title")))
+           if parsed.get("title") else "")
+        + '<p class="ql-sub">%s · 10+3 Regional Quarterly Report · Cycle position, economy '
         'divergence, special topic and quarterly judgements</p>'
         '<dl class="ql-meta">%s</dl>'
         '<nav class="ql-toc"><p class="ql-toc-h">Contents</p><ol>%s</ol></nav>'
-        '</section>' % (_e(parsed.get("title") or "10+3 Regional Quarterly Report"),
-                        _e(label), meta_rows, toc_html))
+        '</section>' % (_e(label), meta_rows, toc_html))
 
 
 def _quarterly_page_body(day, label, parsed, md, chinese_url=None):
@@ -1223,26 +1221,30 @@ def build(out_dir=None, site_dir=None):
             chinese = "/quarterly/index.html"
         quarterly = {"day": day, "label": label, "highlights": parsed["highlights"],
                      "n_src": parsed["n_src"], "chinese_url": chinese,
-                     "title": parsed.get("title") or "10+3 Regional Quarterly Report",
+                     "title": parsed.get("title") or "",
                      "parsed": parsed, "md": first_md}
         for d, lab, par, text in q_meta:
             c_url = ("/quarterly/%s.html" % d
                      if os.path.exists(os.path.join(site, "quarterly", d + ".html")) else None)
             body = _quarterly_page_body(d, lab, par, text, c_url)
-            dtitle = par.get("title") or "10+3 Regional Quarterly Report"
+            dtitle = par.get("title") or ""
             with open(os.path.join(q_dir, d + ".html"), "w", encoding="utf-8") as f:
                 f.write(site_shell.page(
-                    dtitle, "%s · 10+3 Regional Quarterly Report · Quarterly research" % lab,
-                    body, "macro", big=False, lang="en",
+                    "10+3 Regional Quarterly Report", "%s · Quarterly research" % lab, body,
+                    "macro", big=False, lang="en",
                     urlpath="/en/quarterly/%s.html" % d,
-                    doc_title="%s · 10+3 Regional Quarterly Report · geointel" % dtitle,
+                    doc_title=("%s · 10+3 Regional Quarterly Report · geointel" % dtitle)
+                    if dtitle else None,
                     description="10+3 Regional Quarterly Report %s: cycle position, economy "
                                 "divergence, special topic and quarterly judgements." % lab))
     rows_html = "".join(
-        '<li><a href="%s">%s · %s</a> <span class="note">10+3 Regional Quarterly Report · '
-        'published %s · %d evidence items</span></li>'
-        % (href("/en/quarterly/%s.html" % d), _e(lab),
-           _e(par.get("title") or "10+3 Regional Quarterly Report"), _e(d), par["n_src"])
+        ('<li><a href="%s">%s · %s</a> <span class="note">10+3 Regional Quarterly Report · '
+         'published %s · %d evidence items</span></li>'
+         % (href("/en/quarterly/%s.html" % d), _e(lab), _e(par["title"]), _e(d), par["n_src"]))
+        if par.get("title") else
+        ('<li><a href="%s">%s</a> <span class="note">10+3 Regional Quarterly Report · '
+         'published %s · %d evidence items</span></li>'
+         % (href("/en/quarterly/%s.html" % d), _e(lab), _e(d), par["n_src"]))
         for d, lab, par, _t in q_meta)
     with open(os.path.join(q_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(site_shell.page(

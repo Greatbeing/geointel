@@ -78,8 +78,8 @@ SYSTEM_PROMPT = """你是 10+3 区域宏观研究负责人，要写一篇**季�
 ## 标题行（必须，写在正文最前面）
 正文第一行单独写：
 TITLE: <标题>
-≤ 22 字，观点鲜明、引人入胜，点出本期核心判断；不要写「10+3 区域季度研究报告」这类通用名，不要引号与句号，不带引用编号。程序会把它做成封面题头。
-例：TITLE: 贬值不是美元现象，是缓冲厚度的定价
+≤ 22 字，观点鲜明、引人入胜、**高度概括整篇报告的核心判断**（是全文的标题，不是某一章的标题）；不要写「10+3 区域宏观研究季报」「10+3 区域季度研究报告」这类通用名，不要引号与句号，不带引用编号。程序会把它做成封面题头。
+例：TITLE: 缓冲厚度才是亚洲货币的定价锚，不是美元强弱
 
 ## 结构（用 `## ` 二级标题；标题要写成有观点的短句，不要写成「执行摘要」这类功能名）
 
@@ -495,6 +495,51 @@ def build_appendix(snapshot, indicators=APPENDIX_ROWS):
 
 
 # ---------------------------------------------------------------- 渲染
+def propose_title(text, chat=None):
+    """Ask the model for one highly summarising headline from an existing report."""
+    chat = chat or llm.chat
+    m = re.search(r"(?ms)^## Highlights\s*\n(.*?)(?=^## )", text or "")
+    hl = m.group(1).strip()[:1800] if m else ""
+    heads = "\n".join(ln for ln in (text or "").splitlines() if ln.startswith("## "))
+    prompt = ("下面是一份 10+3 区域宏观研究季报的 Highlights 与各章标题。请给整篇报告拟一个标题："
+              "观点鲜明、高度概括全文的核心判断、引人入胜；≤ 22 字；不要用「10+3 区域季度研究报告」"
+              "「10+3 区域宏观研究季报」这类通用名；不要引号、句号、引用编号；只输出标题本身，不要解释。\n\n"
+              "Highlights:\n%s\n\n章节标题:\n%s" % (hl, heads))
+    raw = chat(prompt, max_tokens=800, timeout=120)
+    lines = [ln.strip() for ln in (raw or "").splitlines() if ln.strip()]
+    if not lines:
+        return ""
+    title = lines[0].strip().strip('"\'“”「」《》*#').strip()
+    return title[:60]
+
+
+def apply_title(md, title):
+    """Put `title` into a report markdown's head (idempotent); the body is untouched."""
+    lines = [ln for ln in (md or "").splitlines() if not TITLE_RE.match(ln)]
+    i = 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    label = ""
+    if i < len(lines) and lines[i].startswith("# "):
+        m = re.search(r"(20\d\dQ[1-4])", lines[i])
+        if m:
+            label = m.group(1)
+        lines[i] = "# %s" % title
+        i += 1
+    else:
+        lines.insert(0, "# %s" % title)
+        i = 1
+    j = i
+    while j < len(lines) and not lines[j].strip():
+        j += 1
+    if j < len(lines) and lines[j].startswith(">"):
+        q = lines[j][1:].strip()
+        if not q.startswith("10+3 区域"):
+            prefix = "10+3 区域宏观研究季报" + ((" · " + label) if label else "") + " · "
+            lines[j] = "> " + prefix + q
+    return "\n".join(lines) + ("\n" if (md or "").endswith("\n") else "")
+
+
 def render_report(packet, analysis, as_of, generated_at=None, appendix="", title=""):
     auto_title, analysis = extract_title(analysis)
     title = title or auto_title
@@ -533,11 +578,31 @@ def main(argv=None):
     ap.add_argument("--dataset", default=DEFAULT_DATASET)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--chat", help="调试用：从文件读模型输出，不调 LLM")
+    ap.add_argument("--title-only", action="store_true",
+                    help="只为已存在的季报补/换观点式标题（写回 md，不重写正文）")
     a = ap.parse_args(argv)
     as_of = date.fromisoformat(a.date) if a.date else datetime.now(timezone.utc).date()
     _start, end, _label = quarter_bounds(as_of)
     os.makedirs(a.out_dir, exist_ok=True)
     target = os.path.join(a.out_dir, "%s.md" % end.isoformat())
+    if a.title_only:
+        try:
+            with open(target, encoding="utf-8") as f:
+                old = f.read()
+        except OSError as exc:
+            print("找不到季报：%s（%s）" % (target, exc))
+            return 1
+        title = propose_title(old)
+        if not title:
+            print("标题生成失败，报告未改动")
+            return 1
+        new = apply_title(old, title)
+        tmp = target + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(new)
+        os.replace(tmp, target)
+        print("title: %s（已写回 %s）" % (title, target))
+        return 0
     if os.path.exists(target) and not a.force:
         print("已存在，跳过（--force 覆盖）：%s" % target)
         return 0

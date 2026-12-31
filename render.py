@@ -1782,26 +1782,24 @@ _QUARTER_GENERIC = ("10+3 区域季度研究报告", "10+3 Regional Quarterly Re
 
 
 def _quarter_title(text):
-    """报告标题：优先用正文 H1（模型写的观点式标题）；H1 是通用名时退到第一章标题。"""
-    h1 = ""
+    """文章标题（观点式、高度概括全文）：取正文 H1；H1 是通用名或缺失时返回空串。
+
+    不再退到第一章标题——那是某一章的标题，不是全文标题。没有标题的旧报告用
+    quarterly_report.py --title-only 补，或重新生成（提示词要求 TITLE 行）。
+    """
     for line in (text or "").splitlines():
         m = re.match(r"^#\s+(.+)$", line)
         if m:
             h1 = re.sub(r"\*\*|__|`", "", m.group(1)).strip()
-            break
-    if h1 and not any(h1.startswith(g) for g in _QUARTER_GENERIC):
-        return h1
-    m = re.search(r"(?m)^##\s+(?:一、|I[.、]\s*)(.+)$", text or "")
-    if m:
-        candidate = re.sub(r"\*\*|__|`", "", m.group(1)).strip()
-        if candidate:
-            return candidate
-    return h1 or "10+3 区域季度研究报告"
+            if h1 and not any(h1.startswith(g) for g in _QUARTER_GENERIC):
+                return h1
+            return ""
+    return ""
 
 
 def _quarter_cover(day, label, meta, toc, n_src, title=None):
-    """报告封面：刊头 + 观点式标题 + 期次 + 元信息 + 目录。专业报告的第一页。"""
-    heading = title or "10+3 区域季度研究报告"
+    """报告封面：刊头 + 文章标题 + 期次 + 元信息 + 目录。专业报告的第一页。"""
+    heading = title or ""
     toc_html = "".join(
         '<li class="ql-toc-l%d"><a href="#%s">%s</a></li>'
         % (min(lv, 3), html.escape(anchor, quote=True), html.escape(title))
@@ -1816,11 +1814,11 @@ def _quarter_cover(day, label, meta, toc, n_src, title=None):
     return (
         '<section class="ql-cover">'
         '<p class="ql-kicker">10+3 REGIONAL QUARTERLY · 季度深度研究</p>'
-        '<h2 class="ql-title">%s</h2>'
-        '<p class="ql-sub">%s · 10+3 区域季度研究报告 · 周期定位、经济体分化、专题分析与季度判断</p>'
+        + (('<h2 class="ql-title">%s</h2>' % html.escape(heading)) if heading else "")
+        + '<p class="ql-sub">%s · 10+3 区域宏观研究季报 · 周期定位、经济体分化、专题分析与季度判断</p>'
         '<dl class="ql-meta">%s</dl>'
         '<nav class="ql-toc"><p class="ql-toc-h">目录</p><ol>%s</ol></nav>'
-        '</section>' % (html.escape(heading), html.escape(label), meta_rows, toc_html))
+        '</section>' % (html.escape(label), meta_rows, toc_html))
 
 
 def _quarterly_panel():
@@ -1860,14 +1858,18 @@ def _quarterly_panel():
                 % (href("/macro.html"), href("/quarterly/index.html"),
                    _quarter_cover(day, dlabel, dmeta, dtoc, dsrc, title=dtitle),
                    _md_with_figures(_strip_report_head(text))))
+        doc_title = ("%s · 10+3 区域宏观研究季报 · geointel" % dtitle) if dtitle else None
         write("quarterly/%s.html" % day,
-              page(dtitle, "%s · 10+3 区域季度研究报告 · 季度深度研究" % dlabel, body,
-                   "macro", big=False, urlpath=url,
-                   doc_title="%s · 10+3 区域季度研究报告 · geointel" % dtitle))
-        rows.append('<li><a href="%s">%s · %s</a> <span class="note">%s</span></li>'
-                    % (href(url), html.escape(dlabel), html.escape(dtitle), html.escape(day)))
+              page("10+3 区域宏观研究季报", "%s · 季度深度研究" % dlabel, body,
+                   "macro", big=False, urlpath=url, doc_title=doc_title))
+        row = ('<li><a href="%s">%s · %s</a> <span class="note">%s</span></li>'
+               % (href(url), html.escape(dlabel), html.escape(dtitle), html.escape(day))
+               if dtitle else
+               '<li><a href="%s">%s</a> <span class="note">%s</span></li>'
+               % (href(url), html.escape(dlabel), html.escape(day)))
+        rows.append(row)
     write("quarterly/index.html",
-          page("10+3 区域季度研究报告 · 往期", "季报 · 报告索引",
+          page("10+3 区域宏观研究季报 · 往期", "季报 · 报告索引",
                '<p class="lede">按季度归档的 10+3 区域深度研究：周期定位、逐经济体分化、'
                '专题分析、风险矩阵、季度判断与政策建议。每期判断带概率与可机读结算命题，'
                '到期由系统自动结算并计 Brier。</p><ul class="index-list">%s</ul>'
@@ -2518,17 +2520,18 @@ def _amro_read_block():
         try:
             with open(qpath, encoding="utf-8") as _f:
                 qtitle = _quarter_title(_f.read())
-        except OSError as exc:  # noqa: BLE001 — 读不到就用通用名，卡片照出
+        except OSError as exc:  # noqa: BLE001 — 读不到就退回通用名，卡片照出
             log.warn("render.quarterly_card_unreadable", path=qpath, error=str(exc)[:120])
-            qtitle = "10+3 区域季度研究报告"
+            qtitle = ""
         cards.append(
             '<a class="am-card" href="%s">'
             '<span class="am-card-k">季报 · %s</span>'
             '<span class="am-card-t">%s</span>'
-            '<span class="am-card-d">10+3 区域季度研究报告 · 周期定位、逐经济体分化、专题分析、'
+            '<span class="am-card-d">10+3 区域宏观研究季报 · 周期定位、逐经济体分化、专题分析、'
             '季度判断与政策建议，附指标附录。</span>'
             '<span class="am-card-go">阅读全文 →</span></a>'
-            % (href("/quarterly/%s.html" % qday), _e(_quarter_label(qday)), _e(qtitle)))
+            % (href("/quarterly/%s.html" % qday), _e(_quarter_label(qday)),
+               _e(qtitle or "10+3 区域宏观研究季报")))
     if not cards:
         return ""
     return ('<section class="am-read"><div class="am-sec-h"><span>深读</span>'

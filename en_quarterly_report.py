@@ -28,6 +28,7 @@ from en_macro_weekly import (EN_INDICATOR, SERIES_EN, _num, _scale_issues,  # no
                              _usable, english_title, source_name_en)
 from quarterly_report import normalize_citations, quarter_bounds  # noqa: E402
 
+CITATION_RE = re.compile(r"\[([EDM]\d+)\]")
 DEFAULT_OUT = os.path.join(HERE, "out", "en", "quarterly")
 DEFAULT_DATASET = os.path.join(HERE, "out", "macro", "indicators.json")
 SNAPSHOT_URL = "https://api.worldbank.org/v2/"
@@ -72,7 +73,7 @@ Your readers are central-bank board members, senior finance-ministry officials a
 ## Title line (required, first line of the output)
 First line of the output, on its own:
 TITLE: <headline>
-At most 12 words, opinionated and engaging, naming the report's central judgement; not a generic label such as "10+3 Regional Quarterly Report"; no quotation marks or full stop; no citation IDs. The programme turns it into the cover headline.
+At most 12 words, opinionated and engaging, and it must summarise the whole report's central judgement — it is the article's headline, not merely the first chapter's title; not a generic label such as "10+3 Regional Quarterly Report"; no quotation marks or full stop; no citation IDs. The programme turns it into the cover headline.
 Example: TITLE: Asia's currency stress is a buffer story, not a dollar story
 
 ## Structure (use `## ` level-2 headings; headings are opinionated short sentences, not functional labels like "Executive summary")
@@ -379,6 +380,114 @@ def validate(text, packet):
     return True
 
 
+PART_TASKS = (
+    ("part1", [
+        "Write ONLY the title line and the first two blocks:",
+        "1. the title line on its own: `TITLE: <headline>` (see the Title line rule above);",
+        "2. `## Highlights` (5–6 bullets, 20–35 words each, the first one the central thesis);",
+        "3. `## I. <opinionated chapter title>` (750–950 words, 3–4 `### ` subheadings).",
+        "Do not write any other sections.",
+    ]),
+    ("part2", [
+        "Write ONLY these two chapters:",
+        "1. `## II. <opinionated chapter title>` (500–620 words);",
+        "2. `## III. <opinionated chapter title>` (420–520 words).",
+        "Do not write any other sections.",
+    ]),
+    ("part3", [
+        "Write ONLY these three blocks:",
+        "1. `## IV. Special topic: <opinionated title>` (480–600 words);",
+        "2. `## Quarterly judgements` — the 7-column scorecard table (Q1..Q5);",
+        "3. `## Data and method` — 4–6 bullets.",
+        "Do not write any other sections.",
+    ]),
+)
+
+
+def _part_ok(part, text):
+    """Per-part gate so one bad part can be retried without regenerating the others."""
+    if part == "part1":
+        if not TITLE_RE.search(text):
+            return "missing `TITLE: <headline>` line"
+        if "## Highlights" not in text or "## I." not in text:
+            return "missing `## Highlights` or `## I.` heading"
+        hl = text.split("## Highlights", 1)[-1].split("## ", 1)[0]
+        if not re.search(r"(?m)^-\s+\S", hl):
+            return "Highlights must be a bulleted list"
+    elif part == "part2":
+        if "## II." not in text or "## III." not in text:
+            return "missing `## II.` or `## III.` heading"
+    elif part == "part3":
+        if "## IV." not in text:
+            return "missing `## IV.` heading"
+        if "## Quarterly judgements" not in text:
+            return "missing `## Quarterly judgements` heading"
+        if "## Data and method" not in text:
+            return "missing `## Data and method` heading"
+        import macro_journal
+        rows = macro_journal.parse_scorecard("## Quarterly judgements" + text.split(
+            "## Quarterly judgements", 1)[1])
+        if not rows:
+            return "scorecard table missing or unparseable"
+        for r in rows:
+            if macro_journal.parse_settle(r.get("spec")) is None:
+                return "Q%s settlement proposition not parseable: %s" % (r["id"], r.get("spec"))
+    if not CITATION_RE.search(text):
+        return "no evidence citations in this part"
+    return ""
+
+
+def _context_of(part1):
+    """What the later parts need to know: the title, the highlights and the chapter titles."""
+    lines = []
+    for ln in (part1 or "").splitlines():
+        if ln.startswith("# ") or ln.startswith("## ") or ln.startswith("- "):
+            lines.append(ln[:240])
+    return "\n".join(lines)[:1800]
+
+
+def generate_chunked(packet, chat=None, model=None, timeout=500, max_tokens=4500):
+    """Write the report in three checked parts.
+
+    The gateway's reasoning model can sit for 20 minutes on one long quarterly prompt, and
+    even the fast model needs ~108 s per 600 words. Three parts of ~1,000 words each finish
+    inside the timeout; each part is gated on its own sections before the next is written.
+    """
+    if not packet:
+        raise ValueError("empty evidence packet; refusing to generate")
+    chat = chat or llm.chat
+    evidence = evidence_text(packet)
+    context = ""
+    parts = []
+    for name, task in PART_TASKS:
+        prompt = ("\n".join(task)
+                  + ("\n\nReport so far (keep the same voice, argument and title):\n" + context
+                     if context else "")
+                  + "\n\nEvidence pack:\n" + evidence)
+        text = ""
+        for attempt in range(3):
+            text = chat(prompt, system=SYSTEM_PROMPT, max_tokens=max_tokens, timeout=timeout,
+                        model=model)
+            text = (text or "").strip()
+            problem = _part_ok(name, text)
+            if not problem:
+                break
+            log.warn("en_quarterly.part_retry", part=name, attempt=attempt + 1,
+                     error=problem[:160])
+            prompt = prompt + ("\n\n[Previous draft of this part failed validation] " + problem
+                               + "\nRewrite only this part, keeping the required headings.")
+        problems = _part_ok(name, text)
+        if problems:
+            raise ValueError("%s failed validation: %s" % (name, problems))
+        parts.append(text)
+        if name == "part1":
+            context = _context_of(text)
+        print("  %s: %d chars" % (name, len(text)), flush=True)
+    combined = "\n\n".join(parts)
+    validate(combined, packet)
+    return combined.strip()
+
+
 def generate(packet, chat=None, max_tokens=16000, timeout=1200, model=None):
     """Generate the report.
 
@@ -489,6 +598,8 @@ def main(argv=None):
     ap.add_argument("--chat", help="debug: read model output from a file instead of calling the LLM")
     ap.add_argument("--model", default=os.environ.get("GEOINTEL_EN_QUARTERLY_MODEL") or None,
                     help="LLM model id (default: gateway rotation)")
+    ap.add_argument("--chunked", action="store_true",
+                    help="write the report in three checked parts (for slow gateways)")
     a = ap.parse_args(argv)
     as_of = date.fromisoformat(a.date) if a.date else datetime.now(timezone.utc).date()
     _start, end, _label = quarter_bounds(as_of)
@@ -513,6 +624,8 @@ def main(argv=None):
         with open(a.chat, encoding="utf-8") as f:
             analysis = f.read()
         validate(analysis, packet)
+    elif a.chunked:
+        analysis = generate_chunked(packet, model=a.model)
     else:
         analysis = generate(packet, model=a.model)
     report = render_report(packet, analysis, as_of, appendix=appendix)

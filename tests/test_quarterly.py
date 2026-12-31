@@ -288,7 +288,7 @@ class QuarterlyPanelTest(unittest.TestCase):
                   encoding="utf-8") as f:
             html = f.read()
         self.assertIn("美元是真正的主导变量，不是本地需求", html)
-        self.assertIn("<title>美元是真正的主导变量，不是本地需求 · 10+3 区域季度研究报告 · geointel</title>",
+        self.assertIn("<title>美元是真正的主导变量，不是本地需求 · 10+3 区域宏观研究季报 · geointel</title>",
                       html)
         with open(os.path.join(render.SITE, "quarterly", "index.html"),
                   encoding="utf-8") as f:
@@ -365,28 +365,40 @@ class ReportHeadStripTest(unittest.TestCase):
                              "元信息只由封面渲染，正文不应重复")
             # 正文标题层级从 h2 开始，不出现 h1 内容标题
             self.assertNotIn(">10+3 区域季度研究报告｜", html)
-            # 观点式标题出现在页首 H1 与封面
-            self.assertIn('<h1 class="dateline q">美元是真正的主导变量，不是本地需求</h1>', html)
-            self.assertGreaterEqual(html.count("美元是真正的主导变量，不是本地需求"), 3)
+            # 页首 H1 用报告类型，封面用文章标题（不重复）
+            self.assertIn('<h1 class="dateline q">10+3 区域宏观研究季报</h1>', html)
+            self.assertEqual(
+                html.count('<h2 class="ql-title">美元是真正的主导变量，不是本地需求</h2>'), 1)
         finally:
             render.OUT, render.SITE = old
             tmp.cleanup()
 
 
-class QuarterTitleFallbackTest(unittest.TestCase):
-    """老报告（H1 是通用名）也要给出观点式标题：退回第一章标题。"""
+class QuarterTitleTest(unittest.TestCase):
+    """文章标题取正文 H1（观点式、概括全文）；不再拿第一章标题充当全文标题。"""
 
-    def test_generic_h1_falls_back_to_first_chapter(self):
+    def test_generic_h1_yields_no_article_title(self):
         raw = ("# 10+3 区域季度研究报告｜2026Q4\n\n> 元信息\n\n"
                "## 一、贬值不是美元现象，是缓冲厚度的定价\n\n正文\n")
-        self.assertEqual(render._quarter_title(raw), "贬值不是美元现象，是缓冲厚度的定价")
+        self.assertEqual(render._quarter_title(raw), "")
 
     def test_new_h1_is_used_as_title(self):
         raw = "# 贬值不是美元现象，是缓冲厚度的定价\n\n> 元信息\n\n## 一、别的标题\n"
         self.assertEqual(render._quarter_title(raw), "贬值不是美元现象，是缓冲厚度的定价")
 
-    def test_no_title_anywhere_falls_back_to_generic(self):
-        self.assertEqual(render._quarter_title("## Highlights\n- x\n"), "10+3 区域季度研究报告")
+    def test_no_title_anywhere_yields_empty(self):
+        self.assertEqual(render._quarter_title("## Highlights\n- x\n"), "")
+
+    def test_apply_title_inserts_headline_and_report_type(self):
+        md = ("# 10+3 区域季度研究报告｜2026Q4\n\n"
+              "> 报告季度：2026-10-01 至 2026-12-31 · 生成时间：x\n\n## Highlights\n\n- 要点 [D1]\n")
+        out = qr.apply_title(md, "缓冲厚度才是亚洲货币的定价锚")
+        self.assertTrue(out.startswith("# 缓冲厚度才是亚洲货币的定价锚\n"))
+        self.assertIn("> 10+3 区域宏观研究季报 · 2026Q4 · 报告季度：2026-10-01 至 2026-12-31", out)
+        self.assertEqual(render._quarter_title(out), "缓冲厚度才是亚洲货币的定价锚")
+        # idempotent: applying again does not duplicate the prefix
+        again = qr.apply_title(out, "缓冲厚度才是亚洲货币的定价锚")
+        self.assertEqual(again, out)
 
 
 class StaleEntryCleanupTest(unittest.TestCase):
