@@ -322,7 +322,7 @@ def _scale_issues(rows):
             continue
         for thr in (st.get("lo"), st.get("hi")):
             if isinstance(thr, (int, float)) and not (0.4 * abs(v) <= abs(thr) <= 2.5 * abs(v)):
-                out.append("J%s: settlement threshold %s is out of scale for %s (latest reading %s) "
+                out.append("%s: settlement threshold %s is out of scale for %s (latest reading %s) "
                            "— likely a rate written against an index level; pick a series whose "
                            "current level is near the threshold or drop the row"
                            % (r["id"], thr, s, v))

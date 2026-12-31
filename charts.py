@@ -99,7 +99,7 @@ def _nice_max(v, steps=(5, 10, 20, 25, 50, 100)):
 
 
 def hbar(rows, unit="%", width=680, row_h=26, label_w=104, value_w=52, zero_mid=False,
-         highlight=None, colors=None):
+         highlight=None, colors=None, aria="条形图"):
     """横向条形图。rows: [(label, value, sub)]，value 可为负。
 
     用 rect + text，不用 transform；负值向左画。zero_mid=True 时零轴居中。
@@ -125,7 +125,7 @@ def hbar(rows, unit="%", width=680, row_h=26, label_w=104, value_w=52, zero_mid=
 
     out = ['<svg class="chart" viewBox="0 0 %d %d" role="img" '
            'aria-label="%s" preserveAspectRatio="xMidYMid meet">'
-           % (width, height, _e("条形图"))]
+           % (width, height, _e(aria))]
     # 有负值时零轴左移，给负条留出空间（否则负条会压到左侧标签上）
     if lo < 0:
         neg_w = (0 - lo) / span * plot_w
@@ -169,7 +169,8 @@ def hbar(rows, unit="%", width=680, row_h=26, label_w=104, value_w=52, zero_mid=
     return "".join(out)
 
 
-def lollipop(rows, unit="%", width=680, row_h=25, label_w=104, value_w=48, colors=None):
+def lollipop(rows, unit="%", width=680, row_h=25, label_w=104, value_w=48,
+             colors=None, aria="点线图"):
     """点线图（棒棒糖）：适合看「围绕零轴的正负分布」，比条形更轻。
 
     通胀双峰用它：零轴居中，正负一眼可见。
@@ -188,7 +189,7 @@ def lollipop(rows, unit="%", width=680, row_h=25, label_w=104, value_w=48, color
         return label_w + (v - lo) / (hi - lo) * plot_w
 
     out = ['<svg class="chart" viewBox="0 0 %d %d" role="img" aria-label="%s" '
-           'preserveAspectRatio="xMidYMid meet">' % (width, height, _e("点线图"))]
+           'preserveAspectRatio="xMidYMid meet">' % (width, height, _e(aria))]
     x0 = x(0)
     for k in range(1, 4):
         for gv in (lo + (hi - lo) * k / 4, hi - (hi - lo) * k / 4):
@@ -218,7 +219,7 @@ def lollipop(rows, unit="%", width=680, row_h=25, label_w=104, value_w=48, color
 
 
 def scatter(rows, x_label, y_label, width=680, height=340, x_unit="", y_unit="",
-            colors=None):
+            colors=None, aria="散点图"):
     """散点图：rows: [(label, x, y, sub)]。用于「两个维度看谁最脆弱」。
 
     四象限用中位数分割，弱项象限淡底强调。
@@ -250,7 +251,7 @@ def scatter(rows, x_label, y_label, width=680, height=340, x_unit="", y_unit="",
     mx = sorted(xs)[len(xs) // 2]
     my = sorted(ys)[len(ys) // 2]
     out = ['<svg class="chart" viewBox="0 0 %d %d" role="img" aria-label="%s" '
-           'preserveAspectRatio="xMidYMid meet">' % (width, height, _e("散点图"))]
+           'preserveAspectRatio="xMidYMid meet">' % (width, height, _e(aria))]
     # 弱项象限（低 x 低 y）淡底
     out.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" opacity="0.05"/>'
                % (pad_l, py(my), px(mx) - pad_l, pad_t + ph - py(my), ACCENT))
@@ -264,24 +265,63 @@ def scatter(rows, x_label, y_label, width=680, height=340, x_unit="", y_unit="",
                'stroke-dasharray="3 3"/>' % (px(mx), pad_t, px(mx), pad_t + ph, RULE2))
     out.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="%s" stroke-width="0.6" '
                'stroke-dasharray="3 3"/>' % (pad_l, py(my), pad_l + pw, py(my), RULE2))
-    # 标签防重叠：同一水平带内相邻标签上下交错
+    # 标签防重叠：按估算文字宽度检测碰撞，候选位置依次为 上 / 下 / 右 / 左。
+    # 中文名 2–4 字很窄，英文名（如 "China (mainland)"）可达 16 字符——旧逻辑只按
+    # 锚点距离 46 判碰撞，英文长标签会互相压住，也会盖住相邻的点。
+    def _text_w(text):
+        """Approximate text width in viewBox units (CJK ~11.5, Latin ~6.2)."""
+        return sum(11.5 if ord(c) >= 0x2E80 else 6.2 for c in (text or ""))
+
     placed = []
+    dots = [(px(x), py(y)) for _l, x, y, _s in rows]
+
+    def _collides(box):
+        x0, y0, x1, y1 = box
+        for a0, b0, a1, b1 in placed:
+            if x0 < a1 + 4 and x1 + 4 > a0 and y0 < b1 + 2 and y1 + 2 > b0:
+                return True
+        for dx, dy in dots:
+            if x0 - 5.0 < dx < x1 + 5.0 and y0 - 5.0 < dy < y1 + 5.0:
+                return True
+        return False
+
     for label, x, y, sub in sorted(rows, key=lambda r: r[1]):
         cx, cy = px(x), py(y)
         weak = x < mx and y < my
-        dy = -9
-        for ox, oy in placed:
-            if abs(ox - cx) < 46 and abs(oy - cy) < 14:
-                dy = 16
+        w = _text_w(label)
+        candidates = [
+            (cx, cy - 9, "middle"),
+            (cx, cy + 17, "middle"),
+            (cx + 9, cy + 4, "start"),
+            (cx - 9, cy + 4, "end"),
+        ]
+        chosen = None
+        for tx, ty, anchor in candidates:
+            if anchor == "middle":
+                x0, x1 = tx - w / 2, tx + w / 2
+            elif anchor == "start":
+                x0, x1 = tx, tx + w
+            else:
+                x0, x1 = tx - w, tx
+            box = (x0, ty - 10.5, x1, ty + 2.5)
+            if x0 < pad_l + 2 or x1 > width - 4:
+                continue
+            if not _collides(box):
+                chosen = (tx, ty, anchor, box)
                 break
-        placed.append((cx, cy))
+        if chosen is None:
+            # 四周都挤：放在点的下方居中，至少不盖住自己的点
+            tx, ty, anchor = cx, cy + 17, "middle"
+            chosen = (tx, ty, anchor, (tx - w / 2, ty - 10.5, tx + w / 2, ty + 2.5))
+        tx, ty, anchor, box = chosen
+        placed.append(box)
         col = (colors or {}).get(label) if isinstance(colors, dict) else None
         col = col or (ACCENT if weak else INK)
         out.append('<circle cx="%.1f" cy="%.1f" r="%s" fill="%s" opacity="%s"/>'
                    % (cx, cy, "5.5" if weak else "4.5", col,
                       "0.95" if weak else "0.8"))
-        out.append('<text x="%.1f" y="%.1f" class="ch-label" text-anchor="middle">%s</text>'
-                   % (cx, cy + dy, _e(label)))
+        out.append('<text x="%.1f" y="%.1f" class="ch-label" text-anchor="%s">%s</text>'
+                   % (tx, ty, anchor, _e(label)))
     # 轴标签
     out.append('<text x="%.1f" y="%d" class="ch-axis" text-anchor="middle">%s%s</text>'
                % (pad_l + pw / 2, height - 10, _e(x_label),
@@ -298,7 +338,7 @@ def scatter(rows, x_label, y_label, width=680, height=340, x_unit="", y_unit="",
     return "".join(out)
 
 
-def judgment_life(row, width=680, height=150):
+def judgment_life(row, width=680, height=150, lang="zh"):
     """「一条判断的完整生命」：阈值线 + 当前读数点 + 概率条，同框。
 
     这是本页的标志性图形：把「判断 → 可证伪 → 会被对账」一眼说清。
@@ -325,8 +365,10 @@ def judgment_life(row, width=680, height=150):
     def px(v):
         return pad_l + (v - span_lo) / (span_hi - span_lo) * pw
 
+    en = str(lang or "").lower().startswith("en")
     out = ['<svg class="chart chart-life" viewBox="0 0 %d %d" role="img" aria-label="%s" '
-           'preserveAspectRatio="xMidYMid meet">' % (width, height, _e("判断生命线"))]
+           'preserveAspectRatio="xMidYMid meet">'
+           % (width, height, _e("Judgement lifecycle" if en else "判断生命线"))]
     # 轨道
     out.append('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="1"/>'
                % (pad_l, axis_y, pad_l + pw, axis_y, RULE2))
@@ -341,23 +383,26 @@ def judgment_life(row, width=680, height=150):
         out.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="1.4" '
                    'stroke-dasharray="4 3"/>' % (px(a), axis_y - 20, px(a), axis_y + 20, ACCENT))
         out.append('<text x="%.1f" y="%d" class="ch-tick" text-anchor="middle">%s</text>'
-                   % (px(a), axis_y - 26, _e("阈值 %s" % row.get("thr_text", a))))
+                   % (px(a), axis_y - 26,
+                      _e(("Threshold %s" if en else "阈值 %s") % row.get("thr_text", a))))
     # 当前读数
     cx = px(cur)
     out.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s" stroke-width="0.6" '
                'stroke-dasharray="2 3"/>' % (cx, axis_y, cx, axis_y + 34, RULE2))
     out.append('<circle cx="%.1f" cy="%d" r="4.5" fill="%s"/>' % (cx, axis_y, C3))
     out.append('<text x="%.1f" y="%d" class="ch-val" text-anchor="middle">%s</text>'
-               % (cx, axis_y + 48, _e("当前 %s" % row.get("cur_text", cur))))
+               % (cx, axis_y + 48,
+                  _e(("Current %s" if en else "当前 %s") % row.get("cur_text", cur))))
     # 概率条
     p = max(0.0, min(100.0, float(row.get("prob") or 0)))
     by = axis_y + 62
     out.append('<rect x="%d" y="%d" width="%d" height="3" fill="%s"/>' % (pad_l, by, pw, RULE))
     out.append('<rect x="%d" y="%d" width="%.1f" height="3" fill="%s"/>'
                % (pad_l, by, pw * p / 100.0, ACCENT))
-    out.append('<text x="%d" y="%d" class="ch-tick" text-anchor="start">给定概率 %g%%</text>'
-               % (pad_l, by + 18, p))
-    out.append('<text x="%d" y="%d" class="ch-tick" text-anchor="end">到期 %s</text>'
-               % (pad_l + pw, by + 18, _e(row.get("due") or "")))
+    out.append('<text x="%d" y="%d" class="ch-tick" text-anchor="start">%s %g%%</text>'
+               % (pad_l, by + 18, "Probability" if en else "给定概率", p))
+    out.append('<text x="%d" y="%d" class="ch-tick" text-anchor="end">%s %s</text>'
+               % (pad_l + pw, by + 18, "Due" if en else "到期",
+                  _e(row.get("due") or "")))
     out.append("</svg>")
     return "".join(out)

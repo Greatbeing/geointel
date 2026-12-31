@@ -57,6 +57,7 @@ NAV_ITEMS = [("简报", "/index.html", "digest"),
 # 只保留英文读者最需要的内容；完整中文站仍在 /index.html 等。
 EN_NAV_ITEMS = [("Home", "/en/index.html", "home"),
                 ("10+3 Macro", "/en/macro.html", "macro"),
+                ("Quarterly", "/en/quarterly.html", "quarterly"),
                 ("Track record", "/en/track-record.html", "track-record"),
                 ("Methodology", "/en/methodology.html", "methodology")]
 EN_SLOGAN = "Judgement on record, settled on schedule."

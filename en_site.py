@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
 """en_site.py — the English edition of geointel.
 
-Four pages, built from the same live data as the Chinese site:
+Five pages, built from the same live data as the Chinese site:
   /en/index.html        Home — what it is, the record so far, how a memo works
   /en/macro.html        10+3 Macro Research — the latest English weekly edition
+  /en/quarterly.html    10+3 Regional Quarterly Report — the latest English quarterly edition
   /en/track-record.html Track record — the sub-forecast ledger and its Brier scores
   /en/methodology.html  Methodology
 
-English-first: the weekly edition (en_macro_weekly.py) is written directly in English
-from English originals; nothing is translated. The weekly full pages live under
-/en/macro-weekly/<date>.html. Missing data falls back gracefully — never breaks the build.
+English-first: the weekly edition (en_macro_weekly.py) and the quarterly report
+(en_quarterly_report.py) are written directly in English from English originals; nothing
+is translated. Full pages live under /en/macro-weekly/<date>.html and
+/en/quarterly/<date>.html. Missing data falls back gracefully — never breaks the build.
 """
 import html
 import json
 import os
 import re
 from datetime import date
+
+import md as _md
 
 import log
 import site_shell
@@ -149,6 +153,7 @@ def _state():
 
 EN_WEEKLY_DIR = os.path.join(HERE, "out", "en", "macro-weekly")
 EN_JOURNAL_PATH = os.path.join(HERE, "out", "en", "journal.json")
+EN_QUARTERLY_DIR = os.path.join(HERE, "out", "en", "quarterly")
 
 
 def _weekly_files():
@@ -251,8 +256,225 @@ def _ledger():
         return []
 
 
+# ------------------------------------------------------------------ quarterly
+def _quarterly_files():
+    try:
+        return sorted(n for n in os.listdir(EN_QUARTERLY_DIR)
+                      if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.md", n))
+    except OSError as exc:
+        log.debug("en_site.quarterly_dir_missing", error=str(exc)[:120])
+        return []
+
+
+def _quarter_label(day):
+    """2026-12-31 → 2026Q4."""
+    try:
+        d = date.fromisoformat(day)
+    except ValueError as exc:
+        log.debug("en_site.quarter_label_bad", day=str(day)[:20], error=str(exc)[:60])
+        return day
+    return "%dQ%d" % (d.year, (d.month - 1) // 3 + 1)
+
+
+def _en_toc(md):
+    """Level-2/3 headings → [(level, title, anchor)] for the English report contents."""
+    out = []
+    for line in (md or "").splitlines():
+        m = re.match(r"^(#{2,3})\s+(.*)$", line)
+        if not m:
+            continue
+        title = re.sub(r"\*\*|__|`", "", m.group(2)).strip()
+        if not title or title == "Evidence index":
+            continue
+        anchor = _md._slugify(m.group(2))
+        if not anchor:
+            continue
+        out.append((len(m.group(1)), title, anchor))
+    return out
+
+
+def _strip_en_report_head(text):
+    """Drop the report's H1 and leading blockquotes — the page supplies title and meta."""
+    lines = (text or "").splitlines()
+    i = 0
+    while i < len(lines) and not lines[i].strip():
+        i += 1
+    if i < len(lines) and lines[i].startswith("# "):
+        i += 1
+    while i < len(lines) and (not lines[i].strip() or lines[i].lstrip().startswith(">")):
+        i += 1
+    return "\n".join(lines[i:]) if i else (text or "")
+
+
+def _parse_quarterly(md):
+    """meta / highlights / toc / evidence count of an English quarterly report."""
+    meta = {}
+    for line in (md or "").splitlines()[:12]:
+        if not line.startswith(">"):
+            continue
+        for key, label in (("quarter", "Reporting quarter"), ("generated", "Generated"),
+                           ("scope", "Scope")):
+            m = re.search(label + r"[：:]\s*([^·>\n]+)", line)
+            if m:
+                meta.setdefault(key, m.group(1).strip())
+    highlights = []
+    m = re.search(r"(?m)^## Highlights\s*$", md or "")
+    if m:
+        block = md[m.end():].split("\n## ", 1)[0]
+        for ln in block.splitlines():
+            ln = ln.strip()
+            if ln.startswith("- "):
+                highlights.append(ln[2:].strip())
+    return {"meta": meta, "highlights": highlights, "toc": _en_toc(md),
+            "n_src": len(re.findall(r"(?m)^- \[[EDM]\d+\]", md or ""))}
+
+
+def _score_rows(md):
+    """Q1..Qn rows parsed from a quarterly report's scorecard."""
+    try:
+        import macro_journal as mj
+        return mj.parse_scorecard(md)
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.scorecard_failed", error=str(exc)[:120])
+        return []
+
+
 # ------------------------------------------------------------------ pages
-def _home_body(state, weekly):
+def _wrap_en_tables(html_out):
+    """Wrap markdown tables in a scroll region, add the table class and nowrap columns."""
+    short_headers = ("id", "probability", "prob.", "horizon", "due", "brier", "evidence",
+                     "settlement proposition")
+
+    def fix_table(tm):
+        table = tm.group(0)
+        heads = [re.sub(r"<[^>]+>", "", h).strip().lower()
+                 for h in re.findall(r"<th[^>]*>(.*?)</th>", table, flags=re.S)]
+        nowrap_idx = {i for i, h in enumerate(heads) if h in short_headers}
+        if nowrap_idx:
+            for row in re.findall(r"<tr>.*?</tr>", table, flags=re.S):
+                if "<td" not in row:
+                    continue
+                cells = re.findall(r"<td[^>]*>.*?</td>", row, flags=re.S)
+                new_row = row
+                for i, cell in enumerate(cells):
+                    if i not in nowrap_idx:
+                        continue
+                    if 'class="' in cell[:cell.find(">")]:
+                        new_cell = re.sub(r'class="([^"]*)"', r'class="\1 en-nw"', cell, count=1)
+                    else:
+                        new_cell = cell.replace("<td", '<td class="en-nw"', 1)
+                    new_row = new_row.replace(cell, new_cell, 1)
+                table = table.replace(row, new_row, 1)
+        table = table.replace("<table>", '<table class="en-md-table">', 1)
+        return ('<div class="en-md-wrap" role="region" aria-label="Report table" tabindex="0">'
+                + table + "</div>")
+
+    return re.sub(r"<table>.*?</table>", fix_table, html_out or "", flags=re.S)
+
+
+_EN_BOLD_LINE_RE = re.compile(r"(?m)^(\*\*[^*\n]{2,120}\*\*)[ \t]*\n(?=[^\s|#>])")
+
+
+def _space_after_headline_en(md_text):
+    """Insert a blank line after a bold headline line.
+
+    md2html folds consecutive non-blank lines into <ul class="items"><li>…, which turned the
+    English weekly thesis headline and its deck into two bullet points. The Chinese helper in
+    render.py caps the headline at 40 characters — fine for Chinese, too short for English
+    headlines (up to ~70 characters).
+    """
+    return _EN_BOLD_LINE_RE.sub(lambda m: m.group(1) + "\n\n", md_text or "")
+
+
+def _en_report_html(md_text, figures=None):
+    """English report markdown → HTML: headline paragraphs, English figures, dataset tables."""
+    try:
+        from render import _expand_figures, md2html
+    except Exception as exc:  # noqa: BLE001
+        log.warn("en_site.md_unavailable", error=str(exc)[:160])
+        return ""
+    text = _space_after_headline_en(md_text or "")
+    blocks = []
+    if figures:
+        staged = _expand_figures(text, figures, keep=blocks)
+    else:
+        staged = re.sub(r"(?m)^[ \t]*\[\[FIG:[a-z_]+\]\][ \t]*$", "", text)
+    html_out = md2html(staged)
+    for i, block in enumerate(blocks):
+        html_out = html_out.replace("<p>\x01FIG%d\x01</p>" % i, block)
+        html_out = html_out.replace("\x01FIG%d\x01" % i, block)
+    return _wrap_en_tables(html_out)
+
+
+def _en_cover(day, label, parsed):
+    """Report cover: masthead, issue, metadata and table of contents."""
+    meta = parsed.get("meta") or {}
+    toc_html = "".join(
+        '<li class="ql-toc-l%d"><a href="#%s">%s</a></li>'
+        % (min(lv, 3), _e(anchor), _e(title)) for lv, title, anchor in parsed.get("toc") or [])
+    meta_rows = "".join(
+        '<div class="ql-meta-row"><dt>%s</dt><dd>%s</dd></div>' % (_e(k), _e(v))
+        for k, v in (
+            ("Reporting quarter", meta.get("quarter") or label),
+            ("Published", day),
+            ("Scope", meta.get("scope") or "10+3: 13 members; Hong Kong SAR listed separately"),
+            ("Evidence items", "%d (E# intelligence / D# annual panel / M# market pricing)"
+             % parsed.get("n_src", 0))))
+    return (
+        '<section class="ql-cover">'
+        '<p class="ql-kicker">10+3 REGIONAL QUARTERLY · QUARTERLY RESEARCH</p>'
+        '<h2 class="ql-title">10+3 Regional Quarterly Report</h2>'
+        '<p class="ql-sub">%s · Cycle position, economy divergence, special topic and '
+        'quarterly judgements</p>'
+        '<dl class="ql-meta">%s</dl>'
+        '<nav class="ql-toc"><p class="ql-toc-h">Contents</p><ol>%s</ol></nav>'
+        '</section>' % (_e(label), meta_rows, toc_html))
+
+
+def _quarterly_page_body(day, label, parsed, md, chinese_url=None):
+    lib = _en_figure_library(_score_rows(md))
+    links = ['<p class="note"><a href="%s">← 10+3 Macro</a> · <a href="%s">All editions</a>'
+             % (href("/en/macro.html"), href("/en/quarterly/index.html"))]
+    if chinese_url:
+        links.append(' · <a href="%s">Chinese edition</a>' % href(chinese_url))
+    links.append('</p>')
+    return ("".join(links) + '<section class="ql-report">' + _en_cover(day, label, parsed)
+            + _en_report_html(_strip_en_report_head(md), lib) + '</section>')
+
+
+def _quarterly_card(q):
+    """Compact quarterly block for the macro page (the full text lives on its own page)."""
+    if not q:
+        return ""
+    label = q.get("label") or ""
+    hl = "".join('<li>%s</li>' % _e(x) for x in (q.get("highlights") or [])[:3])
+    body = ['<section id="quarterly">',
+            '<p class="en-src">QUARTERLY RESEARCH · %s</p>' % _e(label),
+            '<h2>10+3 Regional Quarterly Report</h2>',
+            '<p class="lede">The quarterly flagship edition, written directly in English from '
+            'the English originals: highlights, four chapters, a quarterly judgement scorecard, '
+            'an appendix of World Bank indicators and a numbered evidence index (%s items).</p>'
+            % _e(q.get("n_src") or 0)]
+    if hl:
+        body.append('<ul>%s</ul>' % hl)
+    body.append('<p><a href="%s">Read the full quarterly report →</a> · <a href="%s">All '
+                'editions</a> · <a href="%s">Chinese edition</a></p>'
+                % (href("/en/quarterly.html"), href("/en/quarterly/index.html"),
+                   href(q.get("chinese_url") or "/quarterly/index.html")))
+    body.append('</section>')
+    return "".join(body)
+
+
+def _series_count():
+    try:
+        import macro_market
+        return sum(len(g[1]) for g in macro_market.GROUPS)
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.series_count_failed", error=str(exc)[:120])
+        return None
+
+
+def _home_body(state, weekly, quarterly=None):
     k = state
     tiles = []
     if k.get("sources_total"):
@@ -293,6 +515,16 @@ def _home_body(state, weekly):
         if weekly.get("deck"):
             body.append('<p class="en-sub">%s</p>' % _e(weekly["deck"]))
         body.append('<p><a href="%s">Read the English summary →</a></p>' % href("/en/macro.html"))
+    if quarterly:
+        body.append('<h2>Latest 10+3 quarterly report</h2>')
+        body.append('<p class="en-src">10+3 REGIONAL QUARTERLY · %s</p>'
+                    % _e(quarterly.get("label") or ""))
+        hl = quarterly.get("highlights") or []
+        if hl:
+            body.append('<p class="en-sub">%s</p>' % _e(hl[0]))
+        body.append('<p><a href="%s">Read the full quarterly report →</a> · '
+                    '<a href="%s">All editions</a></p>'
+                    % (href("/en/quarterly.html"), href("/en/quarterly/index.html")))
     body += [
         '<h2>How a memo works</h2>',
         '<ul>'
@@ -323,12 +555,15 @@ def _home_body(state, weekly):
         '<ul>'
         '<li><a href="%s">10+3 Macro Research</a> — the latest weekly edition, with its judgement '
         'scorecard.</li>'
+        '<li><a href="%s">10+3 Regional Quarterly Report</a> — the quarterly flagship edition, with '
+        'its judgement scorecard, appendix tables and evidence index.</li>'
         '<li><a href="%s">Track record</a> — every sub-forecast, what happened, and its Brier score.</li>'
         '<li><a href="%s">Methodology</a> — how judgements are written, checked and settled.</li>'
         '<li><a href="%s">中文站</a> — the full Chinese site: daily brief, decision memos, trigger '
         'alerts, calibration, knowledge base and search.</li>'
-        '</ul>' % (href("/en/macro.html"), href("/en/track-record.html"),
-                   href("/en/methodology.html"), href("/index.html")),
+        '</ul>' % (href("/en/macro.html"), href("/en/quarterly.html"),
+                   href("/en/track-record.html"), href("/en/methodology.html"),
+                   href("/index.html")),
         '<h2>Status</h2>',
         '<p>The system went live in November 2026. The first cohort of memos reaches its review date '
         'from mid-December 2026, so calibration statistics only become meaningful once settled '
@@ -344,88 +579,137 @@ EN_NAMES = {"BN": "Brunei", "KH": "Cambodia", "ID": "Indonesia", "LA": "Laos",
             "JP": "Japan", "KR": "Korea"}
 
 
-def _en_figures():
-    """English figures for the 10+3 board — same World Bank snapshot as the Chinese page."""
+def _judgment_figure(charts, rows):
+    """Figure 4: the life of one open judgement (threshold, current reading, probability)."""
+    try:
+        import macro_journal as mj
+        import store
+        latest = store.latest_market()
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.judgment_data_failed", error=str(exc)[:120])
+        return ""
+    for r in rows or []:
+        st = mj.parse_settle(r.get("spec") or "") or {}
+        s = st.get("series")
+        if not s:
+            continue
+        lv = (latest or {}).get(s)
+        cur = lv.get("value") if isinstance(lv, dict) else None
+        if not isinstance(cur, (int, float)):
+            continue
+        return charts.figure(
+            "4", "The life of one judgement: stated probability, current reading and falsifier",
+            "(%s · %s)" % (s, r.get("spec") or ""),
+            charts.judgment_life({
+                "claim": r.get("claim") or "", "prob": r.get("prob") or 0,
+                "series": s, "op": st.get("op"), "lo": st.get("lo"), "hi": st.get("hi"),
+                "cur": cur, "due": st.get("due") or "",
+                "thr_text": _fmt_series(s, st.get("lo")),
+                "cur_text": _fmt_series(s, cur),
+            }, lang="en"),
+            "Market data feed · judgement ledger",
+            "Dashed line: the falsifier threshold. Filled dot: the current reading. The bar at "
+            "the bottom is the stated probability. The system settles it against market data on "
+            "the due date and scores the Brier.")
+    return ""
+
+
+def _en_figure_library(rows=None):
+    """English figures as a keyed library: growth / inflation / buffer / judgment.
+
+    Same World Bank snapshot and market data as the Chinese pages; English labels only.
+    """
     try:
         import charts
     except Exception as exc:  # noqa: BLE001
         log.warn("en_site.charts_unavailable", error=str(exc)[:160])
-        return ""
+        return {}
+    lib = {}
     snap = _read_json(os.path.join(HERE, "out", "macro", "indicators.json"), {}) or {}
     countries = snap.get("countries") or {}
-    if not countries:
-        return ""
+    if countries:
+        def obs(code, key):
+            row = ((countries.get(code) or {}).get("indicators") or {}).get(key) or {}
+            vals = [o for o in (row.get("observations") or [])
+                    if o.get("value") is not None and o.get("year")]
+            if not vals:
+                return None, None
+            vals.sort(key=lambda o: int(o["year"]))
+            return vals[-1]["value"], int(vals[-1]["year"])
 
-    def obs(code, key):
-        row = ((countries.get(code) or {}).get("indicators") or {}).get(key) or {}
-        vals = [o for o in (row.get("observations") or [])
-                if o.get("value") is not None and o.get("year")]
-        if not vals:
-            return None, None
-        vals.sort(key=lambda o: int(o["year"]))
-        return vals[-1]["value"], int(vals[-1]["year"])
+        names = {c: EN_NAMES.get(c, c) for c in countries}
+        ecol = charts.colors_by_label(names)
+        legend = charts.economy_legend(names)
 
-    names = {c: EN_NAMES.get(c, c) for c in countries}
-    ecol = charts.colors_by_label(names)
-    out = []
+        rows_g, years = [], set()
+        for code, label in names.items():
+            v, y = obs(code, "gdp_growth")
+            if v is None:
+                continue
+            rows_g.append((label, float(v), str(y)))
+            years.add(y)
+        if len(rows_g) >= 5:
+            rows_g.sort(key=lambda r: r[1], reverse=True)
+            yr = ("%d" % max(years)) if len(years) == 1 else "mixed years"
+            lib["growth"] = charts.figure(
+                "1", "10+3 real GDP growth: layered, not synchronised",
+                "(%%, annual observation %s)" % yr,
+                charts.hbar(rows_g, unit="%", highlight="Vietnam", colors=ecol, label_w=128,
+                            aria="Bar chart"),
+                "World Bank annual indicators",
+                "Sorted by growth. The observation year is shown under each economy; Myanmar is "
+                "the only contraction. Hong Kong SAR is listed separately (not a 10+3 member).",
+                legend_items=legend)
 
-    rows, years = [], set()
-    for code, label in names.items():
-        v, y = obs(code, "gdp_growth")
-        if v is None:
-            continue
-        rows.append((label, float(v), str(y)))
-        years.add(y)
-    if len(rows) >= 5:
-        rows.sort(key=lambda r: r[1], reverse=True)
-        yr = ("%d" % max(years)) if len(years) == 1 else "mixed years"
-        out.append(charts.figure(
-            "1", "10+3 real GDP growth: layered, not synchronised",
-            "(%%, annual observation %s)" % yr,
-            charts.hbar(rows, unit="%", highlight="Vietnam", colors=ecol),
-            "World Bank annual indicators",
-            "Sorted by growth. The observation year is shown under each economy; Myanmar is "
-            "the only contraction. Hong Kong SAR is listed separately (not a 10+3 member).",
-            legend_items=charts.economy_legend(names)))
+        inf = []
+        for code, label in names.items():
+            v, _y = obs(code, "inflation")
+            if v is not None:
+                inf.append((label, float(v)))
+        if len(inf) >= 5:
+            inf.sort(key=lambda r: r[1], reverse=True)
+            lib["inflation"] = charts.figure(
+                "2", "Inflation has split in two: %s%% at one end, %s%% at the other"
+                % (round(inf[0][1], 1), round(inf[-1][1], 1)),
+                "(CPI inflation, %, latest observation year)",
+                charts.lollipop(inf, unit="%", colors=ecol, label_w=128, aria="Lollipop chart"),
+                "World Bank annual indicators",
+                "Below zero is deflation. The two ends are more than 8 points apart — the region "
+                "has no single monetary-policy stance.",
+                legend_items=legend)
 
-    inf = []
-    for code, label in names.items():
-        v, _y = obs(code, "inflation")
-        if v is not None:
-            inf.append((label, float(v)))
-    if len(inf) >= 5:
-        inf.sort(key=lambda r: r[1], reverse=True)
-        out.append(charts.figure(
-            "2", "Inflation has split in two: %s%% at one end, %s%% at the other"
-            % (round(inf[0][1], 1), round(inf[-1][1], 1)),
-            "(CPI inflation, %, latest observation year)",
-            charts.lollipop(inf, unit="%", colors=ecol),
-            "World Bank annual indicators",
-            "Below zero is deflation. The two ends are more than 8 points apart — the region "
-            "has no single monetary-policy stance.",
-            legend_items=charts.economy_legend(names)))
+        pts = []
+        for code, label in names.items():
+            rv, _ = obs(code, "reserves_months")
+            cv, _ = obs(code, "current_account")
+            if rv is None or cv is None:
+                continue
+            pts.append((label, float(rv), float(cv), ""))
+        if len(pts) >= 5:
+            lib["buffer"] = charts.figure(
+                "3", "External buffers: thin reserves and a current-account deficit sit bottom-left",
+                "(x: reserves in months of imports; y: current account, % of GDP)",
+                charts.scatter(pts, "Reserves (months of imports)", "Current account",
+                               colors=ecol, aria="Scatter plot"),
+                "World Bank annual indicators",
+                "The shaded lower-left quadrant is doubly weak: reserves below the median and a "
+                "current-account deficit. Colour = economy, the same in every chart.",
+                legend_items=legend)
 
-    pts = []
-    for code, label in names.items():
-        rv, _ = obs(code, "reserves_months")
-        cv, _ = obs(code, "current_account")
-        if rv is None or cv is None:
-            continue
-        pts.append((label, float(rv), float(cv), ""))
-    if len(pts) >= 5:
-        out.append(charts.figure(
-            "3", "External buffers: thin reserves and a current-account deficit sit bottom-left",
-            "(x: reserves in months of imports; y: current account, % of GDP)",
-            charts.scatter(pts, "Reserves (months of imports)", "Current account",
-                           colors=ecol),
-            "World Bank annual indicators",
-            "The shaded lower-left quadrant is doubly weak: reserves below the median and a "
-            "current-account deficit. Colour = economy, the same in every chart.",
-            legend_items=charts.economy_legend(names)))
-    return "".join(out)
+    try:
+        lib["judgment"] = _judgment_figure(charts, rows or [])
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.judgment_figure_failed", error=str(exc)[:120])
+        lib["judgment"] = ""
+    return lib
 
 
-def _macro_body(weekly, jrows, figures=""):
+def _en_figures():
+    lib = _en_figure_library()
+    return "".join(lib.get(k, "") for k in ("growth", "inflation", "buffer"))
+
+
+def _macro_body(weekly, jrows, figures="", quarterly=None, extras=None):
     body = [
         '<p class="lede">A weekly, evidence-grounded read on the 10+3 region — growth and inflation, '
         'external buffers, financial conditions — and the judgements that follow, each with a '
@@ -439,6 +723,21 @@ def _macro_body(weekly, jrows, figures=""):
             body.append(_call_html(weekly["headline"]))
         if weekly.get("deck"):
             body.append('<p class="en-sub">%s</p>' % _e(weekly["deck"]))
+    extras = extras or {}
+    tiles = []
+    if jrows:
+        probs = [j["prob"] for j in jrows if isinstance(j.get("prob"), (int, float))]
+        sub = ("probabilities %g–%g%%" % (min(probs), max(probs))) if probs else "this edition"
+        tiles.append((str(len(jrows)), "judgements", sub))
+    if extras.get("series"):
+        tiles.append((str(extras["series"]), "market series", "rates / FX / risk / commodities"))
+    if quarterly:
+        tiles.append((str(quarterly.get("label") or ""), "quarterly research",
+                      "10+3 Regional Quarterly Report"))
+    if tiles:
+        body.append('<div class="am-kpis">%s</div>' % "".join(
+            '<div class="am-kpi"><b>%s</b><span>%s</span><small>%s</small></div>'
+            % (_e(v), _e(l), _e(s)) for v, l, s in tiles))
     if jrows:
         body.append('<h2>Judgement scorecard</h2>')
         body.append('<p>Each weekly edition carries 3–4 numbered judgements with a probability, a '
@@ -449,7 +748,8 @@ def _macro_body(weekly, jrows, figures=""):
         for j in jrows:
             rows_html.append(
                 '<tr><td class="en-id">%s</td><td>%s</td><td class="en-num">%s%%</td>'
-                '<td class="en-spec">%s</td><td class="en-num">%s</td><td>%s</td></tr>'
+                '<td class="en-spec">%s</td><td class="en-due">%s</td>'
+                '<td class="en-status">%s</td></tr>'
                 % (_e(j["id"]), _e(j["claim"]),
                    _e("%g" % j["prob"]) if isinstance(j.get("prob"), (int, float)) else "—",
                    _e(j["spec"]), _e(j["due"]), _e(j["status"])))
@@ -473,6 +773,8 @@ def _macro_body(weekly, jrows, figures=""):
     if figures:
         body.append('<h2>10+3 in three charts</h2>')
         body.append(figures)
+    if quarterly:
+        body.append(_quarterly_card(quarterly))
     body.append('<h2>What the weekly covers</h2><ul>')
     for title, desc in SECTIONS_EN:
         body.append('<li><strong>%s</strong> — %s</li>' % (_e(title), _e(desc)))
@@ -488,8 +790,12 @@ def _macro_body(weekly, jrows, figures=""):
         'Every evidence item is numbered — E# intelligence, D# annual panel, M# market pricing — '
         'and the citation check refuses a report that cites a non-existent number or leaves a '
         'paragraph uncited.</p>'
-        '<p>The quarterly 10+3 research report follows the AMRO flagship format (highlights, four '
-        'chapters, appendix tables). <a href="%s">Chinese edition →</a></p>' % href("/macro.html"))
+        '<p>The quarterly 10+3 research report follows the AMRO flagship format — highlights, four '
+        'chapters, a quarterly judgement scorecard, appendix tables and an evidence index — and is '
+        'written in English from English originals: <a href="%s">read the latest edition →</a> · '
+        '<a href="%s">archive</a> · <a href="%s">Chinese edition</a>.</p>'
+        % (href("/en/quarterly.html"), href("/en/quarterly/index.html"),
+           href("/quarterly/index.html")))
     return "".join(body)
 
 
@@ -543,7 +849,8 @@ def _track_body(rows, state, jrows=None):
                                                 _e(str(r.get("cur_date") or "")[5:]))
             trs.append(
                 '<tr><td>%s</td><td class="en-num">%s%%</td><td class="en-num">%s</td>'
-                '<td class="en-num">%s</td><td>%s</td><td class="en-num">%s</td></tr>'
+                '<td class="en-due">%s</td><td class="en-status">%s</td>'
+                '<td class="en-num">%s</td></tr>'
                 % (_e(prop), _e("%g" % r.get("prob", "")), cur, _e(str(r.get("due") or "")),
                    _e(outcome), _e(brier)))
         body.append(
@@ -559,7 +866,8 @@ def _track_body(rows, state, jrows=None):
         jr = []
         for j in jrows:
             jr.append('<tr><td class="en-id">%s</td><td>%s</td><td class="en-num">%s%%</td>'
-                      '<td class="en-spec">%s</td><td>%s</td><td>%s</td></tr>'
+                      '<td class="en-spec">%s</td><td class="en-due">%s</td>'
+                      '<td class="en-status">%s</td></tr>'
                       % (_e(j["id"]), _e(j["claim"]),
                          _e("%g" % j["prob"]) if isinstance(j.get("prob"), (int, float)) else "—",
                          _e(j["spec"]), _e(j["due"]), _e(j["status"])))
@@ -651,6 +959,12 @@ def _methodology_body():
         'frameworks to explain transmission. Reports with a failed citation check or uncited '
         'paragraphs are refused.</p>'
 
+        '<p>The quarterly 10+3 Regional Quarterly Report follows the AMRO AREO format: highlights, '
+        'four chapters, a quarterly judgement scorecard (Q1..Qn), an appendix of World Bank '
+        'indicators and a numbered evidence index. It is written in English from English '
+        'originals — English news titles, World Bank indicator names and market series — and its '
+        'judgements pass the same citation, polarity and scale checks as the weekly.</p>'
+
         '<h2>8. Knowledge base</h2>'
         '<p>Terminology and thematic frameworks come from external references. Automatically '
         'maintained entries on institutions and indicators only accept facts that can be verified '
@@ -674,7 +988,7 @@ def _methodology_body():
 
 # ------------------------------------------------------------------ build
 def build(out_dir=None, site_dir=None):
-    """Write the four English pages into <site_dir>/en/. Returns a small summary dict."""
+    """Write the five English pages (plus report archives) into <site_dir>/en/."""
     site = site_dir or os.path.join(HERE, "docs")
     state = _state()
     weekly = _weekly()
@@ -685,17 +999,14 @@ def build(out_dir=None, site_dir=None):
     os.makedirs(en_dir, exist_ok=True)
     wk_dir = os.path.join(en_dir, "macro-weekly")
     os.makedirs(wk_dir, exist_ok=True)
+    q_dir = os.path.join(en_dir, "quarterly")
+    os.makedirs(q_dir, exist_ok=True)
 
     def _write(name, html_text):
         with open(os.path.join(en_dir, name), "w", encoding="utf-8") as f:
             f.write(html_text)
 
     # English weekly full pages + archive (native English markdown -> html)
-    try:
-        from render import md2html
-    except Exception as exc:  # noqa: BLE001
-        log.warn("en_site.md2html_unavailable", error=str(exc)[:160])
-        md2html = None
     wk_names = _weekly_files()
     wk_meta = []
     for name in wk_names:
@@ -708,12 +1019,10 @@ def build(out_dir=None, site_dir=None):
             continue
         head, deck, rng = _parse_weekly(md)
         wk_meta.append((day, head))
-        if md2html is None:
-            continue
         body = ('<p class="note"><a href="%s">← All English editions</a> · '
                 '<a href="%s">10+3 Macro</a></p>' % (href("/en/macro-weekly/index.html"),
                                                     href("/en/macro.html"))
-                + md2html(md))
+                + _en_report_html(md))
         with open(os.path.join(wk_dir, day + ".html"), "w", encoding="utf-8") as f:
             f.write(site_shell.page(
                 "10+3 Weekly Macro Research", "week ending %s" % day, body, "macro",
@@ -733,9 +1042,75 @@ def build(out_dir=None, site_dir=None):
                 "macro", big=False, lang="en", urlpath="/en/macro-weekly/index.html",
                 description="Archive of the English 10+3 weekly macro research editions."))
 
+    # English quarterly report: dated pages, archive and /en/quarterly.html (nav target)
+    q_meta = []
+    for name in reversed(_quarterly_files()):
+        day = name[:-3]
+        try:
+            with open(os.path.join(EN_QUARTERLY_DIR, name), encoding="utf-8") as f:
+                md = f.read()
+        except OSError as exc:
+            log.warn("en_site.quarterly_unreadable", day=day, error=str(exc)[:160])
+            continue
+        q_meta.append((day, _quarter_label(day), _parse_quarterly(md), md))
+    quarterly = None
+    if q_meta:
+        day, label, parsed, first_md = q_meta[0]
+        chinese = ""
+        if os.path.exists(os.path.join(site, "quarterly", day + ".html")):
+            chinese = "/quarterly/%s.html" % day
+        elif os.path.exists(os.path.join(site, "quarterly", "index.html")):
+            chinese = "/quarterly/index.html"
+        quarterly = {"day": day, "label": label, "highlights": parsed["highlights"],
+                     "n_src": parsed["n_src"], "chinese_url": chinese}
+        for d, lab, par, text in q_meta:
+            c_url = ("/quarterly/%s.html" % d
+                     if os.path.exists(os.path.join(site, "quarterly", d + ".html")) else None)
+            body = _quarterly_page_body(d, lab, par, text, c_url)
+            with open(os.path.join(q_dir, d + ".html"), "w", encoding="utf-8") as f:
+                f.write(site_shell.page(
+                    "10+3 Regional Quarterly Report", "%s · Quarterly research" % lab, body,
+                    "quarterly", big=False, lang="en",
+                    urlpath="/en/quarterly/%s.html" % d,
+                    description="10+3 Regional Quarterly Report %s: cycle position, economy "
+                                "divergence, special topic and quarterly judgements." % lab))
+        _write("quarterly.html", site_shell.page(
+            "10+3 Regional Quarterly Report", "%s · Quarterly research" % label,
+            _quarterly_page_body(day, label, parsed, first_md, chinese or None),
+            "quarterly", big=False, lang="en", urlpath="/en/quarterly.html",
+            description="The latest 10+3 Regional Quarterly Report: highlights, four chapters, "
+                        "a quarterly judgement scorecard, appendix tables and evidence index."))
+    else:
+        _write("quarterly.html", site_shell.page(
+            "10+3 Regional Quarterly Report", "English editions · quarterly",
+            '<p class="lede">The English edition of the 10+3 Regional Quarterly Report has not '
+            'been generated yet. It follows the AMRO AREO format — highlights, four chapters, a '
+            'quarterly judgement scorecard, appendix tables and an evidence index — and is '
+            'written in English from English originals.</p>'
+            '<p>The Chinese edition is available at <a href="%s">10+3 区域季度研究报告</a>.</p>'
+            % href("/quarterly/index.html"),
+            "quarterly", big=False, lang="en", urlpath="/en/quarterly.html",
+            description="The English edition of the 10+3 Regional Quarterly Report."))
+
+    rows_html = "".join(
+        '<li><a href="%s">%s</a> <span class="note">10+3 Regional Quarterly Report · '
+        'published %s · %d evidence items</span></li>'
+        % (href("/en/quarterly/%s.html" % d), _e(lab), _e(d), par["n_src"])
+        for d, lab, par, _t in q_meta)
+    with open(os.path.join(q_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(site_shell.page(
+            "10+3 Regional Quarterly Report — archive", "English editions · quarterly",
+            '<p class="lede">Every English edition of the 10+3 Regional Quarterly Report. '
+            'Each edition is written directly in English from the English originals: '
+            'highlights, four chapters, a quarterly judgement scorecard, appendix tables and '
+            'an evidence index.</p><ul class="index-list">%s</ul>'
+            % (rows_html or "<li>No editions yet.</li>"),
+            "quarterly", big=False, lang="en", urlpath="/en/quarterly/index.html",
+            description="Archive of the English 10+3 Regional Quarterly Report editions."))
+
     _write("index.html", site_shell.page(
         "geointel", "Sovereign lending · judgement ledger · settled on schedule",
-        _home_body(state, weekly), "home", big=False, lang="en",
+        _home_body(state, weekly, quarterly), "home", big=False, lang="en",
         description="geointel states probabilities, writes down how it could be wrong, and scores "
                     "itself on the day the forecast matures. A public judgement ledger for "
                     "sovereign lending and 10+3 regional macro.",
@@ -743,7 +1118,8 @@ def build(out_dir=None, site_dir=None):
 
     _write("macro.html", site_shell.page(
         "10+3 Macro Research", "ASEAN+3 · 13 economies · weekly research",
-        _macro_body(weekly, jrows, _en_figures()), "macro", big=False, lang="en",
+        _macro_body(weekly, jrows, _en_figures(), quarterly, {"series": _series_count()}),
+        "macro", big=False, lang="en",
         description="A weekly, evidence-grounded read on the 10+3 region: growth, inflation, "
                     "external buffers, financial conditions, and falsifiable judgements with "
                     "settlement dates.",
@@ -763,7 +1139,8 @@ def build(out_dir=None, site_dir=None):
                     "lending and 10+3 regional macro.",
         urlpath="/en/methodology.html"))
 
-    return {"en_pages": 4, "weekly": bool(weekly), "jrows": len(jrows), "ledger_rows": len(ledger)}
+    return {"en_pages": 5, "weekly": bool(weekly), "quarterly": bool(q_meta),
+            "jrows": len(jrows), "ledger_rows": len(ledger)}
 
 
 if __name__ == "__main__":

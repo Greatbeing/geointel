@@ -87,7 +87,8 @@ def md2html(text, demote=False, preserve_alert_links=False):
             while j < len(lines) and lines[j].strip().startswith("|"):
                 rows.append([c.strip() for c in lines[j].strip().strip("|").split("|")])
                 j += 1
-            pct_col = next((k for k, c in enumerate(cells) if "概率" in c), None)
+            pct_col = next((k for k, c in enumerate(cells)
+                            if "概率" in c or "probability" in c.lower()), None)
             tbl = ["<table><thead><tr>"]
             tbl += ["<th>%s</th>" % inline(c) for c in cells]
             tbl.append("</tr></thead><tbody>")

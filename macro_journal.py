@@ -127,7 +127,8 @@ def _col_map(header):
 
 
 # 记分卡可能出现在这些标题下：周报用「本期论点」，季报用「季度判断」。
-SCORECARD_TITLES = ("本期论点", "季度判断", "判断记分卡", "This week's thesis", "Judgement scorecard")
+SCORECARD_TITLES = ("本期论点", "季度判断", "判断记分卡", "This week's thesis",
+                     "Judgement scorecard", "Quarterly judgements", "Quarterly judgments")
 
 
 def parse_scorecard(md, titles=SCORECARD_TITLES):

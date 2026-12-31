@@ -1,5 +1,6 @@
 """English edition: chrome, the four pages, English weekly parsing, graceful fallbacks."""
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -42,7 +43,7 @@ class EnglishChromeTest(unittest.TestCase):
         doc = site_shell.page("geointel", "kicker", "<p>x</p>", "home", lang="en")
         self.assertIn('<html lang="en">', doc)
         nav = doc.split("<nav>")[1].split("</nav>")[0]
-        for label in ("Home", "10+3 Macro", "Track record", "Methodology", "中文"):
+        for label in ("Home", "10+3 Macro", "Quarterly", "Track record", "Methodology", "中文"):
             self.assertIn(label, nav)
         self.assertIn("Judgement on record, settled on schedule.", doc)
         self.assertIn("Based only on collected material", doc)
@@ -56,11 +57,13 @@ class EnglishChromeTest(unittest.TestCase):
 
 
 class EnglishBuildTest(unittest.TestCase):
-    def test_build_writes_four_pages(self):
+    def test_build_writes_five_pages(self):
         with tempfile.TemporaryDirectory() as d:
             r = en_site.build(site_dir=d)
-            self.assertEqual(r["en_pages"], 4)
-            for name in ("index.html", "macro.html", "track-record.html", "methodology.html"):
+            self.assertEqual(r["en_pages"], 5)
+            self.assertTrue(os.path.exists(os.path.join(d, "en", "quarterly", "index.html")))
+            for name in ("index.html", "macro.html", "quarterly.html", "track-record.html",
+                         "methodology.html"):
                 p = os.path.join(d, "en", name)
                 self.assertTrue(os.path.exists(p), name)
                 with open(p, encoding="utf-8") as f:
@@ -73,9 +76,13 @@ class EnglishBuildTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as here:
             with mock.patch.object(en_site, "HERE", here), \
                     mock.patch.object(en_site, "EN_WEEKLY_DIR", os.path.join(here, "wk")), \
-                    mock.patch.object(en_site, "EN_JOURNAL_PATH", os.path.join(here, "j.json")):
+                    mock.patch.object(en_site, "EN_JOURNAL_PATH", os.path.join(here, "j.json")), \
+                    mock.patch.object(en_site, "EN_QUARTERLY_DIR", os.path.join(here, "q")):
                 r = en_site.build(site_dir=d)
-            self.assertEqual(r["en_pages"], 4)
+            self.assertEqual(r["en_pages"], 5)
+            with open(os.path.join(d, "en", "quarterly.html"), encoding="utf-8") as f:
+                q = f.read()
+            self.assertIn("has not been generated yet", q)
 
     def test_methodology_mentions_brier_and_limitations(self):
         body = en_site._methodology_body()
@@ -109,12 +116,28 @@ class EnglishWeeklyParseTest(unittest.TestCase):
             with mock.patch.object(en_site, "EN_WEEKLY_DIR", wk), \
                     mock.patch.object(en_site, "EN_JOURNAL_PATH", os.path.join(wk, "journal.json")):
                 r = en_site.build(site_dir=d)
-            self.assertEqual(r["en_pages"], 4)
+            self.assertEqual(r["en_pages"], 5)
             self.assertTrue(os.path.exists(os.path.join(d, "en", "macro-weekly", "2026-12-27.html")))
             with open(os.path.join(d, "en", "macro-weekly", "2026-12-27.html"), encoding="utf-8") as f:
                 h = f.read()
             self.assertIn("Energy and Treasuries hit together", h)
             self.assertIn("J1", h)
+            # headline is a paragraph, not a bullet list item
+            self.assertNotIn('<ul class="items"><li><strong>Energy', h)
+            self.assertIn("<p><strong>Energy and Treasuries hit together", h)
+            # markdown tables are wrapped and short columns marked nowrap
+            self.assertIn('class="en-md-wrap"', h)
+            self.assertIn('class="en-nw"', h)
+            self.assertIn('class="pct-cell en-nw"', h)
+
+    def test_long_english_headline_is_split_from_deck(self):
+        md = ("## This week's thesis\n"
+              "**Energy and Treasuries hit together, Asia still complacent**\n"
+              "Brent jumped 11.7% to 93.0 and the 10y Treasury sits at 5.02% [M1].\n")
+        html = en_site._en_report_html(md)
+        self.assertNotIn('<ul class="items">', html)
+        self.assertIn("<p><strong>Energy and Treasuries hit together, Asia still complacent</strong></p>",
+                      html)
 
 
 class EnglishWeeklyEvidenceTest(unittest.TestCase):
@@ -173,6 +196,145 @@ class EnglishAuditRegressionTest(unittest.TestCase):
         self.assertEqual(
             en_macro_weekly.english_title("LPR (loan prime rate) - 人民银行 - 中国人民银行"),
             "LPR (loan prime rate)")
+
+
+QUARTERLY_MD = """# 10+3 Regional Quarterly Report — 2026Q4
+
+> Reporting quarter: 2026-10-01 to 2026-12-31 · Generated: 2026-12-31 07:00 UTC · Scope: 10+3: ASEAN-10 plus China, Japan and Korea (13 members); Hong Kong SAR listed separately as an economy (not a member)
+
+> Automated research aid; not an official view of AMRO or any institution.
+
+## Highlights
+
+- Most people read Asia's currency moves as a dollar story, but the evidence points to a buffer story [M11].
+- Second bullet with evidence [D1].
+
+## I. The dollar squeeze is a buffer story
+
+Text before the figure [M11].
+
+[[FIG:growth]]
+
+Text after the figure [M1].
+
+### Sub judgement one
+
+More text [M2].
+
+## II. Who is vulnerable
+
+Text [D2].
+
+## III. Structural constraint
+
+Text [D3].
+
+## IV. Special topic: reserve adequacy
+
+Text [D4].
+
+## Quarterly judgements
+
+| ID | Judgement | Probability | Horizon | Falsifier | Settlement proposition | Evidence |
+|---|---|---|---|---|---|---|
+| Q1 | The 10y Treasury stays above 5.00% | 60% | 1 quarter | DGS10 closes below 4.80% | DGS10 >= 5.00 @2027-03-31 | [M4] |
+| Q2 | The yen weakens past 165 | 45% | 1 quarter | USDJPY closes below 160 | USDJPY >= 165.0 @2027-03-31 | [M13] |
+
+## Data and method
+
+- Sources and frequencies [D1][M1].
+
+## Appendix: Key macroeconomic and financial indicators
+
+| Economy / indicator | 2022 | 2023 | 2024 | 2025 |
+|---|---:|---:|---:|---:|
+| **Viet Nam** | | | | |
+| Real GDP growth (%) | 8.0 | 5.0 | 7.1 | 8.0 |
+
+## Evidence index
+
+- [E1](https://example.com/1) · Some headline · BBC World · 2026-12-20
+- [D1](https://api.worldbank.org/v2/) · Viet Nam, Real GDP growth: 8.0% (observation year 2025)
+- [M1](https://fred.stlouisfed.org/) · Fed funds rate (DFF) = 4.14%; latest observation 2026-12-16
+"""
+
+
+class EnglishQuarterlyPageTest(unittest.TestCase):
+    def _build(self, quarterly_md=QUARTERLY_MD):
+        d = tempfile.mkdtemp()
+        qd = tempfile.mkdtemp()
+        with open(os.path.join(qd, "2026-12-31.md"), "w", encoding="utf-8") as f:
+            f.write(quarterly_md)
+        with mock.patch.object(en_site, "EN_QUARTERLY_DIR", qd):
+            r = en_site.build(site_dir=d)
+        return r, d
+
+    def test_quarterly_pages_and_archive(self):
+        r, d = self._build()
+        self.assertEqual(r["en_pages"], 5)
+        self.assertTrue(r["quarterly"])
+        for name in ("quarterly.html", os.path.join("quarterly", "2026-12-31.html"),
+                     os.path.join("quarterly", "index.html")):
+            self.assertTrue(os.path.exists(os.path.join(d, "en", name)), name)
+        with open(os.path.join(d, "en", "quarterly.html"), encoding="utf-8") as f:
+            h = f.read()
+        self.assertIn("10+3 Regional Quarterly Report", h)
+        self.assertIn("ql-cover", h)
+        self.assertIn("Quarterly judgements", h)
+        self.assertIn("Figure 1", h)
+
+    def test_toc_anchors_match_heading_ids(self):
+        _, d = self._build()
+        with open(os.path.join(d, "en", "quarterly.html"), encoding="utf-8") as f:
+            h = f.read()
+        ids = set(re.findall(r'<h[23] id="([^"]+)"', h))
+        anchors = re.findall(r'ql-toc-l\d"><a href="#([^"]+)"', h)
+        self.assertGreaterEqual(len(anchors), 8)
+        self.assertEqual([a for a in anchors if a not in ids], [])
+        self.assertNotIn("evidence-index", anchors)
+
+    def test_quarterly_scorecard_is_parsed(self):
+        rows = macro_journal.parse_scorecard(QUARTERLY_MD)
+        self.assertEqual([r["id"] for r in rows], ["Q1", "Q2"])
+        self.assertEqual(rows[0]["prob"], 60)
+        st = macro_journal.parse_settle(rows[0]["spec"])
+        self.assertEqual(st["series"], "DGS10")
+
+    def test_macro_page_has_kpi_and_quarterly_card(self):
+        _, d = self._build()
+        with open(os.path.join(d, "en", "macro.html"), encoding="utf-8") as f:
+            h = f.read()
+        self.assertIn("am-kpis", h)
+        self.assertIn("quarterly research", h)
+        self.assertIn("QUARTERLY RESEARCH", h)
+        self.assertIn("/geointel/en/quarterly.html", h)
+
+    def test_home_page_links_quarterly(self):
+        _, d = self._build()
+        with open(os.path.join(d, "en", "index.html"), encoding="utf-8") as f:
+            h = f.read()
+        self.assertIn("Latest 10+3 quarterly report", h)
+        self.assertIn("/geointel/en/quarterly.html", h)
+
+
+class EnglishChartTest(unittest.TestCase):
+    def test_scatter_aria_and_judgment_life_english(self):
+        import charts
+        svg = charts.scatter([("Vietnam", 2.1, 6.5, ""), ("Laos", 3.4, 4.8, ""),
+                              ("Malaysia", 4.3, 1.6, "")], "Reserves", "Current account",
+                             aria="Scatter plot")
+        self.assertIn('aria-label="Scatter plot"', svg)
+        row = {"claim": "c", "prob": 60, "series": "DGS10", "op": ">=", "lo": 5.0, "hi": None,
+               "cur": 5.07, "due": "2027-03-31", "thr_text": "5.00", "cur_text": "5.07"}
+        en = charts.judgment_life(row, lang="en")
+        self.assertIn("Judgement lifecycle", en)
+        self.assertIn("Threshold 5.00", en)
+        self.assertIn("Current 5.07", en)
+        self.assertIn("Probability 60%", en)
+        self.assertIn("Due 2027-03-31", en)
+        zh = charts.judgment_life(row)
+        self.assertIn("阈值 5.00", zh)
+        self.assertIn("当前 5.07", zh)
 
 
 if __name__ == "__main__":
