@@ -1,0 +1,570 @@
+#!/usr/bin/env python3
+"""en_site.py — the English edition of geointel.
+
+Four pages, built from the same live data as the Chinese site:
+  /en/index.html        Home — what it is, the record so far, how a memo works
+  /en/macro.html        10+3 Macro Research — the latest weekly edition
+  /en/track-record.html Track record — the sub-forecast ledger and its Brier scores
+  /en/methodology.html  Methodology
+
+Chinese-only text (weekly headline/deck, J-claims, question titles) is looked up in
+out/en_translations.json (filled by en_i18n.py); a missing entry falls back to the
+Chinese original — never breaks the build. Everything else is data: no LLM here.
+"""
+import html
+import json
+import os
+from datetime import date
+
+import log
+import site_shell
+from site_paths import href
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Market series → short English name (the code is kept in the table for precision)
+SERIES_EN = {
+    "DFF": "Fed funds rate", "DGS2": "US 2y Treasury", "DGS10": "US 10y Treasury",
+    "US210": "US 2s10s spread", "USDCNY": "USD/CNY", "EURUSD": "EUR/USD",
+    "USDJPY": "USD/JPY", "DTWEXBGS": "Broad dollar index", "CPILFESL": "Core CPI index",
+    "PCEPILFE": "Core PCE index", "ECBDFR": "ECB deposit rate", "BRENT": "Brent crude",
+    "WTI": "WTI crude", "HHGAS": "Henry Hub gas", "USHY": "US high-yield spread",
+    "VIX": "VIX", "DE10Y": "Germany 10y Bund", "JP10Y": "Japan 10y JGB",
+    "COPPER": "Copper", "T10YIE": "10y breakeven inflation", "DFII10": "10y TIPS real yield",
+    "TP10": "10y term premium", "UNRATE": "US unemployment rate",
+}
+OPS_EN = {">=": "≥", ">": ">", "<=": "≤", "<": "<"}
+
+SECTIONS_EN = [
+    ("This week's thesis", "the headline call, with a one-paragraph expansion"),
+    ("Core judgements", "each tagged fact or inference, with numbered citations"),
+    ("Market snapshot", "the hard-data table: rates, FX, risk and commodities"),
+    ("Transmission mechanism", "shock → variable → regional impact → observable consequence"),
+    ("Risk scenarios and falsifiers", "what would prove the call wrong"),
+    ("Next week's watchlist", "the readings that would confirm or overturn it"),
+    ("Data notes and limits", "annual vs weekly frequency, coverage, known gaps"),
+    ("Evidence index", "every E#, D# and M# item, linked to its source"),
+]
+
+
+def _e(s):
+    return html.escape(str(s if s is not None else ""))
+
+
+def _read_json(path, default=None):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError) as exc:
+        log.debug("en_site.read_failed", path=str(path), error=str(exc)[:120])
+        return default
+
+
+def _translations():
+    try:
+        import en_i18n
+        return en_i18n.load_cache()
+    except Exception as exc:  # noqa: BLE001 — translations are optional
+        log.debug("en_site.translations_unavailable", error=str(exc)[:120])
+        return {}
+
+
+def _tr(tr, text):
+    return (tr or {}).get(text) or text
+
+
+def _series_label(code):
+    return SERIES_EN.get(code, code)
+
+
+def _fmt_series(series, value):
+    try:
+        import market_collect
+        return market_collect.SERIES[series]["fmt"].format(value)
+    except Exception as exc:  # noqa: BLE001 — unknown series: plain number
+        log.debug("en_site.series_fmt_failed", series=series, error=str(exc)[:120])
+        return str(value)
+
+
+# ------------------------------------------------------------------ state
+def _state():
+    """Numbers shown on the home page — read from the same files as the Chinese site."""
+    out = {"sources_ok": None, "sources_total": None, "items": None, "items_24h": None,
+           "memos": None, "avg_structural": None, "settled": None, "brier": None,
+           "open": None, "reviewed": None, "scored": None}
+    try:
+        import store
+        s = store.stats()
+        out["items"] = s.get("total")
+        out["items_24h"] = s.get("last_24h")
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.store_stats_failed", error=str(exc)[:120])
+    try:
+        runs = os.path.join(HERE, "data", "runs")
+        names = sorted(n for n in os.listdir(runs) if n.endswith(".json"))
+        if names:
+            rep = _read_json(os.path.join(runs, names[-1]), {}) or {}
+            out["sources_ok"] = rep.get("ok")
+            out["sources_total"] = rep.get("sources")
+    except OSError as exc:
+        log.debug("en_site.runs_unreadable", error=str(exc)[:120])
+    try:
+        rows = []
+        with open(os.path.join(HERE, "scores.jsonl"), encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        rows.append(json.loads(line))
+                    except ValueError as exc:
+                        log.debug("en_site.score_row_bad", error=str(exc)[:120])
+                        continue
+        out["memos"] = len(rows)
+        out["reviewed"] = sum(1 for r in rows if r.get("outcome"))
+        scores = [r["structural"]["score"] for r in rows
+                  if isinstance(r.get("structural"), dict)
+                  and isinstance(r["structural"].get("score"), (int, float))]
+        if scores:
+            out["avg_structural"] = round(sum(scores) / len(scores), 1)
+        out["scored"] = len(scores)
+    except OSError as exc:
+        log.debug("en_site.scores_unreadable", error=str(exc)[:120])
+    try:
+        import ledger_view as lv
+        rows = lv.load_all(today=date.today())
+        summ = lv.summary(rows)
+        out["settled"] = summ.get("settled")
+        out["open"] = summ.get("open")
+        out["brier"] = summ.get("brier")
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.ledger_failed", error=str(exc)[:120])
+    return out
+
+
+def _weekly(tr):
+    """Latest weekly edition: day, date range, headline, deck (translated when available)."""
+    try:
+        import render
+        rows = render._macro_weekly_rows()
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.weekly_failed", error=str(exc)[:120])
+        return None
+    if not rows:
+        return None
+    r = rows[0]
+    return {"day": r.get("day") or "", "range": r.get("range") or "",
+            "headline": _tr(tr, r.get("thesis") or ""),
+            "deck": _tr(tr, r.get("deck") or "")}
+
+
+def _journal(tr):
+    """Latest weekly judgement scorecard (J1..Jn) in English."""
+    try:
+        import macro_journal as mj
+        ent = mj.load_journal()
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.journal_failed", error=str(exc)[:120])
+        return [], ""
+    if not ent:
+        return [], ""
+    latest = max(e.get("report") or "" for e in ent)
+    mine = sorted((e for e in ent if e.get("report") == latest),
+                  key=lambda e: str(e.get("id") or ""))
+    rows = []
+    today = date.today()
+    for e in mine:
+        due = str(e.get("due") or "")
+        days = None
+        try:
+            days = (date.fromisoformat(due) - today).days
+        except ValueError as exc:
+            log.debug("en_site.bad_due", due=due, error=str(exc)[:80])
+        status = e.get("status") or "open"
+        if status == "open":
+            status_txt = ("Open · %d days left" % days) if days is not None and days >= 0 else "Open"
+        else:
+            status_txt = str(status).capitalize()
+        rows.append({"id": e.get("id") or "", "claim": _tr(tr, e.get("claim") or ""),
+                     "prob": e.get("prob"), "spec": e.get("spec") or "",
+                     "due": due, "status": status_txt,
+                     "falsify": _tr(tr, e.get("falsify") or "")})
+    return rows, latest
+
+
+def _ledger():
+    """Enriched sub-forecast ledger rows (settled + open)."""
+    try:
+        import ledger_view as lv
+        return lv.load_all(today=date.today())
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.ledger_rows_failed", error=str(exc)[:120])
+        return []
+
+
+# ------------------------------------------------------------------ pages
+def _home_body(state, weekly):
+    k = state
+    tiles = []
+    if k.get("sources_total"):
+        tiles.append(("%s/%s" % (k.get("sources_ok"), k.get("sources_total")),
+                      "sources healthy", "latest collection round"))
+    if k.get("items"):
+        tiles.append(("{:,}".format(k["items"]), "items collected", "public sources, every two hours"))
+    if k.get("memos"):
+        sub = ("mean structure %s/100" % k["avg_structural"]) if k.get("avg_structural") else "dated memos"
+        tiles.append((str(k["memos"]), "decision memos", sub))
+    if k.get("settled") is not None:
+        sub = ("mean Brier %.3f" % k["brier"]) if isinstance(k.get("brier"), (int, float)) else "auto-settled"
+        tiles.append((str(k["settled"]), "sub-forecasts settled", sub))
+    tiles_html = "".join(
+        '<div class="am-kpi"><b>%s</b><span>%s</span><small>%s</small></div>'
+        % (_e(v), _e(l), _e(s)) for v, l, s in tiles)
+
+    body = [
+        '<p class="lede">Most intelligence tools stop at “what happened”. geointel goes three steps '
+        'further: it states probabilities, writes down how it could be wrong, and scores itself on '
+        'the day the forecast matures.</p>',
+        '<h2>What it is</h2>',
+        '<p>A zero-dependency pipeline (Python standard library + SQLite FTS5) that collects %s public '
+        'sources every two hours — official releases, central-bank and finance-ministry communications '
+        'from the 13 economies of the 10+3 region, AMRO publications, multilateral development bank '
+        'announcements — and turns them into daily briefs, dated decision memos, trigger alerts, a '
+        'weekly 10+3 macro report and a public track record. It runs unattended on systemd timers.</p>'
+        % _e(k.get("sources_total") or "75"),
+    ]
+    if tiles_html:
+        body.append('<h2>The record so far</h2>')
+        body.append('<div class="am-kpis">%s</div>' % tiles_html)
+        body.append('<p class="note">Live from the same ledger the Chinese site publishes; '
+                    'regenerated with every build.</p>')
+    if weekly and weekly.get("headline"):
+        body.append('<h2>Latest 10+3 weekly call</h2>')
+        body.append('<p class="en-call">%s</p>' % _e(weekly["headline"]))
+        if weekly.get("deck"):
+            body.append('<p class="en-sub">%s</p>' % _e(weekly["deck"]))
+        body.append('<p><a href="%s">Read the English summary →</a></p>' % href("/en/macro.html"))
+    body += [
+        '<h2>How a memo works</h2>',
+        '<ul>'
+        '<li><strong>Boundaries first</strong> — the decision actually being made, what is excluded, '
+        'the latest decision date.</li>'
+        '<li><strong>Evidence with receipts</strong> — every factual claim carries a numbered citation '
+        'that resolves to a source, date and original link. Market numbers come only from the '
+        'hard-data table.</li>'
+        '<li><strong>Probabilities, not adjectives</strong> — three mutually exclusive scenarios '
+        'summing to 100, each anchored to cited evidence.</li>'
+        '<li><strong>Falsifiable triggers</strong> — observable indicator, threshold, and the action '
+        'that follows. Keyword triggers are decomposed as actor × action × object; numeric triggers '
+        'bind to market series.</li>'
+        '<li><strong>Sub-forecasts, settled by the system</strong> — each memo also carries 3–5 binary '
+        'propositions bound to one daily market series (7 / 30 / 90 days). They settle automatically '
+        'on their due date from market data and are scored with a Brier score — no human in the '
+        'loop.</li>'
+        '<li><strong>Scenario review</strong> — on the review date a human records what actually '
+        'happened; the memo is scored with a Brier score, and misses stay on the public record.</li>'
+        '</ul>',
+        '<h2>Grounding checks</h2>',
+        '<p>Claims are checked deterministically, without another model: numbers in the facts and '
+        'historical-comparison sections must appear in the retrieved material, the trigger thresholds, '
+        'or the hard-data table. Unsupported figures are flagged in the memo record. Each new version '
+        'of a question receives the previous version and must explain why each scenario probability '
+        'moved — revisions require stated evidence.</p>',
+        '<h2>Read more</h2>',
+        '<ul>'
+        '<li><a href="%s">10+3 Macro Research</a> — the latest weekly edition, with its judgement '
+        'scorecard.</li>'
+        '<li><a href="%s">Track record</a> — every sub-forecast, what happened, and its Brier score.</li>'
+        '<li><a href="%s">Methodology</a> — how judgements are written, checked and settled.</li>'
+        '<li><a href="%s">中文站</a> — the full Chinese site: daily brief, decision memos, trigger '
+        'alerts, calibration, knowledge base and search.</li>'
+        '</ul>' % (href("/en/macro.html"), href("/en/track-record.html"),
+                   href("/en/methodology.html"), href("/index.html")),
+        '<h2>Status</h2>',
+        '<p>The system went live in November 2026. The first cohort of memos reaches its review date '
+        'from mid-December 2026, so calibration statistics only become meaningful once settled '
+        'outcomes accumulate. Until then, quality is tracked with structural scores, citation '
+        'coverage and source-health metrics — all published on the site.</p>',
+    ]
+    return "".join(body)
+
+
+def _macro_body(weekly, jrows):
+    body = [
+        '<p class="lede">A weekly, evidence-grounded read on the 10+3 region — growth and inflation, '
+        'external buffers, financial conditions — and the judgements that follow, each with a '
+        'probability and a settlement date.</p>',
+    ]
+    if weekly:
+        body.append('<p class="en-src">LATEST EDITION · %s%s</p>'
+                    % (_e(weekly.get("day") or ""),
+                       (" · " + _e(weekly["range"])) if weekly.get("range") else ""))
+        if weekly.get("headline"):
+            body.append('<p class="en-call">%s</p>' % _e(weekly["headline"]))
+        if weekly.get("deck"):
+            body.append('<p class="en-sub">%s</p>' % _e(weekly["deck"]))
+        body.append('<p class="note">Headline and deck translated from the Chinese edition; '
+                    'the full report is in Chinese.</p>')
+    if jrows:
+        body.append('<h2>Judgement scorecard</h2>')
+        body.append('<p>Each weekly edition carries 3–4 numbered judgements with a probability, a '
+                    'falsifier and a machine-readable settlement proposition. The system settles '
+                    'them on the due date against the named market series and records the Brier '
+                    'score.</p>')
+        rows_html = []
+        for j in jrows:
+            rows_html.append(
+                '<tr><td class="en-id">%s</td><td>%s</td><td class="en-num">%s%%</td>'
+                '<td class="en-spec">%s</td><td class="en-num">%s</td><td>%s</td></tr>'
+                % (_e(j["id"]), _e(j["claim"]),
+                   _e("%g" % j["prob"]) if isinstance(j.get("prob"), (int, float)) else "—",
+                   _e(j["spec"]), _e(j["due"]), _e(j["status"])))
+        body.append(
+            '<div class="macro-table-wrap" role="region" aria-label="Judgement scorecard" tabindex="0">'
+            '<table class="en-table"><thead><tr><th>#</th><th>Judgement</th><th>Prob.</th>'
+            '<th>Settlement proposition</th><th>Due</th><th>Status</th></tr></thead>'
+            '<tbody>%s</tbody></table></div>' % "".join(rows_html))
+        fals = [j for j in jrows if j.get("falsify")]
+        if fals:
+            body.append('<h3>What would prove each judgement wrong</h3><ul>')
+            for j in fals:
+                body.append('<li><strong>%s</strong> — %s</li>' % (_e(j["id"]), _e(j["falsify"])))
+            body.append('</ul>')
+        if weekly and weekly.get("day"):
+            body.append('<p><a href="%s">Read the full weekly report (Chinese) →</a> · '
+                        '<a href="%s">Archive</a></p>'
+                        % (href("/macro-weekly/%s.html" % weekly["day"]),
+                           href("/macro-weekly/index.html")))
+    body.append('<h2>What the weekly covers</h2><ul>')
+    for title, desc in SECTIONS_EN:
+        body.append('<li><strong>%s</strong> — %s</li>' % (_e(title), _e(desc)))
+    body.append('</ul>')
+    body.append(
+        '<h2>Coverage and data</h2>'
+        '<p>The board covers the 13 members of 10+3 — the ten ASEAN economies plus China, Japan and '
+        'Korea. Hong Kong SAR is followed as a separately listed economy: it is not a member and its '
+        'data are not merged with the mainland’s. The annual comparison table uses the World Bank '
+        'Indicators API (real GDP growth, CPI inflation, current account, reserves in months of '
+        'imports, ILO-modelled unemployment, central government debt): annual frequency, and the '
+        'latest observation year differs by economy. Market pricing comes from 29 public series. '
+        'Every evidence item is numbered — E# intelligence, D# annual panel, M# market pricing — '
+        'and the citation check refuses a report that cites a non-existent number or leaves a '
+        'paragraph uncited.</p>'
+        '<p>The quarterly 10+3 research report follows the AMRO flagship format (highlights, four '
+        'chapters, appendix tables). <a href="%s">Chinese edition →</a></p>' % href("/macro.html"))
+    return "".join(body)
+
+
+def _track_body(rows, state):
+    summ = {"settled": state.get("settled"), "brier": state.get("brier"), "open": state.get("open")}
+    tiles = []
+    if summ.get("settled") is not None:
+        tiles.append((str(summ["settled"]), "sub-forecasts settled", "from the ledger"))
+    if isinstance(summ.get("brier"), (int, float)):
+        tiles.append(("%.3f" % summ["brier"], "mean Brier score", "lower is better; 0.25 = coin flip"))
+    if summ.get("open") is not None:
+        tiles.append((str(summ["open"]), "sub-forecasts open", "not yet due"))
+    if state.get("avg_structural"):
+        tiles.append(("%s" % state["avg_structural"], "mean structure score", "out of 100"))
+    tiles_html = "".join(
+        '<div class="am-kpi"><b>%s</b><span>%s</span><small>%s</small></div>'
+        % (_e(v), _e(l), _e(s)) for v, l, s in tiles)
+    body = ['<p class="lede">Every sub-forecast geointel has written, and what happened when its '
+            'settlement date arrived. The system settles them from market data — no human in the '
+            'loop — and scores each one with a Brier score.</p>']
+    if tiles_html:
+        body.append('<div class="am-kpis">%s</div>' % tiles_html)
+    if rows:
+        body.append('<h2>Sub-forecast ledger</h2>')
+        body.append('<p>Each decision memo carries 3–5 binary propositions bound to one daily market '
+                    'series. A row is settled from the last observation on or before its due date. '
+                    '“Occurred” means the proposition came true — the Brier score measures whether '
+                    'the stated probability was right.</p>')
+        settled = [r for r in rows if r.get("settled")]
+        open_rows = [r for r in rows if not r.get("settled")]
+        settled.sort(key=lambda r: str((r.get("settled") or {}).get("settled_at") or ""), reverse=True)
+        open_rows.sort(key=lambda r: str(r.get("due") or ""))
+        trs = []
+        for r in settled + open_rows:
+            s = r.get("series") or ""
+            prop = "%s (%s) %s %s" % (_series_label(s), s, OPS_EN.get(r.get("op"), r.get("op")),
+                                      _fmt_series(s, r.get("thr")))
+            st = r.get("settled")
+            if st and st.get("status") == "resolved":
+                outcome = "Occurred" if st.get("occurred") else "Did not occur"
+                brier = "%.3f" % (st.get("brier") or 0)
+            elif st:
+                outcome, brier = "Unresolvable", "—"
+            else:
+                dl = r.get("days_left")
+                outcome = ("Open · %d days left" % dl) if isinstance(dl, int) and dl >= 0 else "Open"
+                brier = "—"
+            cur = "—"
+            if r.get("cur") is not None:
+                cur = "%s <small>%s</small>" % (_e(_fmt_series(s, r["cur"])),
+                                                _e(str(r.get("cur_date") or "")[5:]))
+            trs.append(
+                '<tr><td>%s</td><td class="en-num">%s%%</td><td class="en-num">%s</td>'
+                '<td class="en-num">%s</td><td>%s</td><td class="en-num">%s</td></tr>'
+                % (_e(prop), _e("%g" % r.get("prob", "")), cur, _e(str(r.get("due") or "")),
+                   _e(outcome), _e(brier)))
+        body.append(
+            '<div class="macro-table-wrap" role="region" aria-label="Sub-forecast ledger" tabindex="0">'
+            '<table class="en-table"><thead><tr><th>Proposition</th><th>Prob.</th><th>Current</th>'
+            '<th>Due</th><th>Outcome</th><th>Brier</th></tr></thead><tbody>%s</tbody></table></div>'
+            % "".join(trs))
+    body.append(
+        '<h2>How the scoring works</h2>'
+        '<p><strong>Brier = (1/N) × Σ (pᵢ − oᵢ)²</strong>, where p is the probability stated and o is '
+        '1 if the proposition occurred, 0 otherwise. Lower is better; 0.25 is the score of an honest '
+        'coin flip at p = 50%%. A row that cannot be settled from available observations is marked '
+        'unsettled — the system does not guess.</p>'
+        '<p>Scenario outcomes are reviewed by a human on the review date (the system does not '
+        'decide “what happened” for natural-language scenarios); those reviews and the structural '
+        'scores of the memos are on the Chinese <a href="%s">track record</a> and '
+        '<a href="%s">calibration</a> pages.</p>'
+        % (href("/track-record.html"), href("/calibration.html")))
+    return "".join(body)
+
+
+def _methodology_body():
+    return (
+        '<p class="lede">geointel is not a news aggregator. It reads public material every day, '
+        'writes probabilistic judgements on sovereign-lending and regional macro questions, pins '
+        'each one to a settlement date, and settles it. These are the rules.</p>'
+
+        '<h2>1. What a judgement looks like</h2>'
+        '<p>Each decision memo answers one question in nine fixed sections: question and boundaries; '
+        'known facts; key uncertainties; scenarios and probabilities; options assessed; recommended '
+        'action and triggers; counter-evidence and falsifiers; review date; historical-cycle '
+        'comparison. Scenarios must be mutually exclusive and sum to 100. Recommendations must be '
+        'actionable — “monitor closely” is not allowed. Every trigger states an observable indicator, '
+        'a threshold and the action it commits to.</p>'
+
+        '<h2>2. Only what is in the material</h2>'
+        '<p>Every fact and every scenario observation carries a material number [n] that resolves at '
+        'the end of the memo to a source, a date and the original link. When the material is '
+        'insufficient the memo says so instead of filling the gap. The hard-data table (rates, FX) '
+        'is the only admissible source of market levels, and numbers in the memo must match it. A '
+        'deterministic grounding check flags numbers in the known-facts and historical-comparison '
+        'sections that cannot be found in the retrieved material, trigger thresholds or hard-data '
+        'table. Flagged figures are kept in the record for audit.</p>'
+
+        '<h2>3. Probabilities, not adjectives</h2>'
+        '<p>“May” and “might” are not judgements. Memos carry scenario probabilities, triggers, '
+        'falsifiers and a review date. When a new version of a question is written, the previous '
+        'version’s scenarios and probabilities are given to the model, and the new version must '
+        'explain why each probability went up, down or stayed unchanged, and on what evidence. '
+        'Probabilities cannot be reinvented from scratch each time.</p>'
+
+        '<h2>4. Settlement</h2>'
+        '<p>On the review date a human records what actually happened — the system does not guess. '
+        'The memo is then scored with a Brier score: Brier = (1/N) × Σ(pᵢ − oᵢ)², lower is better; '
+        'whether the highest-probability scenario occurred is recorded too. If the actual path is not '
+        'among the listed scenarios it is recorded as a scenario-coverage failure: missing a '
+        'possibility is worse than putting a low probability on it. Hits and misses both stay on '
+        'the public track record.</p>'
+
+        '<h2>5. Sub-forecasts — settled by the system</h2>'
+        '<p>Each memo also carries 3–5 binary propositions bound to a single daily market series '
+        '(7 / 30 / 90 days). They settle automatically on their due date from the last observation '
+        'on or before it, and are scored with a Brier score. No human is in the loop. This is the '
+        'fastest, hardest part of the record.</p>'
+
+        '<h2>6. How triggers are monitored</h2>'
+        '<p>Two kinds of trigger. Keyword (“count”) triggers count matching items; keywords are '
+        'decomposed into actor × action × object groups (any within a group, all groups) with '
+        'exclusions. Value triggers bind a market series and a comparison operator. After keyword '
+        'screening, a model may verify each hit semantically; when the check is unavailable the '
+        'alert falls back to the rule and is marked “unverified” — it is never silently dropped. '
+        'Only questions currently in force produce alerts.</p>'
+
+        '<h2>7. 10+3 macro monitoring</h2>'
+        '<p>The regional board covers the 13 members of 10+3 — the ten ASEAN economies plus China, '
+        'Japan and Korea. Hong Kong SAR is followed as a separately listed economy: it is not a '
+        'member and its data are not merged with the mainland’s. The design borrows AMRO’s public '
+        'monitoring framework (country vulnerability, regional spillovers, financial and fiscal '
+        'risk, thematic work); this is an independent automated research aid, not AMRO and not a '
+        'claim to cover its full mandate. Institutional material comes from AMRO and the ASEAN '
+        'Secretariat. The annual comparison table uses the World Bank Indicators API: real GDP '
+        'growth, CPI inflation, current account (%% of GDP), reserves in months of imports, '
+        'ILO-modelled unemployment, central government debt (%% of GDP). These are annual, not '
+        'real-time; latest observation years differ by economy, and missing values are not filled '
+        'with zeros or read as low risk. The weekly report builds a numbered evidence pack from the '
+        'past seven days of public intelligence and structured data, and uses open-economy macro, '
+        'external vulnerability, fiscal space, monetary-policy trade-offs and regional-spillover '
+        'frameworks to explain transmission. Reports with a failed citation check or uncited '
+        'paragraphs are refused.</p>'
+
+        '<h2>8. Knowledge base</h2>'
+        '<p>Terminology and thematic frameworks come from external references. Automatically '
+        'maintained entries on institutions and indicators only accept facts that can be verified '
+        'verbatim in the quoted source: the citation must exist, and numbers and dates in the fact '
+        'must appear in the cited material. Edits that touch a number are marked “pending review”. '
+        'Correct beats comprehensive.</p>'
+
+        '<h2>9. Limitations</h2>'
+        '<p>The system went live in November 2026; the first memos reach their review date from '
+        'mid-December 2026. Until enough outcomes accumulate, calibration statements rest on '
+        'structural scores and process indicators only — no claim about accuracy is made. Material '
+        'comes from public RSS and official releases and is bounded by source availability. Keyword '
+        'triggers miss synonyms; model verification reduces false positives but does not remove '
+        'them. Where this page and the code disagree, the code and its tests win.</p>'
+
+        '<p class="note">The Chinese methodology page is at <a href="%s">方法论</a>. '
+        'English pages are a condensed edition of the Chinese site; the full archive of daily '
+        'briefs, decision memos and evidence indexes is in Chinese.</p>' % href("/methodology.html")
+    )
+
+
+# ------------------------------------------------------------------ build
+def build(out_dir=None, site_dir=None):
+    """Write the four English pages into <site_dir>/en/. Returns a small summary dict."""
+    site = site_dir or os.path.join(HERE, "docs")
+    tr = _translations()
+    state = _state()
+    weekly = _weekly(tr)
+    jrows, report_day = _journal(tr)
+    ledger = _ledger()
+
+    en_dir = os.path.join(site, "en")
+    os.makedirs(en_dir, exist_ok=True)
+
+    def _write(name, html_text):
+        with open(os.path.join(en_dir, name), "w", encoding="utf-8") as f:
+            f.write(html_text)
+
+    _write("index.html", site_shell.page(
+        "geointel", "Sovereign lending · judgement ledger · settled on schedule",
+        _home_body(state, weekly), "home", big=False, lang="en",
+        description="geointel states probabilities, writes down how it could be wrong, and scores "
+                    "itself on the day the forecast matures. A public judgement ledger for "
+                    "sovereign lending and 10+3 regional macro.",
+        urlpath="/en/index.html"))
+
+    _write("macro.html", site_shell.page(
+        "10+3 Macro Research", "ASEAN+3 · 13 economies · weekly research",
+        _macro_body(weekly, jrows), "macro", big=False, lang="en",
+        description="A weekly, evidence-grounded read on the 10+3 region: growth, inflation, "
+                    "external buffers, financial conditions, and falsifiable judgements with "
+                    "settlement dates.",
+        urlpath="/en/macro.html"))
+
+    _write("track-record.html", site_shell.page(
+        "Track record", "Brier · settled · on the record",
+        _track_body(ledger, state), "track-record", big=False, lang="en",
+        description="Every sub-forecast geointel has written, what happened when it settled, and "
+                    "its Brier score.",
+        urlpath="/en/track-record.html"))
+
+    _write("methodology.html", site_shell.page(
+        "Methodology", "Judgement on record, settled on schedule",
+        _methodology_body(), "methodology", big=False, lang="en",
+        description="How geointel writes, checks and settles probabilistic judgements on sovereign "
+                    "lending and 10+3 regional macro.",
+        urlpath="/en/methodology.html"))
+
+    return {"en_pages": 4, "weekly": bool(weekly), "jrows": len(jrows), "ledger_rows": len(ledger)}
+
+
+if __name__ == "__main__":
+    print(build())

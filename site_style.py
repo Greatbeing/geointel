@@ -568,6 +568,19 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
   .fig-plot{overflow-x:auto; -webkit-overflow-scrolling:touch}
   .fig-plot svg.chart{min-width:560px}
 }
+
+/* ==== English edition (en_site.py) ==== */
+.en-call{font-family:var(--serif);font-size:27px;line-height:1.4;font-weight:600;
+  letter-spacing:.002em;margin:8px 0 8px;max-width:26em}
+.en-sub{font-size:15px;line-height:1.8;color:var(--ink-2);margin:0 0 18px;max-width:38em}
+.en-src{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);margin:20px 0 4px;text-indent:0}
+.body table.en-table{font-size:13px}
+.en-table td.en-num{font-family:var(--mono);font-size:12px;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.en-table td.en-id{font-family:var(--mono);font-size:11px;white-space:nowrap;color:var(--ink-3)}
+.en-table td.en-spec{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+@media (max-width:640px){.en-call{font-size:23px;line-height:1.45}}
 """
 
 # 判断账本层（可选模块）：缺失时保留基础样式，相关板块自动降级不渲染。

@@ -3025,6 +3025,14 @@ def _build_locked():
             if f.endswith(".html") and f not in names:
                 os.remove(os.path.join(d, f))
 
+    # 英文站：四页（Home / 10+3 Macro / Track record / Methodology），同一份数据。
+    # 失败不阻断中文站；en_site 只读 out/ 与账本，不调 LLM。
+    try:
+        import en_site as _en
+        _en.build(OUT, SITE)
+    except Exception as exc:  # noqa: BLE001 — 英文页失败不阻断建站
+        log.warn("render.en_site_failed", error=str(exc)[:200])
+
     # 订阅与发现：Atom feed / sitemap / robots（原来三者在线上都是 404）
     try:
         import feeds as _feeds

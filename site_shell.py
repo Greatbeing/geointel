@@ -53,6 +53,17 @@ NAV_ITEMS = [("简报", "/index.html", "digest"),
              ("战绩", "/track-record.html", "track-record"),
              ("检索", "/search.html", "search")]
 
+# 英文站的导航（四页）。英文站是中文站的「精简镜像」：同一份数据、同一套账本，
+# 只保留英文读者最需要的内容；完整中文站仍在 /index.html 等。
+EN_NAV_ITEMS = [("Home", "/en/index.html", "home"),
+                ("10+3 Macro", "/en/macro.html", "macro"),
+                ("Track record", "/en/track-record.html", "track-record"),
+                ("Methodology", "/en/methodology.html", "methodology")]
+EN_SLOGAN = "Judgement on record, settled on schedule."
+EN_SLOGAN_SUB = "Read the world first, then write the judgement."
+_MONTHS_EN = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
 
 def _meta_text(s, limit=160):
     """meta 用纯文本：去 HTML 标签、反转义实体、压空白；超长截断到 limit 字（含末尾省略号）。"""
@@ -78,15 +89,16 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
         # href() 已拼好 BASE，这里只补站点源，避免双前缀
         seo += '<link rel="canonical" href="%s">' % html.escape(SITE_ORIGIN + href(urlpath))
     now = datetime.now(timezone.utc)
+    en = (lang == "en")
     # 导航收为 6 项：简报仍是首页主体；告警、校准、知识库、方法论移到页脚，原地址照常生成
     if current in ("alerts", "calibration"):
         current = "track-record"
     navs = []
-    for label, path, key in NAV_ITEMS:
+    for label, path, key in (EN_NAV_ITEMS if en else NAV_ITEMS):
         cur = ' aria-current="page"' if key == current else ""
         navs.append('<a href="%s"%s>%s</a>' % (href(path), cur, label))
-    en_label = "EN" if lang != "en" else "中文"
-    en_href = href("/en/") if lang != "en" else href("/index.html")
+    en_label = "EN" if not en else "中文"
+    en_href = href("/en/") if not en else href("/index.html")
     navs.append('<a class="lang-switch" href="%s">%s</a>' % (en_href, en_label))
     under_html = ""
     if under:
@@ -94,15 +106,41 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
             "<span>%s</span>" % html.escape(str(u)) for u in under)
     tagline_html = ""
     if tagline:
-        tagline_html = '<p class="tagline">%s</p>' % html.escape(SLOGAN)
+        tagline_html = '<p class="tagline">%s</p>' % html.escape(
+            EN_SLOGAN if en else SLOGAN)
         if SLOGAN_SUB:
-            tagline_html += '<p class="tagline tagline-sub">%s</p>' % html.escape(SLOGAN_SUB)
+            tagline_html += '<p class="tagline tagline-sub">%s</p>' % html.escape(
+                EN_SLOGAN_SUB if en else SLOGAN_SUB)
+    if en:
+        foot_html = (
+            '<footer class="colophon"><span class="slogan">%s</span>'
+            '<span>Based only on collected material</span>'
+            '<span class="foot-links"><a href="%s">Methodology</a> · '
+            '<a href="%s">Track record</a> · <a href="%s">10+3 Macro</a> · '
+            '<a href="%s">中文站</a></span>'
+            '<span>%d %s %d %02d:%02d UTC</span></footer>'
+            % (html.escape(EN_SLOGAN), href("/en/methodology.html"),
+               href("/en/track-record.html"), href("/en/macro.html"),
+               href("/index.html"), now.day, _MONTHS_EN[now.month - 1], now.year,
+               now.hour, now.minute))
+        feed_title = "geointel · updates"
+    else:
+        foot_html = (
+            '<footer class="colophon"><span class="slogan">%s</span>'
+            '<span>只基于抓取材料</span>'
+            '<span class="foot-links"><a href="%s">方法论</a> · <a href="%s">触发告警</a> · '
+            '<a href="%s">概率校准</a> · <a href="%s">知识库</a></span>'
+            '<span>%d 月 %d 日 %02d:%02d UTC 更新</span></footer>'
+            % (html.escape(SLOGAN), href("/methodology.html"), href("/alerts.html"),
+               href("/calibration.html"), href("/kb.html"),
+               now.month, now.day, now.hour, now.minute))
+        feed_title = "geointel · 更新"
 
     return (
         '<!doctype html><html lang="{lang}"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta http-equiv="Content-Security-Policy" content="{csp}">'
-        '<link rel="alternate" type="application/atom+xml" title="geointel · 更新" href="{feed}">'
+        '<link rel="alternate" type="application/atom+xml" title="{feed_title}" href="{feed}">'
         '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2730%27 cy=%2734%27 r=%2722%27 fill=%27none%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Cpath d=%27M8 34H52%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Crect x=%2740%27 y=%276%27 width=%2714%27 height=%2714%27 fill=%27%239b2c1f%27/%3E%3C/svg%3E">'
         "<title>{doc_title}</title>{seo}<style>main h2{{margin:1.6em 0 .55em;padding-bottom:.35em;border-bottom:1px solid var(--line,#e5e5e5)}}main h3{{margin:1.1em 0 .35em}}main p{{line-height:1.55;margin:.4em 0}}main li{{line-height:1.5;margin:.2em 0}}ul.items{{list-style:none;padding:0;margin:.4em 0}}ul.items>li{{padding:.15em .75em;border-left:2px solid var(--line,#e2e2e2);margin:.3em 0}}.src{{display:inline-block;font-size:.85em;opacity:.65;margin-left:.2em}}.signal{{border:1px solid var(--line,#ddd);border-left:3px solid var(--accent,#b5651d);border-radius:6px;padding:.5em .9em;margin:.7em 0}}.sig-row{{margin:.3em 0}}.sig-label{{font-size:.82em;font-weight:600;opacity:.7;margin-bottom:.05em}}.sig-val p{{margin:0}}.sig-val ul{{margin:.2em 0 0 1.2em;padding:0}}.sig-val li{{margin:.15em 0}}{css}</style></head><body>"
         '<div class="top"><a class="brand" href="{home}">{mark}</a>'
@@ -111,19 +149,12 @@ def page(title, kicker, body, current="", under=None, big=True, tagline=False,
         '<p class="kicker">{kicker}</p>'
         '<h1 class="dateline{q}">{title}</h1>{under}{tagline}</header>'
         '<div class="body">{body}</div>'
-        '<footer class="colophon"><span class="slogan">{slogan}</span>'
-        "<span>只基于抓取材料</span>"
-        '<span class="foot-links"><a href="{method}">方法论</a> · <a href="{alerts}">触发告警</a> · '
-        '<a href="{calib}">概率校准</a> · <a href="{kbh}">知识库</a></span>'
-        "<span>{updated} 更新</span></footer></div></body></html>"
+        '{foot}</div></body></html>'
     ).format(
         lang=html.escape(lang), title=html.escape(title), css=site_style.CSS, home=href("/index.html"), mark=WORDMARK,
         doc_title=html.escape(doc_title), seo=seo,
         csp=html.escape(csp.policy(body), quote=True), feed=href("/feed.xml"),
-        method=href("/methodology.html"), alerts=href("/alerts.html"),
-        calib=href("/calibration.html"), kbh=href("/kb.html"),
         nav="".join(navs), kicker=html.escape(kicker),
         q="" if big else " q", under=under_html, tagline=tagline_html, body=body,
-        slogan=html.escape(SLOGAN),
-        updated="%d 月 %d 日 %02d:%02d UTC" % (now.month, now.day, now.hour, now.minute),
+        foot=foot_html, feed_title=html.escape(feed_title),
     )
