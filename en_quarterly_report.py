@@ -486,6 +486,7 @@ def main(argv=None):
     ap.add_argument("--date", help="report reference date YYYY-MM-DD (default: UTC today)")
     ap.add_argument("--out-dir", default=DEFAULT_OUT)
     ap.add_argument("--dataset", default=DEFAULT_DATASET)
+    ap.add_argument("--packet", help="evidence packet JSON exported elsewhere (built locally)")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--chat", help="debug: read model output from a file instead of calling the LLM")
     ap.add_argument("--model", default=os.environ.get("GEOINTEL_EN_QUARTERLY_MODEL") or None,
@@ -498,7 +499,12 @@ def main(argv=None):
     if os.path.exists(target) and not a.force:
         print("exists, skip (use --force): %s" % target)
         return 0
-    packet = build_packet(as_of, a.dataset)
+    if a.packet:
+        with open(a.packet, encoding="utf-8") as f:
+            packet = json.load(f)
+        print("en quarterly packet from file: %s" % a.packet, flush=True)
+    else:
+        packet = build_packet(as_of, a.dataset)
     print("en quarterly evidence: E%d D%d M%d (total %d)" % (
         sum(1 for r in packet if r["kind"] == "news"),
         sum(1 for r in packet if r["kind"] == "data"),
