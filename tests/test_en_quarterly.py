@@ -208,5 +208,20 @@ class EnglishQuarterlyNewsSamplingTest(unittest.TestCase):
         self.assertFalse(any("banknotes" in r["title"] for r in rows))
 
 
+class EnglishQuarterlyGenerateTest(unittest.TestCase):
+    def test_generate_passes_model_timeout_and_validates(self):
+        calls = []
+
+        def fake_chat(prompt, system=None, max_tokens=0, timeout=0, model=None):
+            calls.append({"model": model, "max_tokens": max_tokens, "timeout": timeout})
+            return REPORT
+
+        out = eq.generate(PACKET, chat=fake_chat, model="group/steady", timeout=60)
+        self.assertEqual(out.strip(), REPORT.strip())
+        self.assertEqual(calls[0]["model"], "group/steady")
+        self.assertEqual(calls[0]["timeout"], 60)
+        self.assertEqual(calls[0]["max_tokens"], 16000)
+
+
 if __name__ == "__main__":
     unittest.main()

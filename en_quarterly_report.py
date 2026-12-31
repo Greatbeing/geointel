@@ -358,14 +358,19 @@ def validate(text, packet):
     return True
 
 
-def generate(packet, chat=None, max_tokens=16000, timeout=1200):
-    """Generate the report. timeout is raised: a full quarterly edition is long, and the
-    default 420 s cut it off at the gateway before the first chapter finished."""
+def generate(packet, chat=None, max_tokens=16000, timeout=1200, model=None):
+    """Generate the report.
+
+    `model` goes straight to llm.chat: the default rotation starts with a reasoning model
+    that can sit for 20 minutes without returning body text for a long report, while
+    group/steady returns a 300-word passage in ~4 s. Pass --model group/steady on the server.
+    """
     if not packet:
         raise ValueError("empty evidence packet; refusing to generate")
     chat = chat or llm.chat
     prompt = SYSTEM_PROMPT.format(evidence=evidence_text(packet))
-    text = chat(prompt, system=SYSTEM_PROMPT[:1200], max_tokens=max_tokens, timeout=timeout)
+    text = chat(prompt, system=SYSTEM_PROMPT[:1200], max_tokens=max_tokens, timeout=timeout,
+                model=model)
     for attempt in range(3):
         try:
             validate(text, packet)
@@ -383,7 +388,7 @@ def generate(packet, chat=None, max_tokens=16000, timeout=1200):
                         "every scorecard settlement proposition parseable. Do not shorten the "
                         "report.",
                         system=SYSTEM_PROMPT[:1200], max_tokens=max_tokens,
-                        timeout=timeout)
+                        timeout=timeout, model=model)
     return text.strip()
 
 
@@ -459,6 +464,8 @@ def main(argv=None):
     ap.add_argument("--dataset", default=DEFAULT_DATASET)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--chat", help="debug: read model output from a file instead of calling the LLM")
+    ap.add_argument("--model", default=os.environ.get("GEOINTEL_EN_QUARTERLY_MODEL") or None,
+                    help="LLM model id (default: gateway rotation)")
     a = ap.parse_args(argv)
     as_of = date.fromisoformat(a.date) if a.date else datetime.now(timezone.utc).date()
     _start, end, _label = quarter_bounds(as_of)
@@ -484,7 +491,7 @@ def main(argv=None):
             analysis = f.read()
         validate(analysis, packet)
     else:
-        analysis = generate(packet)
+        analysis = generate(packet, model=a.model)
     report = render_report(packet, analysis, as_of, appendix=appendix)
     tmp = target + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
