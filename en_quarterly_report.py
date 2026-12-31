@@ -69,13 +69,19 @@ Your readers are central-bank board members, senior finance-ministry officials a
 - Write in English. Short sentences, short paragraphs (3–6 sentences). No "we believe", "in summary", "it is worth noting".
 - Do not write a paper: no "this report will…", no mechanical "first/second/finally".
 
+## Title line (required, first line of the output)
+First line of the output, on its own:
+TITLE: <headline>
+At most 12 words, opinionated and engaging, naming the report's central judgement; not a generic label such as "10+3 Regional Quarterly Report"; no quotation marks or full stop; no citation IDs. The programme turns it into the cover headline.
+Example: TITLE: Asia's currency stress is a buffer story, not a dollar story
+
 ## Structure (use `## ` level-2 headings; headings are opinionated short sentences, not functional labels like "Executive summary")
 
 ## Highlights
-5–6 bullets, each 25–50 words: a conclusion + key numbers + evidence IDs. The first bullet must be the central thesis (the "most people think X, but Y" judgement).
+5–6 bullets, each 20–35 words: a conclusion + key numbers + evidence IDs. The first bullet must be the central thesis (the "most people think X, but Y" judgement).
 
 ## I. <an opinionated short title that names the central judgement>
-This is the centre of the report, 900–1200 words. Do four things:
+This is the centre of the report, 750–950 words. Do four things:
 (1) state the central judgement up front and how it differs from the consensus;
 (2) use the evidence to make the mechanism clear (who is affected, through which channel, how large);
 (3) give the strongest counter-evidence and explain why it does not overturn the judgement;
@@ -83,13 +89,13 @@ This is the centre of the report, 900–1200 words. Do four things:
 Use 3–4 level-3 headings (`### `), each also a short judgement sentence, not a label like "Growth momentum".
 
 ## II. <second argument: usually divergence or vulnerability>
-700–900 words. Say who is most vulnerable and why them rather than others. Name every economy with specific numbers; do not give only regional averages.
+500–620 words. Say who is most vulnerable and why them rather than others. Name every economy with specific numbers; do not give only regional averages.
 
 ## III. <third argument: structural constraint or policy space>
-600–800 words. Answer "why can't this be fixed quickly" and give the policy implication.
+420–520 words. Answer "why can't this be fixed quickly" and give the policy implication.
 
 ## IV. Special topic: <a structural issue that stands up>
-700–1000 words. Go deep on one mechanism: why it matters, how it works, what the evidence is, what the testable implication is.
+480–600 words. Go deep on one mechanism: why it matters, how it works, what the evidence is, what the testable implication is.
 
 ## Quarterly judgements
 A table (fixed 7-column header):
@@ -320,10 +326,25 @@ def _id_max(packet):
 REQUIRED_SECTIONS = ("Highlights", "I.", "II.", "III.", "IV.", "Quarterly judgements",
                      "Data and method")
 
+TITLE_RE = re.compile(r"(?m)^TITLE:\s*(.+?)\s*$")
+
+
+def extract_title(text):
+    """Take the `TITLE: …` line out of the analysis → (title, rest). No line → ("", text)."""
+    m = TITLE_RE.search(text or "")
+    if not m:
+        return "", text or ""
+    title = re.sub(r"^[#\-–—\s*\"'“”]+|[#\-–—\s*\"'“”]+$", "", m.group(1)).strip()
+    rest = TITLE_RE.sub("", text, count=1).lstrip("\n")
+    return title[:90], rest
+
 
 def validate(text, packet):
-    """Hard checks: sections present, citations valid, scorecard parseable, polarity, scale."""
+    """Hard checks: title, sections, citations, scorecard, polarity, scale."""
     t = normalize_citations(text or "")
+    if not TITLE_RE.search(t):
+        raise ValueError("missing title line: the first line must be `TITLE: <headline>` "
+                         "(≤ 12 words, opinionated, not a generic report name)")
     missing = [s for s in REQUIRED_SECTIONS if ("## " + s) not in t]
     if missing:
         raise ValueError("missing sections: %s" % ", ".join(missing))
@@ -428,13 +449,15 @@ def build_appendix(snapshot, indicators=APPENDIX_ROWS):
 
 
 # ---------------------------------------------------------------- render
-def render_report(packet, analysis, as_of, generated_at=None, appendix=""):
+def render_report(packet, analysis, as_of, generated_at=None, appendix="", title=""):
+    auto_title, analysis = extract_title(analysis)
+    title = title or auto_title
     start, end, label = quarter_bounds(as_of)
     generated_at = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     head = [
-        "# 10+3 Regional Quarterly Report — %s" % label, "",
-        "> Reporting quarter: %s to %s · Generated: %s · Scope: %s"
-        % (start.isoformat(), end.isoformat(), generated_at, SCOPE), "",
+        "# %s" % (title or "10+3 Regional Quarterly Report"), "",
+        "> 10+3 Regional Quarterly Report · %s · Reporting quarter: %s to %s · Generated: %s · Scope: %s"
+        % (label, start.isoformat(), end.isoformat(), generated_at, SCOPE), "",
         "> Automated research aid; not an official view of AMRO or any institution. "
         "Facts, inferences and forecasts carry the evidence IDs cited in the text.", "",
     ]

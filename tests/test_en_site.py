@@ -201,9 +201,9 @@ class EnglishAuditRegressionTest(unittest.TestCase):
             "LPR (loan prime rate)")
 
 
-QUARTERLY_MD = """# 10+3 Regional Quarterly Report — 2026Q4
+QUARTERLY_MD = """# Asia's currency stress is a buffer story, not a dollar story
 
-> Reporting quarter: 2026-10-01 to 2026-12-31 · Generated: 2026-12-31 07:00 UTC · Scope: 10+3: ASEAN-10 plus China, Japan and Korea (13 members); Hong Kong SAR listed separately as an economy (not a member)
+> 10+3 Regional Quarterly Report · 2026Q4 · Reporting quarter: 2026-10-01 to 2026-12-31 · Generated: 2026-12-31 07:00 UTC · Scope: 10+3: ASEAN-10 plus China, Japan and Korea (13 members); Hong Kong SAR listed separately as an economy (not a member)
 
 > Automated research aid; not an official view of AMRO or any institution.
 
@@ -285,11 +285,14 @@ class EnglishQuarterlyPageTest(unittest.TestCase):
         # the quarterly report is a read-in-full card on the macro page (Chinese framework)
         self.assertIn("Quarterly · 2026Q4", h)
         self.assertIn("10+3 Regional Quarterly Report", h)
+        self.assertIn("Asia&#x27;s currency stress is a buffer story, not a dollar story", h)
         self.assertIn("/geointel/en/quarterly/2026-12-31.html", h)
         self.assertIn("Read in full", h)
         with open(os.path.join(d, "en", "quarterly", "2026-12-31.html"), encoding="utf-8") as f:
             qh = f.read()
         self.assertIn("ql-cover", qh)
+        self.assertIn('<h2 class="ql-title">Asia&#x27;s currency stress is a buffer story, '
+                      'not a dollar story</h2>', qh)
         self.assertIn("Quarterly judgements", qh)
         self.assertIn("Appendix: Key macroeconomic and financial indicators", qh)
         self.assertIn('aria-current="page">10+3 Macro', qh)

@@ -30,7 +30,9 @@ SNAPSHOT = {
     },
 }
 
-GOOD = """## Highlights
+GOOD = """TITLE: 美元是真正的主导变量，不是本地需求
+
+## Highlights
 
 - 核心判断：区域金融条件被动收紧，但内需没有共同周期 [D1][M1]。
 - 通胀分裂为双峰，区域不存在统一货币政策立场 [D2]。
@@ -131,6 +133,11 @@ class ValidateTest(unittest.TestCase):
     def test_good_report_passes(self):
         self.assertTrue(qr.validate(GOOD, self._packet()))
 
+    def test_missing_title_fails(self):
+        _title, body = qr.extract_title(GOOD)
+        with self.assertRaisesRegex(ValueError, "缺标题行"):
+            qr.validate(body, self._packet())
+
     def test_missing_section_fails(self):
         bad = GOOD.replace("## 三、缓冲不足是结构性的，短期无法修复", "## 别的标题")
         with self.assertRaisesRegex(ValueError, "缺章节"):
@@ -167,6 +174,24 @@ class ValidateTest(unittest.TestCase):
             "USDJPY <= 165 @2027-06-30", "event:FED_CUT@2027-06-30")
         with self.assertRaisesRegex(ValueError, "方向"):
             qr.validate(bad, self._packet())
+
+
+class TitleTest(unittest.TestCase):
+    def test_extract_title_takes_first_line_and_strips_it(self):
+        title, body = qr.extract_title("TITLE: 贬值不是美元现象，是缓冲厚度的定价\n\n## Highlights\n")
+        self.assertEqual(title, "贬值不是美元现象，是缓冲厚度的定价")
+        self.assertTrue(body.startswith("## Highlights"))
+        self.assertNotIn("TITLE:", body)
+
+    def test_extract_title_without_line_returns_empty(self):
+        title, body = qr.extract_title("## Highlights\n- x\n")
+        self.assertEqual(title, "")
+        self.assertIn("## Highlights", body)
+
+    def test_render_report_falls_back_when_no_title(self):
+        out = qr.render_report([{"id": "D1", "kind": "data", "text": "x", "url": ""}],
+                               "## Highlights\n- x [D1]\n", date(2026, 12, 31))
+        self.assertIn("# 10+3 区域季度研究报告", out)
 
 
 class CitationNormalizeTest(unittest.TestCase):
@@ -212,7 +237,10 @@ class RenderReportTest(unittest.TestCase):
                    "date": "2026-12-01", "url": "https://y"}]
         out = qr.render_report(packet, GOOD, date(2026, 12, 31),
                                appendix="| 表头 |\n|---|\n| 值 |")
-        self.assertIn("# 10+3 区域季度研究报告｜2026Q4", out)
+        # the TITLE line becomes the report's H1; it is no longer in the body
+        self.assertIn("# 美元是真正的主导变量，不是本地需求", out)
+        self.assertNotIn("TITLE:", out)
+        self.assertIn("> 10+3 区域季度研究报告 · 2026Q4 · 报告季度：2026-10-01 至 2026-12-31", out)
         self.assertIn("2026-10-01 至 2026-12-31", out)
         self.assertIn("## 附录：主要宏观经济与金融指标", out)
         self.assertIn("## 证据索引", out)
@@ -232,10 +260,12 @@ class QuarterlyPanelTest(unittest.TestCase):
         render.OUT = os.path.join(self.tmp.name, "out")
         render.SITE = os.path.join(self.tmp.name, "docs")
         os.makedirs(os.path.join(render.OUT, "quarterly"))
+        title, body = qr.extract_title(GOOD)
         with open(os.path.join(render.OUT, "quarterly", "2026-12-31.md"),
                   "w", encoding="utf-8") as f:
-            f.write("# 10+3 区域季度研究报告｜2026Q4\n\n"
-                    "> 报告季度：2026-10-01 至 2026-12-31 · 生成时间：2026-12-22\n\n" + GOOD)
+            f.write("# %s\n\n" % title
+                    + "> 10+3 区域季度研究报告 · 2026Q4 · 报告季度：2026-10-01 至 2026-12-31 · 生成时间：2026-12-22\n\n"
+                    + body)
 
     def tearDown(self):
         render.OUT, render.SITE = self._old
@@ -247,9 +277,26 @@ class QuarterlyPanelTest(unittest.TestCase):
         self.assertIn("2026Q4", out)
         self.assertIn("ql-cover", out)
         self.assertIn("ql-toc", out)
-        # 正文直接嵌入宏观页
+        # 正文直接嵌入宏观页；封面用观点式标题而不是通用名
         self.assertIn("Highlights", out)
         self.assertIn("三、缓冲不足", out)
+        self.assertIn('<h2 class="ql-title">美元是真正的主导变量，不是本地需求</h2>', out)
+
+    def test_title_shows_on_page_archive_and_read_card(self):
+        render._quarterly_panel()
+        with open(os.path.join(render.SITE, "quarterly", "2026-12-31.html"),
+                  encoding="utf-8") as f:
+            html = f.read()
+        self.assertIn("美元是真正的主导变量，不是本地需求", html)
+        self.assertIn("<title>美元是真正的主导变量，不是本地需求 · 10+3 区域季度研究报告 · geointel</title>",
+                      html)
+        with open(os.path.join(render.SITE, "quarterly", "index.html"),
+                  encoding="utf-8") as f:
+            idx = f.read()
+        self.assertIn("2026Q4 · 美元是真正的主导变量，不是本地需求", idx)
+        # 深读卡片标题也用报告标题
+        card = render._amro_read_block()
+        self.assertIn("美元是真正的主导变量，不是本地需求", card)
 
     def test_archive_and_print_page(self):
         render._quarterly_panel()
@@ -304,10 +351,11 @@ class ReportHeadStripTest(unittest.TestCase):
         render.SITE = os.path.join(tmp.name, "docs")
         try:
             os.makedirs(os.path.join(render.OUT, "quarterly"))
+            title, body = qr.extract_title(GOOD)
             with open(os.path.join(render.OUT, "quarterly", "2026-12-31.md"),
                       "w", encoding="utf-8") as f:
-                f.write("# 10+3 区域季度研究报告｜2026Q4\n\n"
-                        "> 报告季度：2026-10-01 至 2026-12-31\n\n" + GOOD)
+                f.write("# %s\n\n" % title
+                        + "> 报告季度：2026-10-01 至 2026-12-31\n\n" + body)
             render._quarterly_panel()
             with open(os.path.join(render.SITE, "quarterly", "2026-12-31.html"),
                       encoding="utf-8") as f:
@@ -317,9 +365,28 @@ class ReportHeadStripTest(unittest.TestCase):
                              "元信息只由封面渲染，正文不应重复")
             # 正文标题层级从 h2 开始，不出现 h1 内容标题
             self.assertNotIn(">10+3 区域季度研究报告｜", html)
+            # 观点式标题出现在页首 H1 与封面
+            self.assertIn('<h1 class="dateline q">美元是真正的主导变量，不是本地需求</h1>', html)
+            self.assertGreaterEqual(html.count("美元是真正的主导变量，不是本地需求"), 3)
         finally:
             render.OUT, render.SITE = old
             tmp.cleanup()
+
+
+class QuarterTitleFallbackTest(unittest.TestCase):
+    """老报告（H1 是通用名）也要给出观点式标题：退回第一章标题。"""
+
+    def test_generic_h1_falls_back_to_first_chapter(self):
+        raw = ("# 10+3 区域季度研究报告｜2026Q4\n\n> 元信息\n\n"
+               "## 一、贬值不是美元现象，是缓冲厚度的定价\n\n正文\n")
+        self.assertEqual(render._quarter_title(raw), "贬值不是美元现象，是缓冲厚度的定价")
+
+    def test_new_h1_is_used_as_title(self):
+        raw = "# 贬值不是美元现象，是缓冲厚度的定价\n\n> 元信息\n\n## 一、别的标题\n"
+        self.assertEqual(render._quarter_title(raw), "贬值不是美元现象，是缓冲厚度的定价")
+
+    def test_no_title_anywhere_falls_back_to_generic(self):
+        self.assertEqual(render._quarter_title("## Highlights\n- x\n"), "10+3 区域季度研究报告")
 
 
 class StaleEntryCleanupTest(unittest.TestCase):
@@ -334,9 +401,10 @@ class StaleEntryCleanupTest(unittest.TestCase):
         try:
             os.makedirs(os.path.join(render.OUT, "quarterly"))
             os.makedirs(render.SITE)
+            _title, body = qr.extract_title(GOOD)
             with open(os.path.join(render.OUT, "quarterly", "2026-12-31.md"),
                       "w", encoding="utf-8") as f:
-                f.write("# 报告\n\n> 报告季度：x\n\n" + GOOD)
+                f.write("# 报告\n\n> 报告季度：x\n\n" + body)
             stale = os.path.join(render.SITE, "quarterly.html")
             with open(stale, "w", encoding="utf-8") as f:
                 f.write("<html>old nav</html>")

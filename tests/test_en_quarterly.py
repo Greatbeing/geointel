@@ -46,7 +46,9 @@ PACKET = [
     {"id": "M1", "kind": "market", "text": "US 10y Treasury (DGS10) = 5.07%; latest observation 2026-12-29"},
 ]
 
-REPORT = """## Highlights
+REPORT = """TITLE: Asia's currency stress is a buffer story, not a dollar story
+
+## Highlights
 
 - Most people read Asia's currency moves as a dollar story; the evidence says buffer [M1][D1].
 - Second bullet with a number [E1].
@@ -148,11 +150,30 @@ class EnglishQuarterlyValidateTest(unittest.TestCase):
         self.assertIn("Highlights", str(ctx.exception))
 
 
+class EnglishQuarterlyTitleTest(unittest.TestCase):
+    def test_extract_title(self):
+        title, body = eq.extract_title("TITLE: Asia's currency stress is a buffer story\n\n## Highlights\n")
+        self.assertEqual(title, "Asia's currency stress is a buffer story")
+        self.assertTrue(body.startswith("## Highlights"))
+
+    def test_missing_title_fails_validation(self):
+        _title, body = eq.extract_title(REPORT)
+        with self.assertRaisesRegex(ValueError, "title line"):
+            eq.validate(body, PACKET)
+
+    def test_render_report_falls_back_to_generic_title(self):
+        out = eq.render_report([{"id": "D1", "kind": "data", "text": "x", "url": ""}],
+                               "## Highlights\n- x [D1]\n", date(2026, 12, 31))
+        self.assertIn("# 10+3 Regional Quarterly Report", out)
+
+
 class EnglishQuarterlyRenderTest(unittest.TestCase):
     def test_report_head_is_english(self):
         out = eq.render_report(PACKET, REPORT, date(2026, 12, 31), appendix="| a | 1 |")
-        self.assertTrue(out.startswith("# 10+3 Regional Quarterly Report — 2026Q4"))
-        self.assertIn("Reporting quarter: 2026-10-01 to 2026-12-31", out)
+        self.assertTrue(out.startswith("# Asia's currency stress is a buffer story, not a dollar story"))
+        self.assertNotIn("TITLE:", out)
+        self.assertIn("> 10+3 Regional Quarterly Report · 2026Q4 · Reporting quarter: "
+                      "2026-10-01 to 2026-12-31", out)
         self.assertIn("Automated research aid", out)
         self.assertIn("## Appendix: Key macroeconomic and financial indicators", out)
         self.assertIn("## Evidence index", out)

@@ -336,7 +336,17 @@ def _parse_quarterly(md):
             ln = ln.strip()
             if ln.startswith("- "):
                 highlights.append(ln[2:].strip())
+    title = ""
+    for line in (md or "").splitlines():
+        m = re.match(r"^#\s+(.+)$", line)
+        if m:
+            title = re.sub(r"\*\*|__|`", "", m.group(1)).strip()
+            break
+    if not title or title.startswith("10+3 Regional Quarterly Report"):
+        m = re.search(r"(?m)^##\s+I[.、]\s*(.+)$", md or "")
+        title = re.sub(r"\*\*|__|`", "", m.group(1)).strip() if m else ""
     return {"meta": meta, "highlights": highlights, "toc": _en_toc(md),
+            "title": title or "10+3 Regional Quarterly Report",
             "n_src": len(re.findall(r"(?m)^- \[[EDM]\d+\]", md or ""))}
 
 
@@ -434,12 +444,13 @@ def _en_cover(day, label, parsed):
     return (
         '<section class="ql-cover">'
         '<p class="ql-kicker">10+3 REGIONAL QUARTERLY · QUARTERLY RESEARCH</p>'
-        '<h2 class="ql-title">10+3 Regional Quarterly Report</h2>'
-        '<p class="ql-sub">%s · Cycle position, economy divergence, special topic and '
-        'quarterly judgements</p>'
+        '<h2 class="ql-title">%s</h2>'
+        '<p class="ql-sub">%s · 10+3 Regional Quarterly Report · Cycle position, economy '
+        'divergence, special topic and quarterly judgements</p>'
         '<dl class="ql-meta">%s</dl>'
         '<nav class="ql-toc"><p class="ql-toc-h">Contents</p><ol>%s</ol></nav>'
-        '</section>' % (_e(label), meta_rows, toc_html))
+        '</section>' % (_e(parsed.get("title") or "10+3 Regional Quarterly Report"),
+                        _e(label), meta_rows, toc_html))
 
 
 def _quarterly_page_body(day, label, parsed, md, chinese_url=None):
@@ -562,12 +573,14 @@ def _read_cards(weekly, quarterly):
         cards.append(
             '<a class="am-card" href="%s">'
             '<span class="am-card-k">Quarterly · %s</span>'
-            '<span class="am-card-t">10+3 Regional Quarterly Report</span>'
-            '<span class="am-card-d">Cycle position, economy divergence, special topic, '
-            'quarterly judgements and policy implications, with appendix tables.</span>'
+            '<span class="am-card-t">%s</span>'
+            '<span class="am-card-d">10+3 Regional Quarterly Report · cycle position, economy '
+            'divergence, special topic, quarterly judgements and policy implications, with '
+            'appendix tables.</span>'
             '<span class="am-card-go">Read in full →</span></a>'
             % (href("/en/quarterly/%s.html" % quarterly["day"]),
-               _e(quarterly.get("label") or "")))
+               _e(quarterly.get("label") or ""),
+               _e(quarterly.get("title") or "10+3 Regional Quarterly Report")))
     if not cards:
         return ""
     chinese = []
@@ -642,6 +655,8 @@ def _home_body(state, weekly, quarterly=None):
         body.append('<h2>Latest 10+3 quarterly report</h2>')
         body.append('<p class="en-src">10+3 REGIONAL QUARTERLY · %s</p>'
                     % _e(quarterly.get("label") or ""))
+        if quarterly.get("title"):
+            body.append(_call_html(quarterly["title"]))
         hl = quarterly.get("highlights") or []
         if hl:
             body.append('<p class="en-sub">%s</p>' % _e(hl[0]))
@@ -1208,22 +1223,26 @@ def build(out_dir=None, site_dir=None):
             chinese = "/quarterly/index.html"
         quarterly = {"day": day, "label": label, "highlights": parsed["highlights"],
                      "n_src": parsed["n_src"], "chinese_url": chinese,
+                     "title": parsed.get("title") or "10+3 Regional Quarterly Report",
                      "parsed": parsed, "md": first_md}
         for d, lab, par, text in q_meta:
             c_url = ("/quarterly/%s.html" % d
                      if os.path.exists(os.path.join(site, "quarterly", d + ".html")) else None)
             body = _quarterly_page_body(d, lab, par, text, c_url)
+            dtitle = par.get("title") or "10+3 Regional Quarterly Report"
             with open(os.path.join(q_dir, d + ".html"), "w", encoding="utf-8") as f:
                 f.write(site_shell.page(
-                    "10+3 Regional Quarterly Report", "%s · Quarterly research" % lab, body,
-                    "macro", big=False, lang="en",
+                    dtitle, "%s · 10+3 Regional Quarterly Report · Quarterly research" % lab,
+                    body, "macro", big=False, lang="en",
                     urlpath="/en/quarterly/%s.html" % d,
+                    doc_title="%s · 10+3 Regional Quarterly Report · geointel" % dtitle,
                     description="10+3 Regional Quarterly Report %s: cycle position, economy "
                                 "divergence, special topic and quarterly judgements." % lab))
     rows_html = "".join(
-        '<li><a href="%s">%s</a> <span class="note">10+3 Regional Quarterly Report · '
+        '<li><a href="%s">%s · %s</a> <span class="note">10+3 Regional Quarterly Report · '
         'published %s · %d evidence items</span></li>'
-        % (href("/en/quarterly/%s.html" % d), _e(lab), _e(d), par["n_src"])
+        % (href("/en/quarterly/%s.html" % d), _e(lab),
+           _e(par.get("title") or "10+3 Regional Quarterly Report"), _e(d), par["n_src"])
         for d, lab, par, _t in q_meta)
     with open(os.path.join(q_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(site_shell.page(

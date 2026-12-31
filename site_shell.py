@@ -73,12 +73,12 @@ def _meta_text(s, limit=160):
 
 
 def page(title, kicker, body, current="", under=None, big=True, tagline=False,
-         description=None, urlpath=None, lang="zh-CN"):
+         description=None, urlpath=None, lang="zh-CN", doc_title=None):
     # SEO 基本面（评审 P1-5）：description / urlpath 都可选，老调用点不传照常出页。
     # <title> 加站名后缀（已含 geointel 不重复，大小写不敏感）；description 优先用参数，
     # 缺省时由 title 与 kicker 拼一句纯文本，保证不为空；canonical 只在给了 urlpath
     # （站内路径，同 href() 入参）时输出：宁缺毋滥，不猜页面路径。
-    doc_title = title if "geointel" in title.lower() else "%s · geointel" % title
+    doc_title = doc_title or (title if "geointel" in title.lower() else "%s · geointel" % title)
     auto_desc = "——".join(t for t in (_meta_text(title), _meta_text(kicker)) if t)
     desc = html.escape(_meta_text(description) or _meta_text(auto_desc) or "geointel")
     seo = ('<meta name="description" content="%s">'

@@ -75,6 +75,12 @@ SYSTEM_PROMPT = """你是 10+3 区域宏观研究负责人，要写一篇**季�
 - 全部用中文。句子要短，段落要短（3–6 句）。不用「我们认为」「综上所述」「值得注意的是」这类填充。
 - 不要写成论文：没有「本文将…」「首先/其次/最后」的机械过渡。
 
+## 标题行（必须，写在正文最前面）
+正文第一行单独写：
+TITLE: <标题>
+≤ 22 字，观点鲜明、引人入胜，点出本期核心判断；不要写「10+3 区域季度研究报告」这类通用名，不要引号与句号，不带引用编号。程序会把它做成封面题头。
+例：TITLE: 贬值不是美元现象，是缓冲厚度的定价
+
 ## 结构（用 `## ` 二级标题；标题要写成有观点的短句，不要写成「执行摘要」这类功能名）
 
 ## Highlights
@@ -385,6 +391,18 @@ def generate(packet, chat=None, max_tokens=32000):
 # 章节标题是模型写的「带观点的短句」，所以按前缀校验而不是全文匹配
 REQUIRED_SECTIONS = ("Highlights", "一、", "二、", "三、", "四、", "季度判断", "数据与方法")
 
+TITLE_RE = re.compile(r"(?m)^TITLE:\s*(.+?)\s*$")
+
+
+def extract_title(text):
+    """Take the `TITLE: …` line out of the analysis → (title, rest). No line → ("", text)."""
+    m = TITLE_RE.search(text or "")
+    if not m:
+        return "", text or ""
+    title = re.sub(r"^[#\-–—\s*\"'“”]+|[#\-–—\s*\"'“”]+$", "", m.group(1)).strip()
+    rest = TITLE_RE.sub("", text, count=1).lstrip("\n")
+    return title[:60], rest
+
 # 模型常把引用写成 `D32；`、`（M11）`；统一归一化成 `[D32]` 再校验。
 _BRACKETED = re.compile(r"\[([EDM]\d+)\]")
 _BARE_CITE = re.compile(r"(?<![\w\[])([EDM])(\d+)(?![\w\]])")
@@ -409,6 +427,8 @@ def normalize_citations(text):
 def validate(text, packet):
     """硬质检：章节齐备 + 引用有效 + 判断卡可解析 + 极性一致。"""
     t = normalize_citations(text or "")
+    if not TITLE_RE.search(t):
+        raise ValueError("缺标题行：正文第一行必须是 `TITLE: <标题>`（≤22 字、观点鲜明、非通用名）")
     missing = [s for s in REQUIRED_SECTIONS if ("## " + s) not in t]
     if missing:
         raise ValueError("缺章节：%s" % "、".join(missing))
@@ -475,13 +495,15 @@ def build_appendix(snapshot, indicators=APPENDIX_ROWS):
 
 
 # ---------------------------------------------------------------- 渲染
-def render_report(packet, analysis, as_of, generated_at=None, appendix=""):
+def render_report(packet, analysis, as_of, generated_at=None, appendix="", title=""):
+    auto_title, analysis = extract_title(analysis)
+    title = title or auto_title
     start, end, label = quarter_bounds(as_of)
     generated_at = generated_at or datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     head = [
-        "# 10+3 区域季度研究报告｜%s" % label, "",
-        "> 报告季度：%s 至 %s · 生成时间：%s · 范围：10+3：东盟十国加中国、日本、韩国"
-        "（13 个成员）；中国香港（特别行政区，非成员）单列" % (start.isoformat(), end.isoformat(), generated_at),
+        "# %s" % (title or "10+3 区域季度研究报告"), "",
+        "> 10+3 区域季度研究报告 · %s · 报告季度：%s 至 %s · 生成时间：%s · 范围：10+3：东盟十国加中国、日本、韩国"
+        "（13 个成员）；中国香港（特别行政区，非成员）单列" % (label, start.isoformat(), end.isoformat(), generated_at),
         "",
         "> 本报告为自动化研究辅助材料，不代表 AMRO 官方观点；"
         "事实、推断与预测以文内证据编号为准。", "",
