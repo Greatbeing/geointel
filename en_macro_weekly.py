@@ -262,6 +262,39 @@ REQUIRED = ("## This week's thesis", "## Core judgements this week",
             "## Next week's watchlist", "## Data notes and limitations")
 
 
+def _scale_issues(rows):
+    """Settlement thresholds must be on the same scale as the series' latest reading.
+
+    Caught in the first English edition: `PCEPILFE >= 3.0` compared a core-PCE *index level*
+    (131.7) with a 3.0% rate — it would have settled trivially true. Reject and ask the
+    model to rewrite it against a series whose current level is near the threshold.
+    """
+    import macro_journal
+    try:
+        import store
+        latest = store.latest_market()
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_weekly.latest_market_failed", error=str(exc)[:120])
+        return []
+    out = []
+    for r in rows:
+        st = macro_journal.parse_settle(r.get("spec")) or {}
+        s = st.get("series")
+        if not s:
+            continue
+        cur = latest.get(s)
+        v = cur.get("value") if isinstance(cur, dict) else None
+        if not isinstance(v, (int, float)) or abs(v) < 1e-9:
+            continue
+        for thr in (st.get("lo"), st.get("hi")):
+            if isinstance(thr, (int, float)) and not (0.4 * abs(v) <= abs(thr) <= 2.5 * abs(v)):
+                out.append("J%s: settlement threshold %s is out of scale for %s (latest reading %s) "
+                           "— likely a rate written against an index level; pick a series whose "
+                           "current level is near the threshold or drop the row"
+                           % (r["id"], thr, s, v))
+    return out
+
+
 def validate(text, packet):
     """Hard checks: sections present, citations valid, scorecard parseable, polarity sane."""
     t = text or ""
@@ -291,6 +324,9 @@ def validate(text, packet):
     pol = macro_journal.polarity_issues(parsed)
     if pol:
         raise ValueError("; ".join(pol))
+    scale = _scale_issues(rows)
+    if scale:
+        raise ValueError("; ".join(scale))
     return True
 
 
