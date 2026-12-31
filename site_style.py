@@ -587,7 +587,7 @@ html[lang="en"] .ql-report p.ql-sub, html[lang="en"] .ql-report p.ql-toc-h,
 html[lang="en"] .ql-report p.fig-src, html[lang="en"] .ql-report p.fig-note,
 html[lang="en"] .body p.fig-src, html[lang="en"] .body p.fig-note{max-width:none}
 html[lang="en"] .body p.lede{font-size:18px; line-height:1.7}
-html[lang="en"] .body ul li::marker{content:"\2022  "; font-size:11px}
+html[lang="en"] .body ul li::marker{content:"•  "; font-size:11px}
 html[lang="en"] .body h2, html[lang="en"] .body h3{letter-spacing:.01em}
 html[lang="en"] .fig-legend{font-size:10.5px; gap:5px 11px}
 html[lang="en"] .fig-legend li{gap:4px}
