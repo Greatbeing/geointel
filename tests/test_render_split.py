@@ -3,6 +3,7 @@
 拆包的价值全在“依赖方向单向”和“行为不变”这两点上，
 所以这两点都必须被测试钉住，否则下次改动会悄悄破坏它们。
 """
+import ast
 import io
 import os
 import sys
@@ -36,6 +37,62 @@ class DependencyDirectionTest(unittest.TestCase):
         self.assertIs(render.md2html, md.md2html)
         self.assertIs(render.href, site_paths.href)
         self.assertIs(render.NAV_ITEMS, site_shell.NAV_ITEMS)
+
+
+RENDER_SUBMODULES = ("common.py", "track_record.py", "macro.py", "digest.py", "decisions.py")
+
+
+class PackageBoundaryTest(unittest.TestCase):
+    """render/ 包内的依赖方向守卫：子模块导入期不反向依赖包、依赖图无环。
+
+    破了不会让任何用例变红（只有某个组合真的触发导入期环才会报错），所以钉在这里。
+    """
+
+    def _src(self, name):
+        with io.open(os.path.join(ROOT, "render", name), encoding="utf-8") as f:
+            return f.read()
+
+    def test_submodules_do_not_import_render_at_module_level(self):
+        # 子模块只能在函数里经 common.pkg() 拿包属性；模块级 import render
+        # 会把编排层拉回来，并在包初始化途中形成导入期环。
+        for name in RENDER_SUBMODULES:
+            tree = ast.parse(self._src(name))
+            for node in tree.body:  # 只看模块级；函数内的 import render 是 pkg() 的正常写法
+                if isinstance(node, ast.Import):
+                    self.assertNotIn("render", [a.name for a in node.names],
+                                     "%s 模块级 import render" % name)
+                elif isinstance(node, ast.ImportFrom) and node.level == 0:
+                    self.assertNotEqual((node.module or "").split(".")[0], "render",
+                                        "%s 模块级 from render import" % name)
+
+    def test_submodule_import_graph_is_acyclic(self):
+        graph = {}
+        for name in RENDER_SUBMODULES:
+            deps = set()
+            for node in ast.walk(ast.parse(self._src(name))):
+                if isinstance(node, ast.ImportFrom) and node.level == 1 and node.module:
+                    deps.add(node.module.split(".")[0] + ".py")
+            graph[name] = deps & set(RENDER_SUBMODULES)
+        state = {}
+
+        def visit(node, path):
+            state[node] = 1
+            for dep in graph[node]:
+                if state.get(dep) == 1:
+                    self.fail("render 子模块循环导入：" + " -> ".join(path + [dep]))
+                if state.get(dep) is None:
+                    visit(dep, path + [dep])
+            state[node] = 2
+
+        for name in RENDER_SUBMODULES:
+            if state.get(name) is None:
+                visit(name, [name])
+
+    def test_package_init_reexports_every_submodule(self):
+        # 门面必须继续汇总五个子模块（搬错文件不会让谁报错，只会让 render.xxx 静默消失）。
+        for name in RENDER_SUBMODULES:
+            mod = name[:-3]
+            self.assertTrue(hasattr(render, mod), "render.%s 子模块未挂到包上" % mod)
 
 
 class StyleAppendOrderTest(unittest.TestCase):

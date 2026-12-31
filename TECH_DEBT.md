@@ -371,7 +371,7 @@ DGS10≥5 等），19 条转人工读数，1 条保留 count（数值是事件�
 | `render/decisions.py` | 218 | 决策备忘页与材料节 |
 | `render/__main__.py` | 19 | 包 CLI 入口（`python3 -m render`） |
 
-- **兼容性**：原 146 个 `render.xxx` 顶层名字全部保留（仅不再泄露 `date/html/json/math/sys` 等 stdlib 偶然导入，仓库内无引用）。`HERE/OUT/SITE/_lv/_score` 仍定义在 `__init__.py`，子模块经 `common.pkg()` 惰性取包属性，`mock.patch.object(render, "SITE" / "OUT" / ...)` 照常生效。
+- **兼容性**：拆前 `render.*` 顶层名字 148 个（`dir(render)` 实测），保留 141 个；另 7 个不再泄露：`date/html/json/math/sys` 等 stdlib 偶然导入与 `_k/_v` 循环变量，仓库内无引用。`HERE/OUT/SITE/_lv/_score` 仍定义在 `__init__.py`，子模块经 `common.pkg()` 惰性取包属性，`mock.patch.object(render, "SITE" / "OUT" / ...)` 照常生效。
 - **依赖无环**：`common`（叶）← `track_record` / `macro`；`common`+`macro` ← `digest`；`common`+`digest` ← `decisions`；`__init__` 汇总再导出。无导入期循环。`md.py` 留在根目录（共享叶子，不反向 import render；`render.md2html is md.md2html`）。
 - **等价性 / 验证**：每步全量测试（最终 **1,017 tests OK / 8 skipped**，拆前基线 1,016）、`ruff check` 0、`mypy .` 154 文件 0 错误；覆盖率 **74.9%**（拆前 74.8%，门禁 70%）；依赖方向与 API 面用 AST 对比原 `render/__init__.py`。
 - **入口变化**：`python3 render.py` → `python3 -m render`（`run-*.sh`、README、`publish.sh` 提示同步）。
