@@ -57,21 +57,48 @@ REPORT = """TITLE: Asia's currency stress is a buffer story, not a dollar story
 
 Text [M1][D1].
 
+[[FIG:growth]]
+
 ### Sub judgement one
 
 More [E1].
+
+[[FIG:inflation]]
+
+> **Box 1.1 — What months of imports hides.** Reserves cover measures import cover only [D1].
+
+[[FIG:debt]]
 
 ## II. Who is vulnerable
 
 Text [D1].
 
+Table 2.1 — Buffer metrics for selected economies
+
+| Economy | Reserves (months) | Current account, % GDP |
+|---|---|---|
+| Viet Nam | 2.1 | 6.5 |
+| Philippines | 7.3 | -3.5 |
+
+[[FIG:buffer]]
+
 ## III. Structural constraint
 
 Text [D1].
 
+[[FIG:yields]]
+
+[[FIG:fx_moves]]
+
 ## IV. Special topic: reserve adequacy
 
 Text [D1].
+
+[[FIG:reserves]]
+
+[[FIG:unemployment]]
+
+[[FIG:judgment]]
 
 ## Quarterly judgements
 
@@ -88,7 +115,7 @@ Text [D1].
 
 def _long_report(text):
     """Pad each chapter to the minimum word count so the length gate passes."""
-    for mark, minimum in (("## I.", 460), ("## II.", 310), ("## III.", 250), ("## IV.", 290)):
+    for mark, minimum in (("## I.", 1000), ("## II.", 750), ("## III.", 650), ("## IV.", 750)):
         i = text.find(mark)
         j = text.find("\n## ", i + 4)
         if j < 0:
@@ -145,6 +172,37 @@ class EnglishQuarterlyValidateTest(unittest.TestCase):
     def test_short_chapters_fail(self):
         with self.assertRaisesRegex(ValueError, "too short"):
             eq.validate(REPORT, PACKET)
+
+    def test_missing_box_fails(self):
+        bad = "\n".join(ln for ln in REPORT_LONG.splitlines() if not ln.startswith("> **Box"))
+        with self.assertRaisesRegex(ValueError, "missing a Box"):
+            eq.validate(bad, PACKET)
+
+    def test_too_few_figures_fails(self):
+        bad = re.sub(r"\[\[FIG:[a-z_]+\]\]", "", REPORT_LONG)
+        bad = bad.replace("## II. Who is vulnerable", "## II. Who is vulnerable\n\n[[FIG:growth]]")
+        bad = bad.replace("## III. Structural constraint", "## III. Structural constraint\n\n[[FIG:inflation]]")
+        with self.assertRaisesRegex(ValueError, "too few figures"):
+            eq.validate(bad, PACKET)
+
+    def test_unknown_figure_marker_fails(self):
+        bad = REPORT_LONG.replace("[[FIG:buffer]]", "[[FIG:buffer]]\n\n[[FIG:not_a_chart]]")
+        with self.assertRaisesRegex(ValueError, "unknown figure markers"):
+            eq.validate(bad, PACKET)
+
+    def test_missing_chapter_table_fails(self):
+        lines = REPORT_LONG.splitlines()
+        out, skip = [], False
+        for ln in lines:
+            if ln.startswith("Table 2.1"):
+                skip = True
+                continue
+            if skip and (ln.startswith("|") or not ln.strip()):
+                continue
+            skip = False
+            out.append(ln)
+        with self.assertRaisesRegex(ValueError, "missing a chapter table"):
+            eq.validate("\n".join(out), PACKET)
 
     def test_scorecard_parsed_with_quarterly_title(self):
         rows = macro_journal.parse_scorecard(REPORT)

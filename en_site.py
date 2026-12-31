@@ -18,7 +18,7 @@ import html
 import json
 import os
 import re
-from datetime import date
+from datetime import date, timedelta
 
 import md as _md
 
@@ -452,7 +452,7 @@ def _en_cover(day, label, parsed):
 
 
 def _quarterly_page_body(day, label, parsed, md, chinese_url=None):
-    lib = _en_figure_library(_score_rows(md))
+    lib = _en_figure_library(_score_rows(md), flagship=True)
     links = ['<p class="note"><a href="%s">← 10+3 Macro</a> · <a href="%s">All editions</a>'
              % (href("/en/macro.html"), href("/en/quarterly/index.html"))]
     if chinese_url:
@@ -716,8 +716,43 @@ EN_NAMES = {"BN": "Brunei", "KH": "Cambodia", "ID": "Indonesia", "LA": "Laos",
             "JP": "Japan", "KR": "Korea"}
 
 
-def _judgment_figure(charts, rows):
-    """Figure 4: the life of one open judgement (threshold, current reading, probability)."""
+FLAGSHIP_NUMBERS = {"growth": "1.1", "inflation": "1.2", "debt": "1.3", "buffer": "2.1",
+                    "reserves": "2.2", "unemployment": "2.3", "yields": "3.1",
+                    "fx_moves": "3.2", "judgment": "4.1"}
+MACRO_NUMBERS = {"growth": "1", "inflation": "2", "buffer": "3", "judgment": "4",
+                 "debt": "5", "reserves": "6", "unemployment": "7", "yields": "8",
+                 "fx_moves": "9"}
+USD_PAIRS = ("USDJPY", "USDCNY", "USDIDR", "USDTHB", "USDMYR", "USDPHP", "USDSGD", "USDKRW")
+RATE_SERIES = ("DFF", "DGS2", "DGS10", "JP10Y", "DE10Y", "ECBDFR")
+
+
+def _quarter_change(series, days=92):
+    """Percent change over the last ~quarter: latest value vs the observation ~92 days earlier."""
+    try:
+        import store
+        hist = store.market_history(series, limit=400)
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.history_failed", series=series, error=str(exc)[:100])
+        return None
+    pts = sorted((str(d)[:10], float(v)) for d, v in (hist or [])
+                 if isinstance(v, (int, float)))
+    if len(pts) < 2:
+        return None
+    last_d, last_v = pts[-1]
+    try:
+        cutoff = (date.fromisoformat(last_d) - timedelta(days=days)).isoformat()
+    except ValueError as exc:
+        log.debug("en_site.bad_market_date", value=last_d, error=str(exc)[:60])
+        return None
+    earlier = [pt for pt in pts if pt[0] <= cutoff] or [pts[0]]
+    start_v = earlier[-1][1]
+    if not start_v:
+        return None
+    return (last_v / start_v - 1.0) * 100.0
+
+
+def _judgment_figure(charts, rows, number="4"):
+    """The life of one judgement: threshold, current reading and stated probability."""
     try:
         import macro_journal as mj
         import store
@@ -735,7 +770,8 @@ def _judgment_figure(charts, rows):
         if not isinstance(cur, (int, float)):
             continue
         return charts.figure(
-            "4", "The life of one judgement: stated probability, current reading and falsifier",
+            number,
+            "The life of one judgement: stated probability, current reading and falsifier",
             "(%s · %s)" % (s, r.get("spec") or ""),
             charts.judgment_life({
                 "claim": r.get("claim") or "", "prob": r.get("prob") or 0,
@@ -751,16 +787,20 @@ def _judgment_figure(charts, rows):
     return ""
 
 
-def _en_figure_library(rows=None):
-    """English figures as a keyed library: growth / inflation / buffer / judgment.
+def _en_figure_library(rows=None, flagship=False):
+    """English figures as a keyed library.
 
+    growth / inflation / debt / buffer / reserves / unemployment / yields / fx_moves / judgment.
     Same World Bank snapshot and market data as the Chinese pages; English labels only.
+    flagship=True uses AREO-style chapter numbering (Figure 1.1 ...); the macro page keeps
+    plain numbers 1-3.
     """
     try:
         import charts
     except Exception as exc:  # noqa: BLE001
         log.warn("en_site.charts_unavailable", error=str(exc)[:160])
         return {}
+    nums = FLAGSHIP_NUMBERS if flagship else MACRO_NUMBERS
     lib = {}
     snap = _read_json(os.path.join(HERE, "out", "macro", "indicators.json"), {}) or {}
     countries = snap.get("countries") or {}
@@ -789,7 +829,7 @@ def _en_figure_library(rows=None):
             rows_g.sort(key=lambda r: r[1], reverse=True)
             yr = ("%d" % max(years)) if len(years) == 1 else "mixed years"
             lib["growth"] = charts.figure(
-                "1", "10+3 real GDP growth: layered, not synchronised",
+                nums["growth"], "10+3 real GDP growth: layered, not synchronised",
                 "(%%, annual observation %s)" % yr,
                 charts.hbar(rows_g, unit="%", highlight="Vietnam", colors=ecol, label_w=128,
                             aria="Bar chart"),
@@ -806,13 +846,31 @@ def _en_figure_library(rows=None):
         if len(inf) >= 5:
             inf.sort(key=lambda r: r[1], reverse=True)
             lib["inflation"] = charts.figure(
-                "2", "Inflation has split in two: %s%% at one end, %s%% at the other"
+                nums["inflation"], "Inflation has split in two: %s%% at one end, %s%% at the other"
                 % (round(inf[0][1], 1), round(inf[-1][1], 1)),
                 "(CPI inflation, %, latest observation year)",
                 charts.lollipop(inf, unit="%", colors=ecol, label_w=128, aria="Lollipop chart"),
                 "World Bank annual indicators",
                 "Below zero is deflation. The two ends are more than 8 points apart — the region "
                 "has no single monetary-policy stance.",
+                legend_items=legend)
+
+        db = []
+        for code, label in names.items():
+            v, y = obs(code, "government_debt")
+            if v is not None:
+                db.append((label, float(v), str(y)))
+        if len(db) >= 5:
+            db.sort(key=lambda r: r[1], reverse=True)
+            lib["debt"] = charts.figure(
+                nums["debt"],
+                "Central government debt, % of GDP: the largest balance sheets leave the least room",
+                "(central government debt, % of GDP; latest annual observation)",
+                charts.hbar(db, unit="%", highlight=db[0][0], colors=ecol, label_w=128,
+                            aria="Bar chart"),
+                "World Bank annual indicators",
+                "Latest observation year is shown under each label. Central-government debt is "
+                "annual data; definitions and the coverage of subnational debt differ by economy.",
                 legend_items=legend)
 
         pts = []
@@ -824,7 +882,8 @@ def _en_figure_library(rows=None):
             pts.append((label, float(rv), float(cv), ""))
         if len(pts) >= 5:
             lib["buffer"] = charts.figure(
-                "3", "External buffers: thin reserves and a current-account deficit sit bottom-left",
+                nums["buffer"],
+                "External buffers: thin reserves and a current-account deficit sit bottom-left",
                 "(x: reserves in months of imports; y: current account, % of GDP)",
                 charts.scatter(pts, "Reserves (months of imports)", "Current account",
                                colors=ecol, aria="Scatter plot"),
@@ -833,8 +892,84 @@ def _en_figure_library(rows=None):
                 "current-account deficit. Colour = economy, the same in every chart.",
                 legend_items=legend)
 
+        rv = []
+        for code, label in names.items():
+            v, y = obs(code, "reserves_months")
+            if v is not None:
+                rv.append((label, float(v), str(y)))
+        if len(rv) >= 5:
+            rv.sort(key=lambda r: r[1])
+            lib["reserves"] = charts.figure(
+                nums["reserves"], "Reserves cover: the thin end of the buffer",
+                "(months of imports; latest annual observation; thinnest first)",
+                charts.hbar(rv, unit=" mo", highlight=rv[0][0], colors=ecol, label_w=128,
+                            aria="Bar chart"),
+                "World Bank annual indicators",
+                "Months of imports covered by official reserves. A current-account surplus does "
+                "not by itself build cover — compare with Figure 2.1.",
+                legend_items=legend)
+
+        un = []
+        for code, label in names.items():
+            v, _y = obs(code, "unemployment")
+            if v is not None:
+                un.append((label, float(v)))
+        if len(un) >= 5:
+            un.sort(key=lambda r: r[1], reverse=True)
+            lib["unemployment"] = charts.figure(
+                nums["unemployment"],
+                "Unemployment (ILO modelled): the stress sits in buffers, not in jobs",
+                "(unemployment, % of the labour force; latest annual observation)",
+                charts.lollipop(un, unit="%", colors=ecol, label_w=128, aria="Lollipop chart"),
+                "World Bank annual indicators (ILO modelled estimates)",
+                "ILO modelled estimates, not a current labour-force survey; the latest "
+                "observation year differs by economy.",
+                legend_items=legend)
+
     try:
-        lib["judgment"] = _judgment_figure(charts, rows or [])
+        import store
+        latest = store.latest_market() or {}
+    except Exception as exc:  # noqa: BLE001
+        log.debug("en_site.latest_market_failed", error=str(exc)[:120])
+        latest = {}
+
+    yl = []
+    for series in RATE_SERIES:
+        lv = latest.get(series)
+        v = lv.get("value") if isinstance(lv, dict) else None
+        if isinstance(v, (int, float)):
+            yl.append(("%s (%s)" % (SERIES_EN.get(series, series), series), round(float(v), 2)))
+    if len(yl) >= 4:
+        yl.sort(key=lambda r: r[1], reverse=True)
+        lib["yields"] = charts.figure(
+            nums["yields"],
+            "Policy rates and 10-year yields: the dollar funding floor stays high",
+            "(policy rate or 10-year government yield, %, latest observation per series)",
+            charts.lollipop(yl, unit="%", label_w=176, value_w=56, aria="Lollipop chart"),
+            "Market data feed (FRED / ECB), latest observation per series",
+            "Latest observation dates differ by series; 10-year JGB and Bund yields are monthly "
+            "and lag the policy rates.")
+
+    fx = []
+    for series in USD_PAIRS:
+        chg = _quarter_change(series)
+        if chg is not None:
+            fx.append(("%s (%s)" % (SERIES_EN.get(series, series), series), round(chg, 2), ""))
+    if len(fx) >= 5:
+        fx.sort(key=lambda r: r[1], reverse=True)
+        lib["fx_moves"] = charts.figure(
+            nums["fx_moves"],
+            "Regional currencies against the dollar: quarter change, %",
+            "(%, change in USD per local currency over the latest ~90 days; positive = local "
+            "currency weaker)",
+            charts.hbar(fx, unit="%", highlight=fx[0][0], label_w=150, value_w=52,
+                        aria="Bar chart"),
+            "Market data feed (ECB reference rates), latest observation per series",
+            "Positive = the dollar buys more local currency (local currency weaker). The "
+            "comparison is the dollar leg only; it is not a trade-weighted measure.")
+
+    try:
+        lib["judgment"] = _judgment_figure(charts, rows or [], number=nums["judgment"])
     except Exception as exc:  # noqa: BLE001
         log.debug("en_site.judgment_figure_failed", error=str(exc)[:120])
         lib["judgment"] = ""

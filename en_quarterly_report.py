@@ -76,27 +76,30 @@ TITLE: <headline>
 At most 12 words, opinionated and engaging, and it must summarise the whole report's central judgement — it is the article's headline, not merely the first chapter's title; not a generic label such as "10+3 Regional Quarterly Report"; no quotation marks or full stop; no citation IDs. The programme turns it into the cover headline.
 Example: TITLE: Asia's currency stress is a buffer story, not a dollar story
 
-## Structure (use `## ` level-2 headings; headings are opinionated short sentences, not functional labels like "Executive summary")
+## Format — follow the AMRO ASEAN+3 Regional Economic Outlook (AREO) flagship chapter
+
+Use `## ` level-2 headings for chapters and `### ` for sub-sections. Chapter headings are opinionated sentences, not functional labels like "Executive summary". The report is a flagship quarterly: long, evidence-dense, with figures, boxes and tables — an essay, not a summary.
 
 ## Highlights
-5–6 bullets, each 20–35 words: a conclusion + key numbers + evidence IDs. The first bullet must be the central thesis (the "most people think X, but Y" judgement).
+5–6 bullets, each 25–45 words: a conclusion + key numbers + evidence IDs. The first bullet is the central thesis (the "most people think X, but Y" judgement).
 
-## I. <an opinionated short title that names the central judgement>
-This is the centre of the report, 750–950 words. Do four things:
+## I. <an opinionated chapter title that names the central judgement>
+1,200–1,500 words. This is the centre of the report. Do five things:
 (1) state the central judgement up front and how it differs from the consensus;
-(2) use the evidence to make the mechanism clear (who is affected, through which channel, how large);
-(3) give the strongest counter-evidence and explain why it does not overturn the judgement;
-(4) land on the regional implication: what it means for policy.
-Use 3–4 level-3 headings (`### `), each also a short judgement sentence, not a label like "Growth momentum".
+(2) make the mechanism explicit: who is affected, through which channel, how large (use the market pricing [M#]);
+(3) work through the evidence economy by economy — name countries and numbers;
+(4) give the strongest counter-evidence and explain why it does not overturn the judgement;
+(5) land on the regional implication: what it means for policy.
+Use 4–5 level-3 headings (`### `), each an opinionated sentence. Use 2–3 figure markers and one Box in this chapter.
 
-## II. <second argument: usually divergence or vulnerability>
-500–620 words. Say who is most vulnerable and why them rather than others. Name every economy with specific numbers; do not give only regional averages.
+## II. <the second argument: divergence and vulnerability>
+900–1,150 words. Say who is most vulnerable and why them rather than others. Name every economy with specific numbers; compare balance-sheet and external-buffer metrics, not regional averages. Include a compact comparison table: put the caption on its own line as `Table 2.1 — <caption>` immediately before a markdown table (pipe-delimited, 4–6 columns, 6–10 rows). Include at least one figure marker; add a second Box here if it earns its place.
 
-## III. <third argument: structural constraint or policy space>
-420–520 words. Answer "why can't this be fixed quickly" and give the policy implication.
+## III. <the third argument: structural constraint or policy space>
+800–1,050 words. Answer "why can't this be fixed quickly": the structural, fiscal or institutional constraint; what policy can and cannot do; the regional spillover. Use one or two figure markers.
 
-## IV. Special topic: <a structural issue that stands up>
-480–600 words. Go deep on one mechanism: why it matters, how it works, what the evidence is, what the testable implication is.
+## IV. Special topic: <an opinionated title for the structural topic>
+900–1,150 words. Go deep on one mechanism: why it matters, how it works, the evidence for and against, the testable implication. This is the AREO-style thematic chapter — it should stand on its own as an essay. Use one or two figure markers.
 
 ## Quarterly judgements
 A table (fixed 7-column header):
@@ -112,15 +115,31 @@ Settlement dates are counted from the report's quarter end (1 quarter = the end 
 The direction of the judgement wording must match the settlement proposition (writing "no cut" cannot be paired with event:FED_CUT — that is true only if a cut happens). Judgements must be informative: at least one bets on change rather than continuation; comparison directions must not all be the same; do not use the current reading as the threshold.
 
 ## Data and method
-4–6 bullets: data sources and frequency, observation-year distribution, missing-data handling, how judgements are settled, limitations of the report. Each bullet carries a citation.
+5–6 bullets: data sources and frequency, observation-year distribution, missing-data handling, how judgements are settled, limitations of the report. Each bullet carries a citation.
 
-## Chart markers (important)
-Where the argument needs a chart, put a marker on its own line; the programme renders a real chart:
-    [[FIG:growth]]    GDP growth by economy (horizontal bars)
-    [[FIG:inflation]] inflation distribution (lollipop; watch both ends)
-    [[FIG:buffer]]    reserves cover × current account (scatter; who is most vulnerable)
-    [[FIG:judgment]]  quarterly judgement: threshold / current reading / probability
-Rules: use each at most once; insert only where the argument truly needs it, not in every section; before the chart say in one sentence what the reader should look at; after it, one sentence of interpretation. Use at least three of the four markers.
+## Boxes — required (1–2 per report)
+AREO-style Boxes are short stand-alone analytical asides, written as a markdown blockquote whose first line is a bold label:
+> **Box 1.1 — <title>**. 70–130 words of dense analysis on one methodological or structural point (for example what the months-of-imports metric actually measures, why a debt ratio is not a repayment capacity, or how the savings glut shows up in the current account).
+Number each box by its chapter (Box 1.1 in chapter I, Box 2.1 in chapter II). Use at least one Box; at most two.
+
+## Figures — required (at least five distinct markers, at most nine)
+Put a marker on its own line where a chart belongs; the programme renders a numbered chart with Source and Note. Use each marker at most once, and insert it only where the argument needs it — not in every section. Before the chart say in one sentence what the reader should look at; after it, one sentence of interpretation. Markers:
+    [[FIG:growth]]        Figure 1.1  Real GDP growth by economy (horizontal bars; latest annual observation)
+    [[FIG:inflation]]     Figure 1.2  Inflation dispersion across the region (lollipop; watch both ends)
+    [[FIG:debt]]          Figure 1.3  Central government debt, % of GDP
+    [[FIG:buffer]]        Figure 2.1  Reserves cover vs current account (scatter; who is most vulnerable)
+    [[FIG:reserves]]      Figure 2.2  Reserves in months of imports
+    [[FIG:unemployment]]  Figure 2.3  Unemployment, ILO modelled, % of the labour force
+    [[FIG:yields]]        Figure 3.1  Policy rates and 10-year yields, %
+    [[FIG:fx_moves]]      Figure 3.2  Regional currencies against the dollar, quarter change, %
+    [[FIG:judgment]]      Figure 4.1  The life of one quarterly judgement (threshold, current reading, probability)
+
+## Length and quality gates (checked by the programme)
+- The body (Highlights through Data and method) must be at least 3,000 words. Each chapter must reach its minimum: I 950, II 700, III 600, IV 700 words. A draft below a minimum is rejected and rewritten longer — say more, not louder: add mechanism, evidence economy by economy, counter-evidence, historical comparison and policy implication.
+- At least five distinct figure markers from the list above; at least one Box; chapter II must contain a markdown table besides the scorecard; the scorecard must be parseable.
+- Every factual or inferential paragraph carries a valid [E#]/[D#]/[M#] citation; never cite an ID that is not in the pack.
+- Separate fact from inference; state the transmission chain and the key assumption; never turn correlation into causation.
+- Use the numbers in the evidence; write in English; tables use standard Markdown pipes.
 
 Evidence pack:
 {evidence}
@@ -327,9 +346,15 @@ def _id_max(packet):
 REQUIRED_SECTIONS = ("Highlights", "I.", "II.", "III.", "IV.", "Quarterly judgements",
                      "Data and method")
 
-# minimum words per chapter — the model under-writes the middle chapters when only asked in the
-# prompt (a 1,400-word draft passed every structural check while asking for 2,400-2,900 words)
-CHAPTER_MIN_WORDS = (("## I.", 450), ("## II.", 300), ("## III.", 240), ("## IV.", 280))
+# minimum words per chapter — the model under-writes when only asked in the prompt
+# (a 1,400-word draft passed every structural check while asking for 2,400-2,900 words)
+CHAPTER_MIN_WORDS = (("## I.", 950), ("## II.", 700), ("## III.", 600), ("## IV.", 700))
+MIN_BODY_WORDS = 3000
+FIGURE_KEYS = ("growth", "inflation", "debt", "buffer", "reserves", "unemployment",
+               "yields", "fx_moves", "judgment")
+MIN_FIGURES = 5
+FIGURE_MARKER_RE = re.compile(r"\[\[FIG:([a-z_]+)\]\]")
+BOX_RE = re.compile(r"(?m)^>\s*\*\*Box\s*\d+\.\d+")
 
 TITLE_RE = re.compile(r"(?m)^TITLE:\s*(.+?)\s*$")
 
@@ -369,6 +394,31 @@ def validate(text, packet):
         raise ValueError("too short: %s — expand each chapter to the requested length with the "
                          "mechanism, evidence, counter-evidence and regional implication; do not "
                          "pad with repetition" % "; ".join(short))
+    body = t.split("## Appendix", 1)[0].split("## Evidence index", 1)[0]
+    body_words = len(body.split())
+    if body_words < MIN_BODY_WORDS:
+        raise ValueError("report body too short: %d words (minimum %d) — a flagship quarterly "
+                         "needs depth: mechanism, evidence by economy, counter-evidence, "
+                         "structural detail and policy implication" % (body_words, MIN_BODY_WORDS))
+    figs = list(dict.fromkeys(FIGURE_MARKER_RE.findall(t)))
+    unknown = [k for k in figs if k not in FIGURE_KEYS]
+    if unknown:
+        raise ValueError("unknown figure markers: %s (available: %s)"
+                         % (", ".join(unknown), ", ".join(FIGURE_KEYS)))
+    if len(figs) < MIN_FIGURES:
+        raise ValueError("too few figures: %d distinct markers (minimum %d) — add the AREO-style "
+                         "charts (%s)" % (len(figs), MIN_FIGURES, ", ".join(FIGURE_KEYS)))
+    if not BOX_RE.search(t):
+        raise ValueError("missing a Box: add at least one AREO-style box as a blockquote "
+                         "`> **Box 1.1 — <title>**. ...` inside a chapter")
+    body_lines = body.splitlines()
+    table_starts = sum(1 for i, ln in enumerate(body_lines)
+                       if ln.startswith("|") and i + 1 < len(body_lines)
+                       and re.match(r"^\|[\s:|-]+\|$", body_lines[i + 1].strip()))
+    if table_starts < 2:
+        raise ValueError("missing a chapter table: chapter II needs a markdown table "
+                         "(`Table 2.1 — <caption>` line followed by a pipe table) besides the "
+                         "scorecard")
     ids = {r["id"] for r in packet}
     used = set(re.findall(r"\[([EDM]\d+)\]", t))
     bad = sorted(used - ids)

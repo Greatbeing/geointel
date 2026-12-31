@@ -342,6 +342,19 @@ class EnglishQuarterlyPageTest(unittest.TestCase):
         self.assertIn("Latest 10+3 quarterly report", h)
         self.assertIn("/geointel/en/quarterly/2026-12-31.html", h)
 
+    def test_flagship_figure_library_has_areo_numbering(self):
+        lib = en_site._en_figure_library([], flagship=True)
+        if not lib.get("growth"):
+            self.skipTest("no macro snapshot in this checkout")
+        for key in ("growth", "inflation", "debt", "buffer", "reserves", "unemployment"):
+            self.assertIn(key, lib)
+        self.assertIn("Figure 1.1", lib["growth"])
+        self.assertIn("Figure 1.3", lib["debt"])
+        self.assertIn("Figure 2.1", lib["buffer"])
+        macro = en_site._en_figure_library([])
+        self.assertIn("Figure 1<", macro["growth"])
+        self.assertNotIn("Figure 1.1", macro["growth"])
+
     def test_figure_library_is_english(self):
         lib = en_site._en_figure_library([])
         if not lib.get("growth"):
