@@ -163,5 +163,14 @@ class EnglishAuditRegressionTest(unittest.TestCase):
         self.assertNotIn("南华", rows[0]["source"])
 
 
+    def test_english_title_strips_chinese_publisher_suffix(self):
+        self.assertEqual(
+            en_macro_weekly.english_title(
+                "Chang Junhong attends the 3rd BRICS Finance meeting - 中华人民共和国财政部"),
+            "Chang Junhong attends the 3rd BRICS Finance meeting")
+        self.assertEqual(en_macro_weekly.english_title("BOJ holds rates - Reuters"),
+                         "BOJ holds rates - Reuters")
+
+
 if __name__ == "__main__":
     unittest.main()

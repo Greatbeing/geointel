@@ -193,6 +193,18 @@ def source_name_en(sid):
     return _SRC_EN.get(sid or "", sid or "")
 
 
+_PUBLISHER_ZH_RE = re.compile(r"\s+[-\u2013\u2014]\s+[^-\u2013\u2014]{0,60}[\u4e00-\u9fff][^-\u2013\u2014]{0,60}$")
+
+
+def english_title(title):
+    """Strip a trailing Google-News publisher suffix written in Chinese.
+
+    e.g. "Chang Junhong attends ... - 中华人民共和国财政部" -> "Chang Junhong attends ...".
+    The title is an English original; only the feed-appended publisher name is Chinese.
+    """
+    return _PUBLISHER_ZH_RE.sub("", title or "").strip()
+
+
 def build_news_evidence(items, start_day, end_day):
     """E# — English originals from the week's feed (selection mirrors the Chinese weekly)."""
     import render
@@ -207,7 +219,7 @@ def build_news_evidence(items, start_day, end_day):
         selected = {"published": rows[:40], "regional": []}
     out = []
     for item in list(selected.get("published") or []) + list(selected.get("regional") or []):
-        title = re.sub(r"\s+", " ", item.get("title") or "").strip()
+        title = english_title(re.sub(r"\s+", " ", item.get("title") or "").strip())
         if not title:
             continue
         out.append({
