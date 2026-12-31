@@ -179,8 +179,9 @@ def build_data_evidence(snapshot):
 def build_news_evidence(items, start_day, end_day):
     """E# — English originals from the week's feed (selection mirrors the Chinese weekly)."""
     import render
+    sd, ed = start_day.isoformat(), end_day.isoformat()
     rows = [it for it in (items or [])
-            if start_day <= str(it.get("published") or "")[:10] <= end_day]
+            if sd <= str(it.get("published") or "")[:10] <= ed]
     try:
         selected = render.amro_material(rows, [], published_limit=24, regional_limit=52,
                                         decision_limit=0)
