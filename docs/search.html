@@ -565,6 +565,27 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
 }
 
 /* ==== English edition (en_site.py) ==== */
+/* English typography: the Chinese editorial default (first-line indent 2em + justify)
+   reads badly in English and made some paragraphs indented while components were not.
+   English paragraphs are flush left, left-aligned, with a readable measure; tables and
+   figures keep the full column width. */
+html[lang="en"] .body p{text-indent:0; text-align:left}
+html[lang="en"] .body > p{margin:0 0 .95em}
+html[lang="en"] .body > p:not(.en-call):not(.en-src),
+html[lang="en"] .body blockquote p,
+html[lang="en"] .body > ul, html[lang="en"] .body > ol,
+html[lang="en"] .ql-report p, html[lang="en"] .ql-report ul, html[lang="en"] .ql-report ol{
+  max-width:48em}
+html[lang="en"] .ql-report .ql-toc ol, html[lang="en"] .ql-report p.ql-kicker,
+html[lang="en"] .ql-report p.ql-sub, html[lang="en"] .ql-report p.ql-toc-h,
+html[lang="en"] .ql-report p.fig-src, html[lang="en"] .ql-report p.fig-note,
+html[lang="en"] .body p.fig-src, html[lang="en"] .body p.fig-note{max-width:none}
+html[lang="en"] .body p.lede{font-size:18px; line-height:1.7}
+html[lang="en"] .body ul li::marker{content:"2  "; font-size:11px}
+html[lang="en"] .body h2, html[lang="en"] .body h3{letter-spacing:.01em}
+html[lang="en"] .fig-legend{font-size:10.5px; gap:5px 11px}
+html[lang="en"] .fig-legend li{gap:4px}
+html[lang="en"] .fig-legend i{width:8px; height:8px}
 .en-call{font-family:var(--serif);font-size:27px;line-height:1.4;font-weight:600;
   letter-spacing:.002em;margin:8px 0 8px;max-width:none}
 /* 英文标题比中文长：按长度分档字号，保证桌面端像中文站一样一行放下。 */
@@ -573,7 +594,7 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
 .en-call.sm{font-size:25px}
 .en-call.xs{font-size:21px}
 .en-call.xxs{font-size:18px}
-.en-sub{font-size:15px;line-height:1.8;color:var(--ink-2);margin:0 0 18px;max-width:38em}
+.en-sub{font-size:15px;line-height:1.8;color:var(--ink-2);margin:0 0 18px;max-width:none}
 .en-src{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);margin:20px 0 4px;text-indent:0}
 .body table.en-table{font-size:13px}
@@ -581,7 +602,26 @@ position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:
   font-variant-numeric:tabular-nums}
 .en-table td.en-id{font-family:var(--mono);font-size:11px;white-space:nowrap;color:var(--ink-3)}
 .en-table td.en-spec{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
-@media (max-width:640px){.en-call,.en-call.lg,.en-call.md,.en-call.sm,.en-call.xs,.en-call.xxs{font-size:23px;line-height:1.45}}
+.en-table td.en-due,.en-table td.en-status{white-space:nowrap}
+/* English report tables (weekly / quarterly markdown → HTML): wrapped in a scroll
+   container, column classes added by en_site._wrap_en_tables so short columns never
+   break mid-token ("1 month" / "@2027-01-28" / "[M13][M3]"). */
+.en-md-wrap{max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:22px 0}
+.body .en-md-wrap table.en-md-table{min-width:940px; font-size:12.5px; margin:0; line-height:1.6}
+.body table.en-md-table th{padding:0 12px 8px 0}
+.body table.en-md-table td{padding:9px 12px 9px 0}
+.body table.en-md-table td:last-child,.body table.en-md-table th:last-child{padding-right:0}
+.body table.en-md-table td.en-nw{white-space:nowrap}
+/* English quarterly cover / highlights card */
+.en-qcard{border-top:2px solid var(--ink); border-bottom:1px solid var(--rule-2);
+  padding:18px 0 6px; margin:34px 0 8px}
+.en-qcard .ql-band{margin-bottom:16px}
+.en-qcard-h{font-family:var(--serif); font-size:26px; line-height:1.3; font-weight:600;
+  margin:0 0 6px}
+.en-qcard .en-sub{margin-bottom:14px}
+.en-qcard ul{margin:10px 0 12px}
+@media (max-width:640px){.en-call,.en-call.lg,.en-call.md,.en-call.sm,.en-call.xs,.en-call.xxs{font-size:23px;line-height:1.45}
+  .en-qcard-h{font-size:21px}}
 
 /* ==== 判断账本层（ledger_view） ==== */
 .lv-strip{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:0;align-items:stretch;
