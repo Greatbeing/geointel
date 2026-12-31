@@ -174,7 +174,11 @@ class EnglishQuarterlyNewsSamplingTest(unittest.TestCase):
                      "link": "https://example.com/%d" % i, "region": "asia"}
                     for i in range(5)]
 
-        with mock.patch("store.between", side_effect=fake_between):
+        def fake_material(items, decisions, **kw):
+            return {"published": [], "regional": list(items)}
+
+        with mock.patch("store.between", side_effect=fake_between), \
+                mock.patch("render.amro_material", side_effect=fake_material):
             rows = eq.build_quarterly_news_evidence(date(2026, 12, 31), limit=90)
         self.assertEqual(len(calls), 14)
         self.assertEqual(set(Counter(r["date"][:7] for r in rows)),
@@ -182,6 +186,26 @@ class EnglishQuarterlyNewsSamplingTest(unittest.TestCase):
         self.assertEqual([r["id"] for r in rows], ["E%d" % i for i in range(1, len(rows) + 1)])
         self.assertEqual(rows[0]["source"], "South China Morning Post")
         self.assertEqual(rows, sorted(rows, key=lambda r: r["date"]))
+
+    def test_off_topic_items_are_dropped(self):
+        items = [
+            {"title": "Vietnam inflation slows as the central bank holds rates",
+             "source": "vnexpress", "region": "vn", "category": "macro_policy",
+             "published": "2026-10-02T08:00:00", "link": "https://example.com/a",
+             "summary": ""},
+            {"title": "Announces the four animals that will feature on our next banknotes",
+             "source": "boe", "region": "europe", "category": "official",
+             "published": "2026-10-02T09:00:00", "link": "https://example.com/b",
+             "summary": ""},
+        ]
+
+        def fake_between(start, end, limit=1500, categories=None):
+            return list(items) if str(start)[:10] == "2026-10-01" else []
+
+        with mock.patch("store.between", side_effect=fake_between):
+            rows = eq.build_quarterly_news_evidence(date(2026, 12, 31), limit=90)
+        self.assertTrue(any("Vietnam inflation" in r["title"] for r in rows))
+        self.assertFalse(any("banknotes" in r["title"] for r in rows))
 
 
 if __name__ == "__main__":

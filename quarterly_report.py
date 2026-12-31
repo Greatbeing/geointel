@@ -272,8 +272,18 @@ def build_quarterly_news_evidence(as_of, limit=90):
         except Exception as exc:  # noqa: BLE001
             log.warn("quarterly.news_failed", week=ws.isoformat(), error=str(exc)[:160])
             continue
+        # 区域/宏观相关性网关（与周报同款）：剔除全球类信源与无关官方条目
+        # （英国央行纸币、央行商店页面这类）。
+        try:
+            material = render.amro_material(items or [], [], published_limit=per_week * 3,
+                                            regional_limit=per_week * 4, decision_limit=0)
+            candidates = (list(material.get("published") or [])
+                          + list(material.get("regional") or []))
+        except Exception as exc:  # noqa: BLE001 — 选材失败退回本周原始条目
+            log.warn("quarterly.material_failed", week=ws.isoformat(), error=str(exc)[:160])
+            candidates = list(items or [])
         seen_w, picked = set(), []
-        for it in items or []:
+        for it in candidates:
             title = re.sub(r"\s+", " ", it.get("title") or "").strip()
             if not title or title in seen_w:
                 continue

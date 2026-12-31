@@ -360,7 +360,11 @@ class NewsSamplingTest(unittest.TestCase):
                      "link": "https://example.com/%d" % i, "region": "asia"}
                     for i in range(5)]
 
-        with mock.patch("store.between", side_effect=fake_between):
+        def fake_material(items, decisions, **kw):
+            return {"published": [], "regional": list(items)}
+
+        with mock.patch("store.between", side_effect=fake_between), \
+                mock.patch("render.amro_material", side_effect=fake_material):
             rows = qr.build_quarterly_news_evidence(date(2026, 12, 31), limit=90)
         self.assertEqual(len(rows), 70)
         self.assertEqual(set(Counter(r["date"][:7] for r in rows)),

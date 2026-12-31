@@ -231,8 +231,18 @@ def build_quarterly_news_evidence(as_of, limit=90):
         except Exception as exc:  # noqa: BLE001
             log.warn("en_quarterly.news_failed", week=ws.isoformat(), error=str(exc)[:160])
             continue
+        # Region / macro relevance gate — same logic as the weekly board: drop global-only
+        # sources and off-topic official items (a central-bank banknote story, a store page).
+        try:
+            material = render.amro_material(items or [], [], published_limit=per_week * 3,
+                                            regional_limit=per_week * 4, decision_limit=0)
+            candidates = (list(material.get("published") or [])
+                          + list(material.get("regional") or []))
+        except Exception as exc:  # noqa: BLE001 — selection failure falls back to the week's items
+            log.warn("en_quarterly.material_failed", week=ws.isoformat(), error=str(exc)[:160])
+            candidates = list(items or [])
         seen_w, picked = set(), []
-        for it in items or []:
+        for it in candidates:
             title = english_title(re.sub(r"\s+", " ", it.get("title") or "").strip())
             if not title or title in seen_w:
                 continue
