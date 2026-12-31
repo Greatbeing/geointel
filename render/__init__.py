@@ -203,49 +203,11 @@ def build():
         return _build_locked()
 
 
-def _build_locked():
-    os.makedirs(SITE, exist_ok=True)
-    import kb as _kb
-    import kb_refs as _kbr
-    _kb_table = _kb.link_table(_kb.all_entries(), href)
-    # 参考术语补位：自动词条优先，外部术语补上
-    for _w, _u in _kbr.link_table(_kbr.all_refs(), href).items():
-        _kb_table.setdefault(_w, _u)
+def _build_pillars_page(decision_entries, score_rows):
+    """G5 全球主线视图：判断 · 结算 · 材料按 pillar 聚合；失败不阻断建站。
 
-    def _kbl(h):  # 正文里提到的词条自动链接到知识库
-        return _kb.linkify(h, _kb_table)
-    digests = read_dir("digest")
-    decisions = read_dir("decisions")
-    alerts = read_dir("alerts")
-
-    digest_entries = build_digest_pages(digests, _kbl)
-
-    scores = load_scores()
-    try:
-        _lv_rows = _lv.load_all() if _lv else []
-    except Exception:  # noqa: BLE001
-        _lv_rows = []
-
-    decision_entries, all_questions = build_decision_pages(
-        decisions, scores, _kbl, _lv_rows)
-
-    # 告警页
-    build_alerts_page(alerts, all_questions)
-
-    # 战绩页：累计 Brier + 已复盘/待复盘 + 每条备忘录预测 vs 结果
-    score_rows = build_track_record_page(all_questions, _lv_rows)
-
-    # 概率校准页
-    build_calibration_page()
-
-    # 方法论页：静态正文，每次建站重写（内容见 common.build_methodology）
-    build_methodology_page()
-
-    # 10+3 宏观研究板块：机构产出 + 区域宏观信号 + 相关判断
-    amro = build_amro(decision_entries)
-
-    # G5 全球主线视图：判断 · 结算 · 材料按 pillar 聚合；失败不阻断建站
-    pillar_card = ""
+    写 pillars.html 并返回首页用的主线卡片 HTML（失败返回空串）。
+    """
     try:
         import pillars_view
         try:
@@ -257,14 +219,19 @@ def _build_locked():
         write("pillars.html", page("全球宏观主线", "判断 · 结算 · 材料",
                                    pillars_view.body(_pg), "pillars", big=False,
                                    urlpath="/pillars.html"))
-        pillar_card = (
+        return (
             '<div class="track-card"><a href="%s">'
             '<p class="kicker" style="margin:0 0 6px">全球宏观主线</p>'
             "<p>%s</p></a></div>" % (href("/pillars.html"), pillars_view.summary_line(_pg)))
     except Exception:
-        pillar_card = ""
+        return ""
 
-    # 全站检索索引（纯静态：search.json + 浏览器端过滤）
+
+def _write_search_index(digests, decisions, alerts, amro):
+    """全站检索索引（纯静态：search.json + 浏览器端过滤）+ 知识库页面。
+
+    返回 kb_names（清理已删除词条页要用）。
+    """
     search_entries = []
     for path in digests:
         day = os.path.splitext(os.path.basename(path))[0]
@@ -290,17 +257,18 @@ def _build_locked():
                                "date": (it.get("published") or "")[:10],
                                "text": it.get("summary") or ""})
     import kb
-    kb_search, kb_names, kb_links = kb.build_site(write, page, href)
+    kb_search, kb_names, _kb_links = kb.build_site(write, page, href)
     search_entries += kb_search
     import search_index
     _nav = "".join('<a href="%s">%s</a>' % (href(path), label)
                    for label, path, _key in NAV_ITEMS)
     _nav += '<a class="lang-switch" href="%s">EN</a>' % href("/en/")
     search_index.write_search(SITE, search_entries, site_style.CSS, href("/index.html"), WORDMARK, _nav)
+    return kb_names
 
-    # 首页：最新简报 + 档案
-    build_homepage(digests, digest_entries, score_rows, pillar_card, _kbl, _lv_rows)
 
+def _cleanup_stale_pages(digests, decisions, kb_names):
+    """删掉源文件已不存在的旧页面（digest / decisions / kb 子目录）。"""
     keep = {
         "digest": {os.path.splitext(os.path.basename(p))[0] + ".html" for p in digests},
         "decisions": {os.path.splitext(os.path.basename(p))[0] + ".html" for p in decisions},
@@ -319,15 +287,21 @@ def _build_locked():
             if f.endswith(".html") and f not in names:
                 os.remove(os.path.join(d, f))
 
-    # 英文站：四页（Home / 10+3 Macro / Track record / Methodology），同一份数据。
-    # 失败不阻断中文站；en_site 只读 out/ 与账本，不调 LLM。
+
+def _build_en_site():
+    """英文站：四页（Home / 10+3 Macro / Track record / Methodology），同一份数据。
+
+    失败不阻断中文站；en_site 只读 out/ 与账本，不调 LLM。
+    """
     try:
         import en_site as _en
         _en.build(OUT, SITE)
     except Exception as exc:  # noqa: BLE001 — 英文页失败不阻断建站
         log.warn("render.en_site_failed", error=str(exc)[:200])
 
-    # 订阅与发现：Atom feed / sitemap / robots（原来三者在线上都是 404）
+
+def _write_feeds(digest_entries, decisions):
+    """订阅与发现：Atom feed / sitemap / robots（原来三者在线上都是 404）。"""
     try:
         import feeds as _feeds
         from site_shell import SITE_ORIGIN as _origin
@@ -368,6 +342,68 @@ def _build_locked():
         write("robots.txt", _feeds.robots(_origin + href("/sitemap.xml")))
     except Exception as exc:  # noqa: BLE001 — 订阅入口失败不阻断建站
         log.warn("render.feeds_failed", error=str(exc)[:200])
+
+
+def _build_locked():
+    """建站调度器：按页面顺序依次调用各子模块的构建函数。"""
+    os.makedirs(SITE, exist_ok=True)
+    import kb as _kb
+    import kb_refs as _kbr
+    _kb_table = _kb.link_table(_kb.all_entries(), href)
+    # 参考术语补位：自动词条优先，外部术语补上
+    for _w, _u in _kbr.link_table(_kbr.all_refs(), href).items():
+        _kb_table.setdefault(_w, _u)
+
+    def _kbl(h):  # 正文里提到的词条自动链接到知识库
+        return _kb.linkify(h, _kb_table)
+    digests = read_dir("digest")
+    decisions = read_dir("decisions")
+    alerts = read_dir("alerts")
+
+    # 每日简报页（digest/*.html）
+    digest_entries = build_digest_pages(digests, _kbl)
+
+    # 决策备忘录页 + 索引（decisions/*.html、decisions.html）
+    scores = load_scores()
+    try:
+        _lv_rows = _lv.load_all() if _lv else []
+    except Exception:  # noqa: BLE001
+        _lv_rows = []
+    decision_entries, all_questions = build_decision_pages(
+        decisions, scores, _kbl, _lv_rows)
+
+    # 告警页（alerts.html）
+    build_alerts_page(alerts, all_questions)
+
+    # 战绩页（track-record.html）
+    score_rows = build_track_record_page(all_questions, _lv_rows)
+
+    # 概率校准页（calibration.html）
+    build_calibration_page()
+
+    # 方法论页（methodology.html）
+    build_methodology_page()
+
+    # 10+3 宏观研究板块（macro.html + 周报/季报详情页与归档页）
+    amro = build_amro(decision_entries)
+
+    # 全球主线页（pillars.html）
+    pillar_card = _build_pillars_page(decision_entries, score_rows)
+
+    # 全站检索索引 + 知识库页
+    kb_names = _write_search_index(digests, decisions, alerts, amro)
+
+    # 首页（index.html）
+    build_homepage(digests, digest_entries, score_rows, pillar_card, _kbl, _lv_rows)
+
+    # 清理源文件已删除的旧页面
+    _cleanup_stale_pages(digests, decisions, kb_names)
+
+    # 英文站
+    _build_en_site()
+
+    # Atom feed / sitemap / robots
+    _write_feeds(digest_entries, decisions)
 
     broken = check_links()
     return {"digests": len(digests), "decisions": len(decisions), "alerts": len(alerts),
