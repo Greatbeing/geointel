@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""render.py -- 把 digest / decisions / alerts 渲染成静态站点。
+"""render 包 -- 把 digest / decisions / alerts 渲染成静态站点（入口：python -m render）。
 
 设计取向：一份给人读的报告。单栏居中、衬线标题、发丝线分节、
 正文首行缩进；只保留读者需要的信息，运维数字（库存条数、生成耗时、
@@ -20,7 +20,6 @@ from site_shell import NAV_ITEMS, WORDMARK, page
 import log
 import os
 import re
-import sys
 from datetime import datetime, timezone
 from typing import Any
 
@@ -410,13 +409,3 @@ def _build_locked():
             "track_records": len(score_rows), "dead_links": len(broken),
             "dead_samples": broken[:5]}
 
-
-if __name__ == "__main__":
-    # 退出码是契约：死链意味着有页面把读者送到 404，这不该是一个「成功」的渲染。
-    # 用 3 而不是 1，便于和「渲染本身崩了」区分。
-    summary = build()
-    print(summary)
-    if summary.get("dead_links"):
-        print("render: %d 处站内死链，例如 %s"
-              % (summary["dead_links"], summary["dead_samples"]), file=sys.stderr)
-    sys.exit(exit_code(summary))

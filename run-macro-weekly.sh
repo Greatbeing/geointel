@@ -18,7 +18,7 @@ if [ "$en_rc" -ne 0 ]; then
   echo "macro weekly: English edition generation failed; Chinese report still published" | tee -a "$LOG"
 fi
 
-python3 render.py 2>&1 | tee -a "$LOG"
+python3 -m render 2>&1 | tee -a "$LOG"
 render_rc=${PIPESTATUS[0]}
 # 同上：死链（rc=3）只告警不阻断——周报刚生成，压着不发更糟。
 python3 health.py record render "$render_rc" --note "$(tail -c 300 "$LOG" 2>/dev/null)" >/dev/null 2>&1

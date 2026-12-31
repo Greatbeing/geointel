@@ -8,7 +8,7 @@ python3 macro_collect.py 2>&1 | tee "$LOG"
 collect_rc=${PIPESTATUS[0]}
 
 # Even when a source is down, publish the retained snapshot with explicit stale marks.
-python3 render.py 2>&1 | tee -a "$LOG"
+python3 -m render 2>&1 | tee -a "$LOG"
 render_rc=${PIPESTATUS[0]}
 # render 的 3 表示「站内有死链」：那是要修的质量问题，不是拒绝发布内容的理由
 # （尤其指标刚刷新，压着不发更糟）。记进 health 让它可见，然后继续发布。
