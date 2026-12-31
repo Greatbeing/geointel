@@ -141,6 +141,15 @@ Put a marker on its own line where a chart belongs; the programme renders a numb
 - Separate fact from inference; state the transmission chain and the key assumption; never turn correlation into causation.
 - Use the numbers in the evidence; write in English; tables use standard Markdown pipes.
 
+## Writing gate (self-check before you finish — fix the draft, do not narrate the check)
+- Every factual sentence maps to a cited [E#]/[D#]/[M#] item; anything uncited is written as inference or removed.
+- The opening of chapter I states, in its first two sentences, the subject and its stake, using a specific fact or contradiction from the evidence.
+- Each paragraph has one job; no two adjacent paragraphs share a job.
+- Every claim in the TITLE and in each chapter heading is supported in the body.
+- No sentence is more certain than the evidence allows: what the pack marks missing is not asserted.
+- No stretch of three paragraphs stays purely abstract: alternate concrete numbers or a named economy with explanation.
+- Do not end on a recap; end on the implication, a next step, or a precise open question.
+
 Evidence pack:
 {evidence}
 """

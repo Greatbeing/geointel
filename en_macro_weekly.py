@@ -108,6 +108,15 @@ Hard constraints:
 - every scorecard row's "Settlement proposition" column must be a parseable expression (the system settles it automatically).
 - judgements must be informative: at least one bets on change rather than continuation (its threshold beyond the current reading); comparison directions must not all be the same; do not use the current reading as the threshold.
 
+Writing gate — check the draft against these before you finish (fix it; do not narrate the check):
+- Every factual sentence maps to a cited [E#]/[D#]/[M#] item; anything uncited is written as inference or removed.
+- The headline and its expansion, in the first two sentences, name the subject and why it matters.
+- Each paragraph has one job; no two adjacent paragraphs do the same job.
+- Every claim in the headline is supported in the body.
+- No sentence is more certain than the evidence allows: what the pack leaves unknown is not asserted.
+- No stretch of three paragraphs stays purely abstract: alternate a concrete number or a named economy with explanation.
+- Do not end on a recap; end on the next step, the implication, or a precise open question.
+
 Evidence pack:
 {evidence}
 """
