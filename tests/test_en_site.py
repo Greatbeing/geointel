@@ -304,6 +304,14 @@ class EnglishQuarterlyPageTest(unittest.TestCase):
         self.assertEqual([a for a in anchors if a not in ids], [])
         self.assertNotIn("evidence-index", anchors)
 
+    def test_toc_anchor_handles_escaped_characters_and_duplicates(self):
+        md = ("## II. Who's exposed & why\n\nText.\n\n## III. Same\n\nA.\n\n"
+              "## III. Same\n\nB.\n")
+        anchors = [a for _lv, _t, a in en_site._en_toc(md)]
+        html_out = en_site._en_report_html(md)
+        ids = re.findall(r'<h2 id="([^"]+)"', html_out)
+        self.assertEqual(anchors, ids)
+
     def test_quarterly_scorecard_is_parsed(self):
         rows = macro_journal.parse_scorecard(QUARTERLY_MD)
         self.assertEqual([r["id"] for r in rows], ["Q1", "Q2"])

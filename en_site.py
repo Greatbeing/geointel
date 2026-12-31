@@ -280,8 +280,13 @@ def _quarter_label(day):
 
 
 def _en_toc(md):
-    """Level-2/3 headings → [(level, title, anchor)] for the English report contents."""
+    """Level-2/3 headings → [(level, title, anchor)] for the English report contents.
+
+    Anchors are computed the way md2html computes heading ids: the heading text is
+    HTML-escaped first and duplicate slugs get a -2/-3 suffix.
+    """
     out = []
+    used = {}
     for line in (md or "").splitlines():
         m = re.match(r"^(#{2,3})\s+(.*)$", line)
         if not m:
@@ -289,9 +294,12 @@ def _en_toc(md):
         title = re.sub(r"\*\*|__|`", "", m.group(2)).strip()
         if not title or title == "Evidence index":
             continue
-        anchor = _md._slugify(m.group(2))
+        anchor = _md._slugify(html.escape(m.group(2)))
         if not anchor:
             continue
+        used[anchor] = used.get(anchor, 0) + 1
+        if used[anchor] > 1:
+            anchor = "%s-%d" % (anchor, used[anchor])
         out.append((len(m.group(1)), title, anchor))
     return out
 
