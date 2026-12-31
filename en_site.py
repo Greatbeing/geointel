@@ -162,7 +162,7 @@ def _parse_weekly(md):
                 if ln.startswith("|"):
                     break
                 dl.append(ln)
-            deck = " ".join(dl).strip()
+            deck = " ".join(dl).strip().lstrip("—–-: ").strip()
     m2 = re.search(r"Monitoring window:\s*([^\n·]+)", md or "")
     if m2:
         rng = m2.group(1).strip()
@@ -210,7 +210,7 @@ def _journal():
             log.debug("en_site.bad_due", due=due, error=str(exc)[:80])
         status = e.get("status") or "open"
         if status == "open":
-            status_txt = ("Open · %d days left" % days) if days is not None and days >= 0 else "Open"
+            status_txt = ("Open · %dd left" % days) if days is not None and days >= 0 else "Open"
         elif status == "resolved":
             status_txt = "Resolved"
         else:
