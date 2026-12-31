@@ -49,6 +49,22 @@ class T(unittest.TestCase):
         m = dict(META, thesis=dict(META["thesis"], edge="与市场一致"))
         self.assertEqual(a.analysis_score(m, BODY)[0], 85)
 
+    def test_partially_grounded_chain_scores_12(self):
+        """≥3 环但只有 3/4 有依据（<80%）：给 12 分并记扣分，不是 20 或 6。"""
+        m = dict(META, thesis=dict(META["thesis"],
+                                   chain=["A [1] → B [2] → C [3] → D"]))
+        s, d = a.analysis_score(m, BODY)
+        self.assertEqual(s, 92)
+        self.assertTrue(any("部分环节无依据（3/4）" in r for _, r in d))
+
+    def test_single_driver_scores_6(self):
+        """驱动变量只有 1 个（或未对应情景）：给 6 分并记扣分。"""
+        one = [{"variable": "DGS10", "range": "4.6–5.0", "scenario": "高位维稳"}]
+        m = dict(META, thesis=dict(META["thesis"], drivers=one))
+        s, d = a.analysis_score(m, BODY)
+        self.assertEqual(s, 91)
+        self.assertTrue(any("驱动变量少于 2 个" in r for _, r in d))
+
 
 if __name__ == "__main__":
     unittest.main()
