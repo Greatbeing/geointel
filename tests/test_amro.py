@@ -361,8 +361,13 @@ class AlertTruthGateTest(unittest.TestCase):
         self.assertIn("Slightly Nudges", out)  # 不同标题不合并
 
     def test_strip_publisher_only_one_definition(self):
-        import inspect
-        src = inspect.getsource(render)
+        # 拆包后按 render 包内所有模块统计：定义只允许有一份（现位于 render/common.py）
+        render_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "render")
+        src = ""
+        for name in os.listdir(render_dir):
+            if name.endswith(".py"):
+                with open(os.path.join(render_dir, name), encoding="utf-8") as f:
+                    src += f.read()
         self.assertEqual(src.count("def _strip_publisher"), 1)
 
 
