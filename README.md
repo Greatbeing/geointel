@@ -2,6 +2,8 @@
   <a href="https://greatbeing.github.io/geointel/en/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png"><img src=".github/assets/banner-light.png" alt="geointel — a verifiable macro forecasting and calibration intelligence system" width="100%"></picture></a>
 </p>
 
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
+
 <p align="center">
   <b>English edition</b>&nbsp;
   <a href="https://greatbeing.github.io/geointel/en/index.html">Home</a>
@@ -11,25 +13,6 @@
   <a href="https://greatbeing.github.io/geointel/en/track-record.html">Track record</a>
   &nbsp;·&nbsp;
   <a href="https://greatbeing.github.io/geointel/en/methodology.html">Methodology</a>
-</p>
-
-<p align="center">
-  <b>中文站</b>&nbsp;
-  <a href="https://greatbeing.github.io/geointel/">首页</a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/pillars.html">全球主线</a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/macro.html">区域宏观研究</a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/track-record.html">预测战绩</a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/calibration.html">概率校准</a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/signals.html">信号台账</a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/search.html">检索</a>
-  &nbsp;·&nbsp;
-  <a href="https://greatbeing.github.io/geointel/feed.xml">Atom 订阅</a>
 </p>
 
 <p align="center">
@@ -306,55 +289,3 @@ The site is a report for people to read, not a dashboard: operational numbers st
 <p align="center"><b>Judgement on record, settled on schedule.</b><br><sub>Read the world first, then write the judgement.</sub></p>
 
 <p align="center"><sub>Probabilities and scores in the banner are illustrative. The real record is on the <a href="https://greatbeing.github.io/geointel/track-record.html">Track record</a> page.</sub></p>
-
----
-
-## 中文速览
-
-**geointel 是可验证的宏观预测校准智能系统**：事前写下判断，到期由机器结算，再把分数回流进下一次判断。英文站 `/en/index.html`，中文站见首页。
-
-**闭环六环**
-
-1. **每日简报（感知）**：每天采集 24 小时开源材料，精选至多 70 条，写成五节简报（今日要点 / 区域动态 / 技术与产业 / 金融与政策 / 值得跟踪的信号）+ 顶部核心利率与汇率仪表条。
-2. **信号台账（记忆）**：简报落盘后独立第二次调用抽出结构化信号，写入 `out/signals/ledger.json`，跨期累计 `first_seen / last_seen / days_seen / status`；续报、关闭、21 天休眠只进台账与 `signals.html`，不改简报正文。
-3. **候选题晋升（承诺）**：题池见底时从台账晋升 90 天决策题——按 8 主线配额（单主线活跃题 ≤3、种子保证每主线 ≥1），门槛为 `days_seen ≥ 2` 或带链接证据 ≥2 条，每题带 lineage（`signal_id / first_seen / evidence`），每轮至多 3 题。
-4. **决策备忘录（预测）**：每天轮转一题（`questions.json` 共 15 题 = 10 手写种子 + 5 LLM 补题），固定结构给出情景概率、触发条件、证伪条件与复盘日，并附 3–5 条绑定市场序列的 7/30/90 天子预测。
-5. **机器结算**：`forecast.py --settle` 按事先写死的序列、算子、阈值与日期结算子预测并计 Brier；信号 `watch_rule` 同样按市场序列自动判定 hit / miss / unresolved。
-6. **校准**：校准页展示复盘 Brier、最高概率情景命中率与信号记分卡；已结算子预测的校准偏差（样本 ≥5）写回下一份备忘录的提示词。
-
-**「可验证」五条硬标准**
-
-- **事前登记不可篡改**：已登记结果默认拒绝静默覆盖，改判须 `--force` 并把旧值追加进 `outcome_history`；复核日前的提前登记标 `early`，不计入正式统计。
-- **无前视**：只用发布前可得的证据；事件结算窗口以报告日为下界，发布前已发生的事件不算命中。
-- **机器结算**：序列、算子、阈值、日期事先写死；没有数据记「无法结算」，不猜不补值。
-- **公开可查**：战绩、校准、信号台账三页由代码写入的同一份台账渲染，每个判断可点回原文。
-- **可量化的校准指标**：情景与子预测计 Brier（另有 Brier Skill Score），信号记分卡报命中率。
-
-**五条原则**
-
-- 只说材料里有的：每个结论附原文链接与抓取时间，材料不够就写「材料不足」。
-- 先框架，后判断：先做框架诊断，再看市场已定价什么、分歧在哪，最后才下判断。
-- 给概率，不给形容词：写情景概率、触发条件、证伪条件与复盘日。
-- 到期认账：子预测由系统自动结算，对错都留在战绩页上。
-- 宁缺毋滥的告警：主体、动作、对象须在同一篇材料里同时成立，出错时降级而不沉默。
-
-**8 条主线**：货币政策、利率与曲线、美元与外汇、增长与通胀、商品与能源、信用与金融条件、财政与主权、贸易与地缘。
-
-**10+3 区域透镜（14 个经济体）**：东盟十国 + 中国、日本、韩国（13 个成员），另单列中国香港经济体；口径见 `lenses/asean3.json`。
-
-**快速开始**
-
-```bash
-./run-collect.sh
-./run-digest.sh
-./run-decide.sh "问题" --horizon 90 --slug x
-python3 -m render
-python3 forecast.py --settle
-GEOINTEL_LLM_OFFLINE=1 python3 -m unittest discover -s tests
-```
-
-仅依赖 Python 标准库与 SQLite FTS5；LLM 走本机 magpie 网关 `127.0.0.1:3425`。
-
-**发布**：`main` 由 GitHub ruleset（线性历史、禁强推、管理员同样生效）与推送前 `prepush_check.sh`（ruff / mypy / 单测）双重保护；生成物经 `publish.sh` 同步到 `artifacts` 分支，由 GitHub Pages 发布。
-
-> 判断留痕，到期对账。先框架，后判断。
