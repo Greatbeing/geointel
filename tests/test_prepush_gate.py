@@ -126,12 +126,17 @@ class PrePushGateTest(unittest.TestCase):
         self.assertIn("警告 mypy 未安装", r.stderr)
         self.assertIn("mypy==2.4.1", r.stderr)
 
-    def test_mismatched_lint_version_blocks_main(self):
-        # 本机 mypy 1.20.1 跑过 ≠ CI 的 mypy 2.4.1 会过：版本不符必须拦
-        r = self.run_script(GEOINTEL_PYTHON=_fake_python(ruff="0.15.11", mypy="1.20.1"))
-        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+    def test_mismatched_lint_version_warns_but_does_not_block(self):
+        # 本机 mypy 1.20.1 vs CI 2.4.1：版本不符要大声警告并留痕，但不能拦用户自己的推送
+        log_path = os.path.join(tempfile.mkdtemp(prefix="geointel-plog-"), "prepush.log")
+        r = self.run_script(GEOINTEL_PYTHON=_fake_python(ruff="0.15.11", mypy="1.20.1"),
+                            GEOINTEL_PREPUSH_LOG=log_path)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("mypy 版本 1.20.1 ≠ CI 锁定 mypy==2.4.1", r.stderr)
-        self.assertIn("拒绝推送 main", r.stderr)
+        self.assertIn("mypy (1.20.1)", r.stdout)
+        with open(log_path, encoding="utf-8") as fh:
+            log = fh.read()
+        self.assertIn("WARN mypy version=1.20.1 want=mypy==2.4.1", log)
 
 if __name__ == "__main__":
     unittest.main()

@@ -8,10 +8,11 @@
 # 所以门槛放在推送前：代码要先过检查，才允许进 main。
 #
 # 检查项与 CI 对齐，但**按可用性分级**：
-#   1. ruff      —— 锁定 CI 版本 ruff==0.15.11（见 .github/workflows/test.yml）；
+#   1. ruff      —— 对齐 CI 版本 ruff==0.15.11（见 .github/workflows/test.yml）；
 #                   未安装 → stderr 明示警告后跳过（云机没装，不能卡死自动推送）；
-#                   版本不符 → 拒绝推送（不同版本的结论不能代表 CI）
-#   2. mypy      —— 同上，锁定 mypy==2.4.1
+#                   版本不符 → stderr 警告 + 日志留痕后照跑（本机 1.20.1 vs CI 2.4.1
+#                   不能把用户自己的推送拦住），结果仅供参照 CI
+#   2. mypy      —— 同上，对齐 mypy==2.4.1
 #   3. 单元测试  —— 必过（云机实测 3 秒，不联网、不写仓库）
 # CI 还有一项站点一致性门禁（bench.py），留在 CI：它依赖 artifacts 分支上的
 # docs/，而死链在 render 侧已经会让退出码变 3、publish.sh 会拒绝发布。
@@ -88,14 +89,12 @@ step() {  # $1=名称 $2=可用性探测 $3=实际命令 [$4=CI 锁定版本（�
   if [ -n "$pin" ]; then
     got=$(printf '%s\n' "$out" | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)
     if [ "$name==$got" != "$pin" ]; then
-      echo "prepush: $name 版本 ${got:-未知} ≠ CI 锁定 $pin，拒绝推送 main" \
-           "（安装：$PY -m pip install --user $pin）" >&2
-      echo "prepush: FAIL $name version=${got:-unknown} want=$pin" >>"$LOG"
-      fail=1
-      return 0
+      echo "prepush: 警告 $name 版本 ${got:-未知} ≠ CI 锁定 $pin（结果可能不代表 CI；" \
+           "对齐请装：$PY -m pip install --user $pin）" >&2
+      echo "prepush: WARN $name version=${got:-unknown} want=$pin（版本不符，仍执行）" >>"$LOG"
     fi
   fi
-  echo "prepush: $name${pin:+ ($pin)}"
+  echo "prepush: $name${pin:+ (${got:-$pin})}"
   if ! eval "$cmd" >>"$LOG" 2>&1; then
     echo "prepush: $name 未通过" >&2
     fail=1
