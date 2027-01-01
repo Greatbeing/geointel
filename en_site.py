@@ -628,15 +628,20 @@ def _home_body(state, weekly, quarterly=None):
         % (_e(v), _e(l), _e(s)) for v, l, s in tiles)
 
     body = [
-        '<p class="lede">Most intelligence tools stop at “what happened”. geointel goes three steps '
-        'further: it states probabilities, writes down how it could be wrong, and scores itself on '
-        'the day the forecast matures.</p>',
+        '<p class="lede"><strong>geointel is a verifiable macro forecasting and calibration '
+        'intelligence system.</strong> Most intelligence tools stop at “what happened”. geointel '
+        'goes three steps further: it states probabilities, writes down how it could be wrong, and '
+        'scores itself on the day the forecast matures — then folds the error back into the next '
+        'judgement.</p>',
         '<h2>What it is</h2>',
-        '<p>A zero-dependency pipeline (Python standard library + SQLite FTS5) that collects %s public '
-        'sources every two hours — official releases, central-bank and finance-ministry communications '
-        'from the 13 economies of the 10+3 region, AMRO publications, multilateral development bank '
-        'announcements — and turns them into daily briefs, dated decision memos, trigger alerts, a '
-        'weekly 10+3 macro report and a public track record. It runs unattended on systemd timers.</p>'
+        '<p>It runs a closed loop — <strong>Gather → Estimate → Outcome → Intelligence → '
+        'Normalize → Track → Error → Ledger</strong> — on a zero-dependency stack (Python standard '
+        'library + SQLite FTS5). Every two hours it collects %s public sources: official releases, '
+        'central-bank and finance-ministry communications across the 14 economies of the 10+3 '
+        'region (Hong Kong counted separately), AMRO publications and multilateral development '
+        'bank announcements. Eight global pillars frame the reading; every judgement carries '
+        'probabilities, falsifiers and a settlement date, and the settled score is published. '
+        'It runs unattended on systemd timers.</p>'
         % _e(k.get("sources_total") or "75"),
     ]
     if tiles_html:
@@ -1186,8 +1191,9 @@ def _track_body(rows, state, jrows=None):
 
 def _methodology_body():
     return (
-        '<p class="lede">geointel is not a news aggregator. It reads public material every day, '
-        'writes probabilistic judgements on sovereign-lending and regional macro questions, pins '
+        '<p class="lede">geointel is a verifiable macro forecasting and calibration intelligence '
+        'system, not a news aggregator. It reads public material every day, writes probabilistic '
+        'judgements across eight global pillars and the 14 economies of the 10+3 region, pins '
         'each one to a settlement date, and settles it. These are the rules.</p>'
 
         '<h2>1. What a judgement looks like</h2>'
@@ -1404,11 +1410,11 @@ def build(out_dir=None, site_dir=None):
             log.warn("en_site.stale_quarterly_remove_failed", error=str(exc)[:160])
 
     _write("index.html", site_shell.page(
-        "geointel", "Sovereign lending · judgement ledger · settled on schedule",
+        "geointel", "Verifiable macro intelligence · settled on schedule",
         _home_body(state, weekly, quarterly), "home", big=False, lang="en",
-        description="geointel states probabilities, writes down how it could be wrong, and scores "
-                    "itself on the day the forecast matures. A public judgement ledger for "
-                    "sovereign lending and 10+3 regional macro.",
+        description="geointel is a verifiable macro forecasting and calibration intelligence "
+                    "system: probabilities stated in advance, settled by machine on schedule, "
+                    "scored in public, errors folded back into the next judgement.",
         urlpath="/en/index.html"))
 
     figlib = _en_figure_library(jrows)
@@ -1433,8 +1439,8 @@ def build(out_dir=None, site_dir=None):
     _write("methodology.html", site_shell.page(
         "Methodology", "Judgement on record, settled on schedule",
         _methodology_body(), "methodology", big=False, lang="en",
-        description="How geointel writes, checks and settles probabilistic judgements on sovereign "
-                    "lending and 10+3 regional macro.",
+        description="How geointel — a verifiable macro forecasting and calibration intelligence "
+                    "system — writes, checks and settles probabilistic judgements.",
         urlpath="/en/methodology.html"))
 
     return {"en_pages": 4, "weekly": bool(weekly), "quarterly": bool(q_meta),
