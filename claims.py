@@ -69,6 +69,42 @@ def extract_items(items):
     return n, cand
 
 
+def for_items(item_ids):
+    """按 item_id 批量查 claims：{item_id: [{item_id,value,unit,context}, ...]}。
+
+    只读接口，供 decide 给选中的材料挂证据；未知/空 id 直接跳过，查不到返回 {}。
+    同一 item 的 claims 按写入顺序返回；id 去重，分批查询避开 SQLite 变量上限。
+    """
+    ids, seen = [], set()
+    for raw in item_ids or []:
+        key = str(raw or "").strip()
+        if key and key not in seen:
+            seen.add(key)
+            ids.append(key)
+    if not ids:
+        return {}
+    con = store.connect()
+    try:
+        out = {}
+        for i in range(0, len(ids), 500):
+            chunk = ids[i:i + 500]
+            marks = ",".join("?" for _ in chunk)
+            rows = con.execute(
+                "SELECT item_id,value,unit,context FROM claims"
+                " WHERE item_id IN (%s) ORDER BY id" % marks,
+                tuple(chunk)).fetchall()
+            for item_id, value, unit, context in rows:
+                out.setdefault(item_id, []).append({
+                    "item_id": item_id,
+                    "value": value,
+                    "unit": unit or "",
+                    "context": context or "",
+                })
+        return out
+    finally:
+        con.close()
+
+
 def stats():
     """claims 的总量与覆盖（有多少条 item 至少产出一个 claim）。"""
     con = store.connect()

@@ -12,6 +12,7 @@
   out/decisions/<日期>-<slug>.json  机读版（scenarios/triggers/confidence）
 """
 import argparse
+import claims
 import digest
 import glob
 import hashlib
@@ -167,6 +168,90 @@ n 是上面材料列表里的编号。只写材料里有的。
 """
 
 
+_CLAIM_ID_MARK_RE = re.compile(r"（item_id=[^（）]+）")
+
+
+def attach_claims(items):
+    """给选中的材料挂上 claims 表里的数字断言（只读；不改条目顺序与 FTS 检索结果）。
+
+    返回浅拷贝列表：有 claim 的条目带 "claims":[{item_id,value,unit,context}]，
+    没有的不加该键、保持原样。查表失败只记日志并按无 claims 继续——claims 是补充
+    证据，不能阻断备忘录生成。
+    """
+    ids = [it.get("id") for it in items if it.get("id")]
+    try:
+        by_item = claims.for_items(ids)
+    except Exception as exc:  # noqa: BLE001 — claims 查表失败不阻断备忘录
+        log.warn("decide.claims_lookup_failed", error=str(exc)[:200])
+        by_item = {}
+    if not by_item:
+        return list(items)
+    out = []
+    for it in items:
+        row = dict(it)
+        got = by_item.get(it.get("id") or "")
+        if got:
+            row["claims"] = got
+        out.append(row)
+    return out
+
+
+def _fmt_claim_value(value):
+    """claim 数字按原值输出：整数不带 .0，小数保持最短可回读写法。"""
+    try:
+        f = float(value)
+    except (TypeError, ValueError):
+        return str(value)
+    return str(int(f)) if f.is_integer() else repr(f)
+
+
+def _claim_line(claim, item_id):
+    """一条 claim 的摘要行：值+单位、原文上下文、item_id 回查线索。
+
+    claims 是正则从原文抽的「数字+单位+上下文」，不是校验过的事实；
+    这里只逐字转述原文片段，供模型引用时带 [n] 并让读者按 item_id 回查。
+    """
+    value = _fmt_claim_value(claim.get("value"))
+    unit = str(claim.get("unit") or "").strip()
+    if unit and (unit in ("%", "％") or any("\u4e00" <= ch <= "\u9fff" for ch in unit)):
+        head = value + unit
+    else:
+        head = (value + " " + unit).strip()
+    ctx = " ".join(str(claim.get("context") or "").split())
+    tail = f"（item_id={item_id}）" if item_id else ""
+    return f"  ↳ {head}｜{ctx}{tail}" if ctx else f"  ↳ {head}{tail}"
+
+
+def _claim_entries(item):
+    """memo json 里 materials 条目的 claims 数组：只带证据字段；没有返回 []。"""
+    out = []
+    for c in item.get("claims") or []:
+        if not isinstance(c, dict) or c.get("value") is None:
+            continue
+        out.append({
+            "value": c.get("value"),
+            "unit": c.get("unit") or "",
+            "context": c.get("context") or "",
+            "item_id": c.get("item_id") or item.get("id") or "",
+        })
+    return out
+
+
+def _materials_meta(items):
+    """memo json 的 materials 索引：编号→标题/来源/日期/链接，有 claim 的附 claims。"""
+    out = []
+    for i, it in enumerate(items, 1):
+        entry = {"n": i, "title": (it.get("title") or "").strip(),
+                 "source": it.get("source") or "",
+                 "published": (it.get("published") or "")[:10],
+                 "link": (it.get("link") or "").strip()}
+        cl = _claim_entries(it)
+        if cl:
+            entry["claims"] = cl
+        out.append(entry)
+    return out
+
+
 def material(items):
     lines = []
     for i, it in enumerate(items, 1):
@@ -175,7 +260,19 @@ def material(items):
         tail = " " + link if link else ""
         bg = "〔背景·未命中检索〕" if (it.get("matched") is False or it.get("fallback") is True) else ""
         lines.append(f"[{i}] {bg}({digest._source_display(it['source'])} · {it['published'][:10]}) {it['title']} — {summary}{tail}")
+        for c in it.get("claims") or []:
+            if isinstance(c, dict) and c.get("value") is not None:
+                lines.append(_claim_line(c, str(c.get("item_id") or it.get("id") or "")))
     return "\n".join(lines)
+
+
+def grounding_material(items):
+    """接地校验用的材料文本：与提示词同一份材料，但去掉 item_id 标识符。
+
+    claim 的值与原文上下文是证据数字，应当进入 grounding 的允许集；item_id 是
+    标识符（sha1 十六进制里会夹带数字），不是论据，去掉后避免这些数字被误放行。
+    """
+    return _CLAIM_ID_MARK_RE.sub("", material(items))
 
 
 def valid_meta(meta):
@@ -353,7 +450,7 @@ def run_question(q, out_dir, now):
     if os.path.exists(os.path.join(out_dir, name + ".md")):
         return slug, True, f"skip (exists: {name}.md)"
 
-    items = store.search(question, limit=items_n, days=days)
+    items = attach_claims(store.search(question, limit=items_n, days=days))
     if not items:
         return slug, False, "no intel available; run collect first"
 
@@ -451,21 +548,16 @@ def run_question(q, out_dir, now):
         "previous_memo": prev[0] if prev else None,
         "previous_scenarios": (prev[1] or {}).get("scenarios") if prev and prev[1] else None,
         "sources": sorted({it["source"] for it in items}),
-        # 可追溯性：编号 → 标题/来源/发布时间/原文链接，正文里的 [n] 可逐条核对
-        "materials": [
-            {"n": i, "title": (it.get("title") or "").strip(),
-             "source": it.get("source") or "",
-             "published": (it.get("published") or "")[:10],
-             "link": (it.get("link") or "").strip()}
-            for i, it in enumerate(items, 1)
-        ],
+        # 可追溯性：编号 → 标题/来源/发布时间/原文链接，正文里的 [n] 可逐条核对；
+        # 有 claim 的条目附 claims（数字+单位+上下文+item_id），没有就不加该键
+        "materials": _materials_meta(items),
     })
     # 接地校验（只提示，不阻断）：§2/§9 里既不在材料里、也不在硬数据表里的数字记下来，
     # 让「编数字」在战绩页上可见，而不是等到复盘时才发现。
     grounding = None
     try:
         grounding = scoring.check_grounding(
-            meta, body, materials_text=material(items),
+            meta, body, materials_text=grounding_material(items),
             market_values={k: v.get("value") for k, v in store.latest_market().items()})
         meta["grounding"] = grounding
     except Exception:  # noqa: BLE001
