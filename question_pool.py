@@ -5,12 +5,14 @@
 单独成模块是为了断开 decide ↔ questions 的环：decide.run_rotate 在池空时要补题，
 而 questions.main 又要调 decide.run_questions。两边都只向下依赖本模块。
 
-晋升规则（P1-C）：
-- 输入：out/signals/ledger.json 里 status=open、days_seen≥PROMOTE_MIN_DAYS、
-  有带 link 证据、且未被任何已有题占用的信号；不再读 raw 标题。
-- 配额：先补活跃题最少的主线；单主线活跃题达到 PILLAR_CAP 后不再从该主线晋升；
-  已有种子题保证每条主线 ≥1 题。
-- 一信号只晋升一题；每题必须带 FORECASTABLE 白名单里的 watch_rule（序列+阈值+时间窗）。
+晋升规则（P1-C，作者 2027-01-01 拍板：自动进池 + 三重闸门 + 每次 ≤2–3 题）：
+- 输入：out/signals/ledger.json 里 status=open、满足闸门①
+  （days_seen≥2 或带 link 的证据≥2 条）、且未被任何已有题占用的信号；不再读 raw 标题。
+- 配额（闸门②）：先补活跃题最少的主线；单主线活跃题达到 PILLAR_CAP(3) 后不再
+  从该主线晋升；已有种子题保证每条主线 ≥1 题。
+- 闸门③：一信号只晋升一题；每题必须带 FORECASTABLE 白名单里的 watch_rule
+  （序列+阈值+时间窗），由 _validate_batch 校验。
+- 每次 replenish 最多晋升 PROMOTE_MAX_PER_ROUND=3 题。
 - 晋升后回写台账：status=promoted + question_slug。
 - 新题带 source / signal_id / created_at / lineage（first_seen、evidence 等）。
 """
@@ -36,10 +38,13 @@ REPLENISH_SYSTEM = (
     "只问一个明确的决策问题，且必须与已有题目不重复。"
 )
 
-# 台账晋升门槛：同一条信号至少跨 5 天被简报持续提起，才从 1–3 天的观察升级成 90 天决策题
-PROMOTE_MIN_DAYS = 5
-# 单条主线活跃题上限：达到后不再从该主线晋升（种子题本身超限也不删）
+# 台账晋升门槛（闸门①）：同一信号至少跨 2 天被提起，或已积累 2 条带 link 的证据
+PROMOTE_MIN_DAYS = 2
+PROMOTE_MIN_EVIDENCE = 2
+# 单条主线活跃题上限（闸门②）：达到后不再从该主线晋升（种子题本身超限也不删）
 PILLAR_CAP = 3
+# 每次 replenish 最多晋升几题（作者拍板：每次 ≤2–3 题）
+PROMOTE_MAX_PER_ROUND = 3
 # 与 P1-B 收紧后的 signals._RULE_OPS 一致：watch_rule.op 只允许 >= / <=（> < == 一律拒绝）
 _PROMOTE_OPS = (">=", "<=")
 
@@ -80,7 +85,7 @@ def _signal_rank(row):
 
 
 def eligible_signals(ledger, used_signal_ids=()):
-    """台账里够格晋升的信号：status=open、days_seen≥5、有带 link 的证据、未被已有题占用。"""
+    """台账里够格晋升的信号：status=open、days_seen≥2 或证据≥2 条、未被已有题占用。"""
     rows = ledger.get("signals") if isinstance(ledger, dict) else None
     if not isinstance(rows, list):
         return []
@@ -101,12 +106,13 @@ def eligible_signals(ledger, used_signal_ids=()):
         try:
             days = int(row.get("days_seen") or 0)
         except (TypeError, ValueError):
-            continue
-        if days < PROMOTE_MIN_DAYS:
-            continue
+            days = 0
         ev = row.get("evidence")
-        if not isinstance(ev, list) or not any(
-                isinstance(e, dict) and str(e.get("link") or "").strip() for e in ev):
+        links = [e for e in ev if isinstance(e, dict) and str(e.get("link") or "").strip()] \
+            if isinstance(ev, list) else []
+        if not links:
+            continue
+        if days < PROMOTE_MIN_DAYS and len(links) < PROMOTE_MIN_EVIDENCE:
             continue
         out.append(row)
     return out
@@ -339,8 +345,9 @@ def _writeback_ledger(ledger, ledger_path, added):
 def replenish(path, n=5, out_dir=None, chat=None, max_tokens=4000, ledger_path=None):
     """补齐 n 个新题并追加进 questions.json，返回新增的题目。
 
-    优先读 out/signals/ledger.json，把 status=open、days_seen≥5 的信号按主线配额
-    晋升成题（source=digest-signal，带 lineage，回写台账 promoted + question_slug）；
+    优先读 out/signals/ledger.json，把 status=open、days_seen≥2 或证据≥2 条、按
+    主线配额选出的信号晋升成题（每次最多 PROMOTE_MAX_PER_ROUND=3 题；
+    source=digest-signal，带 lineage，回写台账 promoted + question_slug）；
     没有合格信号时退回旧的 store.window(14) raw 标题路径（source=llm-replenish）。
     """
     if n <= 0:
@@ -357,7 +364,7 @@ def replenish(path, n=5, out_dir=None, chat=None, max_tokens=4000, ledger_path=N
     ledger = signals.load_ledger(lpath)
     used_sids = {q.get("signal_id") for q in qs
                  if isinstance(q, dict) and q.get("signal_id")}
-    chosen, _counts = select_promotions(ledger, qs, n)
+    chosen, _counts = select_promotions(ledger, qs, min(n, PROMOTE_MAX_PER_ROUND))
     if not chosen and eligible_signals(ledger, used_sids):
         # 有合格信号但所有相关主线都已到 PILLAR_CAP：不再晋升，也不绕过配额走旧路径
         log.warn("question_pool.quota_full", ledger=lpath,

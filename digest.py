@@ -21,7 +21,6 @@ import market_collect
 import render
 import signals
 import store
-import taxonomy
 import urlnorm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -57,125 +56,11 @@ TEMPLATE = """下面是过去 {hours} 小时抓取到的 {n} 条材料（编号�
 
 材料：
 {material}
-
-正文写完后，另起一个 json 代码块（```json 围栏）输出结构化信号，不要写进正文里：
-```json
-{{"signals":[{{"action":"new|continue|close","ledger_id":"…","title":"…","pillar":"…","phenomenon":"…","why":"…","watch":"…","evidence":[1,7],"watch_rule":{{"series":"DGS10","op":">=","value":5.0,"date":"YYYY-MM-DD"}}}}]}}
-```
-- 与「值得跟踪的信号」3 条一一对应：现象写进 phenomenon，为什么值得跟踪写进 why，下一步看什么可观测指标写进 watch。
-- 写「值得跟踪的信号」前先看下方「近 14 天台账信号」段（格式：ledger_id | title | watch）：
-  - 台账里已有的主题写 action=continue，ledger_id 填对应 id，title/pillar 沿用台账，phenomenon/why/watch/evidence 用今天的材料更新；
-  - 认为该信号已结束或不再成立的写 action=close，ledger_id 填对应 id，why 写关闭理由；
-  - 新出现的主题写 action=new，ledger_id 写 null，title/pillar 照常由你定。
-- close / continue 只能引用台账里的 id；close 必须给出关闭理由；不要为同一条信号同时输出 continue 和 close。台账段为空时全部用 action=new。
-- title 用一句话概括这条信号；pillar 只能取：{pillars}。
-- evidence 是材料编号数组（至少 1 个），只放真正支撑这条信号的材料。
-- watch_rule 选填：只有能对应到下列日频行情序列之一才填，否则省略或写 null；series 只能取：{forecastable}；op 只能取 >= 或 <=；date 为 YYYY-MM-DD。
 """
 
 
 _TRACKING_PARAMS = urlnorm.TRACKING  # 兼容旧引用；判定逻辑在 urlnorm 里
 _WORD_RE = re.compile(r"[a-z0-9]+")
-_FENCE_RE = re.compile(r"```([a-zA-Z]*)\s*(.*?)```", re.S)
-
-
-def _json_spans(text):
-    """列出所有顶层括号平衡的 {...}/[...] 区间 [start, end)。
-
-    与 llm._scan_json 同款深度扫描（跳过字符串内的括号），但不在第一个可解析
-    的区间停下——裸 JSON 兜底时要逐个尝试，才能越过正文里无关的 JSON 片段。
-    """
-    spans, n, i = [], len(text), 0
-    while i < n:
-        if text[i] not in "{[":
-            i += 1
-            continue
-        start, depth, in_str, esc, j = i, 0, False, False, i
-        end = None
-        while j < n:
-            ch = text[j]
-            if in_str:
-                if esc:
-                    esc = False
-                elif ch == "\\":
-                    esc = True
-                elif ch == '"':
-                    in_str = False
-            elif ch == '"':
-                in_str = True
-            elif ch in "{[":
-                depth += 1
-            elif ch in "}]":
-                depth -= 1
-                if depth == 0:
-                    end = j + 1
-                    break
-                if depth < 0:
-                    break
-            j += 1
-        if end is None:
-            i = start + 1
-        else:
-            spans.append((start, end))
-            i = end
-    return spans
-
-
-def _has_signals(parsed):
-    return isinstance(parsed, dict) and "signals" in parsed
-
-
-def split_signals(body):
-    """从模型回复里拆出 signals JSON 块，返回 (去掉 JSON 块后的正文, 解析结果或 None)。
-
-    解析用 llm.extract_json_block；含 "signals" 键的 JSON 块（优先围栏块，
-    兜底裸 JSON）从正文里抠掉，md 只留人话；```json 围栏即使解析失败或没有
-    闭合也不留在正文里，此时解析结果返回 None，由调用方降级。
-    """
-    text = body or ""
-    data, kept, pos = None, [], 0
-    for m in _FENCE_RE.finditer(text):
-        parsed = llm.extract_json_block(m.group(2))
-        has_signals = _has_signals(parsed)
-        if not (has_signals or m.group(1).lower() == "json"):
-            continue
-        kept.append(text[pos:m.start()])
-        pos = m.end()
-        if has_signals and data is None:
-            data = parsed
-    text = "".join(kept) + text[pos:]
-    # 未闭合围栏（闭合围栏已在上面的循环里处理完）：剩下的 ``` 只有奇数个时
-    # 最后一个才是未闭合的开头。json 围栏或内容能解析成 signals 时从围栏起到
-    # 结尾整段抠掉；非 json 的未闭合普通围栏保留。
-    fences = list(re.finditer(r"```", text))
-    if len(fences) % 2 == 1:
-        start = fences[-1].start()
-        tail = text[start:]
-        m = re.match(r"```([a-zA-Z]*)[ \t]*\r?\n?(.*)\Z", tail, re.S)
-        lang = m.group(1).lower() if m else ""
-        content = m.group(2) if m else tail[3:]
-        parsed = llm.extract_json_block(content)
-        if _has_signals(parsed) or lang == "json":
-            if _has_signals(parsed) and data is None:
-                data = parsed
-            text = text[:start]
-    # 裸 JSON 兜底：逐个顶层括号区间尝试，抠掉所有含 "signals" 键的对象（首个
-    # 作为解析结果），避免正文里先出现别的 JSON 片段时把 signals 垃圾留在 md。
-    drop = []
-    for start, end in _json_spans(text):
-        parsed = llm.extract_json_block(text[start:end])
-        if _has_signals(parsed):
-            drop.append((start, end))
-            if data is None:
-                data = parsed
-    if drop:
-        parts, pos = [], 0
-        for start, end in drop:
-            parts.append(text[pos:start])
-            pos = end
-        parts.append(text[pos:])
-        text = "".join(parts)
-    return text.strip(), data
 
 
 def _canon_url(url):
@@ -301,24 +186,13 @@ def material(items):
     return "\n".join(lines)
 
 
-def ledger_section(rows):
-    """注入 prompt 的「近 14 天台账信号」段：每条只给 id + title + watch。"""
-    if not rows:
-        return "近 14 天台账信号（status=open）：无。本次所有信号都写 action=new。"
-    lines = ["近 14 天台账信号（status=open；格式：ledger_id | title | watch）："]
-    for row in rows:
-        lines.append(f"- {row.get('id') or ''} | {row.get('title') or ''} | "
-                     f"{row.get('watch') or ''}")
-    return "\n".join(lines)
+def build_prompt(hours, items):
+    """简报正文提示词：TEMPLATE 原样（5 节结构一字不动，不注入台账、不要求 JSON）。
 
-
-def build_prompt(hours, items, ledger_rows=None):
-    """TEMPLATE 正文（5 节结构不动）+ 末尾追加台账段；不增加 LLM 调用次数。"""
-    prompt = TEMPLATE.format(
-        hours=hours, n=len(items), material=material(items),
-        pillars="、".join(k for k in taxonomy.PILLARS if k != "offtopic"),
-        forecastable="、".join(market_collect.FORECASTABLE))
-    return prompt + "\n" + ledger_section(ledger_rows or [])
+    结构化 signals 由 signals.extract_day 在 md 落盘后独立第二次调用抽取
+    （作者 2027-01-01 决策①③），正文提示词保持改造前的单一形态。
+    """
+    return TEMPLATE.format(hours=hours, n=len(items), material=material(items))
 
 
 def latest_run_health():
@@ -367,30 +241,9 @@ def main():
 
     now = datetime.now(timezone.utc)
     day = now.strftime("%Y-%m-%d")
-    ledger_path = os.path.join(os.path.dirname(os.path.abspath(args.out_dir)),
-                               "signals", "ledger.json")
-    # 跨期信号台账：读不到当空账；注入 prompt 的近 14 天 open 信号（≤12 条）。
-    try:
-        ledger = signals.load_ledger(ledger_path)
-        ledger_rows = signals.recent_open(ledger, day)
-    except Exception as _exc:  # noqa: BLE001 — 台账读取失败不能阻断简报
-        log.warn("digest.signals_ledger_load_failed", error=str(_exc)[:160])
-        ledger, ledger_rows = {"signals": []}, []
-    prompt = build_prompt(args.hours, items, ledger_rows)
-    body = llm.chat(prompt, system=SYSTEM, timeout=420, max_tokens=16000)
-
-    # 结构化 signals（同一次 LLM 调用里追加的 json 块）。解析/校验失败只降级为
-    # signals=[] 并留 warn，md 照常落盘——信号层失败不能阻断简报。
-    body_md, raw_signals = split_signals(body)
-    sig_list = []
-    if raw_signals is None:
-        log.warn("digest.signals_missing")
-    else:
-        try:
-            sig_list = signals.normalize_signals(raw_signals, items, ledger=ledger)
-        except Exception as _exc:  # noqa: BLE001 — 信号层失败不能阻断简报
-            log.warn("digest.signals_failed", error=str(_exc)[:160])
-            sig_list = []
+    # 简报正文：主 TEMPLATE 一字不动（决策③：续报/结构化都不进正文提示词）。
+    body = llm.chat(build_prompt(args.hours, items), system=SYSTEM,
+                    timeout=420, max_tokens=16000)
 
     # Week 2：简报顶部贴核心利率/汇率仪表条。数据超过 3 天没更新就先补抓一轮
     # （best-effort，抓不到也不阻断简报；仪表条按自己的 3 天窗口决定显示或写“暂无更新”）。
@@ -414,7 +267,7 @@ def main():
         if failed:
             header += f"sources_failed: {', '.join(failed)}\n"
     header += "---\n\n"
-    body_text = body_md
+    body_text = body.strip()
     if health:
         ok, total, failed = health
         line = f"\n\n---\n源状态：{ok}/{total} 正常"
@@ -424,21 +277,44 @@ def main():
     with open(path, "w", encoding="utf-8") as _f:
         _f.write(header + strip + "\n" + body_text + "\n")
 
+    meta_items = [{"id": it.get("id") or "", "title": it["title"], "source": it["source"],
+                   "link": it["link"], "published": it["published"],
+                   "category": it.get("category")}
+                  for it in items]
     meta = {
         "date": day,
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "items": [{"title": it["title"], "source": it["source"], "link": it["link"],
-                   "published": it["published"], "category": it.get("category")}
-                  for it in items],
-        "signals": sig_list,
+        "items": meta_items,
+        "signals": [],
     }
-    jsonio.dump_json(os.path.join(args.out_dir, f"{day}.json"), meta, indent=1)
-    # 跨期信号台账：out/signals/ledger.json（与 out/digest 同级）。
+    json_path = os.path.join(args.out_dir, f"{day}.json")
+    jsonio.dump_json(json_path, meta, indent=1)
+
+    # 决策①：md/json 先落盘，再独立第二次 LLM 调用抽 signals（短超时、单次不重试）。
+    # 任何失败只写 signals=[] 并留 warn，不影响 digest 返回码。
+    ledger_path = os.path.join(os.path.dirname(os.path.abspath(args.out_dir)),
+                               "signals", "ledger.json")
     try:
-        ledger = signals.merge_day(ledger, day, sig_list)
-        signals.save_ledger(ledger_path, ledger)
-    except Exception as _exc:  # noqa: BLE001 — 台账失败不能阻断简报
-        log.warn("digest.signals_ledger_failed", error=str(_exc)[:160])
+        ledger = signals.load_ledger(ledger_path)
+    except Exception as _exc:  # noqa: BLE001 — 台账读取失败当空账
+        log.warn("digest.signals_ledger_load_failed", error=str(_exc)[:160])
+        ledger = {"signals": []}
+    try:
+        sig_list = signals.extract_day(day, meta_items, body_text, ledger=ledger)
+    except Exception as _exc:  # noqa: BLE001 — 信号层失败不能阻断简报
+        log.warn("digest.signals_failed", error=str(_exc)[:160])
+        sig_list = []
+    if sig_list:
+        meta["signals"] = sig_list
+        jsonio.dump_json(json_path, meta, indent=1)
+        # 跨期信号台账：out/signals/ledger.json（与 out/digest 同级）。
+        try:
+            ledger = signals.merge_day(ledger, day, sig_list)
+            signals.save_ledger(ledger_path, ledger)
+        except Exception as _exc:  # noqa: BLE001 — 台账失败不能阻断简报
+            log.warn("digest.signals_ledger_failed", error=str(_exc)[:160])
+    else:
+        log.warn("digest.signals_empty")
     print(f"written: {path}", flush=True)
     render.build()
     return 0

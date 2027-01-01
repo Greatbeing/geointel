@@ -133,9 +133,13 @@ class _Base(unittest.TestCase):
 
 class EligibleSignalsTest(unittest.TestCase):
     def test_only_open_mature_with_evidence_and_unused(self):
+        two_ev = [{"link": "https://e.com/a", "title": "A", "source": "ft",
+                   "published": "2026-12-20T10:00:00Z"},
+                  {"link": "https://e.com/b", "title": "B", "source": "boj",
+                   "published": "2026-12-21T10:00:00Z"}]
         rows = [
             _sig(_sid(1), "rates", days=5),
-            _sig(_sid(2), "rates", days=4),
+            _sig(_sid(2), "rates", days=1),                 # 1 天 + 1 条证据：两道门都不过
             _sig(_sid(3), "rates", days=9, status="promoted"),
             _sig(_sid(4), "rates", days=9, status="closed"),
             _sig(_sid(5), "rates", days=9, status="dormant"),
@@ -143,10 +147,13 @@ class EligibleSignalsTest(unittest.TestCase):
             _sig(_sid(7), "offtopic", days=9),
             _sig(_sid(8), "rates", days=5),
             _sig(_sid(9), "rates", days="7"),
+            _sig(_sid(10), "rates", days=1, evidence=two_ev),  # 1 天但 2 条证据：闸门①放行
         ]
         got = [r["id"] for r in question_pool.eligible_signals(
             {"signals": rows}, used_signal_ids=[_sid(8)])]
-        self.assertEqual(got, [_sid(1), _sid(9)])
+        self.assertEqual(got, [_sid(1), _sid(9), _sid(10)])
+        self.assertEqual(question_pool.PROMOTE_MIN_DAYS, 2)
+        self.assertEqual(question_pool.PROMOTE_MIN_EVIDENCE, 2)
 
 
 class QuotaTest(_Base):
@@ -167,19 +174,21 @@ class QuotaTest(_Base):
         added = question_pool.replenish(
             self.qpath, n=5, out_dir=self.out_dir,
             chat=_fake_chat_from_prompt(prompts))
-        self.assertEqual(len(added), 5)
+        # 每次 replenish 最多晋升 PROMOTE_MAX_PER_ROUND=3 题（n=5 也截到 3）
+        self.assertEqual(question_pool.PROMOTE_MAX_PER_ROUND, 3)
+        self.assertEqual(len(added), 3)
         self.assertEqual(len(prompts), 1)
-        # 配额顺序：rates(1→2) fx(1→2) gi(1→2) monetary(2→3) fx(2→3)
+        # 配额顺序：先补活跃题最少的主线 rates(1→2) fx(1→2) gi(1→2)
         self.assertEqual({q["signal_id"] for q in added},
-                         {_sid(1), _sid(2), _sid(3), _sid(4), _sid(5)})
+                         {_sid(1), _sid(2), _sid(4)})
         self.assertNotIn("signal_id=" + _sid(9), prompts[0])
         for q in added:
             self.assertNotEqual(q["pillar"], "fiscal_sovereign")
         counts = question_pool._active_counts(self._read_questions())
-        self.assertEqual(counts["fx"], 3)
+        self.assertEqual(counts["fx"], 2)
         self.assertEqual(counts["rates"], 2)
         self.assertEqual(counts["growth_inflation"], 2)
-        self.assertEqual(counts["monetary"], 3)
+        self.assertEqual(counts["monetary"], 2)
         for pillar in ("fx", "rates", "growth_inflation", "commodities",
                        "credit", "monetary", "trade_geo", "fiscal_sovereign"):
             self.assertGreaterEqual(counts[pillar], 1)
@@ -361,7 +370,7 @@ class LedgerWritebackTest(_Base):
                      {"link": "https://e.com/b", "title": "B", "source": "boj",
                       "published": "2026-12-21T10:00:00Z"},
                  ]),
-            _sig(_sid(2), "fx", days=4),
+            _sig(_sid(2), "fx", days=1),  # 1 天 + 1 条证据：不够格，保持 open
         ])
         added = question_pool.replenish(
             self.qpath, n=1, out_dir=self.out_dir,
@@ -414,7 +423,7 @@ class FallbackPathTest(_Base):
     def test_no_eligible_signals_falls_back_to_raw_titles(self):
         self._write_questions([_q("rates-1", "rates")])
         self._write_ledger([
-            _sig(_sid(1), "rates", days=4),                    # 未满 5 天
+            _sig(_sid(1), "rates", days=1),                    # 1 天 + 1 条证据：未过闸门①
             _sig(_sid(2), "rates", days=10, status="promoted"),
             _sig(_sid(3), "rates", days=10, status="closed"),
         ])

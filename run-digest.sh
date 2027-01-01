@@ -9,6 +9,11 @@ python3 signals.py --score > /tmp/geointel-signals-score.log 2>&1
 scrc=$?
 tail -3 /tmp/geointel-signals-score.log
 python3 health.py record signals-score "$scrc" --note "$(tail -c 300 /tmp/geointel-signals-score.log 2>/dev/null)" >/dev/null 2>&1
+# 台账休眠：last_seen 超过 21 天仍 open → dormant（纯代码，零 LLM；失败不阻断）
+python3 signals.py --close-stale > /tmp/geointel-signals-stale.log 2>&1
+stale_rc=$?
+tail -3 /tmp/geointel-signals-stale.log
+python3 health.py record signals-stale "$stale_rc" --note "$(tail -c 300 /tmp/geointel-signals-stale.log 2>/dev/null)" >/dev/null 2>&1
 python3 digest.py "$@" 2>&1 | tee /tmp/geointel-digest.log
 rc=${PIPESTATUS[0]}
 python3 health.py record digest $rc --note "$(tail -c 400 /tmp/geointel-digest.log 2>/dev/null)" >/dev/null 2>&1

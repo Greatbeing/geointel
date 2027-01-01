@@ -28,7 +28,7 @@ from .common import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
     load_json, load_score_rows, load_scores, read_dir, write,
 )
 from .track_record import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
-    build_calibration_page, build_track_record, build_track_record_page,
+    build_calibration_page, build_signals_page, build_track_record, build_track_record_page,
 )
 from .decisions import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
     CONFIDENCE_CN, build_decision_pages, materials_section,
@@ -361,6 +361,9 @@ def _build_locked():
 
     # 概率校准页（calibration.html）
     build_calibration_page()
+
+    # 信号台账页（signals.html）：续报/关闭/晋升的可见页面（不改简报正文）
+    build_signals_page()
 
     # 方法论页（methodology.html）
     build_methodology_page()

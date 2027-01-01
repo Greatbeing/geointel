@@ -372,5 +372,48 @@ class CalibrationPageTest(unittest.TestCase):
                         digest_src.index("render.build()"))
 
 
+class SignalsPageTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self._old_out = render.OUT
+        self._old_site = render.SITE
+        render.OUT = os.path.join(self.tmp.name, "out")
+        render.SITE = os.path.join(self.tmp.name, "docs")
+
+    def tearDown(self):
+        render.OUT = self._old_out
+        render.SITE = self._old_site
+
+    def test_signals_page_renders_ledger_timeline(self):
+        ledger = _ledger(
+            _row("a", "日本加息路径", None, last_seen="2026-12-19", status="open"),
+            _row("b", "航运袭击", None, last_seen="2026-12-18", status="closed"),
+            _row("c", "已晋升主题", None, last_seen="2026-12-17", status="promoted"),
+        )
+        ledger["signals"][0].update({
+            "first_seen": "2026-12-17", "days_seen": 3, "phenomenon": "现象A",
+            "watch": "看 CPI",
+            "evidence": [{"link": "https://e.com/a", "title": "原文A", "source": "ft",
+                          "published": "2026-12-19T10:00:00Z"}],
+        })
+        ledger["signals"][1]["closed_reason"] = "频率回落"
+        ledger["signals"][2]["question_slug"] = "promo-abc"
+        signals.save_ledger(os.path.join(render.OUT, "signals", "ledger.json"), ledger)
+        render.build_signals_page()
+        with open(os.path.join(render.SITE, "signals.html"), encoding="utf-8") as f:
+            page = f.read()
+        self.assertIn("信号台账", page)
+        self.assertIn("跟踪中 <strong>1</strong>", page)
+        self.assertIn("已关闭 <strong>1</strong>", page)
+        self.assertIn("已晋升成题 <strong>1</strong>", page)
+        self.assertIn("日本加息路径", page)
+        self.assertIn("出现 3 天", page)
+        self.assertIn("https://e.com/a", page)
+        self.assertIn("关闭原因：频率回落", page)
+        self.assertIn("promo-abc", page)
+        self.assertIn("简报正文不因续报改动", page)
+
+
 if __name__ == "__main__":
     unittest.main()

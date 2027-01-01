@@ -302,7 +302,8 @@ def build_signal_scorecard(ledger):
     card = _signals.scorecard(ledger)
     parts = ['<h2 id="signal-scorecard">信号记分卡</h2>',
              '<p class="lede">简报「值得跟踪的信号」里带可机判观察条件（watch_rule）的条目，'
-             '到期后按市场序列自动判定兑现与否，不经过人手，也不猜。</p>']
+             '到期后按市场序列自动判定兑现与否，不经过人手，也不猜。</p>',
+             '<p><a href="%s">查看信号台账（跨期续报与关闭）→</a></p>' % href("/signals.html")]
     rate = "—" if card["hit_rate"] is None else "%s%%" % card["hit_rate"]
     line = ("已判定 <strong>%d</strong> 条 · hit <strong>%d</strong> · miss <strong>%d</strong>"
             " · 无法判定 <strong>%d</strong> · 命中率 <strong>%s</strong>"
@@ -358,3 +359,88 @@ def build_calibration_page():
         write("calibration.html",
               page("概率校准", "复盘 · Brier 分 · 命中率", cal_body + card_html,
                    "calibration", big=False))
+
+
+_SIGNAL_STATUS_CN = {"open": "跟踪中", "promoted": "已晋升成题",
+                     "closed": "已关闭", "dormant": "休眠"}
+
+
+def _signal_card(row):
+    """台账单条信号卡片：标题 + 主线/日期/天数 + 现象/为什么/观察 + 证据链接。"""
+    import taxonomy as _tax
+    pillar = str(row.get("pillar") or "")
+    pillar_zh = _tax.PILLARS.get(pillar, pillar)
+    meta = "主线 %s · 首次 %s → 最近 %s · 出现 %s 天" % (
+        pillar_zh, row.get("first_seen") or "—", row.get("last_seen") or "—",
+        row.get("days_seen") or 0)
+    if row.get("closed_reason"):
+        meta += " · 关闭原因：%s" % row.get("closed_reason")
+    if row.get("question_slug"):
+        meta += " · 已晋升为题目 %s" % row.get("question_slug")
+    labels = ("现象", "为什么值得跟踪", "下一步看")
+    body = "".join(
+        "<p><strong>%s：</strong>%s</p>" % (lab, html.escape(str(v)))
+        for lab, v in zip(labels, (row.get("phenomenon"), row.get("why"), row.get("watch")))
+        if v)
+    ev = []
+    for e in row.get("evidence") or []:
+        if not isinstance(e, dict):
+            continue
+        link = str(e.get("link") or "").strip()
+        if not link:
+            continue
+        ev.append('<li><a href="%s">%s</a> <span class="src">%s · %s</span></li>' % (
+            html.escape(link), html.escape(str(e.get("title") or link)),
+            html.escape(str(e.get("source") or "")),
+            html.escape(str(e.get("published") or "")[:10])))
+    ev_html = ('<ul class="items">' + "".join(ev[:8]) + "</ul>") if ev else ""
+    return ('<h3>%s</h3><p class="note">%s</p>%s%s'
+            % (html.escape(str(row.get("title") or row.get("id") or "—")),
+               html.escape(meta), body, ev_html))
+
+
+def build_signals_page():
+    """信号台账页 signals.html：续报 / 关闭 / 晋升只进台账与页面，不改简报正文。"""
+    try:
+        import signals as _signals
+        ledger_path = os.path.join(pkg().OUT, "signals", "ledger.json")
+        ledger = _signals.load_ledger(ledger_path)
+    except Exception as exc:  # noqa: BLE001 — 台账页失败不阻断建站
+        log.warn("render.signals_page_failed", error=str(exc)[:200])
+        ledger = {"signals": []}
+    rows = [r for r in (ledger.get("signals") or []) if isinstance(r, dict)]
+    counts = {k: 0 for k in _SIGNAL_STATUS_CN}
+    for r in rows:
+        st = str(r.get("status") or "")
+        if st in counts:
+            counts[st] += 1
+
+    def _order(r):
+        try:
+            days = int(r.get("days_seen") or 0)
+        except (TypeError, ValueError):
+            days = 0
+        return (str(r.get("last_seen") or ""), days, str(r.get("id") or ""))
+
+    open_rows = sorted([r for r in rows if r.get("status") == "open"],
+                       key=_order, reverse=True)
+    done_rows = sorted([r for r in rows if r.get("status") != "open"],
+                       key=_order, reverse=True)
+    parts = ['<p class="lede">每日简报「值得跟踪的信号」结构化入库后的跨期台账：'
+             '同一主题被再次提起会续报并累计天数，结束会关闭并写明原因，'
+             '够格的会晋升成决策题。简报正文不因续报改动。</p>',
+             '<p>共 <strong>%d</strong> 条 · 跟踪中 <strong>%d</strong> · '
+             '已晋升成题 <strong>%d</strong> · 已关闭 <strong>%d</strong> · '
+             '休眠 <strong>%d</strong></p>'
+             % (len(rows), counts["open"], counts["promoted"], counts["closed"],
+                counts["dormant"])]
+    parts.append('<h2 id="signals-open">跟踪中</h2>')
+    if open_rows:
+        parts.extend(_signal_card(r) for r in open_rows)
+    else:
+        parts.append('<p>暂无跟踪中的信号；下一次简报抽取后出现在这里。</p>')
+    if done_rows:
+        parts.append('<h2 id="signals-history">已关闭 / 已晋升 / 休眠</h2>')
+        parts.extend(_signal_card(r) for r in done_rows[:60])
+    write("signals.html", page("信号台账", "每日简报信号的跨期跟踪",
+                               "".join(parts), "track-record", big=False))

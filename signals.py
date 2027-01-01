@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """signals.py — 每日简报「值得跟踪的信号」结构化校验与跨期台账。
 
-P0（方案 A + B 第一刀）：
-- `normalize_signals(raw, items, ledger=None)`：把 LLM 同一次调用里追加的
-  signals[] 归一化——evidence 材料编号映射回 {link,title,source,published}、
-  生成稳定 signal_id、处理 action（new / continue / close）与 ledger_id、
-  交给 `validate()` 过滤。
+P0（作者 2027-01-01 拍板：独立第二次 LLM 调用，不动简报正文）：
+- `extract_day(day, items, md_text, ledger)`：md 已落盘后单独调一次
+  `llm.chat_json`（短超时、单次不重试），读当日入选 items（编号）+ 简报
+  「值得跟踪的信号」段 + 近 14 天 open 台账，抽 signals[]；失败由调用方
+  降级为 signals=[]，不影响 digest 返回码。
+- `backfill_digest(digest_dir, ledger_path)` / `signals.py --backfill`：
+  对历史 out/digest/*.json+md 逐日补抽 signals 并合并进台账（手动跑，默认不跑）。
+- `normalize_signals(raw, items, ledger=None)`：把 LLM 的 signals[] 归一化——
+  evidence 材料编号映射回 {link,title,source,published,item_id}、生成稳定
+  signal_id、处理 action（new / continue / close）与 ledger_id、交给
+  `validate()` 过滤。
 - `validate(signals)`：pillar ∈ taxonomy.PILLARS 且非 offtopic；每条 ≥1 条带
   link 的证据；watch 非空；watch_rule.series 不在 market_collect.FORECASTABLE
   时只丢该 rule（watch_rule 选填，丢了不影响信号本身）。
@@ -15,7 +21,7 @@ P0（方案 A + B 第一刀）：
   status=closed + closed_reason。
 - `close_stale(ledger, day, days=21)` / `signals.py --close-stale`：
   last_seen 超过 21 天仍 open → dormant（只标不删）。
-- `recent_open(ledger, day, days=14, limit=12)`：给简报 prompt 注入的台账段。
+- `recent_open(ledger, day, days=14, limit=12)`：给抽取 prompt 注入的台账段。
 - `score_signals(ledger, day)` / `signals.py --score`（P2 记分卡）：对带
   watch_rule 且到期的信号按 market_series 自动判 hit / miss / unresolved，
   结果写回行内 `score` 字段。口径见 score_signals 的 docstring。
@@ -49,6 +55,14 @@ _RULE_OPS = (">=", "<=")
 STALE_DAYS = 21
 LEDGER_PROMPT_DAYS = 14
 LEDGER_PROMPT_LIMIT = 12
+# 独立第二次 LLM 调用抽 signals：短超时、单次不重试，失败只丢信号不丢简报
+EXTRACT_TIMEOUT = 180
+EXTRACT_MAX_TOKENS = 2500
+EXTRACT_MAX_SIGNALS = 5
+EXTRACT_SYSTEM = (
+    "你是 geointel 的信号编辑。只根据给定材料与简报文本抽取结构化信号，"
+    "绝不补充材料之外的事实；不确定就少写或不写。"
+)
 # 记分卡：到期后给数据发布留的宽限天数（与 forecast.STALE_DAYS 同源）
 SCORE_GRACE_DAYS = forecast.STALE_DAYS
 # 记分卡：watch_rule 缺可解析 date 的残行，以 last_seen + 30 天作为到期兜底
@@ -132,6 +146,7 @@ def _evidence(raw_ev, items):
             "title": _text(it.get("title")),
             "source": it.get("source") or "",
             "published": it.get("published") or "",
+            "item_id": _text(it.get("id")),
         })
     return out
 
@@ -429,6 +444,145 @@ def recent_open(ledger, day, days=LEDGER_PROMPT_DAYS, limit=LEDGER_PROMPT_LIMIT)
     return out[:limit]
 
 
+def signals_section(md_text):
+    """取简报 md 的「## 值得跟踪的信号」一节正文；找不到返回空串。"""
+    text = md_text or ""
+    m = re.search(r"^##\s*值得跟踪的信号\s*$", text, re.M)
+    if not m:
+        return ""
+    rest = text[m.end():]
+    end = re.search(r"^(?:##\s|\s*---\s*$|源状态：)", rest, re.M)
+    return (rest[:end.start()] if end else rest).strip()
+
+
+def extract_prompt(items, md_signals="", ledger_rows=None):
+    """独立抽取调用的 prompt：编号材料 + 简报信号段 + 近 14 天 open 台账。"""
+    lines = []
+    for i, it in enumerate(items or [], 1):
+        if not isinstance(it, dict):
+            continue
+        date_s = str(it.get("published") or "")[:10]
+        lines.append(f"[{i}] ({it.get('source') or ''} · {date_s}) "
+                     f"{it.get('title') or ''} | {it.get('link') or ''}")
+    pillars = "、".join(k for k in taxonomy.PILLARS if k != "offtopic")
+    forecastable = "、".join(market_collect.FORECASTABLE)
+    if ledger_rows:
+        ledger_lines = ["近 14 天台账信号（status=open；格式：ledger_id | title | watch）："]
+        for row in ledger_rows:
+            ledger_lines.append(f"- {row.get('id') or ''} | {row.get('title') or ''} | "
+                                f"{row.get('watch') or ''}")
+        ledger_block = "\n".join(ledger_lines)
+    else:
+        ledger_block = "近 14 天台账信号（status=open）：无。本次所有信号都写 action=new。"
+    hint = ("今日简报「值得跟踪的信号」原文（仅供参考，事实以材料为准）：\n" + md_signals
+            if md_signals else "今日简报「值得跟踪的信号」段缺失，请直接从材料中抽取 1–5 条信号。")
+    return (
+        "下面是一份每日简报的入选材料（编号、来源、时间、标题、链接）与它的「值得跟踪的信号」段。\n"
+        "请把简报里的信号抽成结构化 JSON，输出格式：\n"
+        '{"signals":[{"action":"new|continue|close","ledger_id":"…","title":"…",'
+        '"pillar":"…","phenomenon":"…","why":"…","watch":"…","evidence":[1,7],'
+        '"watch_rule":{"series":"DGS10","op":">=","value":5.0,"date":"YYYY-MM-DD"},'
+        '"closed_reason":"…"}]}\n'
+        "规则：\n"
+        "- 抽 1–5 条信号，尽量与简报「值得跟踪的信号」3 条一一对应；\n"
+        "- 先看下方台账段：台账里已有的主题写 action=continue，ledger_id 填对应 id，"
+        "title/pillar 沿用台账，phenomenon/why/watch/evidence 用今天的材料更新；\n"
+        "- 认为该信号已结束或不再成立的写 action=close，ledger_id 填对应 id，"
+        "closed_reason（或 why）写关闭理由；\n"
+        "- 新出现的主题写 action=new，ledger_id 写 null；continue/close 只能引用台账里的 id；\n"
+        f"- pillar 只能取：{pillars}；\n"
+        "- evidence 是材料编号数组（至少 1 个），只放真正支撑这条信号的材料；\n"
+        "- watch_rule 选填：只有能对应到下列日频行情序列之一才填，否则省略或写 null；"
+        f"series 只能取：{forecastable}；op 只能取 >= 或 <=；date 为 YYYY-MM-DD；\n"
+        "- 只使用材料里出现的事实、数字、机构名，不要补充材料之外的内容。\n\n"
+        f"{hint}\n\n{ledger_block}\n\n材料：\n" + "\n".join(lines)
+    )
+
+
+def _extract_check(data):
+    """chat_json 校验：signals 非空、≤5 条，至少一条有 title 与整数 evidence 编号。"""
+    entries = data.get("signals") if isinstance(data, dict) else data
+    if not isinstance(entries, list) or not entries:
+        return False, "需要 signals 非空数组"
+    if len(entries) > EXTRACT_MAX_SIGNALS:
+        return False, "signals 最多 %d 条" % EXTRACT_MAX_SIGNALS
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        ev = entry.get("evidence")
+        if _text(entry.get("title")) and isinstance(ev, list) and any(
+                isinstance(x, int) and not isinstance(x, bool) for x in ev):
+            return True, ""
+    return False, "至少一条信号需要 title 与 evidence 材料编号"
+
+
+def extract_day(day, items, md_text="", ledger=None, chat=None,
+                timeout=EXTRACT_TIMEOUT, max_tokens=EXTRACT_MAX_TOKENS):
+    """独立第二次 LLM 调用：抽当日结构化信号，返回 normalize_signals 后的列表。
+
+    与简报正文生成完全解耦：调用方在 md 落盘之后再调用，本函数抛出的任何
+    异常都由调用方 try/except 降级为 signals=[]，不影响简报返回码。
+    """
+    ledger = ledger if isinstance(ledger, dict) else {"signals": []}
+    rows = recent_open(ledger, day)
+    prompt = extract_prompt(items, signals_section(md_text), rows)
+    if chat is None:
+        import llm
+        chat = llm.chat_json
+    data = chat(prompt, system=EXTRACT_SYSTEM, check=_extract_check,
+                timeout=timeout, max_tokens=max_tokens,
+                repair_attempts=0, kind="digest.signals")
+    return normalize_signals(data, items, ledger=ledger)
+
+
+def backfill_digest(digest_dir, ledger_path, limit=None, force=False, chat=None,
+                    timeout=EXTRACT_TIMEOUT):
+    """对历史 out/digest/YYYY-MM-DD.{json,md} 逐日补抽 signals 并合并台账。
+
+    默认跳过 json 里已有非空 signals 的日期（force=True 重抽）。单日失败只
+    log.warn 并继续下一日；返回 {"done", "skipped", "failed"}。
+    """
+    ledger = load_ledger(ledger_path)
+    try:
+        names = sorted(n for n in os.listdir(digest_dir)
+                       if re.match(r"^\d{4}-\d{2}-\d{2}\.json$", n))
+    except OSError as exc:
+        log.warn("signals.backfill_dir_failed", dir=digest_dir, error=str(exc)[:160])
+        return {"done": 0, "skipped": 0, "failed": 0}
+    if limit:
+        names = names[-limit:]
+    done = skipped = failed = 0
+    for name in names:
+        day = name[:-5]
+        jpath = os.path.join(digest_dir, name)
+        meta = jsonio.load_json(jpath, None)
+        if not isinstance(meta, dict):
+            failed += 1
+            continue
+        if meta.get("signals") and not force:
+            skipped += 1
+            continue
+        md_text = ""
+        try:
+            with open(os.path.join(digest_dir, day + ".md"), encoding="utf-8") as f:
+                md_text = f.read()
+        except OSError:
+            pass
+        try:
+            sigs = extract_day(day, meta.get("items") or [], md_text,
+                               ledger=ledger, chat=chat, timeout=timeout)
+        except Exception as exc:  # noqa: BLE001 — 单日失败继续下一日
+            log.warn("signals.backfill_failed", day=day, error=str(exc)[:160])
+            failed += 1
+            continue
+        meta["signals"] = sigs
+        jsonio.dump_json(jpath, meta, indent=1)
+        ledger = merge_day(ledger, day, sigs)
+        save_ledger(ledger_path, ledger)
+        done += 1
+    return {"done": done, "skipped": skipped, "failed": failed}
+
+
 def close_stale(ledger, day, days=STALE_DAYS):
     """last_seen 超过 days 天仍 open 的信号 → status=dormant（只标不删，幂等）。"""
     out = copy.deepcopy(ledger) if isinstance(ledger, dict) else {}
@@ -647,14 +801,24 @@ def main(argv=None):
                     help="last_seen 超过 21 天仍 open → status=dormant（只标不删）")
     ap.add_argument("--score", action="store_true",
                     help="对到期 watch_rule 自动判 hit/miss/unresolved 并回写台账")
+    ap.add_argument("--backfill", action="store_true",
+                    help="对历史 out/digest 逐日补抽 signals 并合并台账（手动跑）")
+    ap.add_argument("--digest-dir", default=os.path.join(HERE, "out", "digest"))
+    ap.add_argument("--limit", type=int, default=None, help="backfill 只跑最近 N 期")
+    ap.add_argument("--force", action="store_true", help="backfill 重抽已有 signals 的日期")
     ap.add_argument("--ledger", default=DEFAULT_LEDGER, help="台账路径")
     ap.add_argument("--days", type=int, default=STALE_DAYS, help="休眠阈值天数")
     ap.add_argument("--day", default=None, help="基准日期 YYYY-MM-DD（默认今天 UTC）")
     args = ap.parse_args(argv)
-    if not args.close_stale and not args.score:
+    if not args.close_stale and not args.score and not args.backfill:
         ap.print_help()
         return 2
     day = args.day or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if args.backfill:
+        res = backfill_digest(args.digest_dir, args.ledger, limit=args.limit,
+                              force=args.force)
+        print("backfill: done=%d skipped=%d failed=%d"
+              % (res["done"], res["skipped"], res["failed"]))
     ledger = load_ledger(args.ledger)
     if args.score:
         ledger = score_signals(ledger, day)
