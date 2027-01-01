@@ -229,7 +229,7 @@ export GEOINTEL_LLM_API_KEY="<your-deepseek-api-key>"   # 去 DeepSeek 平台申
 | timer | 周期 | |
 |---|---|---|
 | `geointel-collect` | 每 2 小时 | 采集 · 评估 · 发布 |
-| `geointel-digest` | 00:20 UTC | 每日简报 |
+| `geointel-digest` | 01:30 UTC | 每日简报 |
 | `geointel-watch` | 00:45 UTC | 评估兜底 |
 | `geointel-decide` | 01:00 UTC | 轮转生成一份备忘录（10 题约 10 天一轮） |
 | `geointel-market` | 00:10 UTC | 更新市场硬数据并结算到期子预测 |
