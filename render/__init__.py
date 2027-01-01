@@ -38,7 +38,8 @@ from .digest import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
     clean_alert, strip_data_blocks, strip_lede, strip_ops, strip_regional_panel,
 )
 from .macro import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
-    AMRO_REGIONAL_CATEGORIES, COUNTRY_CODES, amro_material, build_amro, load_lens,
+    AMRO_REGIONAL_CATEGORIES, COUNTRY_CODES, SCOPE_ZH_CANON, amro_material, build_amro,
+    load_lens,
 )
 from .macro import _load_items  # 包内 _build_pillars_page 自用，不对外
 
