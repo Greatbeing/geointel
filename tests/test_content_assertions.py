@@ -3,7 +3,7 @@
 测三个此前缺失的关键路径：
   A. forecast.observation — 多点回看取最近的正确点
   B. forecast.resolve     — Brier 数字精度、符号方向（≥ / ≤ / < / >）
-  C. render._fmt_brier / render._prob_bars — HTML 渲染数字正确性
+  C. _fmt_brier / _prob_bars — HTML 渲染数字正确性
 
 这些都是「结果正确」而非「结构存在」的断言。之前测试只验证函数
 返回非 None / 某属性存在，不验证具体数字。
@@ -37,7 +37,8 @@ def approx(value, abs=1e-9):
 
 
 import forecast as fc
-import render
+from render.common import _fmt_brier  # noqa: E402
+from render.macro import _prob_bars  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
@@ -182,31 +183,31 @@ class TestResolveBrierPrecision(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# C. render._fmt_brier — 数字格式正确性
+# C. _fmt_brier — 数字格式正确性
 # ---------------------------------------------------------------------------
 
 class TestFmtBrier(unittest.TestCase):
     def test_three_decimal_places(self):
-        assert render._fmt_brier(0.155) == "0.155"
+        assert _fmt_brier(0.155) == "0.155"
 
     def test_rounds_correctly(self):
-        assert render._fmt_brier(1.0 / 3) == "0.333"
+        assert _fmt_brier(1.0 / 3) == "0.333"
 
     def test_zero(self):
-        assert render._fmt_brier(0.0) == "0.000"
+        assert _fmt_brier(0.0) == "0.000"
 
     def test_integer(self):
-        assert render._fmt_brier(1) == "1.000"
+        assert _fmt_brier(1) == "1.000"
 
     def test_none_returns_dash(self):
-        assert render._fmt_brier(None) == "—"
+        assert _fmt_brier(None) == "—"
 
     def test_string_returns_dash(self):
-        assert render._fmt_brier("0.5") == "—"
+        assert _fmt_brier("0.5") == "—"
 
 
 # ---------------------------------------------------------------------------
-# D. render._prob_bars —— HTML 内容正确性
+# D. _prob_bars —— HTML 内容正确性
 # ---------------------------------------------------------------------------
 
 class TestProbBarsContent(unittest.TestCase):
@@ -218,20 +219,20 @@ class TestProbBarsContent(unittest.TestCase):
         ]
 
     def test_contains_all_scenario_names(self):
-        out = render._prob_bars(self._scenarios())
+        out = _prob_bars(self._scenarios())
         assert "情景甲" in out
         assert "情景乙" in out
         assert "情景丙" in out
 
     def test_contains_exact_probabilities(self):
-        out = render._prob_bars(self._scenarios())
+        out = _prob_bars(self._scenarios())
         assert "55%" in out
         assert "30%" in out
         assert "15%" in out
 
     def test_bar_width_matches_probability(self):
         """CSS width 属性应与概率数字一致。"""
-        out = render._prob_bars(self._scenarios())
+        out = _prob_bars(self._scenarios())
         # 55% → width:55%
         assert 'width:55%' in out
         assert 'width:30%' in out
@@ -240,46 +241,46 @@ class TestProbBarsContent(unittest.TestCase):
     def test_probability_clamped_to_100(self):
         """超过 100 的概率被截到 100。"""
         sc = [{"name": "过大情景", "prob": 150}]
-        out = render._prob_bars(sc)
+        out = _prob_bars(sc)
         assert "width:100%" in out
         # 显示值仍是原值
         assert "150%" in out
 
     def test_zero_probability_renders_no_bar(self):
         sc = [{"name": "零概率", "prob": 0}]
-        out = render._prob_bars(sc)
+        out = _prob_bars(sc)
         assert "width:0%" in out
 
     def test_empty_scenarios_fallback_message(self):
-        out = render._prob_bars([])
+        out = _prob_bars([])
         assert "未记录情景" in out
 
     def test_none_scenarios_fallback_message(self):
-        out = render._prob_bars(None)
+        out = _prob_bars(None)
         assert "未记录情景" in out
 
     def test_missing_prob_field_does_not_crash(self):
         sc = [{"name": "缺概率"}]
-        out = render._prob_bars(sc)
+        out = _prob_bars(sc)
         # 不崩溃即可；width 应该是 0
         assert "width:0%" in out
 
     def test_html_escapes_scenario_name(self):
         sc = [{"name": "<script>alert('xss')</script>", "prob": 50}]
-        out = render._prob_bars(sc)
+        out = _prob_bars(sc)
         assert "<script>" not in out
         assert html.escape("<script>alert('xss')</script>") in out
 
     def test_translation_applied(self):
         """tr 字典被应用到情景名。"""
         sc = [{"name": "scenario_a", "prob": 60}]
-        out = render._prob_bars(sc, tr={"scenario_a": "情景甲"})
+        out = _prob_bars(sc, tr={"scenario_a": "情景甲"})
         assert "情景甲" in out
         assert "scenario_a" not in out
 
     def test_missing_translation_uses_original(self):
         sc = [{"name": "unknown_key", "prob": 40}]
-        out = render._prob_bars(sc, tr={"other": "其他"})
+        out = _prob_bars(sc, tr={"other": "其他"})
         assert "unknown_key" in out
 
 

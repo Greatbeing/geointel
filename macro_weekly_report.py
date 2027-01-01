@@ -26,6 +26,7 @@ import llm  # noqa: E402
 import log  # noqa: E402
 import macro_market  # noqa: E402
 import render  # noqa: E402
+from render.common import _source_name  # noqa: E402
 import store  # noqa: E402
 
 REPORT_INDICATORS = ("gdp_growth", "inflation", "current_account",
@@ -176,7 +177,7 @@ def build_news_evidence(items, start_day, end_day):
         out.append({
             "id": f"E{len(out) + 1}", "kind": "news",
             "title": item.get("title") or "（无标题）",
-            "source": render._source_name(item.get("source")),
+            "source": _source_name(item.get("source")),
             "date": (item.get("published") or "")[:10],
             "country_code": item.get("region") if item.get("region") in render.COUNTRY_CODES else "",
             "summary": re.sub(r"\s+", " ", item.get("summary") or "").strip()[:900],

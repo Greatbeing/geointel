@@ -17,6 +17,7 @@ sys.path.insert(0, ROOT)
 
 import market_collect  # noqa: E402
 import render  # noqa: E402
+from render.macro import _macro_kpi_strip, _macro_weekly_panel, _md_ol_items, _split_chain  # noqa: E402
 
 REPORT = """# 10+3 周度宏观研究报告｜截至 2026-12-13
 
@@ -81,7 +82,7 @@ class WeeklyBriefTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_hero_cards_with_badges(self):
-        out = render._macro_weekly_panel()
+        out = _macro_weekly_panel()
         self.assertIn("mh-hero", out)
         self.assertIn("本周核心判断", out)
         self.assertIn('class="mh-b">事实<', out)
@@ -90,7 +91,7 @@ class WeeklyBriefTest(unittest.TestCase):
         self.assertIn("美国对电池进口发起调查", out)
 
     def test_transmission_chain_is_split_into_steps(self):
-        out = render._macro_weekly_panel()
+        out = _macro_weekly_panel()
         self.assertIn("mh-chain", out)
         self.assertEqual(out.count('class="mh-step"'), 4)
         for label in ("冲击", "变量", "经济体/区域影响", "可观察后果"):
@@ -98,12 +99,12 @@ class WeeklyBriefTest(unittest.TestCase):
         self.assertIn("理论框架", out)
 
     def test_citations_are_marked(self):
-        out = render._macro_weekly_panel()
+        out = _macro_weekly_panel()
         self.assertIn('mh-cite', out)
         self.assertIn("[E4]", out)
 
     def test_excerpt_excludes_fact_section(self):
-        out = render._macro_weekly_panel()
+        out = _macro_weekly_panel()
         self.assertNotIn("本周事实与区域分化", out)
         self.assertNotIn("这段不应出现在摘要里", out)
 
@@ -111,26 +112,26 @@ class WeeklyBriefTest(unittest.TestCase):
         with open(os.path.join(render.OUT, "macro-weekly", "2026-12-13.md"),
                   "w", encoding="utf-8") as f:
             f.write("# 报告\n\n## 本周核心判断\n\n只有一句话没有列表 [E1]。\n")
-        out = render._macro_weekly_panel()
+        out = _macro_weekly_panel()
         self.assertIn("macro-report-brief", out)   # 退回旧渲染，不空白
         self.assertIn("只有一句话", out)
 
     def test_links_present(self):
-        out = render._macro_weekly_panel()
+        out = _macro_weekly_panel()
         self.assertIn("阅读 2026-12-13 全文", out)
         self.assertIn("macro-weekly/index.html", out)
 
 
 class ChainParserTest(unittest.TestCase):
     def test_split_chain(self):
-        steps, tail = render._split_chain(
+        steps, tail = _split_chain(
             "**冲击：A → 变量：B → 经济体/区域影响：C → 可观察后果：D**。理论框架：X [E1]")
         self.assertEqual([s[0] for s in steps], ["冲击", "变量", "经济体/区域影响", "可观察后果"])
         self.assertEqual(steps[0][1], "A")
         self.assertIn("理论框架：X", tail)
 
     def test_md_ol_items_handles_wrapping(self):
-        items = render._md_ol_items("1. 第一行\n   续行\n2. 第二条\n\n不是列表")
+        items = _md_ol_items("1. 第一行\n   续行\n2. 第二条\n\n不是列表")
         self.assertEqual(items, ["第一行 续行", "第二条"])
 
 
@@ -142,7 +143,7 @@ class KpiStripTest(unittest.TestCase):
             {"label": "美元/韩元", "chg": {"7d": 1.5, "30d": 0.9, "90d": -3.10}},
         ]
         try:
-            out = render._macro_kpi_strip()
+            out = _macro_kpi_strip()
         finally:
             market_collect.regional_rows = orig
         self.assertIn("mh-kpis", out)
@@ -156,7 +157,7 @@ class KpiStripTest(unittest.TestCase):
         old_out = render.OUT
         render.OUT = os.path.join(tempfile.mkdtemp(), "out")
         try:
-            out = render._macro_kpi_strip()
+            out = _macro_kpi_strip()
         finally:
             market_collect.regional_rows = orig
             render.OUT = old_out

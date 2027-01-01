@@ -22,6 +22,7 @@ sys.path.insert(0, ROOT)
 import decide  # noqa: E402
 import digest  # noqa: E402
 import render  # noqa: E402
+from render.decisions import _memo_nav_section  # noqa: E402
 
 
 ITEMS = [
@@ -177,20 +178,20 @@ class TestMemoNavChain(unittest.TestCase):
         by_slug = {"q1": [("2026-12-09-q1", "2026-12-09"),
                           ("2026-12-05-q1", "2026-12-05"),
                           ("2026-12-01-q1", "2026-12-01")]}
-        mid = render._memo_nav_section("2026-12-05-q1", "q1", by_slug)
+        mid = _memo_nav_section("2026-12-05-q1", "q1", by_slug)
         self.assertIn("上一版", mid)
         self.assertIn("2026-12-01-q1.html", mid)
         self.assertIn("下一版", mid)
         self.assertIn("2026-12-09-q1.html", mid)
-        newest = render._memo_nav_section("2026-12-09-q1", "q1", by_slug)
+        newest = _memo_nav_section("2026-12-09-q1", "q1", by_slug)
         self.assertNotIn("下一版", newest)
         self.assertIn("上一版", newest)
-        oldest = render._memo_nav_section("2026-12-01-q1", "q1", by_slug)
+        oldest = _memo_nav_section("2026-12-01-q1", "q1", by_slug)
         self.assertNotIn("上一版", oldest)
         self.assertIn("下一版", oldest)
         # 单版本 / 不在链里：返回空，不渲染空导航框
-        self.assertEqual(render._memo_nav_section("x", "q1", {"q1": [("x", "2026-01-01")]}), "")
-        self.assertEqual(render._memo_nav_section("missing", "q1", by_slug), "")
+        self.assertEqual(_memo_nav_section("x", "q1", {"q1": [("x", "2026-01-01")]}), "")
+        self.assertEqual(_memo_nav_section("missing", "q1", by_slug), "")
 
 
 if __name__ == "__main__":

@@ -24,42 +24,23 @@ from datetime import datetime, timezone
 from typing import Any
 
 from .common import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
-    CITE_SRC_RE, _SOURCE_ALIASES, _SOURCE_NAMES, _fmt_brier, _localize_citations,
-    _source_aliases, _source_count, _source_name, _strip_publisher, build_methodology,
-    build_methodology_page, cn_date, frontmatter, load_json, load_score_rows, load_scores,
-    read_dir, write,
+    CITE_SRC_RE, build_methodology, build_methodology_page, cn_date, frontmatter,
+    load_json, load_score_rows, load_scores, read_dir, write,
 )
 from .track_record import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
-    _due_reviews_block, _memo_scenarios, _unscored_memos, build_calibration_page,
-    build_track_record, build_track_record_page,
+    build_calibration_page, build_track_record, build_track_record_page,
 )
 from .decisions import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
-    CONFIDENCE_CN, _memo_nav_section, build_decision_pages, materials_section,
+    CONFIDENCE_CN, build_decision_pages, materials_section,
 )
 from .digest import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
-    FENCE_RE, LINK_LINE, OPS_LINE, _OBS_CMP_RE, _OBS_LINE_RE, _VALUE_OPS,
-    _active_question_slugs, _dedupe_alert_links,
-    _drop_false_value_chunks, _only_active_chunks, build_alerts_page,
-    build_digest_pages, build_homepage, clean_alert, strip_data_blocks, strip_lede,
-    strip_ops, strip_regional_panel,
+    FENCE_RE, LINK_LINE, OPS_LINE, build_alerts_page, build_digest_pages, build_homepage,
+    clean_alert, strip_data_blocks, strip_lede, strip_ops, strip_regional_panel,
 )
 from .macro import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
-    AMRO_REGIONAL_CATEGORIES, ASEAN3_LENS, COUNTRY_CODES, COUNTRY_NAMES_ZH,
-    CORE_MACRO_TERMS, DECISION_TERMS, FIG_MARK_RE, FX_ABS_1M, FX_DEP_3M, FX_DEP_3M_HIGH,
-    INSTITUTION_CATEGORIES, INSTITUTION_TERMS, JUNK_TERMS, LENS_DIR, REGION_GROUP_TO_CODE,
-    REGION_TERMS, SCOPE_ZH_CANON, WEAK_MACRO_TERMS, _BOLD_LINE_RE, _GLOBAL_ONLY,
-    _QUARTER_GENERIC, _SCOPE_OLD_RE, _acceptable, _amro_figures, _amro_lede_block,
-    _amro_read_block, _cite_html, _country_code_for_item, _decision_rows, _diversify,
-    _e, _evidence_rows, _expand_figures, _figure_library, _fx_signals, _hit, _is_english,
-    _item_rows, _judge_parts, _load_items, _macro_country_coverage_panel,
-    _macro_fx_panel, _macro_fx_pointer, _macro_indicator_panel, _macro_journal_panel,
-    _macro_judgement_cards, _macro_kpi_strip, _macro_settlement, _macro_weekly_panel,
-    _macro_weekly_rows, _md_list_items, _md_ol_items, _md_with_figures, _mj_cond_text,
-    _mj_fmt, _normalize_scope, _pct_text, _prob_bars, _quarter_cover, _quarter_label,
-    _quarter_meta, _quarter_title, _quarter_toc, _quarterly_files, _quarterly_panel,
-    _region_group, _scenario_table, _space_after_headline, _split_chain, _strip_report_head,
-    _thesis_parts, amro_material, build_amro, load_lens,
+    AMRO_REGIONAL_CATEGORIES, COUNTRY_CODES, amro_material, build_amro, load_lens,
 )
+from .macro import _load_items  # 包内 _build_pillars_page 自用，不对外
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, "out")

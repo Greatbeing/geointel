@@ -11,6 +11,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import render  # noqa: E402
+from render.digest import _dedupe_alert_links, _drop_false_value_chunks, _only_active_chunks  # noqa: E402
+from render.macro import _diversify, _hit, _region_group  # noqa: E402
 
 
 def item(category, title, summary="", published="2026-12-08T00:00:00Z",
@@ -89,7 +91,7 @@ class AmroMaterialTest(unittest.TestCase):
         for it in items:
             it["summary"] = ""
         m = render.amro_material(items, [])
-        groups = [render._region_group(i) for i in m["regional"]]
+        groups = [_region_group(i) for i in m["regional"]]
         self.assertEqual(groups, ["ph", "sg"])
 
     def test_official_source_macro_release_included(self):
@@ -123,7 +125,7 @@ class AmroMaterialTest(unittest.TestCase):
         rows = [item("finance", "China inflation %d" % i, summary="fiscal")
                 for i in range(5)]
         rows.append(item("finance", "Indonesia budget deficit widens", summary="fiscal"))
-        out = render._diversify(rows, per_group=2)
+        out = _diversify(rows, per_group=2)
         self.assertEqual(len([r for r in out if "China" in r["title"]]), 2)
         self.assertTrue(any("Indonesia" in r["title"] for r in out))
 
@@ -131,7 +133,7 @@ class AmroMaterialTest(unittest.TestCase):
         rows = [item("finance", "China A", summary="fiscal"),
                 item("finance", "China B", summary="fiscal"),
                 item("finance", "Vietnam A", summary="fiscal")]
-        self.assertEqual([r["title"] for r in render._diversify(rows, per_group=2)],
+        self.assertEqual([r["title"] for r in _diversify(rows, per_group=2)],
                          ["China A", "Vietnam A", "China B"])
 
 
@@ -211,9 +213,9 @@ class AmroPrecisionTest(unittest.TestCase):
     """词项匹配的精度：词边界、出版方剥离、轮转后的日期顺序。"""
 
     def test_hit_uses_word_boundaries(self):
-        self.assertFalse(render._hit("Guinea-Bissau", ["BIS"]))
-        self.assertTrue(render._hit("BIS warns on FX", ["BIS"]))
-        self.assertTrue(render._hit("export controls", ["export control"]))
+        self.assertFalse(_hit("Guinea-Bissau", ["BIS"]))
+        self.assertTrue(_hit("BIS warns on FX", ["BIS"]))
+        self.assertTrue(_hit("export controls", ["export control"]))
 
     def test_publisher_name_does_not_trigger_macro_terms(self):
         # Google News 标题尾部的社名含 monetary，不能把礼节新闻带进区域信号。
@@ -284,33 +286,33 @@ class AlertsScopeTest(unittest.TestCase):
                 "## [t1] 在役问题的触发\n"
                 "- 关联决策：某在役问题（2026-12-08-ifi-rates-fx-90d）\n"
                 "- 命中 3 条（阈值 3）\n")
-        out = render._only_active_chunks(text, self.ACTIVE)
+        out = _only_active_chunks(text, self.ACTIVE)
         self.assertIn("在役问题的触发", out)
 
     def test_drops_chunk_of_retired_slug(self):
         text = ("\n## [t2] 退役问题的旧触发\n"
                 "- 关联决策：半导体出口管制（2026-11-21-chips-export-control）\n")
-        out = render._only_active_chunks(text, self.ACTIVE)
+        out = _only_active_chunks(text, self.ACTIVE)
         self.assertNotIn("退役问题的旧触发", out)
 
     def test_mixed_file_keeps_only_active_chunks(self):
         text = ("\n## [t1] 旧题\n- 关联决策：旧（2026-11-21-chips-export-control）\n"
                 "\n## [t2] 在役题\n- 关联决策：新（2026-12-08-mdb-lending-policy-90d）\n")
-        out = render._only_active_chunks(text, self.ACTIVE)
+        out = _only_active_chunks(text, self.ACTIVE)
         self.assertIn("在役题", out)
         self.assertNotIn("旧题", out)
 
     def test_unattributable_chunk_is_kept(self):
         text = "\n## [t9] 没有关联决策行\n- 阈值：10\n"
-        self.assertIn("没有关联决策行", render._only_active_chunks(text, self.ACTIVE))
+        self.assertIn("没有关联决策行", _only_active_chunks(text, self.ACTIVE))
 
     def test_none_means_no_filter(self):
         text = "\n## [t1] 任何\n- 关联决策：旧（2026-11-21-chips-export-control）\n"
-        self.assertEqual(render._only_active_chunks(text, None), text)
+        self.assertEqual(_only_active_chunks(text, None), text)
 
     def test_empty_when_all_retired(self):
         text = "\n## [t1] A\n- 关联决策：a（2026-11-11-fed-hike-90d）\n"
-        self.assertEqual(render._only_active_chunks(text, self.ACTIVE).strip(), "")
+        self.assertEqual(_only_active_chunks(text, self.ACTIVE).strip(), "")
 
 
 class AlertTruthGateTest(unittest.TestCase):
@@ -321,24 +323,24 @@ class AlertTruthGateTest(unittest.TestCase):
                 "- 关联决策：问题（2026-12-04-x）\n"
                 "- 观测值：2026-12-04 6.67059（USDCNY >= 3，连续 1 条满足）\n"
                 "- 触发后动作：动作\n")
-        out = render._drop_false_value_chunks(text)
+        out = _drop_false_value_chunks(text)
         self.assertNotIn("升破 7.00", out)
 
     def test_drops_value_chunk_threshold_field_is_window(self):
         text = ("\n## [t2] 美债 10 年收益率突破 5.25%\n"
                 "- 观测值：2026-12-03 5.08（DGS10 >= 3，连续 1 条满足）\n")
-        self.assertNotIn("突破 5.25%", render._drop_false_value_chunks(text))
+        self.assertNotIn("突破 5.25%", _drop_false_value_chunks(text))
 
     def test_keeps_value_chunk_that_actually_meets_threshold(self):
         text = ("\n## [t3] 美元指数突破 128\n"
                 "- 观测值：2026-12-03 129.5（DTWEXBGS >= 128，连续 1 条满足）\n")
-        self.assertIn("突破 128", render._drop_false_value_chunks(text))
+        self.assertIn("突破 128", _drop_false_value_chunks(text))
 
     def test_keeps_count_and_manual_chunks(self):
         text = ("\n## [t4] 出现降息言论\n- 命中 3 条（阈值 3）\n"
                 "\n## [t5] 需人工读数的指标\n- 阈值：50；未绑定 market_series，需人工读数\n")
-        self.assertIn("出现降息言论", render._drop_false_value_chunks(text))
-        self.assertIn("需人工读数", render._drop_false_value_chunks(text))
+        self.assertIn("出现降息言论", _drop_false_value_chunks(text))
+        self.assertIn("需人工读数", _drop_false_value_chunks(text))
 
     def test_clean_alert_applies_gate_and_dedupes(self):
         text = ("\n## [t1] 美元/人民币升破 7.00 关口\n"
@@ -356,7 +358,7 @@ class AlertTruthGateTest(unittest.TestCase):
                 "- 2026-11-30 PBoC nudges USD/CNY fix higher - VT Markets（gn-fx-rates）https://news.google.com/rss/articles/AAA\n"
                 "- 2026-11-30 PBoC nudges USD/CNY fix higher - VT Markets（gn-fx-rates）https://news.google.com/rss/articles/BBB\n"
                 "- 2026-11-30 PBOC Slightly Nudges Daily Yuan Fix - TradingPedia（gn-fx-rates）https://news.google.com/rss/articles/CCC\n")
-        out = render._dedupe_alert_links(render.clean_alert(text, set()))
+        out = _dedupe_alert_links(render.clean_alert(text, set()))
         self.assertEqual(out.count("PBoC nudges USD/CNY fix higher"), 1)
         self.assertIn("Slightly Nudges", out)  # 不同标题不合并
 

@@ -13,6 +13,7 @@ sys.path.insert(0, ROOT)
 import macro_collect
 import macro_weekly_report
 import render
+from render.macro import _macro_country_coverage_panel, _macro_indicator_panel, _macro_weekly_panel  # noqa: E402
 
 
 def wb_payload(code, value=1.25, year="2024"):
@@ -195,7 +196,7 @@ class MacroRenderingTest(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as f:
                 import json
                 json.dump(snapshot, f, ensure_ascii=False)
-            out = render._macro_indicator_panel(path)
+            out = _macro_indicator_panel(path)
             self.assertIn("印度尼西亚", out)
             self.assertIn("2024†", out)
             self.assertIn("5.2", out)
@@ -216,7 +217,7 @@ class MacroRenderingTest(unittest.TestCase):
             }
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(snapshot, f, ensure_ascii=False)
-            out = render._macro_indicator_panel(path)
+            out = _macro_indicator_panel(path)
         # 口径表：指标定义、单位、覆盖、最新观测年都必须在页面上（实现细节不上页面）
         self.assertIn("年度实际国内生产总值相对上一年的百分比变化", out)
         self.assertIn("指标口径表", out)
@@ -233,7 +234,7 @@ class MacroRenderingTest(unittest.TestCase):
             path = os.path.join(directory, "indicators.json")
             with open(path, "w", encoding="utf-8") as f:
                 json.dump({"countries": {}, "indicators": {}, "refresh": {}}, f)
-            out = render._macro_indicator_panel(path)
+            out = _macro_indicator_panel(path)
         # 快照缺失时仍要给出可读的空态：口径表在、数据全为 —、注明数据源
         self.assertIn("0/14", out)
         self.assertIn("World Bank Indicators API", out)
@@ -249,7 +250,7 @@ class MacroRenderingTest(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as f:
                 import json
                 json.dump(snapshot, f, ensure_ascii=False)
-            out = render._macro_indicator_panel(path)
+            out = _macro_indicator_panel(path)
             # 精简后不再逐格拉状态文案，改为统一「—」+ 注释说明；
             # 关键是不能把缺失写成 0。
             self.assertIn("—", out)
@@ -257,7 +258,7 @@ class MacroRenderingTest(unittest.TestCase):
             self.assertNotIn("<span>0</span>", out)
 
     def test_country_coverage_has_all_members_and_separates_hk(self):
-        out = render._macro_country_coverage_panel({"country_coverage": {
+        out = _macro_country_coverage_panel({"country_coverage": {
             "id": {"count": 2, "latest": "2026-12-09"},
             "cn": {"count": 1, "latest": "2026-12-08"},
             "hk": {"count": 3, "latest": "2026-12-09"}}})
@@ -275,7 +276,7 @@ class MacroRenderingTest(unittest.TestCase):
                 "indicators": {}, "refresh": {"status": "ok"}}
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(snapshot, f, ensure_ascii=False)
-            out = render._macro_indicator_panel(path)
+            out = _macro_indicator_panel(path)
         # 页面有两张表：先口径表（6 指标），后数据表（14 经济体）；取最后一张
         body = re.findall(r"<tbody>(.*?)</tbody>", out, re.S)[-1]
         self.assertEqual(body.count("<tr>"), 14)
@@ -292,7 +293,7 @@ class MacroRenderingTest(unittest.TestCase):
             with open(report_path, "w", encoding="utf-8") as f:
                 f.write("# 10+3 周度宏观研究报告\n\n## 本周核心判断\n\n事实 [E1]。\n\n## 证据索引\n\n[E1](https://example.org) · 来源\n")
             try:
-                out = render._macro_weekly_panel()
+                out = _macro_weekly_panel()
                 self.assertIn("2026-12-06", out)
                 self.assertTrue(os.path.exists(os.path.join(render.SITE, "macro-weekly", "2026-12-06.html")))
                 self.assertTrue(os.path.exists(os.path.join(render.SITE, "macro-weekly", "index.html")))

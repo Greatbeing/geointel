@@ -9,6 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import macro_journal as mj  # noqa: E402
+from render.macro import _macro_journal_panel  # noqa: E402
 import macro_weekly_report as mwr  # noqa: E402
 
 TABLE = """## 本期论点
@@ -218,7 +219,6 @@ class FeedbackTest(unittest.TestCase):
 
 class RenderPanelTest(unittest.TestCase):
     def test_panel_renders_rows_and_status(self):
-        import render
         fake = [{"report": "2026-12-20", "id": "J1", "claim": "日元不破 158",
                  "prob": 65.0, "series": "USDJPY", "op": "<=", "lo": 158.0, "hi": None,
                  "due": "2027-03-20", "status": "resolved", "occurred": True, "brier": 0.1234,
@@ -229,7 +229,7 @@ class RenderPanelTest(unittest.TestCase):
         orig = mj.load_journal
         mj.load_journal = lambda *a, **k: fake
         try:
-            out = render._macro_journal_panel()
+            out = _macro_journal_panel()
         finally:
             mj.load_journal = orig
         self.assertIn("判断记分卡台账", out)
@@ -239,11 +239,10 @@ class RenderPanelTest(unittest.TestCase):
         self.assertIn("Brier 0.123", out)
 
     def test_panel_hidden_when_no_journal(self):
-        import render
         orig = mj.load_journal
         mj.load_journal = lambda *a, **k: []
         try:
-            self.assertEqual(render._macro_journal_panel(), "")
+            self.assertEqual(_macro_journal_panel(), "")
         finally:
             mj.load_journal = orig
 

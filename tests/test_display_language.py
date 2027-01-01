@@ -9,12 +9,13 @@ sys.path.insert(0, ROOT)
 import decide  # noqa: E402
 import digest  # noqa: E402
 import render  # noqa: E402
+from render.common import _source_name  # noqa: E402
 
 
 class DisplayLanguageTest(unittest.TestCase):
     def test_page_source_prefers_chinese_name(self):
-        self.assertEqual(render._source_name("amro-main"), "AMRO·最新动态")
-        self.assertEqual(render._source_name("gn-aiib-ndb"), "谷歌新闻·亚投行与新开发银行")
+        self.assertEqual(_source_name("amro-main"), "AMRO·最新动态")
+        self.assertEqual(_source_name("gn-aiib-ndb"), "谷歌新闻·亚投行与新开发银行")
         self.assertEqual(digest.source_display_zh("ft"), "金融时报")
 
     def test_llm_material_keeps_english_source_and_title(self):

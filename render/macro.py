@@ -1640,7 +1640,7 @@ def _expand_figures(md_text, lib=None, keep=None):
     占位符，等 md2html 跑完再还原成真正的 HTML。
     传入 keep 列表时把 HTML 追加进去；不传则就地还原返回完整字符串。
     """
-    lib = pkg()._figure_library() if lib is None else lib
+    lib = _figure_library() if lib is None else lib
     if not lib:
         return FIG_MARK_RE.sub("", md_text or "")
     blocks = keep if keep is not None else []  # 必须就地写入，副本传不回去
@@ -1674,7 +1674,7 @@ def _md_with_figures(md_text):
 
 def _amro_figures():
     """宏观页图证：增长 / 通胀 / 外部缓冲三张。"""
-    lib = pkg()._figure_library()
+    lib = _figure_library()
     return "".join(lib.get(k, "") for k in ("growth", "inflation", "buffer"))
 
 

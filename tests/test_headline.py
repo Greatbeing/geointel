@@ -9,6 +9,7 @@ sys.path.insert(0, ROOT)
 
 import md  # noqa: E402
 import render  # noqa: E402
+from render.macro import _amro_lede_block, _macro_weekly_rows, _space_after_headline  # noqa: E402
 
 WEEKLY = """# 10+3宏观研究周报｜截至 2026-12-20
 
@@ -40,19 +41,19 @@ class HeadlineParseTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_bold_headline_becomes_thesis_and_deck_rest(self):
-        rows = render._macro_weekly_rows()
+        rows = _macro_weekly_rows()
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["thesis"], "日元加息反成贬值催化，亚洲货币承压")
         self.assertIn("美元/日元", rows[0]["deck"])
         self.assertNotIn("[M13]", rows[0]["deck"])
 
     def test_lede_uses_short_headline(self):
-        lede = render._amro_lede_block()
+        lede = _amro_lede_block()
         self.assertIn("日元加息反成贬值催化，亚洲货币承压", lede)
         self.assertIn('class="am-deck"', lede)
 
     def test_space_after_headline_makes_separate_paragraph(self):
-        out = md.md2html(render._space_after_headline(WEEKLY))
+        out = md.md2html(_space_after_headline(WEEKLY))
         self.assertIn("<p><strong>日元加息反成贬值催化", out)
         self.assertNotIn("<li><strong>", out, "短标题不应变成列表项")
 

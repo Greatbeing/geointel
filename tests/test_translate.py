@@ -13,7 +13,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import render  # noqa: E402
+from render.macro import _item_rows  # noqa: E402
 import translate  # noqa: E402
 
 
@@ -101,13 +101,13 @@ class ItemRowsTranslationTest(unittest.TestCase):
 
     def test_translated_title_shown_with_original_in_hover(self):
         tr = {TITLES[0]: ZH[0]}
-        out = render._item_rows([self._it(TITLES[0])], tr)
+        out = _item_rows([self._it(TITLES[0])], tr)
         self.assertIn(ZH[0], out)                       # 正文显示中文
         self.assertIn('title="%s"' % TITLES[0].replace("'", "&#x27;"), out)  # 原题进悬停
         self.assertNotIn("lang=\"en\"", out)            # 译文不再按英文排版
 
     def test_untranslated_keeps_english_and_lang_attr(self):
-        out = render._item_rows([self._it(TITLES[1])], {})
+        out = _item_rows([self._it(TITLES[1])], {})
         self.assertIn(TITLES[1], out)
         self.assertIn('lang="en"', out)
 

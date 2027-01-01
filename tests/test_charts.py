@@ -10,6 +10,7 @@ from unittest import mock  # noqa: E402
 
 import charts  # noqa: E402
 import render  # noqa: E402
+from render.macro import _md_with_figures  # noqa: E402
 
 GDP = [("越南", 8.0, "2025"), ("柬埔寨", 5.3, "2025"), ("马来西亚", 5.2, "2025"),
        ("印尼", 5.1, "2025"), ("中国内地", 5.0, "2025"), ("泰国", 2.4, "2025"),
@@ -133,7 +134,7 @@ FAKE_LIB = {"growth": '<figure class="fig"><svg></svg></figure>'}
 class FigureExpansionTest(unittest.TestCase):
     def setUp(self):
         # CI 里没有 out/macro/indicators.json，图表库为空 → mock 一份
-        self._p = mock.patch.object(render, "_figure_library", lambda: FAKE_LIB)
+        self._p = mock.patch.object(render.macro, "_figure_library", lambda: FAKE_LIB)
         self._p.start()
         self.addCleanup(self._p.stop)
 
@@ -141,26 +142,26 @@ class FigureExpansionTest(unittest.TestCase):
     改占位符后 blocks 又传了副本，占位符永不还原。"""
 
     def test_figure_survives_markdown_escaping(self):
-        out = render._md_with_figures("## 一、标题\n\n[[FIG:growth]]\n\n图后解读。\n")
+        out = _md_with_figures("## 一、标题\n\n[[FIG:growth]]\n\n图后解读。\n")
         self.assertIn("<figure", out)
         self.assertIn("<svg", out)
         self.assertNotIn("&lt;svg", out, "SVG 不能被转义成文本")
         self.assertNotIn("FIG0", out, "占位符必须被还原")
 
     def test_unknown_key_leaves_no_residue(self):
-        out = render._md_with_figures("## 一、t\n\n[[FIG:nope]]\n\n后文。\n")
+        out = _md_with_figures("## 一、t\n\n[[FIG:nope]]\n\n后文。\n")
         self.assertNotIn("[[FIG", out)
         self.assertIn("后文", out)
 
     def test_plain_markdown_unaffected(self):
-        out = render._md_with_figures("## 标题\n\n正文 [D1]。\n")
+        out = _md_with_figures("## 标题\n\n正文 [D1]。\n")
         self.assertIn("<h2", out)
         self.assertNotIn("<figure", out)
 
 
 class FigureNotSwallowedByListTest(unittest.TestCase):
     def setUp(self):
-        self._p = mock.patch.object(render, "_figure_library", lambda: FAKE_LIB)
+        self._p = mock.patch.object(render.macro, "_figure_library", lambda: FAKE_LIB)
         self._p.start()
         self.addCleanup(self._p.stop)
 
@@ -168,13 +169,13 @@ class FigureNotSwallowedByListTest(unittest.TestCase):
     被 md2html「连续多行 → <ul class="items">」规则吞成 <li>，图上多了「–」。"""
 
     def test_figure_is_block_level_not_list_item(self):
-        out = render._md_with_figures("段落一。\n\n[[FIG:growth]]\n\n段落二。\n")
+        out = _md_with_figures("段落一。\n\n[[FIG:growth]]\n\n段落二。\n")
         self.assertIn("<figure", out)
         self.assertNotIn("<li><figure", out)
         self.assertNotIn("<p><figure", out)
 
     def test_surrounding_paragraphs_stay_separate(self):
-        out = render._md_with_figures("段落一。\n\n[[FIG:growth]]\n\n段落二。\n")
+        out = _md_with_figures("段落一。\n\n[[FIG:growth]]\n\n段落二。\n")
         self.assertIn("<p>段落一。</p>", out)
         self.assertIn("<p>段落二。</p>", out)
 

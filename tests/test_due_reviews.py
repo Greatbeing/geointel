@@ -14,7 +14,7 @@ from datetime import date, timedelta
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import render  # noqa: E402
+from render.track_record import _due_reviews_block  # noqa: E402
 import review_draft  # noqa: E402
 
 
@@ -50,7 +50,7 @@ class DueBlockTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def html(self, rows):
-        return render._due_reviews_block(rows)
+        return _due_reviews_block(rows)
 
     def test_no_due_points_at_next_review(self):
         out = self.html([_row("2027-06-01-far", 120)])

@@ -10,6 +10,7 @@ sys.path.insert(0, ROOT)
 
 import quarterly_report as qr  # noqa: E402
 import render  # noqa: E402
+from render.macro import _amro_read_block, _quarter_title, _quarterly_panel, _strip_report_head  # noqa: E402
 
 SNAPSHOT = {
     "countries": {
@@ -272,7 +273,7 @@ class QuarterlyPanelTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_panel_embeds_report_inline(self):
-        out = render._quarterly_panel()
+        out = _quarterly_panel()
         self.assertIn("ql-report", out)
         self.assertIn("2026Q4", out)
         self.assertIn("ql-cover", out)
@@ -283,7 +284,7 @@ class QuarterlyPanelTest(unittest.TestCase):
         self.assertIn('<h2 class="ql-title">美元是真正的主导变量，不是本地需求</h2>', out)
 
     def test_title_shows_on_page_archive_and_read_card(self):
-        render._quarterly_panel()
+        _quarterly_panel()
         with open(os.path.join(render.SITE, "quarterly", "2026-12-31.html"),
                   encoding="utf-8") as f:
             html = f.read()
@@ -295,13 +296,13 @@ class QuarterlyPanelTest(unittest.TestCase):
             idx = f.read()
         self.assertIn("2026Q4 · 美元是真正的主导变量，不是本地需求", idx)
         # 深读卡片标题用报告名（观点式标题只在季报封面）
-        card = render._amro_read_block()
+        card = _amro_read_block()
         self.assertIn('<span class="am-card-t">10+3 区域宏观研究季报</span>', card)
         self.assertIn("季报 · 2026Q4", card)
         self.assertNotIn("美元是真正的主导变量，不是本地需求", card)
 
     def test_archive_and_print_page(self):
-        render._quarterly_panel()
+        _quarterly_panel()
         self.assertTrue(os.path.exists(
             os.path.join(render.SITE, "quarterly", "index.html")))
         page = os.path.join(render.SITE, "quarterly", "2026-12-31.html")
@@ -315,7 +316,7 @@ class QuarterlyPanelTest(unittest.TestCase):
     def test_panel_hidden_when_empty(self):
         import shutil
         shutil.rmtree(os.path.join(render.OUT, "quarterly"))
-        self.assertEqual(render._quarterly_panel(), "")
+        self.assertEqual(_quarterly_panel(), "")
 
 
 class QuarterlyNavTest(unittest.TestCase):
@@ -336,7 +337,7 @@ class ReportHeadStripTest(unittest.TestCase):
         raw = ("# 10+3 区域季度研究报告｜2026Q4\n\n"
                "> 报告季度：2026-10-01 至 2026-12-31 · 生成时间：x\n\n"
                "> 免责声明\n\n## Highlights\n\n- 要点 [D1]\n")
-        out = render._strip_report_head(raw)
+        out = _strip_report_head(raw)
         self.assertNotIn("# 10+3", out)
         self.assertNotIn("报告季度", out)
         self.assertIn("## Highlights", out)
@@ -344,7 +345,7 @@ class ReportHeadStripTest(unittest.TestCase):
 
     def test_body_without_head_is_unchanged(self):
         raw = "## Highlights\n\n- 要点 [D1]\n"
-        self.assertEqual(render._strip_report_head(raw), raw)
+        self.assertEqual(_strip_report_head(raw), raw)
 
     def test_page_renders_title_once(self):
         tmp = tempfile.TemporaryDirectory()
@@ -358,7 +359,7 @@ class ReportHeadStripTest(unittest.TestCase):
                       "w", encoding="utf-8") as f:
                 f.write("# %s\n\n" % title
                         + "> 报告季度：2026-10-01 至 2026-12-31\n\n" + body)
-            render._quarterly_panel()
+            _quarterly_panel()
             with open(os.path.join(render.SITE, "quarterly", "2026-12-31.html"),
                       encoding="utf-8") as f:
                 html = f.read()
@@ -382,14 +383,14 @@ class QuarterTitleTest(unittest.TestCase):
     def test_generic_h1_yields_no_article_title(self):
         raw = ("# 10+3 区域季度研究报告｜2026Q4\n\n> 元信息\n\n"
                "## 一、贬值不是美元现象，是缓冲厚度的定价\n\n正文\n")
-        self.assertEqual(render._quarter_title(raw), "")
+        self.assertEqual(_quarter_title(raw), "")
 
     def test_new_h1_is_used_as_title(self):
         raw = "# 贬值不是美元现象，是缓冲厚度的定价\n\n> 元信息\n\n## 一、别的标题\n"
-        self.assertEqual(render._quarter_title(raw), "贬值不是美元现象，是缓冲厚度的定价")
+        self.assertEqual(_quarter_title(raw), "贬值不是美元现象，是缓冲厚度的定价")
 
     def test_no_title_anywhere_yields_empty(self):
-        self.assertEqual(render._quarter_title("## Highlights\n- x\n"), "")
+        self.assertEqual(_quarter_title("## Highlights\n- x\n"), "")
 
     def test_apply_title_inserts_headline_and_report_type(self):
         md = ("# 10+3 区域季度研究报告｜2026Q4\n\n"
@@ -397,7 +398,7 @@ class QuarterTitleTest(unittest.TestCase):
         out = qr.apply_title(md, "缓冲厚度才是亚洲货币的定价锚")
         self.assertTrue(out.startswith("# 缓冲厚度才是亚洲货币的定价锚\n"))
         self.assertIn("> 10+3 区域宏观研究季报 · 2026Q4 · 报告季度：2026-10-01 至 2026-12-31", out)
-        self.assertEqual(render._quarter_title(out), "缓冲厚度才是亚洲货币的定价锚")
+        self.assertEqual(_quarter_title(out), "缓冲厚度才是亚洲货币的定价锚")
         # idempotent: applying again does not duplicate the prefix
         again = qr.apply_title(out, "缓冲厚度才是亚洲货币的定价锚")
         self.assertEqual(again, out)
@@ -422,7 +423,7 @@ class StaleEntryCleanupTest(unittest.TestCase):
             stale = os.path.join(render.SITE, "quarterly.html")
             with open(stale, "w", encoding="utf-8") as f:
                 f.write("<html>old nav</html>")
-            render._quarterly_panel()
+            _quarterly_panel()
             self.assertFalse(os.path.exists(stale), "废弃的入口页必须被清掉")
         finally:
             render.OUT, render.SITE = old

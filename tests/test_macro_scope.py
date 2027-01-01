@@ -6,7 +6,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-import render  # noqa: E402
+from render.macro import _macro_fx_panel  # noqa: E402
 
 
 class MacroPageScopeTest(unittest.TestCase):
@@ -40,7 +40,7 @@ class MacroPageScopeTest(unittest.TestCase):
         self.assertNotIn("本周事实与区域分化", html)
 
     def test_fx_panel_degrades_without_data(self):
-        out = render._macro_fx_panel()
+        out = _macro_fx_panel()
         self.assertIsInstance(out, str)
         # 有数据时返回表格；无数据时返回空串，让调用方整节隐藏（不留空标题）
         self.assertTrue(out == "" or "<table" in out)

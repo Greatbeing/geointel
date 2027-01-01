@@ -408,7 +408,8 @@ def _space_after_headline_en(md_text):
 def _en_report_html(md_text, figures=None):
     """English report markdown → HTML: headline paragraphs, English figures, dataset tables."""
     try:
-        from render import _expand_figures, md2html
+        from md import md2html
+        from render.macro import _expand_figures
     except Exception as exc:  # noqa: BLE001
         log.warn("en_site.md_unavailable", error=str(exc)[:160])
         return ""

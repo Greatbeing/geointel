@@ -10,6 +10,7 @@ sys.path.insert(0, ROOT)
 import macro_market  # noqa: E402
 import macro_weekly_report as mwr  # noqa: E402
 import render  # noqa: E402
+from render.macro import _judge_parts, _macro_weekly_panel, _md_list_items, _scenario_table, _thesis_parts  # noqa: E402
 
 
 def _hist(pairs):
@@ -116,13 +117,13 @@ class MarketPacketTest(unittest.TestCase):
 
 class RenderV2Test(unittest.TestCase):
     def test_judge_parts_splits_fact_and_inference(self):
-        parts = render._judge_parts("**事实**：日本加息 [E8]。**推断**：利差收窄 [M3]。")
+        parts = _judge_parts("**事实**：日本加息 [E8]。**推断**：利差收窄 [M3]。")
         self.assertEqual([p[0] for p in parts], ["事实", "推断"])
         self.assertIn("日本加息", parts[0][1])
         self.assertIn("利差收窄", parts[1][1])
 
     def test_md_list_items_accepts_dash_and_number(self):
-        items = render._md_list_items("- 第一条\n- 第二条\n1. 第三条\n 续行\n")
+        items = _md_list_items("- 第一条\n- 第二条\n1. 第三条\n 续行\n")
         self.assertEqual(items, ["第一条", "第二条", "第三条 续行"])
 
     def test_thesis_parts_returns_thesis_and_table(self):
@@ -130,7 +131,7 @@ class RenderV2Test(unittest.TestCase):
                "| 编号 | 判断 | 置信度 | 期限 | 证伪阈值 | 证据 |\n"
                "|---|---|---|---|---|---|\n"
                "| J1 | 日元回升 | 中 | 1 个月 | 美元/日元 162 | [M13] |\n")
-        thesis, html = render._thesis_parts(blk)
+        thesis, html = _thesis_parts(blk)
         self.assertIn("日本加息", thesis)
         self.assertIn("<table>", html)
         self.assertIn("J1", html)
@@ -138,7 +139,7 @@ class RenderV2Test(unittest.TestCase):
     def test_scenario_table_html(self):
         blk = ("\n| 情景 | 概率 | 触发条件 | 区域影响 | 证据 |\n|---|---|---|---|---|\n"
                "| 基准 | 55% | x | y | [M1] |\n| 下行 | 25% | z | w | [M2] |\n")
-        html = render._scenario_table(blk)
+        html = _scenario_table(blk)
         self.assertIn("pct-bar", html)
         self.assertIn("55", html)
 
@@ -195,7 +196,7 @@ class MacroPanelV2Test(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_thesis_scorecard_and_scenario_render(self):
-        out = render._macro_weekly_panel()
+        out = _macro_weekly_panel()
         self.assertIn("mh-thesis-line", out)
         self.assertIn("本期论点", out)
         self.assertIn("mh-score-wrap", out)
@@ -211,7 +212,7 @@ class MacroPanelV2Test(unittest.TestCase):
         with open(os.path.join(render.OUT, "macro-weekly", "2026-12-21.md"),
                   "w", encoding="utf-8") as f:
             f.write(raw)
-        render._macro_weekly_panel()
+        _macro_weekly_panel()
         page = os.path.join(render.SITE, "macro-weekly", "2026-12-21.html")
         with open(page, encoding="utf-8") as f:
             html = f.read()
