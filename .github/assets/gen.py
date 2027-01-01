@@ -89,7 +89,7 @@ def mark(d, cx, cy, r, ink, acc):
 
 def calibration(d, pal, x0, y0, size, lang):
     """校准曲线：对角线为完美校准，点为分档实际频率（示意）。"""
-    ink, ink2, ink3, acc = pal["ink"], pal["ink2"], pal["ink3"], pal["accent"]
+    ink3, acc = pal["ink3"], pal["accent"]
     x1, y1 = x0 + size, y0 + size
     # 网格
     for i in range(5):
