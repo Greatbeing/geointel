@@ -23,6 +23,7 @@ from datetime import date, timedelta
 import md as _md
 
 import log
+import score
 import site_shell
 from site_paths import href
 
@@ -133,7 +134,7 @@ def _state():
                         log.debug("en_site.score_row_bad", error=str(exc)[:120])
                         continue
         out["memos"] = len(rows)
-        out["reviewed"] = sum(1 for r in rows if r.get("outcome"))
+        out["reviewed"] = len(score.formal_outcomes(rows))
         scores = [r["structural"]["score"] for r in rows
                   if isinstance(r.get("structural"), dict)
                   and isinstance(r["structural"].get("score"), (int, float))]

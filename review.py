@@ -44,13 +44,15 @@ def load_rows(path=SCORES_PATH):
 
 
 def calibration_stats(rows):
-    """已复盘 memo 的校准概况；没有已复盘的，各项为 None。"""
-    reviewed = [r for r in rows if r.get("outcome")]
+    """已复盘 memo 的校准概况；没有已复盘的，各项为 None。
+
+    提前登记（outcome.early）的演练结果不计入正式统计，只记在 n_early。"""
+    reviewed = scoring.reviewed_outcomes(rows)
     scored = [r for r in rows if r.get("structural")]
     struct = [r["structural"]["score"] for r in scored
               if isinstance(r.get("structural"), dict)
               and isinstance(r["structural"].get("score"), (int, float))]
-    formal = [r for r in reviewed if not (r.get("outcome") or {}).get("early")]
+    formal = scoring.formal_outcomes(rows)
     stats = {
         "n_total": len(rows),
         "n_scored": len(scored),
@@ -93,13 +95,12 @@ def calibration_buckets(rows, decisions_dir=DECISIONS, edges=(0, 20, 40, 60, 80,
     """概率分档校准：把已复盘 memo 的每个情景当成一次预测（概率 p，是否发生）。
 
     返回 [{"lo","hi","n","mean_p","hit_rate"}]，没有样本的档 n=0。
-    覆盖失败（occurred=none）的 memo：所有情景都记为未发生。"""
+    覆盖失败（occurred=none）的 memo：所有情景都记为未发生。
+    提前登记（early）的演练结果不计入。"""
     import json as _json
     preds = []
-    for r in rows:
-        o = r.get("outcome")
-        if not o:
-            continue
+    for r in scoring.formal_outcomes(rows):
+        o = r["outcome"]
         path = os.path.join(decisions_dir, (r.get("memo") or "") + ".json")
         try:
             with open(path, encoding="utf-8") as f:
@@ -123,25 +124,15 @@ def calibration_buckets(rows, decisions_dir=DECISIONS, edges=(0, 20, 40, 60, 80,
 
 def review_memo(memo_path, occurred, scores_path=SCORES_PATH, today=None, force=False):
     """登记一 memo 的实际走向。occurred 为情景名，或 "none"。
-    未到复核日也允许登记，但 outcome 标记 early=True，校准页按演练对待，
-    不计入正式对账统计（提前登记的结果分要慎用）。"""
+    未到复核日也允许登记，但 early 由 score.record_outcome 统一判定并写入
+    outcome["early"]；early=True 的演练结果不计入正式对账统计。"""
     m = load_memo(memo_path)
     if today is None:
         today = date.today()
-    rd = scoring._parse_date(m["data"].get("review_date"))
-    early = bool(rd and rd > today)
-    if early:
+    outcome = scoring.record_outcome(m, occurred, scores_path, force=force, today=today)
+    if outcome.get("early"):
+        rd = scoring._parse_date(m["data"].get("review_date"))
         print(f"提醒：未到复核日（review_date {rd}），提前登记，结果分仅供参考。")
-    outcome = scoring.record_outcome(m, occurred, scores_path, force=force)
-    if early:
-        outcome["early"] = True
-        rows = scoring._read_scores(scores_path)
-        for i, row in enumerate(rows):
-            if row.get("memo") == m["stem"]:
-                row["outcome"] = dict(row.get("outcome") or {}, early=True)
-                rows[i] = row
-                break
-        scoring._write_scores(rows, scores_path)
     return m, outcome
 
 
@@ -172,6 +163,8 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
         f"平均结构分 {s['mean_structural'] if s['mean_structural'] is not None else '—'}/100",
         f"已复盘 {s['n_reviewed']} 份",
     ]
+    if s.get("n_early"):
+        summary.append(f"提前登记 {s['n_early']} 份（演练，不计入统计）")
     if s["n_reviewed"]:
         summary.append(f"平均 Brier {s['mean_brier']}（越低越好）")
         summary.append(f"平均校准度 {s['mean_calibration']}/100")
@@ -191,8 +184,8 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
             summary.append(f"首个复核日 {earliest}")
     parts.append("<p>" + " · ".join(summary) + "</p>")
 
-    # 已复盘明细
-    reviewed = [r for r in rows if r.get("outcome")]
+    # 已复盘明细（含提前登记，逐一标明「演练」）
+    reviewed = scoring.reviewed_outcomes(rows)
     reviewed.sort(key=lambda r: (r.get("review_date") or "", r.get("memo") or ""))
     parts.append("<h2>已复盘</h2>")
     if not reviewed:
@@ -202,7 +195,7 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
         rows_html = []
         for r in reviewed:
             o = r["outcome"]
-            early = ' <span class="kb-review">演练</span>' if o.get("early") else ""
+            early = ' <span class="kb-review">演练</span>' if scoring.is_early_outcome(o) else ""
             rows_html.append(
                 "<tr><td>%s</td><td>%s%s</td><td>%s</td><td>%s</td>"
                 "<td>%s</td><td>%s</td><td>%s</td></tr>" % (
@@ -279,8 +272,9 @@ def build_page_content(scores_path=SCORES_PATH, today=None):
         "<li>%s 《%s》——结构分 %s/100%s</li>" % (
             _esc(r.get("memo_date")), _esc(r.get("question")),
             (r.get("structural") or {}).get("score", "—"),
-            (" · 已复盘，校准度 %s"
-             % scoring.calibration_from_brier(r["outcome"].get("brier")))
+            (" · %s，校准度 %s"
+             % ("已复盘（演练）" if scoring.is_early_outcome(r["outcome"]) else "已复盘",
+                scoring.calibration_from_brier(r["outcome"].get("brier"))))
             if r.get("outcome") and r["outcome"].get("brier") is not None else "")
         for r in all_rows)
     parts.append("<ul>" + (items or "<li>暂无</li>") + "</ul>")
@@ -335,6 +329,8 @@ def _print_status(rows, today):
     stats = calibration_stats(rows)
     print(f"memo 总数：{stats['n_total']}，已评结构分：{stats['n_scored']}，"
           f"已复盘：{stats['n_reviewed']}")
+    if stats.get("n_early"):
+        print(f"提前登记（演练，不计入统计）：{stats['n_early']} 份")
     if stats["mean_structural"] is not None:
         print(f"平均结构分：{stats['mean_structural']}/100")
     if stats["n_reviewed"]:

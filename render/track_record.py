@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 import review
 import review_draft
 import review_schedule
+import score
 import log
 from site_paths import href
 from site_shell import page
@@ -131,10 +132,12 @@ def build_track_record(rows, question_map, unscored=0):
     rows: load_score_rows 的结果；question_map: {memo stem: 首页问题文本}（无则用行里的 question）。
     unscored: 有页面但尚未进台账的备忘录份数。台账只收已评分的，
     这里必须把缺口说清，否则读者会以为 39 份文件凭空少了两份。
-    累计 Brier 只对已复盘（outcome 非 None）的 memo 计算；预测 vs 结果
-    逐条列出：主情景（最高概率）→ 实际走向 → 命中与否。
+    累计 Brier 只对正式已复盘（non-early outcome）的 memo 计算；提前登记
+    （early）的演练结果保留在「预测 vs 结果」里并标「已复盘（演练）」，不计入统计。
+    预测 vs 结果逐条列出：主情景（最高概率）→ 实际走向 → 命中与否。
     """
-    reviewed = [r for r in rows if r.get("outcome")]
+    reviewed = score.formal_outcomes(rows)
+    early = score.early_outcomes(rows)
     pending = [r for r in rows if not r.get("outcome")]
     briers = [r["outcome"]["brier"] for r in reviewed
               if isinstance(r["outcome"].get("brier"), (int, float))]
@@ -144,6 +147,8 @@ def build_track_record(rows, question_map, unscored=0):
     stats = []
     stats.append("已复盘 <strong>%d</strong> 份" % len(reviewed))
     stats.append("待复盘 <strong>%d</strong> 份" % len(pending))
+    if early:
+        stats.append("演练 <strong>%d</strong> 份（未到复核日提前登记，不计入上数）" % len(early))
     if briers:
         avg_brier = sum(briers) / len(briers)
         stats.append("累计 Brier <strong>%s</strong>（越低越好）" % _fmt_brier(avg_brier))
@@ -213,7 +218,7 @@ def build_track_record(rows, question_map, unscored=0):
                 state = "待复盘（%s）" % (r.get("review_date") or "复核日待定")
                 detail = top and ("预测主情景：%s %s%%" % (top.get("name"), top.get("prob"))) or ""
             else:
-                state = "已复盘"
+                state = "已复盘（演练）" if score.is_early_outcome(o) else "已复盘"
                 hit = "命中" if o.get("top_hit") else "未命中"
                 lines = ["预测主情景：%s" % (top.get("name") if top else "—")]
                 lines.append("实际走向：%s" % (o.get("occurred") or "—"))
@@ -231,6 +236,7 @@ def build_track_record(rows, question_map, unscored=0):
     parts.append(
         '<p class="note" style="text-indent:0;color:var(--ink-3);font-size:13px">'
         "Brier 分对多情景概率分布打分（0 完美，2 最差）；只在复核日登记了实际走向后计入。"
+        "未到复核日提前登记的结果标为「演练」，保留展示但不计入累计统计。"
         "登记由人完成——系统不猜「发生了什么」。</p>")
     return "".join(parts)
 

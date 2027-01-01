@@ -24,6 +24,7 @@ import jsonio
 import os
 import re
 import render
+import score
 import subprocess
 import sys
 from datetime import date
@@ -252,7 +253,8 @@ def closure_state(scores=SCORES, today=None):
     except OSError:
         return {"total": 0, "reviewed": 0, "pending": 0, "next_due": None,
                 "days_to_next": None, "suggested": 0}
-    reviewed = [r for r in rows if r.get("outcome")]
+    # 正式已复盘才计入；提前登记（early）的演练结果不算
+    reviewed = score.formal_outcomes(rows)
     pending = [r for r in rows if not r.get("outcome") and r.get("review_date")]
     # 有多少待复盘已经有自动建议（review_draft 的 sidecar）：人只需确认，不用翻新闻
     try:

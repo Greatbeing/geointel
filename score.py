@@ -516,11 +516,54 @@ def backfill_missing_memos(scores_path=SCORES_PATH, decisions_dir=DECISIONS_DIR)
     return added
 
 
-def record_outcome(m, occurred, path=SCORES_PATH, force=False):
+def is_early_outcome(outcome):
+    """该 outcome 是否「提前登记」（演练）。
+
+    early 的定义只此一处：登记日早于 memo 的复核日（review_date），即复核日
+    还没到就先写了实际走向。record_outcome 判定并写入 outcome["early"]
+    （true/false）；旧台账没有该字段的 outcome 视为正式，与 review.py 原口径一致。
+    """
+    return bool(isinstance(outcome, dict) and outcome.get("early"))
+
+
+def formal_outcomes(rows):
+    """所有统计入口共用的过滤：已登记且非提前（正式）的台账行。
+
+    校准统计、战绩页、首页战绩卡、主线页、复盘登记摘要等要排除演练结果时
+    都调这个函数，不要各自判断 early。
+    """
+    return [r for r in rows or []
+            if r.get("outcome") and not is_early_outcome(r.get("outcome"))]
+
+
+def early_outcomes(rows):
+    """提前登记（演练）的台账行：保留展示并标明，但不计入正式统计。"""
+    return [r for r in rows or []
+            if r.get("outcome") and is_early_outcome(r.get("outcome"))]
+
+
+def reviewed_outcomes(rows):
+    """所有已登记 outcome 的台账行（含提前登记），仅用于明细展示。"""
+    return [r for r in rows or [] if r.get("outcome")]
+
+
+def record_outcome(m, occurred, path=SCORES_PATH, force=False, today=None):
     """复核日登记实际走向。occurred 为情景名，或 "none"（实际走向不在情景里）。
     返回 outcome 记录；情景名不存在时抛 ValueError。
     已登记过 outcome 时默认拒绝覆盖（防止反复改判刷分），
-    确需改判须显式 force=True，旧 outcome 追加到该行的 outcome_history。"""
+    确需改判须显式 force=True，旧 outcome 追加到该行的 outcome_history。
+
+    early（提前登记）在这里统一判定，所有登记入口（review.py、score.py
+    --outcome、settle.py）共用：today（默认今天）早于 memo 的 review_date
+    即 early=True——复核日未到就登记的「演练」结果，写入 outcome["early"]；
+    复核日当天及之后登记为 early=False。review_date 缺失或非法无法判定时
+    记 early=False（按正式处理）。区分的意义：演练结果保留在台账与明细里，
+    但不计入校准/战绩等正式统计（见 formal_outcomes）。
+    """
+    if today is None:
+        today = date.today()
+    rd = _parse_date(m["data"].get("review_date"))
+    early = bool(rd and today < rd)
     scenarios = m["data"].get("scenarios") or []
     names = [s.get("name") for s in scenarios]
     probs = [float(s.get("prob", 0)) / 100.0 for s in scenarios]
@@ -548,6 +591,7 @@ def record_outcome(m, occurred, path=SCORES_PATH, force=False):
         "top_hit": top_hit,
         "coverage_failure": coverage_failure,
         "scored_at": now,
+        "early": early,
     }
     for i, row in enumerate(rows):
         if row.get("memo") == m["stem"]:
@@ -631,6 +675,9 @@ def main(argv=None):
               f"n 个情景时上限 2/n，n=2 即 0-1，均匀猜测基准 (1-1/n)/n）")
         print(f"校准分：{outcome['calibration']}/100")
         print(f"最高概率情景命中：{'是' if outcome['top_hit'] else '否'}")
+        if outcome.get("early"):
+            print(f"注意：未到复核日（review_date {m['data'].get('review_date')}），"
+                  "记为演练（early），不计入正式统计。")
         if outcome["coverage_failure"]:
             print("注意：实际走向不在列出的情景里——情景覆盖失效，见 rubric。")
         return 0

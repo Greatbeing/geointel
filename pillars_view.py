@@ -11,6 +11,7 @@ import json
 import os
 import re
 
+import score
 import taxonomy
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,10 +84,11 @@ def group(decision_entries, score_rows, items, qp):
         p = qp.get(_slug(e.get("name")))
         if p in out:
             out[p]["judgements"].append(e)
-    for r in score_rows or []:
+    # 只统计正式结算；提前登记（early）的演练结果不计入主线结算数字
+    for r in score.formal_outcomes(score_rows):
         p = qp.get(_slug(r.get("memo")))
-        o = r.get("outcome")
-        if p in out and o:
+        o = r["outcome"]
+        if p in out:
             out[p]["reviewed"] += 1
             out[p]["hits"] += 1 if o.get("top_hit") else 0
             if isinstance(o.get("brier"), (int, float)):

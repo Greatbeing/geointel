@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 
 import log
 import review_schedule
+import score
 from md import md2html
 from site_paths import href
 from site_shell import page
@@ -318,19 +319,22 @@ def build_homepage(digests, digest_entries, score_rows, pillar_card, kbl, lv_row
         _meta, body = frontmatter(digests[0])
         body_html = _localize_citations(
             kbl(md2html(strip_ops(strip_lede(strip_regional_panel(body))))))
-        # 显著入口：战绩卡（在最新简报正文之前）
-        reviewed_n = sum(1 for r in score_rows if r.get("outcome"))
-        pending_n = len(score_rows) - reviewed_n
-        briers = [r["outcome"]["brier"] for r in score_rows
-                  if r.get("outcome") and isinstance(r["outcome"].get("brier"), (int, float))]
+        # 显著入口：战绩卡（在最新简报正文之前）；正式统计排除提前登记（early）
+        reviewed = score.formal_outcomes(score_rows)
+        early_n = len(score.early_outcomes(score_rows))
+        reviewed_n = len(reviewed)
+        pending_n = sum(1 for r in score_rows if not r.get("outcome"))
+        briers = [r["outcome"]["brier"] for r in reviewed
+                  if isinstance(r["outcome"].get("brier"), (int, float))]
         mean_brier = _fmt_brier(sum(briers) / len(briers)) if briers else "—"
+        early_note = " · 演练 %d 份（不计入）" % early_n if early_n else ""
         track_card = (
             '<div class="track-card"><a href="%s">'
             '<p class="kicker" style="margin:0 0 6px">预测战绩</p>'
-            "<p>已复盘 %d 份 · 待复盘 %d 份 · 累计 Brier %s</p>"
+            "<p>已复盘 %d 份 · 待复盘 %d 份 · 累计 Brier %s%s</p>"
             '<p class="note" style="margin:6px 0 0;color:var(--ink-3);text-indent:0">'
             "每条备忘录都在复核日对答案，预测准不准，看这一页。</p></a></div>"
-            % (href("/track-record.html"), reviewed_n, pending_n, mean_brier))
+            % (href("/track-record.html"), reviewed_n, pending_n, mean_brier, early_note))
         try:
             _due_n = len(review_schedule.due_reviews(score_rows, datetime.now(timezone.utc).date()))
         except Exception:  # noqa: BLE001 — 提示卡失败不能阻断建站

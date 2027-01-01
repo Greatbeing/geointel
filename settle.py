@@ -170,15 +170,17 @@ def _summary_line(scores_path=None):
     if scores_path is None:
         scores_path = SCORES_PATH
     rows = score._read_scores(scores_path)
-    done = [r for r in rows if r.get("outcome")]
+    done = score.formal_outcomes(rows)          # 演练（early）不计入正式统计
+    n_early = len(score.early_outcomes(rows))
     n_done = len(done)
     n_due = len(list_due(scores_path))
     briers = [r["outcome"]["brier"] for r in done
-              if r.get("outcome") and r["outcome"].get("brier") is not None]
+              if r["outcome"].get("brier") is not None]
     avg = sum(briers) / len(briers) if briers else None
     avg_txt = f"{avg:.3f}" if avg is not None else "n/a"
+    extra = f"（另有演练 {n_early} 份，不计入）" if n_early else ""
     print(f"\n台账：已复盘 {n_done} 份 · 当前到期待复核 {n_due} 份 · "
-          f"累计平均 Brier {avg_txt}")
+          f"累计平均 Brier {avg_txt}{extra}")
 
 
 def interactive(scores_path=None, decisions_dir=None):
@@ -214,7 +216,8 @@ def interactive(scores_path=None, decisions_dir=None):
         ok, res = confirm(row.get("memo"), choice,
                           scores_path=scores_path, decisions_dir=decisions_dir)
         if ok:
-            print(f"已登记：{res.get('occurred')} · Brier {res.get('brier')} · "
+            tag = "（演练，未到复核日，不计入正式统计）" if res.get("early") else ""
+            print(f"已登记{tag}：{res.get('occurred')} · Brier {res.get('brier')} · "
                   f"校准分 {res.get('calibration')}")
         else:
             print(f"登记失败：{res}")

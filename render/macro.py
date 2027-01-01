@@ -11,6 +11,7 @@ import re
 from datetime import date, datetime, timezone
 
 import log
+import score
 from md import md2html
 from site_paths import href
 from site_shell import page
@@ -395,6 +396,7 @@ def _macro_settlement(score_rows, question_map, tr=None, active=None):
 
     每道在役题可能有若干历史版本；结局只认最新版（若最新版已复盘），
     否则显示待对账。退役题的旧结局留在台账页，不混进研究台。
+    提前登记（early）的演练结果不计入已对账/Brier，保留列出并标「演练」。
     """
     latest = {}
     for r in score_rows:
@@ -407,26 +409,36 @@ def _macro_settlement(score_rows, question_map, tr=None, active=None):
         # memo 名含日期，字典序大的就是最新版
         if slug not in latest or (r.get("memo") or "") > (latest[slug].get("memo") or ""):
             latest[slug] = r
-    reviewed, pending = [], []
+    reviewed, pending, early = [], [], []
     for r in latest.values():
         if r.get("outcome"):
-            reviewed.append(r)
+            if score.is_early_outcome(r["outcome"]):
+                early.append(r)
+            else:
+                reviewed.append(r)
         else:
             pending.append(r)
     briers = [r["outcome"]["brier"] for r in reviewed
               if isinstance(r["outcome"].get("brier"), (int, float))]
     stats = ["已对账 <strong>%d</strong> 份" % len(reviewed),
              "待对账 <strong>%d</strong> 份" % len(pending)]
+    if early:
+        stats.append("演练 <strong>%d</strong> 份（未到复核日提前登记，不计入）" % len(early))
     stats.append("累计 Brier <strong>%s</strong>" % (
         _fmt_brier(sum(briers) / len(briers)) if briers else "—"))
     parts = ['<p class="note">%s。结局由人在复核日登记，系统不猜「发生了什么」；'
              '未到期的先欠着。</p>' % " · ".join(stats)]
-    if reviewed:
+    shown = reviewed + early
+    if shown:
         items = []
-        for r in reviewed:
+        for r in shown:
             o = r["outcome"]
+            is_early = score.is_early_outcome(o)
             scen = r.get("scenarios") or []
             top = max(scen, key=lambda s: s.get("prob") or 0) if scen else None
+            verdict = "命中" if o.get("top_hit") else "未命中"
+            if is_early:
+                verdict += "（演练）"
             items.append(
                 '<li><div class="when">%s</div><div><p class="what">'
                 '<a href="%s">%s</a></p><p class="note">预测 %s · 实际 %s · Brier %s · %s</p>'
@@ -436,7 +448,7 @@ def _macro_settlement(score_rows, question_map, tr=None, active=None):
                    html.escape(question_map.get(r.get("memo")) or q or r.get("memo") or ""),
                    html.escape(str((tr or {}).get(top.get("name")) or top.get("name")) if top else "—"),
                    html.escape(str(o.get("occurred") or "—")),
-                   _fmt_brier(o.get("brier")), "命中" if o.get("top_hit") else "未命中"))
+                   _fmt_brier(o.get("brier")), verdict))
         parts.append('<ul class="index-list">%s</ul>' % "".join(items))
     elif pending:
         due = sorted(r.get("review_date") or "" for r in pending if r.get("review_date"))
