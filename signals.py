@@ -16,6 +16,10 @@ P0（方案 A + B 第一刀）：
 - `close_stale(ledger, day, days=21)` / `signals.py --close-stale`：
   last_seen 超过 21 天仍 open → dormant（只标不删）。
 - `recent_open(ledger, day, days=14, limit=12)`：给简报 prompt 注入的台账段。
+- `score_signals(ledger, day)` / `signals.py --score`（P2 记分卡）：对带
+  watch_rule 且到期的信号按 market_series 自动判 hit / miss / unresolved，
+  结果写回行内 `score` 字段。口径见 score_signals 的 docstring。
+- `scorecard(ledger)`：汇总记分卡数字与最近判定，供校准页渲染。
 
 依赖方向：digest → signals。decide 已经 import digest，所以这里**不** import
 decide，watch_rule 白名单直接用 market_collect.FORECASTABLE（decide 的
@@ -28,8 +32,9 @@ import os
 import re
 import sys
 import unicodedata
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
+import forecast
 import jsonio
 import log
 import market_collect
@@ -44,6 +49,12 @@ _RULE_OPS = (">=", "<=")
 STALE_DAYS = 21
 LEDGER_PROMPT_DAYS = 14
 LEDGER_PROMPT_LIMIT = 12
+# 记分卡：到期后给数据发布留的宽限天数（与 forecast.STALE_DAYS 同源）
+SCORE_GRACE_DAYS = forecast.STALE_DAYS
+# 记分卡：watch_rule 缺可解析 date 的残行，以 last_seen + 30 天作为到期兜底
+SCORE_FALLBACK_DAYS = 30
+SCORE_HISTORY_LIMIT = 400
+SCORE_RECENT = 8
 DEFAULT_LEDGER = os.path.join(HERE, "out", "signals", "ledger.json")
 _WORD_RE = re.compile(r"[^\w]+")
 
@@ -435,6 +446,179 @@ def close_stale(ledger, day, days=STALE_DAYS):
     return out
 
 
+def _rule_reason(raw):
+    """无效 watch_rule 的 unresolved 原因：无序列 / 未知序列 / 规则不合法。"""
+    if not isinstance(raw, dict):
+        return "invalid_rule"
+    series = _text(raw.get("series"))
+    if not series:
+        return "no_series"
+    if series not in market_collect.FORECASTABLE:
+        return "unknown_series"
+    return "invalid_rule"
+
+
+def score_signals(ledger, day, history_fn=None):
+    """对台账里带 watch_rule 且到期的信号自动判定，返回新台账（不改入参）。
+
+    判定口径（明确写死）：
+    - 无 watch_rule（None/缺省）→ **不打分**，不加 score 字段（记分卡另计 no_rule）。
+    - watch_rule 形状合法（series ∈ market_collect.FORECASTABLE、op ∈ {>=,<=}、
+      value 为数值、date 为 YYYY-MM-DD）→ **到期日 = watch_rule.date**（不是
+      last_seen+30d；rule.date 未过则不打分，等它到期）。到期后取
+      `forecast.observation`（date 当天或之前最近一条观测，最多回看
+      forecast.STALE_DAYS=7 天）与阈值比较：成立 hit，否则 miss，写
+      {verdict, checked_at, observed, observed_date, rule}。
+      到期后 7 天内仍无观测视为数据尚未发布（不写 score，下轮再判）；超过 7 天
+      仍无观测 → unresolved(reason=no_data)。history_fn 抛异常只 log.warn 并
+      跳过该条（下轮重试），不写死 unresolved。
+    - watch_rule 形状不合法（无序列/未知序列/坏 op/坏 value/坏 date）→ 到期日取
+      rule.date（若可解析），否则 last_seen + 30 天兜底；到期记 unresolved，
+      reason ∈ {no_series, unknown_series, invalid_rule}。
+    - 幂等与重判：已判 hit/miss 且 rule 未变 → 保留原 score（跨日稳定）；unresolved
+      每次重查（数据到了可转 hit/miss）；rule 变了 → 旧 score 作废重判；同日重跑
+      checked_at 相同，结果完全一致。
+    """
+    out = copy.deepcopy(ledger) if isinstance(ledger, dict) else {}
+    rows = out.get("signals")
+    if not isinstance(rows, list):
+        rows = []
+    out["version"] = out.get("version") or LEDGER_VERSION
+    out["signals"] = rows
+    today = _parse_day(day)
+    if today is None:
+        return out
+    day_s = today.isoformat()
+    if history_fn is None:
+        import store
+        history_fn = lambda s: store.market_history(s, limit=SCORE_HISTORY_LIMIT)  # noqa: E731
+    cache = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        raw_rule = row.get("watch_rule")
+        if raw_rule is None:
+            continue  # 无 rule：不打分
+        rule = _rule(raw_rule)
+        current_rule = rule if rule is not None else raw_rule
+        existing = row.get("score") if isinstance(row.get("score"), dict) else None
+        if existing is not None and existing.get("rule") != current_rule:
+            row.pop("score", None)  # rule 已变，旧判定作废
+            existing = None
+        rule_date = _parse_day(raw_rule.get("date")) if isinstance(raw_rule, dict) else None
+        if rule is not None:
+            due_day = rule_date
+        else:
+            last = _parse_day(row.get("last_seen"))
+            due_day = rule_date or (
+                last + timedelta(days=SCORE_FALLBACK_DAYS) if last is not None else None)
+        if due_day is None or today < due_day:
+            continue
+        if rule is None:
+            row["score"] = {
+                "verdict": "unresolved",
+                "checked_at": day_s,
+                "observed": None,
+                "observed_date": None,
+                "rule": raw_rule,
+                "reason": _rule_reason(raw_rule),
+            }
+            continue
+        if existing is not None and existing.get("verdict") in ("hit", "miss"):
+            continue  # 已定案且 rule 未变：保留，不重算
+        series = rule["series"]
+        if series not in cache:
+            try:
+                cache[series] = history_fn(series)
+            except Exception as exc:  # noqa: BLE001 — 数据源坏了跳过，下轮再试
+                log.warn("signals.score_history_failed", series=series,
+                         error=str(exc)[:160])
+                cache[series] = None
+        history = cache[series]
+        if history is None:
+            continue
+        obs = forecast.observation(history, rule_date)
+        if obs is None:
+            if (today - rule_date).days <= SCORE_GRACE_DAYS:
+                continue  # 到期但数据未发布：留待下轮
+            row["score"] = {
+                "verdict": "unresolved",
+                "checked_at": day_s,
+                "observed": None,
+                "observed_date": None,
+                "rule": rule,
+                "reason": "no_data",
+            }
+            continue
+        occurred = forecast.OPS[rule["op"]](obs[1], rule["value"])
+        row["score"] = {
+            "verdict": "hit" if occurred else "miss",
+            "checked_at": day_s,
+            "observed": obs[1],
+            "observed_date": obs[0].isoformat(),
+            "rule": rule,
+        }
+    return out
+
+
+def scorecard(ledger, recent=SCORE_RECENT):
+    """汇总记分卡数字（只读，不写台账）：已判定/命中/未中/无法判定/命中率/最近几条。"""
+    rows = ledger.get("signals") if isinstance(ledger, dict) else None
+    if not isinstance(rows, list):
+        rows = []
+    hit = miss = unresolved = pending = no_rule = 0
+    scored = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        score = row.get("score")
+        if not isinstance(score, dict) or not _text(score.get("verdict")):
+            if row.get("watch_rule") is None:
+                no_rule += 1
+            else:
+                pending += 1
+            continue
+        verdict = score.get("verdict")
+        if verdict == "hit":
+            hit += 1
+        elif verdict == "miss":
+            miss += 1
+        else:
+            unresolved += 1
+        scored.append((row, score))
+    decided = hit + miss
+    hit_rate = round(100.0 * hit / decided, 1) if decided else None
+    scored.sort(key=lambda rs: (str(rs[1].get("checked_at") or ""),
+                                str(rs[1].get("observed_date") or ""),
+                                str(rs[0].get("id") or "")), reverse=True)
+    recent_rows = []
+    for row, score in scored[:max(0, recent)]:
+        rule = score.get("rule")
+        recent_rows.append({
+            "id": _text(row.get("id")),
+            "title": _text(row.get("title")),
+            "pillar": _text(row.get("pillar")),
+            "rule": rule if isinstance(rule, dict) else {},
+            "verdict": score.get("verdict"),
+            "reason": score.get("reason"),
+            "observed": score.get("observed"),
+            "observed_date": score.get("observed_date"),
+            "checked_at": score.get("checked_at"),
+            "date": score.get("observed_date") or score.get("checked_at") or "",
+        })
+    return {
+        "judged": hit + miss + unresolved,
+        "hit": hit,
+        "miss": miss,
+        "unresolved": unresolved,
+        "decided": decided,
+        "hit_rate": hit_rate,
+        "pending": pending,
+        "no_rule": no_rule,
+        "recent": recent_rows,
+    }
+
+
 def load_ledger(path):
     """读台账；读不到或损坏当空账（台账是纯代码产物，不能阻断简报）。"""
     data = jsonio.load_json(path, None)
@@ -451,20 +635,30 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="信号台账维护")
     ap.add_argument("--close-stale", action="store_true",
                     help="last_seen 超过 21 天仍 open → status=dormant（只标不删）")
+    ap.add_argument("--score", action="store_true",
+                    help="对到期 watch_rule 自动判 hit/miss/unresolved 并回写台账")
     ap.add_argument("--ledger", default=DEFAULT_LEDGER, help="台账路径")
     ap.add_argument("--days", type=int, default=STALE_DAYS, help="休眠阈值天数")
     ap.add_argument("--day", default=None, help="基准日期 YYYY-MM-DD（默认今天 UTC）")
     args = ap.parse_args(argv)
-    if not args.close_stale:
+    if not args.close_stale and not args.score:
         ap.print_help()
         return 2
     day = args.day or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     ledger = load_ledger(args.ledger)
-    updated = close_stale(ledger, day, days=args.days)
-    marked = sum(1 for old, new in zip(ledger["signals"], updated["signals"])
-                 if isinstance(old, dict) and old.get("status") != new.get("status"))
-    save_ledger(args.ledger, updated)
-    print(f"close-stale: {marked} -> dormant (day={day}, days>{args.days})")
+    if args.score:
+        ledger = score_signals(ledger, day)
+        save_ledger(args.ledger, ledger)
+        card = scorecard(ledger)
+        print(f"score: judged={card['judged']} hit={card['hit']} miss={card['miss']} "
+              f"unresolved={card['unresolved']} hit_rate={card['hit_rate']} "
+              f"(day={day}, pending={card['pending']}, no_rule={card['no_rule']})")
+    if args.close_stale:
+        updated = close_stale(ledger, day, days=args.days)
+        marked = sum(1 for old, new in zip(ledger["signals"], updated["signals"])
+                     if isinstance(old, dict) and old.get("status") != new.get("status"))
+        save_ledger(args.ledger, updated)
+        print(f"close-stale: {marked} -> dormant (day={day}, days>{args.days})")
     return 0
 
 

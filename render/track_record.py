@@ -272,14 +272,83 @@ def build_track_record_page(all_questions, lv_rows=None):
     return score_rows
 
 
+_SIGNAL_VERDICT_CN = {"hit": "兑现", "miss": "未兑现", "unresolved": "无法判定"}
+_SIGNAL_REASON_CN = {"no_data": "无数据", "no_series": "无序列",
+                     "unknown_series": "未知序列", "invalid_rule": "规则不合法"}
+
+
+def _signal_rule_text(rule):
+    """watch_rule 的页面文字：series op value（date）。"""
+    if not isinstance(rule, dict) or not rule:
+        return "—"
+    value = rule.get("value")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        val = "%g" % value
+    else:
+        val = str(value if value is not None else "?")
+    return "%s %s %s（%s）" % (rule.get("series") or "?", rule.get("op") or "?",
+                              val, rule.get("date") or "?")
+
+
+def build_signal_scorecard(ledger):
+    """信号记分卡板块 HTML（校准页底部）：watch_rule 到期自动判定的命中数字。"""
+    import signals as _signals
+    card = _signals.scorecard(ledger)
+    parts = ['<h2 id="signal-scorecard">信号记分卡</h2>',
+             '<p class="lede">简报「值得跟踪的信号」里带可机判观察条件（watch_rule）的条目，'
+             '到期后按市场序列自动判定兑现与否，不经过人手，也不猜。</p>']
+    rate = "—" if card["hit_rate"] is None else "%s%%" % card["hit_rate"]
+    line = ("已判定 <strong>%d</strong> 条 · hit <strong>%d</strong> · miss <strong>%d</strong>"
+            " · 无法判定 <strong>%d</strong> · 命中率 <strong>%s</strong>"
+            % (card["judged"], card["hit"], card["miss"], card["unresolved"], rate))
+    extra = []
+    if card["pending"]:
+        extra.append("%d 条待到期" % card["pending"])
+    if card["no_rule"]:
+        extra.append("%d 条无规则不计分" % card["no_rule"])
+    if extra:
+        line += "（另有 " + "、".join(extra) + "）"
+    parts.append("<p>" + line + "</p>")
+    if not card["recent"]:
+        parts.append("<p>还没有到期的可判定信号；带 watch_rule 的信号到期后会自动出现在这里。</p>")
+        return "".join(parts)
+    rows = []
+    for r in card["recent"]:
+        verdict = _SIGNAL_VERDICT_CN.get(str(r.get("verdict")), str(r.get("verdict")))
+        detail = verdict
+        if r.get("observed") is not None:
+            detail += "（观测 %s @ %s）" % (r["observed"], r.get("observed_date") or "—")
+        elif r.get("reason"):
+            detail += "（%s）" % _SIGNAL_REASON_CN.get(str(r["reason"]), str(r["reason"]))
+        rows.append(
+            "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>"
+            % (html.escape(str(r.get("date") or "—")),
+               html.escape(str(r.get("title") or r.get("id") or "—")),
+               html.escape(_signal_rule_text(r.get("rule"))),
+               html.escape(detail)))
+    parts.append(
+        "<table><thead><tr><th>日期</th><th>信号</th><th>规则</th><th>判定</th></tr></thead>"
+        "<tbody>" + "".join(rows) + "</tbody></table>")
+    return "".join(parts)
+
+
 def build_calibration_page():
     """概率校准页：正文由 review.py 现算，保证永远和 scores.jsonl 同步，
-    并共用本页当前的 8 项导航；review 出错时不阻断建站。"""
+    并共用本页当前的 8 项导航；review 出错时不阻断建站。
+    页尾追加「信号记分卡」小板块（台账 watch_rule 到期自动判定），
+    记分卡读不到/渲染失败只记 warn，不影响既有校准正文。"""
     try:
         cal_body = review.build_page_content()
     except Exception:
         cal_body = None
     if cal_body:
+        try:
+            import signals as _signals
+            ledger_path = os.path.join(pkg().OUT, "signals", "ledger.json")
+            card_html = build_signal_scorecard(_signals.load_ledger(ledger_path))
+        except Exception as exc:  # noqa: BLE001 — 记分卡失败不阻断建站
+            log.warn("render.signal_scorecard_failed", error=str(exc)[:200])
+            card_html = ""
         write("calibration.html",
-              page("概率校准", "复盘 · Brier 分 · 命中率", cal_body,
+              page("概率校准", "复盘 · Brier 分 · 命中率", cal_body + card_html,
                    "calibration", big=False))

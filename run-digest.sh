@@ -10,5 +10,10 @@ python3 review_draft.py --ahead 3 --send > /tmp/geointel-review.log 2>&1
 rdrc=$?
 tail -5 /tmp/geointel-review.log
 python3 health.py record review "$rdrc" --note "$(tail -c 300 /tmp/geointel-review.log 2>/dev/null)" >/dev/null 2>&1
+# 信号记分卡：到期 watch_rule 按市场序列自动判定（纯代码，零 LLM；失败不阻断）
+python3 signals.py --score > /tmp/geointel-signals-score.log 2>&1
+scrc=$?
+tail -3 /tmp/geointel-signals-score.log
+python3 health.py record signals-score "$scrc" --note "$(tail -c 300 /tmp/geointel-signals-score.log 2>/dev/null)" >/dev/null 2>&1
 [ $rc -eq 0 ] && ./publish.sh "digest: $(date -u +%F)"
 exit $rc
