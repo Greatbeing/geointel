@@ -37,13 +37,6 @@ def run_id():
     return _RUN_ID
 
 
-def set_run_id(value):
-    """显式设置 run_id（多进程场景由父进程下发）；返回设置后的值。"""
-    global _RUN_ID
-    _RUN_ID = (value or "").strip() or uuid.uuid4().hex[:8]
-    return _RUN_ID
-
-
 def reset():
     """测试用：清空 run_id，让下次调用重新生成。"""
     global _RUN_ID

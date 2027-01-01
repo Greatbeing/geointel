@@ -38,7 +38,7 @@ from .decisions import (  # noqa: F401 — re-export，render.xxx 公共 API 不
 )
 from .digest import (  # noqa: F401 — re-export，render.xxx 公共 API 不变
     FENCE_RE, LINK_LINE, OPS_LINE, _OBS_CMP_RE, _OBS_LINE_RE, _VALUE_OPS,
-    _active_question_slugs, _dedupe_alert_links, _display_title,
+    _active_question_slugs, _dedupe_alert_links,
     _drop_false_value_chunks, _only_active_chunks, build_alerts_page,
     build_digest_pages, build_homepage, clean_alert, strip_data_blocks, strip_lede,
     strip_ops, strip_regional_panel,

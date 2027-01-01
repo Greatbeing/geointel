@@ -76,15 +76,6 @@ LINK_LINE = re.compile(
     r"^-\s*(\d{4}-\d{2}-\d{2})\s+(.+?)\s*（([^）]*)）\s*(https?://\S+)\s*$")
 
 
-def _display_title(title):
-    """页面标题显示缓存中文译文；原文留在悬停属性，模型输入不受影响。"""
-    try:
-        import translate
-        return translate.load_cache().get(title) or title
-    except Exception:
-        return title
-
-
 def clean_alert(text, seen):
     """告警去噪：去掉统计窗口、触发 ID、命中计数；标题与来源展示中文。"""
     # 告警真值门：历史上 value 型触发因阈值字段被数量窗口误用（如 thr=3）
