@@ -8,6 +8,9 @@ import os
 import re
 from datetime import datetime, timezone
 
+import review
+import review_draft
+import review_schedule
 import log
 from site_paths import href
 from site_shell import page
@@ -46,13 +49,10 @@ def _due_reviews_block(rows):
     建议只作参考、不计分——确认仍走 review.py --occurred，否则等于自我打分。
     """
     try:
-        import review
-        import review_draft
-
         today = datetime.now(timezone.utc).date()
-        due = review.due_reviews(rows, today)
+        due = review_schedule.due_reviews(rows, today)
         drafts = review_draft.load_drafts()
-        nxt = review.next_review(rows, today)
+        nxt = review_schedule.next_review(rows, today)
     except Exception as exc:  # noqa: BLE001 — 站面提示失败不能阻断建站
         log.warn("render.due_reviews_failed", error=str(exc)[:200])
         return ""
@@ -274,9 +274,8 @@ def build_track_record_page(all_questions, lv_rows=None):
 
 def build_calibration_page():
     """概率校准页：正文由 review.py 现算，保证永远和 scores.jsonl 同步，
-    并共用本页当前的 8 项导航；review 不可用或出错时不阻断建站。"""
+    并共用本页当前的 8 项导航；review 出错时不阻断建站。"""
     try:
-        import review
         cal_body = review.build_page_content()
     except Exception:
         cal_body = None

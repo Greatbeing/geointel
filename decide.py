@@ -623,8 +623,8 @@ def run_rotate(path):
     if not pool:
         # 题池耗尽（每题都做满 MAX_ROUNDS 版）→ 让 LLM 基于近期材料出新题
         try:
-            import questions as _questions
-            added = _questions.replenish(path, n=5, out_dir=out_dir)
+            import question_pool
+            added = question_pool.replenish(path, n=5, out_dir=out_dir)
             log.info("decide.replenish", added=len(added or []))
             if added:
                 with open(path, encoding="utf-8") as _f:

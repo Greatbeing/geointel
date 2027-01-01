@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import decide  # noqa: E402
-import questions  # noqa: E402
+import question_pool  # noqa: E402
 
 QS = {"questions": [
     {"question": "旧问题 A：美元兑人民币是否破 7.0，未来 90 天如何演化", "slug": "q-a",
@@ -53,7 +53,7 @@ class RotateRetireTest(unittest.TestCase):
             with mock.patch.object(decide, "run_question", fake_run), \
                     mock.patch.object(decide.render, "build", lambda: None):
                 if replenish is not None:
-                    with mock.patch.object(questions, "replenish", replenish):
+                    with mock.patch.object(question_pool, "replenish", replenish):
                         decide.run_rotate(path)
                 else:
                     decide.run_rotate(path)
@@ -125,7 +125,7 @@ class ReplenishTest(unittest.TestCase):
         # replenish 内部 import store —— 直接 patch store.window
         import store as store_mod
         with mock.patch.object(store_mod, "window", lambda *a, **k: []):
-            added = questions.replenish(path, n=1, chat=fake_chat)
+            added = question_pool.replenish(path, n=1, chat=fake_chat)
         self.assertEqual(len(added), 1)
         self.assertEqual(added[0]["slug"], "oil-60")
         self.assertFalse(seen["bad"][0])

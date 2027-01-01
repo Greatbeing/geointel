@@ -9,6 +9,7 @@ import re
 from datetime import datetime, timezone
 
 import log
+import review_schedule
 from md import md2html
 from site_paths import href
 from site_shell import page
@@ -331,8 +332,7 @@ def build_homepage(digests, digest_entries, score_rows, pillar_card, kbl, lv_row
             "每条备忘录都在复核日对答案，预测准不准，看这一页。</p></a></div>"
             % (href("/track-record.html"), reviewed_n, pending_n, mean_brier))
         try:
-            import review as _rv
-            _due_n = len(_rv.due_reviews(score_rows, datetime.now(timezone.utc).date()))
+            _due_n = len(review_schedule.due_reviews(score_rows, datetime.now(timezone.utc).date()))
         except Exception:  # noqa: BLE001 — 提示卡失败不能阻断建站
             _due_n = 0
         if _due_n:
