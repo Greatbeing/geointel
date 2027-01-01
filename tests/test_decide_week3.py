@@ -160,5 +160,35 @@ class ShortHorizonPromptTest(unittest.TestCase):
         self.assertIn("至少 2 条", decide.TEMPLATE)
 
 
+class CliPillarTest(unittest.TestCase):
+    """单题 CLI 也要能带 --pillar，与 --questions 路径一致注入分析框架。"""
+
+    def _run(self, argv):
+        from unittest import mock
+        seen = {}
+
+        def fake_run(q, out_dir, now):
+            seen["q"] = q
+            return "slug", True, "ok"
+
+        with mock.patch.object(decide, "run_question", fake_run), \
+                mock.patch.object(decide.render, "build", lambda: None), \
+                mock.patch.object(sys, "argv", ["decide.py"] + argv):
+            rc = decide.main()
+        return rc, seen["q"]
+
+    def test_cli_passes_pillar(self):
+        rc, q = self._run(["测试问题？", "--pillar", "fx"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(q["pillar"], "fx")
+        prompt = decide.build_prompt("测试问题？", 90, 30, [], pillar=q["pillar"])
+        self.assertIn("分析框架（主线：", prompt)
+
+    def test_cli_without_pillar_passes_none(self):
+        rc, q = self._run(["测试问题？"])
+        self.assertEqual(rc, 0)
+        self.assertIsNone(q["pillar"])
+
+
 if __name__ == "__main__":
     unittest.main()

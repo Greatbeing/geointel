@@ -658,6 +658,8 @@ def main():
     ap.add_argument("--horizon", type=int, default=90)
     ap.add_argument("--items", type=int, default=120)
     ap.add_argument("--slug", default="")
+    ap.add_argument("--pillar", default="",
+                    help="主线名（同 --questions 里每题的 pillar），注入分析框架卡片")
     ap.add_argument("--out-dir", default=os.path.join(HERE, "out", "decisions"))
     args = ap.parse_args()
 
@@ -669,7 +671,8 @@ def main():
     now = datetime.now(timezone.utc)
     slug, ok, detail = run_question(
         {"question": args.question, "days": args.days, "horizon": args.horizon,
-         "items": args.items, "slug": args.slug}, args.out_dir, now)
+         "items": args.items, "slug": args.slug,
+         "pillar": args.pillar or None}, args.out_dir, now)
     print(detail, flush=True)
     render.build()
     return 0 if ok else 2

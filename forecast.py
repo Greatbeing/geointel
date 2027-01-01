@@ -19,6 +19,7 @@
 """
 import argparse
 import glob
+import hashlib
 import json
 import os
 import sys
@@ -128,6 +129,24 @@ def _write_ledger(rows, path):
     os.replace(tmp, path)
 
 
+def _fingerprint(f):
+    """子预测内容指纹：同名备忘录重生成后，id 相同但 prob/命题/结算条件变了，
+    必须视为一条新预测，不能沿用旧结算。"""
+    payload = json.dumps(
+        {"id": f.get("id"), "question": f.get("question"),
+         "prob": float(f.get("prob")), "resolution": f.get("resolution")},
+        ensure_ascii=False, sort_keys=True)
+    return hashlib.sha1(payload.encode("utf-8")).hexdigest()[:16]
+
+
+def _row_fingerprint(row):
+    try:
+        f = normalize(row)
+    except (TypeError, ValueError):
+        return None
+    return _fingerprint(f) if f else None
+
+
 def iter_forecasts(decisions_dir=DECISIONS_DIR):
     for path in sorted(glob.glob(os.path.join(decisions_dir, "*.json"))):
         try:
@@ -150,17 +169,29 @@ def settle(today=None, decisions_dir=DECISIONS_DIR, ledger_path=LEDGER_PATH,
         import store
         history_fn = lambda s: store.market_history(s, limit=400)  # noqa: E731
     rows = read_ledger(ledger_path)
-    live = {memo for memo, _g, _f in iter_forecasts(decisions_dir)}
-    # 备忘录被删除或重新生成后，文件名对应的旧结算记录不再有效：作废，避免同一命题
-    # 在台账里出现两条（一条旧的已结算、一条新备忘录的永远不会被结算）。
-    orphan = [r for r in rows if r.get("memo") not in live]
+    forecasts = list(iter_forecasts(decisions_dir))
+    live = {(memo, _fingerprint(f)) for memo, _g, f in forecasts}
+    live_memos = {memo for memo, _g, _f in forecasts}
+
+    def _stale(r):
+        fp = _row_fingerprint(r)
+        if fp is None:  # 缺字段的旧行无法比内容，沿用「按 memo 是否还在」的旧口径
+            return r.get("memo") not in live_memos
+        return (r.get("memo"), fp) not in live
+
+    # 备忘录被删除，或同名同 id 重新生成（prob/命题/结算条件变了）后，旧结算记录
+    # 不再有效：作废，避免沿用旧 prob 或让同一命题在台账里出现两条。
+    orphan = [r for r in rows if _stale(r)]
     if orphan:
-        rows = [r for r in rows if r.get("memo") in live]
+        rows = [r for r in rows if not _stale(r)]
         _write_ledger(rows, ledger_path)
-    done = {(r["memo"], r["id"]) for r in rows}
+    done = {(r.get("memo"), r.get("id"), _row_fingerprint(r))
+            for r in rows if _row_fingerprint(r)}
+    legacy_done = {(r.get("memo"), r.get("id"))
+                   for r in rows if not _row_fingerprint(r)}
     cache, new = {}, 0
-    for memo, generated_at, f in iter_forecasts(decisions_dir):
-        if (memo, f["id"]) in done:
+    for memo, generated_at, f in forecasts:
+        if (memo, f["id"], _fingerprint(f)) in done or (memo, f["id"]) in legacy_done:
             continue
         s = f["resolution"]["series"]
         if s not in cache:
@@ -176,6 +207,7 @@ def settle(today=None, decisions_dir=DECISIONS_DIR, ledger_path=LEDGER_PATH,
         gen = _date(generated_at)
         horizon = (_date(f["resolution"]["date"]) - gen).days if gen else None
         rows.append(dict(f, memo=memo, horizon_days=horizon,
+                         generated_at=generated_at,
                          settled_at=datetime.now().isoformat(timespec="seconds"),
                          **out))
         new += 1

@@ -18,6 +18,8 @@ import os
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
+
+from render.macro import SCOPE_ZH_CANON
 from datetime import date, datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -306,7 +308,7 @@ def build_snapshot(fetched, indicator_status, previous=None, retrieved_at=None):
     refresh_status = "failed" if not succeeded else ("partial" if failed or partial else "ok")
     return {
         "schema_version": SCHEMA_VERSION,
-        "scope": "10+3：东盟十国加中国、日本、韩国（13 个成员），另单列中国香港经济体",
+        "scope": SCOPE_ZH_CANON,
         "source": {"name": "World Bank Indicators API", "url": API_BASE,
                    "retrieved_at": retrieved_at},
         "refresh": {"attempted_at": retrieved_at, "status": refresh_status,

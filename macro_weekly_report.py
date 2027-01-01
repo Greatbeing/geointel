@@ -334,7 +334,7 @@ def render_report(packet, analysis, start_day, end_day, generated_at=None, scope
     validate_citations(analysis, packet)
     # 范围说明一律中文上页面；外部注入的英文 scope 也归一到同一口径。
     if not scope or "ASEAN 10" in scope or "10+3" in scope:
-        scope = "10+3：东盟十国加中国、日本、韩国（13 个成员）；中国香港（特别行政区，非成员）单列"
+        scope = render.SCOPE_ZH_CANON
     header = (
         f"# 10+3宏观研究周报｜截至 {end_day.isoformat()}\n\n"
         f"> 监测区间：{start_day.isoformat()} 至 {end_day.isoformat()} · "

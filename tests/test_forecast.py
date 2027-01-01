@@ -55,6 +55,38 @@ class TestForecast(unittest.TestCase):
             self.assertIn("偏乐观", fb)
             self.assertEqual(fc.prompt_feedback(rows[:3]), "")
 
+    def test_regenerated_memo_same_id_resettles_new_prob(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "2026-12-12-x.json")
+            ledger = os.path.join(d, "l.jsonl")
+            hist = [("2027-01-15", 4.0)]  # occurred=False
+            kw = dict(today=date(2027, 2, 1), decisions_dir=d, ledger_path=ledger,
+                      history_fn=lambda s: hist)
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"generated_at": "2026-12-12T01:00:00Z",
+                           "forecasts": [dict(F, prob=70)]}, fh)
+            self.assertEqual(fc.settle(**kw), 1)
+            self.assertEqual(fc.read_ledger(ledger)[0]["prob"], 70)
+            # 同名同 id 重新生成、prob 从 70 改成 20 → 旧 prob 的结算必须作废重算
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"generated_at": "2026-12-20T01:00:00Z",
+                           "forecasts": [dict(F, prob=20)]}, fh)
+            self.assertEqual(fc.settle(**kw), 1)
+            rows = fc.read_ledger(ledger)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["prob"], 20)
+            self.assertAlmostEqual(rows[0]["brier"], 0.04)
+            self.assertEqual(rows[0]["generated_at"], "2026-12-20T01:00:00Z")
+            self.assertEqual(fc.settle(**kw), 0)
+            # 仅改命题文字（prob 不变）也算新命题 → 重结算
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump({"generated_at": "2026-12-21T01:00:00Z",
+                           "forecasts": [dict(F, prob=20, question="10y 是否 >= 4.5")]}, fh)
+            self.assertEqual(fc.settle(**kw), 1)
+            rows = fc.read_ledger(ledger)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["question"], "10y 是否 >= 4.5")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -30,5 +30,29 @@ class ScopeNormalizeTest(unittest.TestCase):
         self.assertEqual(render._normalize_scope(None), "")
 
 
+class ScopeCanonicalSingleSourceTest(unittest.TestCase):
+    """SCOPE_ZH_CANON 只有一处来源（lenses/asean3.json，render/macro.py 兜底），
+    采集、周报、渲染不得各自再抄一份不同的措辞。"""
+
+    def test_all_consumers_share_canonical(self):
+        import json
+        import macro_collect
+        import macro_weekly_report
+        root = ROOT
+        with open(os.path.join(root, "lenses", "asean3.json"), encoding="utf-8") as f:
+            lens = json.load(f)["constants"]["SCOPE_ZH_CANON"]
+        self.assertEqual(render.SCOPE_ZH_CANON, lens)
+        self.assertEqual(macro_collect.SCOPE_ZH_CANON, lens)
+        # 周报走 render.SCOPE_ZH_CANON 默认值
+        from datetime import date
+        packet = [{"id": "D1", "kind": "data", "country": "日本", "indicator": "GDP 增速",
+                   "value": 1.2, "unit": "%", "year": 2024, "code": "NY.GDP.MKTP.KD.ZG",
+                   "status": "current", "url": "https://example.org/x"}]
+        out = macro_weekly_report.render_report(
+            packet, "## 本周核心判断\n\n事实 [D1]",
+            date(2026, 12, 5), date(2026, 12, 11))
+        self.assertIn("范围：" + lens, out)
+
+
 if __name__ == "__main__":
     unittest.main()
