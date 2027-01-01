@@ -151,6 +151,11 @@ def validate(signals):
     return out
 
 
+def _is_open(row):
+    """只有 status 明确为 open 的台账行才算活跃（closed/dormant/promoted 都不算）。"""
+    return row.get("status") == "open"
+
+
 def _open_index(ledger):
     """台账中 status=open 的条目索引 {id: row}；兼容直接传 id 集合。"""
     if isinstance(ledger, dict):
@@ -159,8 +164,7 @@ def _open_index(ledger):
             return {}
         return {
             str(r["id"]): r for r in rows
-            if isinstance(r, dict) and r.get("id")
-            and (r.get("status") or "open") == "open"
+            if isinstance(r, dict) and r.get("id") and _is_open(r)
         }
     if isinstance(ledger, (set, frozenset, list, tuple)):
         return {str(x): {} for x in ledger if isinstance(x, str) and x}
@@ -298,12 +302,15 @@ def merge_day(ledger, day, signals):
     """把某一天的 signals 合并进台账，返回新台账（不改入参，幂等）。
 
     - new（或 action 缺失/不合法）：现有同 id 合并逻辑；新 id 追加为
-      status=open，first_seen=last_seen=day，days_seen=1。
-    - continue：找到 ledger_id 对应行，按同 id 合并逻辑刷新 last_seen /
-      days_seen / evidence / phenomenon / why / watch / watch_rule；id 与
-      title/pillar 保持不变。ledger_id 不存在时兜底走 new。
-    - close：必须能找到 ledger_id 对应行且带理由（closed_reason 或 why），
-      否则忽略（不新建、不改动）；成功则 status=closed、closed_reason=理由。
+      status=open，first_seen=last_seen=day，days_seen=1。同 id 命中
+      closed/dormant 行时自动重开（status=open、closed_reason=None，刷新
+      last_seen/days_seen 等）；promoted 行保持 promoted（不重开）。
+    - continue：ledger_id 必须对应 status=open 的行，按同 id 合并逻辑刷新
+      last_seen / days_seen / evidence / phenomenon / why / watch / watch_rule；
+      id 与 title/pillar 保持不变。id 不存在或非 open 时兜底走 new。
+    - close：ledger_id 必须对应 status=open 的行且带理由（closed_reason 或
+      why），否则拒绝并 log.warn（不新建、不改动）；成功则 status=closed、
+      closed_reason=理由。
     """
     out = copy.deepcopy(ledger) if isinstance(ledger, dict) else {}
     rows = out.get("signals")
@@ -322,17 +329,24 @@ def merge_day(ledger, day, signals):
         ledger_id = _text(sig.get("ledger_id"))
         if action == "continue":
             row = by_id.get(ledger_id) if ledger_id else None
-            if row is not None:
+            if row is not None and _is_open(row):
                 _merge_into(row, day, sig)
                 continue
-            action = "new"  # 未知 ledger_id：兜底当 new
+            action = "new"  # ledger_id 不存在或非 open：兜底当 new
         elif action == "close":
             row = by_id.get(ledger_id) if ledger_id else None
             reason = _text(sig.get("closed_reason")) or _text(sig.get("why"))
-            if row is None or not reason:
+            if row is None:
                 log.warn("signals.close_rejected", ledger_id=ledger_id or "",
-                         day=day,
-                         reason="unknown_ledger_id" if row is None else "missing_reason")
+                         day=day, reason="unknown_ledger_id")
+                continue
+            if not _is_open(row):
+                log.warn("signals.close_rejected", ledger_id=ledger_id, day=day,
+                         reason="not_open", status=row.get("status"))
+                continue
+            if not reason:
+                log.warn("signals.close_rejected", ledger_id=ledger_id, day=day,
+                         reason="missing_reason")
                 continue
             row["status"] = "closed"
             row["closed_reason"] = reason
@@ -347,6 +361,12 @@ def merge_day(ledger, day, signals):
         if not sid:
             continue
         row = by_id.get(sid)
+        if row is not None and row.get("status") in ("closed", "dormant"):
+            # 已关/休眠的信号再次以 new（含 continue 兜底）出现：重开为 open，
+            # 清掉 closed_reason，否则新证据会被黑洞在 closed 行里（不进
+            # recent_open、不能晋升）。promoted 不重开。
+            row["status"] = "open"
+            row["closed_reason"] = None
         if row is None:
             row = {
                 "id": sid,
@@ -379,7 +399,7 @@ def recent_open(ledger, day, days=LEDGER_PROMPT_DAYS, limit=LEDGER_PROMPT_LIMIT)
         return []
     out = []
     for row in rows:
-        if not isinstance(row, dict) or row.get("status") != "open":
+        if not isinstance(row, dict) or not _is_open(row):
             continue
         if not _text(row.get("id")):
             continue
@@ -405,7 +425,7 @@ def close_stale(ledger, day, days=STALE_DAYS):
     if today is None:
         return out
     for row in rows:
-        if not isinstance(row, dict) or row.get("status") != "open":
+        if not isinstance(row, dict) or not _is_open(row):
             continue
         last = _parse_day(row.get("last_seen"))
         if last is None:

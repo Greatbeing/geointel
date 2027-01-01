@@ -188,7 +188,96 @@ class ActionMergeTest(unittest.TestCase):
         self.assertEqual(row["closed_reason"], "目标已兑现")
         self.assertEqual(row["days_seen"], 1)
         self.assertEqual(row["last_seen"], "2027-01-02")
-        self.assertEqual(signals.merge_day(out, "2027-01-03", [close]), out)
+        warns = []
+        with mock.patch.object(signals.log, "warn",
+                               side_effect=lambda msg, **kw: warns.append(msg)):
+            again = signals.merge_day(out, "2027-01-03", [close])
+        self.assertEqual(again, out)  # 已 closed 的再关被拒，结果幂等
+        self.assertIn("signals.close_rejected", warns)
+
+    def test_close_non_open_rows_rejected_without_change(self):
+        ledger = signals.merge_day({"signals": []}, "2027-01-02", [
+            _sig("open0001", title="开放行"),
+            _sig("promo001", title="晋升行"),
+            _sig("dorm0001", title="休眠行"),
+            _sig("clos0001", title="已关行"),
+        ])
+        rows = {r["id"]: r for r in ledger["signals"]}
+        rows["promo001"]["status"] = "promoted"
+        rows["promo001"]["question_slug"] = "q-demo"
+        rows["dorm0001"]["status"] = "dormant"
+        rows["clos0001"]["status"] = "closed"
+        rows["clos0001"]["closed_reason"] = "旧理由"
+        snapshot = copy.deepcopy(ledger)
+        warns = []
+        with mock.patch.object(signals.log, "warn",
+                               side_effect=lambda msg, **kw: warns.append((msg, kw))):
+            out = signals.merge_day(ledger, "2027-01-03", [
+                {"action": "close", "ledger_id": "promo001",
+                 "closed_reason": "不该生效"},
+                {"action": "close", "ledger_id": "dorm0001",
+                 "closed_reason": "不该生效"},
+                {"action": "close", "ledger_id": "clos0001",
+                 "closed_reason": "不该覆盖"},
+                {"action": "close", "ledger_id": "open0001",
+                 "closed_reason": "正常关闭"},
+            ])
+        got = {r["id"]: r for r in out["signals"]}
+        snap = {r["id"]: r for r in snapshot["signals"]}
+        self.assertEqual(got["promo001"], snap["promo001"])
+        self.assertEqual(got["promo001"]["status"], "promoted")
+        self.assertEqual(got["promo001"]["question_slug"], "q-demo")
+        self.assertIsNone(got["promo001"]["closed_reason"])
+        self.assertEqual(got["dorm0001"], snap["dorm0001"])
+        self.assertEqual(got["clos0001"], snap["clos0001"])
+        self.assertEqual(got["clos0001"]["closed_reason"], "旧理由")
+        self.assertEqual(got["open0001"]["status"], "closed")
+        self.assertEqual(got["open0001"]["closed_reason"], "正常关闭")
+        rejected = [kw for msg, kw in warns if msg == "signals.close_rejected"]
+        self.assertEqual(len(rejected), 3)
+        self.assertTrue(all(kw.get("reason") == "not_open" for kw in rejected))
+
+    def test_closed_signal_reappearing_as_new_reopens(self):
+        ledger = signals.merge_day({"signals": []}, "2027-01-02", [_sig()])
+        ledger = signals.merge_day(ledger, "2027-01-03", [
+            {"action": "close", "ledger_id": "aaaa1111", "closed_reason": "结束"}])
+        self.assertEqual(ledger["signals"][0]["status"], "closed")
+        new_ev = {"link": "https://e.com/new", "title": "N", "source": "ft",
+                  "published": "2027-01-04T10:00:00Z"}
+        out = signals.merge_day(ledger, "2027-01-05", [
+            _sig(action="new", phenomenon="重新出现", evidence=[new_ev])])
+        self.assertEqual(len(out["signals"]), 1)
+        row = out["signals"][0]
+        self.assertEqual(row["status"], "open")
+        self.assertIsNone(row["closed_reason"])
+        self.assertEqual(row["last_seen"], "2027-01-05")
+        self.assertEqual(row["days_seen"], 2)
+        self.assertEqual(row["phenomenon"], "重新出现")
+        self.assertEqual([e["link"] for e in row["evidence"]],
+                         ["https://e.com/a", "https://e.com/new"])
+
+    def test_dormant_signal_reappearing_as_new_reopens(self):
+        ledger = signals.merge_day({"signals": []}, "2027-01-02", [_sig()])
+        ledger = signals.close_stale(ledger, "2027-02-01")
+        self.assertEqual(ledger["signals"][0]["status"], "dormant")
+        out = signals.merge_day(ledger, "2027-02-02", [_sig()])
+        row = out["signals"][0]
+        self.assertEqual(row["status"], "open")
+        self.assertIsNone(row["closed_reason"])
+        self.assertEqual(row["last_seen"], "2027-02-02")
+        self.assertEqual(row["days_seen"], 2)
+
+    def test_promoted_signal_new_keeps_promoted(self):
+        ledger = signals.merge_day({"signals": []}, "2027-01-02", [_sig()])
+        ledger["signals"][0]["status"] = "promoted"
+        ledger["signals"][0]["question_slug"] = "q-demo"
+        out = signals.merge_day(ledger, "2027-01-05", [_sig(phenomenon="补充")])
+        row = out["signals"][0]
+        self.assertEqual(row["status"], "promoted")
+        self.assertEqual(row["question_slug"], "q-demo")
+        self.assertEqual(row["phenomenon"], "补充")
+        self.assertEqual(row["last_seen"], "2027-01-05")
+        self.assertEqual(row["days_seen"], 2)
 
     def test_close_accepts_why_as_reason(self):
         ledger = signals.merge_day({"signals": []}, "2027-01-02", [_sig()])
