@@ -2,32 +2,49 @@
 """signals.py — 每日简报「值得跟踪的信号」结构化校验与跨期台账。
 
 P0（方案 A + B 第一刀）：
-- `normalize_signals(raw, items)`：把 LLM 同一次调用里追加的 signals[] 归一化——
-  evidence 材料编号映射回 {link,title,source,published}、生成稳定 signal_id、
+- `normalize_signals(raw, items, ledger=None)`：把 LLM 同一次调用里追加的
+  signals[] 归一化——evidence 材料编号映射回 {link,title,source,published}、
+  生成稳定 signal_id、处理 action（new / continue / close）与 ledger_id、
   交给 `validate()` 过滤。
 - `validate(signals)`：pillar ∈ taxonomy.PILLARS 且非 offtopic；每条 ≥1 条带
   link 的证据；watch 非空；watch_rule.series 不在 market_collect.FORECASTABLE
   时只丢该 rule（watch_rule 选填，丢了不影响信号本身）。
-- `merge_day(ledger, day, signals)`：同 id 合并进台账（out/signals/ledger.json），
-  幂等。P0 只做同 id 合并；相似合并、续报/关闭、晋升留到 P1/P2。
+- `merge_day(ledger, day, signals)`：合并进台账（out/signals/ledger.json），
+  幂等。new / 缺 action 走同 id 合并；continue 合并到 ledger_id 并刷新
+  last_seen/days_seen；close 只能引用台账已有 id 并必须带理由，置
+  status=closed + closed_reason。
+- `close_stale(ledger, day, days=21)` / `signals.py --close-stale`：
+  last_seen 超过 21 天仍 open → dormant（只标不删）。
+- `recent_open(ledger, day, days=14, limit=12)`：给简报 prompt 注入的台账段。
 
 依赖方向：digest → signals。decide 已经 import digest，所以这里**不** import
 decide，watch_rule 白名单直接用 market_collect.FORECASTABLE（decide 的
 FORECAST_SERIES 同源）。
 """
+import argparse
 import copy
 import hashlib
+import os
 import re
+import sys
 import unicodedata
-from datetime import datetime
+from datetime import date, datetime, timezone
 
 import jsonio
 import log
 import market_collect
 import taxonomy
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER_VERSION = 1
-_RULE_OPS = {">=", "<=", ">", "<", "=="}
+ACTIONS = ("new", "continue", "close")
+# prompt 只让模型写 >= 或 <=；forecast.OPS 还支持 > / <，这里按 prompt 收紧，
+# 不接收 == 等 forecast 无法判定的算子。
+_RULE_OPS = (">=", "<=")
+STALE_DAYS = 21
+LEDGER_PROMPT_DAYS = 14
+LEDGER_PROMPT_LIMIT = 12
+DEFAULT_LEDGER = os.path.join(HERE, "out", "signals", "ledger.json")
 _WORD_RE = re.compile(r"[^\w]+")
 
 
@@ -48,6 +65,13 @@ def _text(value):
     return value.strip() if isinstance(value, str) else ""
 
 
+def _parse_day(value):
+    try:
+        return date.fromisoformat(str(value or "")[:10])
+    except ValueError:
+        return None
+
+
 def _rule(rule):
     """校验 watch_rule；series 不在白名单或形状不对 → None（只丢该 rule）。"""
     if not isinstance(rule, dict):
@@ -55,7 +79,7 @@ def _rule(rule):
     series = _text(rule.get("series"))
     op = _text(rule.get("op"))
     value = rule.get("value")
-    date = _text(rule.get("date"))
+    date_s = _text(rule.get("date"))
     if series not in market_collect.FORECASTABLE:
         return None
     if op not in _RULE_OPS:
@@ -63,10 +87,10 @@ def _rule(rule):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
     try:
-        datetime.strptime(date, "%Y-%m-%d")
+        datetime.strptime(date_s, "%Y-%m-%d")
     except ValueError:
         return None
-    return {"series": series, "op": op, "value": value, "date": date}
+    return {"series": series, "op": op, "value": value, "date": date_s}
 
 
 def _evidence(raw_ev, items):
@@ -96,6 +120,13 @@ def _evidence(raw_ev, items):
     return out
 
 
+def _row_evidence(row):
+    ev = row.get("evidence")
+    if not isinstance(ev, list):
+        return []
+    return [dict(e) for e in ev if isinstance(e, dict) and _text(e.get("link"))]
+
+
 def validate(signals):
     """过滤不合格信号，返回合格子集；watch_rule 不合白名单只丢该 rule，不丢信号。"""
     out = []
@@ -120,39 +151,111 @@ def validate(signals):
     return out
 
 
-def normalize_signals(raw, items):
+def _open_index(ledger):
+    """台账中 status=open 的条目索引 {id: row}；兼容直接传 id 集合。"""
+    if isinstance(ledger, dict):
+        rows = ledger.get("signals")
+        if not isinstance(rows, list):
+            return {}
+        return {
+            str(r["id"]): r for r in rows
+            if isinstance(r, dict) and r.get("id")
+            and (r.get("status") or "open") == "open"
+        }
+    if isinstance(ledger, (set, frozenset, list, tuple)):
+        return {str(x): {} for x in ledger if isinstance(x, str) and x}
+    return {}
+
+
+def normalize_signals(raw, items, ledger=None, ledger_ids=None):
     """把 LLM 的 signals（{"signals":[...]} 或直接列表）归一化成台账/落盘用的结构。
 
-    解析/校验失败不抛异常：不合格条目被丢弃并 log.warn，调用方拿到的始终是列表。
+    action 不合法（或缺失）按 new 处理；continue 引用了台账里不存在/非 open 的
+    id 时兜底为 new；close 只能引用台账里 open 的 id 且必须带理由（否则整条
+    忽略并 log.warn）。解析/校验失败不抛异常：不合格条目被丢弃并 log.warn，
+    调用方拿到的始终是列表。
     """
     if isinstance(raw, dict):
         entries = raw.get("signals")
     else:
         entries = raw
     if not isinstance(entries, list):
+        log.warn("signals.not_list", kind=type(entries).__name__)
         return []
+    open_index = _open_index(ledger if ledger is not None else ledger_ids)
     items = items or []
     candidates, seen_ids = [], set()
     for entry in entries:
         if not isinstance(entry, dict):
             continue
+        action = _text(entry.get("action")).lower()
+        if action not in ACTIONS:
+            if action:
+                log.warn("signals.invalid_action", action=action[:32])
+            action = "new"
+        ledger_id = _text(entry.get("ledger_id")) or None
+        row = open_index.get(ledger_id) if ledger_id else None
+        if action == "close":
+            if row is None:
+                log.warn("signals.close_rejected", ledger_id=ledger_id or "",
+                         reason="unknown_ledger_id")
+                continue
+            if not (_text(entry.get("closed_reason")) or _text(entry.get("why"))):
+                log.warn("signals.close_rejected", ledger_id=ledger_id,
+                         reason="missing_reason")
+                continue
+        elif action == "continue":
+            if row is None:
+                log.warn("signals.continue_fallback_new", ledger_id=ledger_id or "")
+                action, ledger_id = "new", None
+        if action == "new":
+            ledger_id, row = None, None
         title = _text(entry.get("title"))
         pillar = _text(entry.get("pillar"))
+        if row is not None:
+            # 续报/关闭指向台账既有条目：标题、主线沿用台账，缺了才用本次的
+            title = _text(row.get("title")) or title
+            pillar = _text(row.get("pillar")) or pillar
         if not title or not pillar:
             continue
-        sid = signal_id(pillar, title)
-        if sid in seen_ids:  # 同一期里同 id 重复出现只留第一条
+        if row is not None and ledger_id:
+            sid = ledger_id
+        else:
+            sid = signal_id(pillar, title)
+        if sid in seen_ids:  # 同一期里同一 id 重复出现只留第一条
             continue
         seen_ids.add(sid)
+        phenomenon = _text(entry.get("phenomenon"))
+        why = _text(entry.get("why"))
+        watch = _text(entry.get("watch"))
+        ev = _evidence(entry.get("evidence"), items)
+        closed_reason = None
+        if action == "close":
+            closed_reason = _text(entry.get("closed_reason")) or why
+            # close 允许只给 id + 理由：其余展示字段沿用台账，理由只认本次给的
+            if row is not None:
+                phenomenon = phenomenon or _text(row.get("phenomenon"))
+                why = why or _text(row.get("why"))
+                watch = watch or _text(row.get("watch"))
+        elif action == "continue":
+            if row is not None:
+                phenomenon = phenomenon or _text(row.get("phenomenon"))
+                why = why or _text(row.get("why"))
+                watch = watch or _text(row.get("watch"))
+        if row is not None and not ev:
+            ev = _row_evidence(row)
         candidates.append({
             "id": sid,
+            "action": action,
+            "ledger_id": ledger_id,
             "title": title,
             "pillar": pillar,
-            "phenomenon": _text(entry.get("phenomenon")),
-            "why": _text(entry.get("why")),
-            "watch": _text(entry.get("watch")),
+            "phenomenon": phenomenon,
+            "why": why,
+            "watch": watch,
             "watch_rule": _rule(entry.get("watch_rule")),
-            "evidence": _evidence(entry.get("evidence"), items),
+            "evidence": ev,
+            "closed_reason": closed_reason,
         })
     kept = validate(candidates)
     if len(kept) != len(entries):
@@ -175,13 +278,32 @@ def _merge_evidence(old, new):
     return out
 
 
+def _merge_into(row, day, sig):
+    """同 id / continue 共用：刷新 last_seen/days_seen、evidence 去重追加、字段取新。"""
+    last = row.get("last_seen") or ""
+    if not last or day > last:
+        row["last_seen"] = day
+        row["days_seen"] = int(row.get("days_seen") or 0) + 1
+    # day == last（同日重跑）或 day < last（乱序旧日期）都不改天数，保证幂等
+    row["evidence"] = _merge_evidence(row.get("evidence"), sig.get("evidence"))
+    for key in ("phenomenon", "why", "watch"):
+        value = sig.get(key)
+        if value:
+            row[key] = value
+    if sig.get("watch_rule") is not None:
+        row["watch_rule"] = sig["watch_rule"]
+
+
 def merge_day(ledger, day, signals):
     """把某一天的 signals 合并进台账，返回新台账（不改入参，幂等）。
 
-    同 id 合并：last_seen 前进则 days_seen+1，同日重跑不变；evidence 去重追加；
-    phenomenon / why / watch 取新（新值为空则保留旧值）；watch_rule 新值非空才覆盖；
-    first_seen / status / question_slug / closed_reason 保持不动。新 id 追加为
-    status=open，first_seen=last_seen=day，days_seen=1。
+    - new（或 action 缺失/不合法）：现有同 id 合并逻辑；新 id 追加为
+      status=open，first_seen=last_seen=day，days_seen=1。
+    - continue：找到 ledger_id 对应行，按同 id 合并逻辑刷新 last_seen /
+      days_seen / evidence / phenomenon / why / watch / watch_rule；id 与
+      title/pillar 保持不变。ledger_id 不存在时兜底走 new。
+    - close：必须能找到 ledger_id 对应行且带理由（closed_reason 或 why），
+      否则忽略（不新建、不改动）；成功则 status=closed、closed_reason=理由。
     """
     out = copy.deepcopy(ledger) if isinstance(ledger, dict) else {}
     rows = out.get("signals")
@@ -194,7 +316,34 @@ def merge_day(ledger, day, signals):
     for sig in signals or []:
         if not isinstance(sig, dict):
             continue
-        sid = sig.get("id")
+        action = _text(sig.get("action")).lower()
+        if action not in ACTIONS:
+            action = "new"
+        ledger_id = _text(sig.get("ledger_id"))
+        if action == "continue":
+            row = by_id.get(ledger_id) if ledger_id else None
+            if row is not None:
+                _merge_into(row, day, sig)
+                continue
+            action = "new"  # 未知 ledger_id：兜底当 new
+        elif action == "close":
+            row = by_id.get(ledger_id) if ledger_id else None
+            reason = _text(sig.get("closed_reason")) or _text(sig.get("why"))
+            if row is None or not reason:
+                log.warn("signals.close_rejected", ledger_id=ledger_id or "",
+                         day=day,
+                         reason="unknown_ledger_id" if row is None else "missing_reason")
+                continue
+            row["status"] = "closed"
+            row["closed_reason"] = reason
+            continue
+
+        sid = _text(sig.get("id"))
+        if not sid:
+            title = _text(sig.get("title"))
+            pillar = _text(sig.get("pillar"))
+            if title and pillar:
+                sid = signal_id(pillar, title)
         if not sid:
             continue
         row = by_id.get(sid)
@@ -218,19 +367,51 @@ def merge_day(ledger, day, signals):
             rows.append(row)
             by_id[sid] = row
             continue
+        _merge_into(row, day, sig)
+    return out
 
-        last = row.get("last_seen") or ""
-        if not last or day > last:
-            row["last_seen"] = day
-            row["days_seen"] = int(row.get("days_seen") or 0) + 1
-        # day == last（同日重跑）或 day < last（乱序旧日期）都不改天数，保证幂等
-        row["evidence"] = _merge_evidence(row.get("evidence"), sig.get("evidence"))
-        for key in ("phenomenon", "why", "watch"):
-            value = sig.get(key)
-            if value:
-                row[key] = value
-        if sig.get("watch_rule") is not None:
-            row["watch_rule"] = sig["watch_rule"]
+
+def recent_open(ledger, day, days=LEDGER_PROMPT_DAYS, limit=LEDGER_PROMPT_LIMIT):
+    """近 days 天内 last_seen 的 open 信号（按 last_seen/days_seen 倒序，最多 limit 条）。"""
+    rows = ledger.get("signals") if isinstance(ledger, dict) else None
+    today = _parse_day(day)
+    if today is None or not isinstance(rows, list) or limit <= 0:
+        return []
+    out = []
+    for row in rows:
+        if not isinstance(row, dict) or row.get("status") != "open":
+            continue
+        if not _text(row.get("id")):
+            continue
+        last = _parse_day(row.get("last_seen"))
+        if last is None or (today - last).days > days:
+            continue
+        out.append(row)
+    out.sort(key=lambda r: (str(r.get("last_seen") or ""),
+                            int(r.get("days_seen") or 0),
+                            str(r.get("id") or "")), reverse=True)
+    return out[:limit]
+
+
+def close_stale(ledger, day, days=STALE_DAYS):
+    """last_seen 超过 days 天仍 open 的信号 → status=dormant（只标不删，幂等）。"""
+    out = copy.deepcopy(ledger) if isinstance(ledger, dict) else {}
+    rows = out.get("signals")
+    if not isinstance(rows, list):
+        rows = []
+    out["version"] = out.get("version") or LEDGER_VERSION
+    out["signals"] = rows
+    today = _parse_day(day)
+    if today is None:
+        return out
+    for row in rows:
+        if not isinstance(row, dict) or row.get("status") != "open":
+            continue
+        last = _parse_day(row.get("last_seen"))
+        if last is None:
+            continue
+        if (today - last).days > days:
+            row["status"] = "dormant"
     return out
 
 
@@ -244,3 +425,28 @@ def load_ledger(path):
 
 def save_ledger(path, ledger):
     jsonio.dump_json(path, ledger, indent=1)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="信号台账维护")
+    ap.add_argument("--close-stale", action="store_true",
+                    help="last_seen 超过 21 天仍 open → status=dormant（只标不删）")
+    ap.add_argument("--ledger", default=DEFAULT_LEDGER, help="台账路径")
+    ap.add_argument("--days", type=int, default=STALE_DAYS, help="休眠阈值天数")
+    ap.add_argument("--day", default=None, help="基准日期 YYYY-MM-DD（默认今天 UTC）")
+    args = ap.parse_args(argv)
+    if not args.close_stale:
+        ap.print_help()
+        return 2
+    day = args.day or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    ledger = load_ledger(args.ledger)
+    updated = close_stale(ledger, day, days=args.days)
+    marked = sum(1 for old, new in zip(ledger["signals"], updated["signals"])
+                 if isinstance(old, dict) and old.get("status") != new.get("status"))
+    save_ledger(args.ledger, updated)
+    print(f"close-stale: {marked} -> dormant (day={day}, days>{args.days})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
