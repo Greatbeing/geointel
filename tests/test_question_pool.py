@@ -125,7 +125,10 @@ class ReplenishTest(unittest.TestCase):
         # replenish 内部 import store —— 直接 patch store.window
         import store as store_mod
         with mock.patch.object(store_mod, "window", lambda *a, **k: []):
-            added = question_pool.replenish(path, n=1, chat=fake_chat)
+            # 显式给一个不存在的台账，避免读到本机 out/signals/ledger.json 走晋升路径
+            added = question_pool.replenish(
+                path, n=1, chat=fake_chat,
+                ledger_path=os.path.join(os.path.dirname(path), "ledger-missing.json"))
         self.assertEqual(len(added), 1)
         self.assertEqual(added[0]["slug"], "oil-60")
         self.assertFalse(seen["bad"][0])

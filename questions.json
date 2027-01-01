@@ -6,7 +6,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "fx"
+   "pillar": "fx",
+   "source": "handwritten"
   },
   {
    "question": "未来 90 天世界银行、亚行、亚投行的气候与政策性贷款是否加速，以及 ESF/采购规则调整会否实质改变主权借款国的融资成本与准入条件",
@@ -14,7 +15,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "fiscal_sovereign"
+   "pillar": "fiscal_sovereign",
+   "source": "handwritten"
   },
   {
    "question": "未来 90 天全球实际利率（DFII10）与美元走势会否使主要新兴市场的 r−g 转正，哪些主权的总融资需求与评级最先承压",
@@ -22,7 +24,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "fiscal_sovereign"
+   "pillar": "fiscal_sovereign",
+   "source": "handwritten"
   },
   {
    "question": "未来 90 天全球金融条件是收紧还是放松：美国高收益利差（USHY）与 VIX 能否维持低位，美元外币债务的再融资窗口是否收窄",
@@ -30,7 +33,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "credit"
+   "pillar": "credit",
+   "source": "handwritten"
   },
   {
    "question": "未来 90 天美联储是否再加息：联邦基金利率（DFF）相对泰勒规则与 2 年期美债隐含路径的偏离会如何收敛",
@@ -38,7 +42,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "monetary"
+   "pillar": "monetary",
+   "source": "handwritten"
   },
   {
    "question": "未来 90 天 10 年期美债收益率（DGS10）是否突破 5%：上行主要来自期限溢价（TP10）还是实际利率（DFII10），2s10s 是陡峭化还是平坦化",
@@ -46,7 +51,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "rates"
+   "pillar": "rates",
+   "source": "handwritten"
   },
   {
    "question": "未来 90 天美国通胀预期是否脱锚：10 年盈亏平衡通胀（T10YIE）与核心 PCE 同比的走向，以及失业率变化对衰退概率的含义",
@@ -54,7 +60,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "growth_inflation"
+   "pillar": "growth_inflation",
+   "source": "handwritten"
   },
   {
    "question": "未来 90 天布伦特原油是否跌破 60 美元：地缘风险溢价回吐与 OPEC+ 供给政策哪一个主导，对全球通胀的传导有多大",
@@ -62,7 +69,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "commodities"
+   "pillar": "commodities",
+   "source": "handwritten"
   },
   {
    "question": "未来 90 天美国高收益债利差（USHY）是否走阔到 4pp 以上：利率高位下的再融资压力会否引发违约周期",
@@ -70,7 +78,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "credit"
+   "pillar": "credit",
+   "source": "handwritten"
   },
   {
    "question": "未来 90 天美国关税与出口管制是否升级：中美贸易摩擦与地缘冲突通过人民币汇率、油价和供应链转移对亚洲经济体的冲击",
@@ -78,7 +87,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "trade_geo"
+   "pillar": "trade_geo",
+   "source": "handwritten"
   },
   {
    "question": "未来 90 天，霍尔木兹海峡通行是否出现实质性中断：布伦特原油近月合约是否突破 95 美元/桶、中东至亚洲 VLCC 运费（TD3C）是否翻倍，以及 IEA 是否启动协调释储或美英是否宣布护航行动——三者中至少两项同时发生即判定为中断，否则为未中断",
@@ -86,7 +96,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "commodities"
+   "pillar": "commodities",
+   "source": "llm-replenish"
   },
   {
    "question": "未来 90 天，IMF 对乌克兰的贷款是否被判定为不可持续并触发重组路径：IMF 是否在 90 天内发布新的债务可持续性评估（DSA）将乌克兰风险评级下调至“不可持续”并附加官方债权人重组前提，或乌克兰是否宣布与官方债权人启动重组谈判——任一发生即为“是”",
@@ -94,7 +105,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "fiscal_sovereign"
+   "pillar": "fiscal_sovereign",
+   "source": "llm-replenish"
   },
   {
    "question": "未来 90 天，美国对华半导体出口管制是否进一步升级到“盟友不跟随”的程度：美国是否新增对第三国转口/设备维护的限制条款，且荷兰、日本、韩国中至少一国公开表示不跟进或申请豁免——两者同时发生即为“是”，否则为“否”",
@@ -102,7 +114,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "trade_geo"
+   "pillar": "trade_geo",
+   "source": "llm-replenish"
   },
   {
    "question": "未来 90 天，新兴市场主权债务重组是否出现新的违约或准违约案例：塞内加尔、巴基斯坦、赞比亚、加纳、埃塞俄比亚中是否至少一国在 90 天内出现未按期支付、宣布暂停偿债或与 IMF 达成需债权人减记的新安排——任一发生即为“是”",
@@ -110,7 +123,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "fiscal_sovereign"
+   "pillar": "fiscal_sovereign",
+   "source": "llm-replenish"
   },
   {
    "question": "未来 90 天，韩国央行与政府就迁址首尔的冲突是否升级为货币政策独立性事件：韩国央行是否公开拒绝迁址时间表、行长是否以辞职相威胁，或韩元兑美元是否在 90 天内贬值超过 5% 且韩国国债利差走阔——任一发生即为“是”",
@@ -118,7 +132,8 @@
    "days": 30,
    "horizon": 90,
    "items": 120,
-   "pillar": "monetary"
+   "pillar": "monetary",
+   "source": "llm-replenish"
   }
  ]
 }

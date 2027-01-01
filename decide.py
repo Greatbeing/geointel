@@ -559,14 +559,29 @@ def latest_days(out_dir):
     return latest
 
 
+def _rotation_questions(path, fallback):
+    """按 questions.json 现有题重建 state 的题单；文件读不到时退回调用方传入的 qs。
+
+    补题（replenish）之后若还没轮转过，调用方的 qs 可能是旧快照（曾出现 state 10 行
+    而 questions.json 已 15 题）；以磁盘上的 questions.json 为准即可自愈。
+    """
+    data = jsonio.load_json(path, None)
+    if isinstance(data, dict):
+        data = data.get("questions")
+    if isinstance(data, list):
+        return [q for q in data if isinstance(q, dict) and q.get("question")]
+    return list(fallback or [])
+
+
 def write_rotation_state(path, out_dir, qs, latest, today_slug=None, detail=""):
     """轮转模式的状态文件：每个问题的最新备忘录日期 + 本次轮到谁。
 
     旧版只有 run_questions 写 state.json，每日轮转从不更新，文件会永远停在
     第一次全量运行的那天（线上曾停在 2026-11-21），读者会误以为系统没在跑。
+    每次按 questions.json 现有题重建，避免补题后 state 停在旧题数。
     """
     rows = []
-    for q in qs:
+    for q in _rotation_questions(path, qs):
         slug = q.get("slug") or hashlib.sha1(q["question"].encode()).hexdigest()[:6]
         rows.append({"slug": slug, "question": q["question"],
                      "latest_memo": latest.get(slug) or "",
