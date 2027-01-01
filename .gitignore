@@ -18,3 +18,7 @@ __pycache__/
 .pytest_cache/
 .publish.lock
 render.lock
+
+# 本地评审稿与 agent 快照，不进 git
+review/
+.alma-snapshots/

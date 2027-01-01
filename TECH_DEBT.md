@@ -14,8 +14,8 @@
 > | 静默 `except: pass` | **1 处**（`log.py`，日志模块自身；有测试守卫） | grep |
 > | `print()` / `log.*()` 调用 | 114 / 20 | grep |
 > | `run-*.sh` / systemd unit | 7 / 14 | 文件计数 |
-> | 单元测试 | 674 个（3 skip） | `unittest discover` |
-> | 行覆盖率 | **78.0%**（门禁 70%） | `coverage report` |
+> | 单元测试 | 1095 个 | `unittest discover`（2027-01-01 复测） |
+> | 行覆盖率 | **78.2%**（门禁 70%） | `coverage report`（2027-01-01 复测） |
 > | mypy（宽松模式） | **0 错误 / 116 文件** | `mypy .` |
 >
 > 已在本轮修复：ruff 增加 SIM115（未关闭句柄）、CI 覆盖率门禁、mypy 硬闸门、
