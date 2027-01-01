@@ -1,15 +1,31 @@
 <p align="center">
-  <a href="https://greatbeing.github.io/geointel/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png"><img src=".github/assets/banner-light.png" alt="geointel — 全球宏观 · 判断账本 · 到期对账" width="100%"></picture></a>
+  <a href="https://greatbeing.github.io/geointel/en/index.html"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png"><img src=".github/assets/banner-light.png" alt="geointel — a verifiable macro forecasting and calibration intelligence system" width="100%"></picture></a>
 </p>
 
 <p align="center">
-  <a href="https://greatbeing.github.io/geointel/"><b>在线阅读</b></a>
+  <b>English edition</b>&nbsp;
+  <a href="https://greatbeing.github.io/geointel/en/index.html">Home</a>
+  &nbsp;·&nbsp;
+  <a href="https://greatbeing.github.io/geointel/en/macro.html">10+3 Macro</a>
+  &nbsp;·&nbsp;
+  <a href="https://greatbeing.github.io/geointel/en/track-record.html">Track record</a>
+  &nbsp;·&nbsp;
+  <a href="https://greatbeing.github.io/geointel/en/methodology.html">Methodology</a>
+</p>
+
+<p align="center">
+  <b>中文站</b>&nbsp;
+  <a href="https://greatbeing.github.io/geointel/">首页</a>
   &nbsp;·&nbsp;
   <a href="https://greatbeing.github.io/geointel/pillars.html">全球主线</a>
   &nbsp;·&nbsp;
   <a href="https://greatbeing.github.io/geointel/macro.html">区域宏观研究</a>
   &nbsp;·&nbsp;
   <a href="https://greatbeing.github.io/geointel/track-record.html">预测战绩</a>
+  &nbsp;·&nbsp;
+  <a href="https://greatbeing.github.io/geointel/calibration.html">概率校准</a>
+  &nbsp;·&nbsp;
+  <a href="https://greatbeing.github.io/geointel/signals.html">信号台账</a>
   &nbsp;·&nbsp;
   <a href="https://greatbeing.github.io/geointel/search.html">检索</a>
   &nbsp;·&nbsp;
@@ -24,165 +40,174 @@
 
 <br>
 
-> 多数情报工具止于「发生了什么」。geointel 用框架先把它读懂，再多走三步：**写下推导，给出概率，并在到期那天认账。**
+# geointel
+
+> **A verifiable macro forecasting and calibration intelligence system.** It writes judgements down before the fact, settles them by machine when they come due, and feeds the score back into the next judgement.
+>
+> 可验证的宏观预测校准智能系统：事前写下判断，到期由机器结算，再把分数回流进下一次判断。
+
+Most intelligence tools stop at what happened. geointel closes the loop: it reads the world through explicit frameworks, writes the reasoning down, attaches probabilities, and settles the bill on the date it promised.
 
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/loop-dark.png"><img src=".github/assets/loop-light.png" alt="采集 → 简报 → 研究 → 判断 → 对账"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/loop-dark.png"><img src=".github/assets/loop-light.png" alt="Collect → Digest → Research → Decide → Settle"></picture>
 
 <br>
 
-> 更新可通过 [Atom feed](https://greatbeing.github.io/geointel/feed.xml) 订阅（60 条最新简报+备忘录）；
-> 站点的 [sitemap](https://greatbeing.github.io/geointel/sitemap.xml) 列出全部页面。
+> Updates are available via [Atom feed](https://greatbeing.github.io/geointel/feed.xml) (the latest 60 briefs and memos); the site's [sitemap](https://greatbeing.github.io/geointel/sitemap.xml) lists every page.
 
-### 五条原则
+## The loop
 
-**只说材料里有的。** 每个结论附原文链接与抓取时间；材料不够，就写「材料不足」，不让模型补。
+Six links, each with a written artifact and a defined hand-off to the next:
 
-**先框架，后判断。** 每条主线有一张分析框架卡片（`frameworks/pillars.json`）：理论、关键变量、传导机制、领先指标。备忘录先做框架诊断，再写市场已定价什么、我们和市场哪里不一样，最后才给判断——洞察就是那个分歧。
+| # | Link | What happens | Where it lives |
+|---|---|---|---|
+| 1 | **Daily digest** — perception | Every day the system collects the past 24 hours of open-source material, selects up to 70 items, and writes a five-section brief plus a market dashboard strip. | `out/digest/`, home page |
+| 2 | **Signal ledger** — memory | Signals from the brief are extracted into a structured, cross-day ledger: repeated mentions continue a row, resolved themes close with a reason, unseen rows go dormant. | `out/signals/ledger.json`, `signals.html` |
+| 3 | **Question promotion** — commitment | Signals that persist long enough are promoted into 90-day decision questions under per-pillar quotas; every question keeps its lineage. | `questions.json` |
+| 4 | **Decision memo** — forecast | One question a day becomes a memo with scenario probabilities, triggers, falsifiers and 3–5 binary sub-forecasts bound to market series. | `out/decisions/` |
+| 5 | **Machine settlement** | Due sub-forecasts and signal watch rules are settled from market data by fixed series, operator, threshold and date — no human reading the news. | `forecasts.jsonl`, ledger `score` |
+| 6 | **Calibration** | Brier scores, hit rates and the signal scorecard are published, and settled calibration is fed back into the next memo's prompt. | `calibration.html`, `track-record.html` |
 
-**给概率，不给形容词。** 「可能」「或将」不算判断。备忘录写情景概率（由关键变量的取值区间推导）、触发条件、证伪条件和复盘日期；每份还附 3–5 条绑定市场序列的子预测（7 / 30 / 90 天）。
+## What "verifiable" means
 
-**到期认账。** 子预测由系统按行情自动结算并计 Brier，偏差再回流到下一份备忘录的提示词；情景走向在复盘日登记。猜对猜错都留在战绩页上。
+Five hard standards, enforced in code:
 
-**宁缺毋滥的告警。** 主体、动作、对象须在同一篇材料里同时成立；可再请 LLM 逐条复核，出错时降级而不沉默。
+1. **Registered in advance, not silently rewritten.** A recorded scenario outcome is not overwritten by default: `score.py` / `review.py` refuse silent re-judgement, and changing a call requires `--force`, which appends the old outcome to `outcome_history`. Registrations made before the review date are flagged `early` and kept out of formal calibration statistics. Settled sub-forecasts are never recomputed; if a memo is regenerated with a different probability or resolution condition, its fingerprint changes and the old settlement is voided rather than reused.
+2. **No look-ahead.** A memo uses only evidence available before publication. Event-trigger settlement windows are floored at the report date (`macro_events.window_items(not_before=...)`), so an event that happened before the forecast was published cannot be counted as a hit.
+3. **Machine settlement.** Every sub-forecast pins its series, operator, threshold and date before the fact — e.g. `{"series": "DGS10", "op": ">=", "value": 4.5, "date": "2027-01-15"}` — and `forecast.py --settle` resolves it against the latest observation on or before the settlement date. Signal `watch_rule`s settle the same way. If the data is not there, the result is "unresolvable", not a guess.
+4. **Publicly checkable.** The [track record](https://greatbeing.github.io/geointel/track-record.html), [calibration](https://greatbeing.github.io/geointel/calibration.html) and [signal ledger](https://greatbeing.github.io/geointel/signals.html) pages are rendered from the same ledgers the code writes; every judgement links back to its sources.
+5. **Quantified calibration.** Scenario probabilities are scored with Brier (plus a Brier Skill Score against a uniform guess); sub-forecasts are scored with Brier and bucketed by stated probability; signal watch rules report hit / miss / unresolved and a hit rate. Once at least five sub-forecasts have settled, the calibration gap is written into the next memo's prompt.
 
-<br>
+## Five principles
 
-### 全球宏观主线（8 条）
+**Only what is in the material.** Every conclusion carries a link to the original and its fetch time; when the material is thin, the brief says "insufficient material" rather than letting the model fill the gap.
 
-`questions.json` 共 15 题，每题标一条主线，每天轮转更新一题。每份备忘录的推导结构固定为：**框架诊断 → 市场定价与分歧 → 传导链 → 关键不确定性 → 情景（概率由变量区间推出）→ 选项与触发条件 → 证伪条件**，并即时评结构分与分析分（后者评推导质量：框架、分歧、传导链依据、驱动变量、概率推导、较上期变化）。
+**Framework first, judgement second.** Each pillar has a framework card (`frameworks/pillars.json`): theory, key variables, transmission mechanism, leading indicators. A memo runs the framework diagnosis first, then asks what the market has priced and where we disagree, and only then makes the call — the insight is that disagreement.
 
-| 主线 | 框架要点 | 关键序列 |
+**Probabilities, not adjectives.** "May" or "could" is not a call. A memo states scenario probabilities (derived from the ranges of key variables), trigger conditions, falsifiers and a review date; it also carries 3–5 sub-forecasts bound to market series (7 / 30 / 90 days).
+
+**Settle when due.** Sub-forecasts are settled automatically by the system from market data and scored with Brier; the error flows back into the next memo's prompt. Scenario outcomes are recorded on the review date. Right or wrong, both stay on the track-record page.
+
+**Alerts with a high bar.** Subject, action and object must all appear in the same item; an LLM can re-check each hit item by item, and when it fails the alert degrades rather than going silent.
+
+## Eight pillars
+
+`questions.json` holds 15 questions today — 10 handwritten seeds and 5 LLM-replenished — each tagged with one pillar, with one question rotated per day. Every memo follows the same structure: **framework diagnosis → market pricing and disagreement → transmission chain → key uncertainties → scenarios (probabilities derived from variable ranges) → options and triggers → falsifiers**, and is scored on save for structure and analysis quality (the latter grades the reasoning: framework, disagreement, evidence for the transmission chain, drivers, probability derivation, change from the previous memo).
+
+| Pillar | Framework focus | Key series |
 |---|---|---|
-| 货币政策 | 泰勒规则偏离、央行反应函数、市场隐含路径 | `DFF` `ECBDFR` `DGS2` |
-| 利率与曲线 | 期限溢价分解、曲线形态与周期 | `DGS10` `US210` `TP10`（背景）`DFII10` |
-| 美元与外汇 | 实际利差、美元微笑、国际收支 | `DTWEXBGS` `USDCNY` `EURUSD` `USDJPY` |
-| 增长与通胀 | 产出缺口、菲利普斯曲线、通胀预期是否脱锚 | `CPILFESL` `PCEPILFE` `UNRATE` `T10YIE` |
-| 商品与能源 | 供需平衡、库存与期限结构、地缘风险溢价 | `BRENT` `WTI` `HHGAS` `COPPER`（背景） |
-| 信用与金融条件 | 信贷周期、金融条件指数、金融加速器 | `USHY` `VIX` |
-| 财政与主权 | 主权债务可持续性：债务动态 Δd≈(r−g)·d−pb、LIC DSF、MAC SRDSF、外部脆弱性 | `DFII10` `DGS10` `DTWEXBGS` + World Bank 年度指标 |
-| 贸易与地缘 | 关税转嫁与贸易转移、供应链重构 | `USDCNY` `BRENT` |
+| Monetary policy | Taylor-rule deviations, central-bank reaction functions, market-implied path | `DFF` `ECBDFR` `DGS2` |
+| Rates & the curve | Term-premium decomposition, curve shape and the cycle | `DGS10` `US210` `TP10` (background) `DFII10` |
+| Dollar & FX | Real rate differentials, dollar smile, balance of payments | `DTWEXBGS` `USDCNY` `EURUSD` `USDJPY` |
+| Growth & inflation | Output gap, Phillips curve, whether inflation expectations are anchored | `CPILFESL` `PCEPILFE` `UNRATE` `T10YIE` |
+| Commodities & energy | Supply-demand balance, inventories and term structure, geopolitical risk premium | `BRENT` `WTI` `HHGAS` `COPPER` (background) |
+| Credit & financial conditions | Credit cycle, financial conditions indices, financial accelerator | `USHY` `VIX` |
+| Fiscal & sovereign | Sovereign debt sustainability: debt dynamics Δd≈(r−g)·d−pb, IMF LIC DSF, MAC SRDSF, external vulnerability | `DFII10` `DGS10` `DTWEXBGS` + World Bank annual indicators |
+| Trade & geopolitics | Tariff pass-through and trade diversion, supply-chain reconfiguration | `USDCNY` `BRENT` |
 
-中国是主干经济体（美、欧、日、中并列），同时也是下面区域透镜的成员。财政与主权主线看的是主权债务可持续性，不是融资执行细节。
+China is a core economy (alongside the US, euro area and Japan) and also a member of the regional lens below. The fiscal & sovereign pillar is about sovereign debt sustainability, not the mechanics of financing.
 
-**子预测（自动结算）**：每份备忘录的 `forecasts` 是绑定日频序列的二元命题（如「2027-01-12 前后 10 年美债 ≥ 4.50%，概率 35%」）。`market_collect.py` 每日取数后由 `forecast.py` 按结算日当天或之前最近一条观测自动判定，写入 `forecasts.jsonl`；战绩页展示台账、分档校准与距阈值最近的读数。月频/周频序列只作背景，不用于结算——拿不到数据就记「无法结算」，不猜。
+**Sub-forecasts (settled automatically).** Each memo's `forecasts` are binary propositions bound to daily series (for example, "US 10-year Treasury ≥ 4.50% around 2027-01-12, probability 35%"). After `market_collect.py` fetches daily data, `forecast.py` settles each proposition against the latest observation on or before its settlement date and appends the result to `forecasts.jsonl`; the track-record page shows the ledger, calibration by probability bucket, and the reading closest to the threshold. Monthly and weekly series are background only and are never used for settlement — if data cannot be had, the row is recorded as unresolvable rather than guessed.
 
-<br>
+## Regional lens: 10+3 macro research (14 economies)
 
-### 区域透镜：10+3 宏观研究（13 个经济体）
+A regional lens on top of the global core, defined in `lenses/asean3.json`. `macro.html` puts three things on one page: institutional output, regional macro signals, and written judgements.
 
-全球主干之上的一个区域透镜，口径在 `lenses/asean3.json`。`macro.html` 把三样东西放在一页上：机构产出、区域宏观信号、已写下的判断。
+- **Institutional releases**: all four AMRO RSS feeds (latest, press releases, speeches, 10+3 tag) are collected; the ASEAN Secretariat feed keeps only items matching research/data terms — it publishes a dozen courtesy-call items a day, and unfiltered they would flood the section.
+- **Regional macro signals**: covers 14 economies — the 13 members of 10+3 (Brunei, Cambodia, Indonesia, Laos, Malaysia, Myanmar, the Philippines, Singapore, Thailand, Vietnam, plus China, Japan and Korea), with Hong Kong as a separately listed economy that is studied alongside them, does not take a member slot, and whose data is not merged with the mainland. Each member/economy connects to official releases from central banks / statistics offices / finance ministries (Google News `site:` queries); `region` is stored as a code, so grouping does not rely on names in headlines.
+- **Two tiers of macro terms**: core terms (growth, prices, money, external accounts, labour) stand alone; weak terms (tax, trade, investment, index, survey) count only for official sources — without tiers, a story like "taxes paid for a coal boss's private jet" would enter the section on the word "tax".
+- **Fetching and de-noising**: round-robin across economies, at most two items per country; empty titles, bare institution names, template pages and subscription pages have their own thresholds; new global-core sources do not enter this section.
+- **Related judgements**: memos whose question hits fiscal and macro terms, with confidence and review date.
+- **Structured indicators**: updated daily from the World Bank Indicators API — real GDP growth, CPI, current account (% of GDP), reserves in months of imports, ILO modelled unemployment, central government debt (% of GDP); each cell is labelled with its observation year; when the API fails the previous value is kept and marked stale; no interpolation, no zero-fill.
+- **Country coverage**: shows the number of macro signals screened per country over the last 45 days and the latest date; this is a coverage hint for open-source intelligence, not a risk rating or a claim of complete monitoring.
+- **Weekly research**: each week the cloud compiles the past 7 days of intelligence and annual indicators into an E#/D# evidence pack, applies open-economy macro, external vulnerability, fiscal space, monetary-policy trade-off and regional spillover frameworks, and produces a "core judgement — facts and divergence — transmission mechanism — risks and falsifiers — next week's watchlist" report archived on Pages.
 
-- **机构发布**：AMRO 站点四个 RSS（最新、新闻稿、讲话、10+3 标签）全收；东盟秘书处只收命中研究/数据词的条目——它一天十几条礼节性会见，不收进来会把这一节刷屏。
-- **区域宏观信号**：覆盖 10+3 的 13 个成员——文莱、柬埔寨、印尼、老挝、马来西亚、缅甸、菲律宾、新加坡、泰国、越南，加上中国、日本、韩国；中国香港作为单列经济体一并研究、不占成员名额、数据不与内地合并。每个成员/经济体接央行 / 统计局 / 财政部等官方发布（Google News `site:` 查询），region 存代码，分组不靠标题里的名字。
-- **两档宏观词**：核心词（增长、物价、货币、外部账户、劳动力）单独成立；弱词（税收、贸易、投资、指数、调查）只对官方源成立——不分档的话「税收养了煤老板的私人飞机」这种报道靠一个 tax 就进板块了。
-- **取数与去噪**：按经济体轮替，单一国家最多两条；空标题、纯机构名、模板页、订阅页有独立门槛；全球主干新增信源不进本板块。
-- **相关判断**：问题命中财政与宏观主题词的备忘录，带置信度与复盘日期。
-- **结构化指标**：每日从 World Bank Indicators API 更新实际 GDP 增速、CPI、经常账户占 GDP、外储进口覆盖月数、ILO 模型失业率、中央政府债务占 GDP；页面逐格标观测年，接口失败则保留旧值并标“旧”，不插值、不补零。
-- **国别覆盖**：显示近 45 日筛选到的各国宏观信号数与最近日期；这是公开情报的覆盖提示，不是风险评级或监测完整度。
-- **周度研究**：云端每周把近 7 日情报和年度指标编成 E#/D# 证据包，运用开放经济宏观、外部脆弱性、财政空间、货币政策权衡和区域溢出框架，产出“核心判断—事实与分化—传导机制—风险与证伪—下周监测”报告，并在 Pages 建档。
+The design draws on the country monitoring, regional / financial / fiscal monitoring and thematic studies published by AMRO; this is an independent automated research aid, not AMRO and not equivalent to its full mandate. Structured data are annual and the latest year differs across countries; debt coverage is incomplete, and a missing value does not mean zero or low risk. Definitions are printed at the foot of the page, not buried in code comments.
 
-设计借鉴 AMRO 公布的国别监测、区域/金融/财政监测和专题研究结构；这是独立的自动化研究辅助工具，不代表 AMRO，也不等同于其完整职能。结构化数据为年度频率，各国最新年份可能不同；债务指标覆盖并不完整，缺失不代表零或低风险。口径写在页面末尾，不写在代码注释里。
+## Daily digest and signal ledger
 
-<br>
+### Daily digest (perception)
 
-### 每日简报（保留）
+The home page is still the daily geopolitical intelligence brief: a market dashboard strip at the top (core rates and FX) and five sections — **Today's key points** (5), **Regional developments**, **Technology & industry**, **Finance & policy**, and **Signals worth watching** (3, each as phenomenon → why it matters → next observable indicator). The home page also carries a judgement-ledger summary (sub-forecasts due this week, readings closest to threshold, the settled record).
 
-首页仍是每日地缘情报简报：核心利率/汇率、今日要点、分区动态、值得跟踪的信号。顶部有一条判断账本摘要（本周到期子预测、离阈值最近的读数、已结算战绩）。
+**Two pages, two jobs (de-duplication refactor, 2026-12-19).** The home page does "what happened today" — the daily digest plus the global rates/FX strip. Regional macro research does "10+3 research" — this week's core judgement → transmission mechanism → key readings → regional FX and risk signals → annual indicators → definitions. 10+3 regional FX appears once, on the macro page (the home page keeps a single pointer link), and the macro page no longer repeats "core rates / FX" internally. The weekly excerpt is structured: core judgements are cards tagged fact / inference, transmission is broken into shock → variable → impact → observable consequence, regional FX and risk signals share one table (signal is the last column), and annual indicators are collapsed by default.
 
-**两页分工（2026-12-19 去重重构）**：首页只做「今天发生了什么」——每日简报 + 全球利率/汇率仪表条；
-「区域宏观研究」只做「10+3 研究」——本周核心判断 → 传导机制 → 关键读数 → 区域汇率与风险信号 → 年度指标 → 口径。
-10+3 区域汇率只在宏观页出现一次（首页只留一句指向链接），宏观页内部也不再重复「核心利率 / 汇率」。
-宏观页的周报摘录做成结构化呈现：核心判断是带「事实 / 推断」徽标的卡片，传导机制拆成 冲击 → 变量 → 影响 → 可观察后果 四段链，
-区域汇率与风险信号合成一张表（信号是最后一列），年度指标默认折叠。
+### Signal ledger (memory)
 
-<br>
+Each digest writes its markdown and JSON to disk first, then makes a second, independent LLM call to extract structured signals (`signals.extract_day`: short timeout, single attempt). Failure degrades to `signals: []` and never changes the digest's exit code. The brief body is unchanged — continuation and closure live in the ledger and the page, not in the briefing text.
 
-### 开始
+Each day's digest JSON gains a `signals` array, and the same rows are merged into `out/signals/ledger.json`, which accumulates across days. A ledger row:
+
+| Field | Meaning |
+|---|---|
+| `id` | Stable 8-character hash of pillar + normalised title; the same signal yields the same id |
+| `title`, `pillar` | Headline and one of the 8 pillars |
+| `phenomenon`, `why`, `watch` | What is happening, why it is worth tracking, which observable indicator to watch next |
+| `watch_rule` | Optional machine-checkable rule `{series, op, value, date}`; `op` is `>=` or `<=`, `series` must be on the forecastable whitelist |
+| `evidence[]` | `{link, title, source, published, item_id}`; every signal needs at least one linked item |
+| `first_seen`, `last_seen`, `days_seen` | First and latest date seen; distinct days counted (same-day reruns do not double-count) |
+| `status` | `open` → `promoted` / `closed` / `dormant` |
+| `question_slug`, `closed_reason` | Set on promotion to a question / on closure |
+| `score` | Once a `watch_rule` is due: `{verdict: hit \| miss \| unresolved, checked_at, observed, observed_date, rule}` |
+
+**Continuation and closure.** The extraction call sees the open ledger from the last 14 days (at most 12 rows) and may `continue` a row (refresh `last_seen`, `days_seen`, evidence), `close` it (must reference an existing open row and give a reason), or open a new signal. A closed or dormant signal that reappears as new reopens; `signals.py --close-stale` marks signals unseen for 21 days as `dormant` (marked, never deleted). `signals.py --backfill` can re-extract historical digests on demand; it is manual and off by default.
+
+**Signal page and scorecard.** `signals.html` shows the ledger as a timeline — tracking / promoted / closed / dormant — with first→last dates, evidence links and close reasons. On the calibration page, signals with a `watch_rule` are judged automatically once due, using the same market series and `forecast.observation` logic as sub-forecasts: hit, miss, or unresolved (bad rule / no data), with a hit rate. Signals without a rule are not scored; changing a rule voids the old score and re-judges.
+
+### Question promotion (commitment)
+
+When the question pool runs dry, `question_pool.py` replenishes from the ledger instead of raw headlines. An eligible signal must be `open` and have `days_seen ≥ 2` **or** at least 2 evidence items with links. Promotion respects pillar quotas: fill the pillar with the fewest active questions first, cap active questions at 3 per pillar, and keep the handwritten seeds so every pillar has at least 1. One signal promotes to one question; the question must carry a `watch_rule` on the forecastable whitelist with a threshold and a date inside the horizon; at most 3 questions are promoted per replenish round. Promoted questions carry `source`, `signal_id`, `created_at` and `lineage` (first_seen, evidence), so a question traces back to its signal and the original source; the ledger row is written back with `status=promoted` and `question_slug`. If no signal qualifies, replenish falls back to the old raw-title path.
+
+## Quick start
 
 ```bash
-./run-collect.sh                     # 采集，并评估触发条件
-./run-digest.sh                      # 今日简报
+./run-collect.sh                     # collect, and evaluate trigger conditions
+./run-digest.sh                      # today's digest (+ signals extraction and ledger merge)
 ./run-decide.sh "未来 90 天美联储是否再加息：DFF 相对泰勒规则与 2 年期隐含路径的偏离" --horizon 90 --slug fed-path
-python3 -m render                    # 生成 docs/ 静态站
-python3 macro_collect.py             # 更新 10+3 年度指标快照
-python3 macro_weekly_report.py       # 生成当周带来源索引的宏观周报
-python3 forecast.py --settle         # 结算到期子预测并看校准摘要
-GEOINTEL_LLM_OFFLINE=1 python3 -m unittest discover -s tests   # 离线跑测试，禁止真实 LLM 调用
+python3 -m render                    # build the static site in docs/
+python3 macro_collect.py             # refresh the 10+3 annual indicator snapshot
+python3 macro_weekly_report.py       # generate this week's sourced regional macro report
+python3 forecast.py --settle         # settle due sub-forecasts and print the calibration summary
+GEOINTEL_LLM_OFFLINE=1 python3 -m unittest discover -s tests   # run tests offline, no real LLM calls
 ```
 
-只需要 Python 标准库与 SQLite FTS5。LLM 走本机 magpie 网关 `127.0.0.1:3425`。
-（测试默认也是离线的：tests/test_00_offline_default.py 在 import 期 setdefault 该变量。）
+Only the Python standard library and SQLite FTS5 are required. LLM calls go through the local magpie gateway at `127.0.0.1:3425`. (Tests are offline by default too: `tests/test_00_offline_default.py` sets the variable at import time.)
 
-问题带 `pillar` 字段决定用哪张框架卡片；手动单题不带主线时按旧 prompt 生成，老行为不变。
-
-### 分支与发布
-
-`main` 有两层保护。
-
-**一、ruleset `protect-main`（GitHub 侧）**：禁止删除分支、禁止强推（force-push）、
-要求线性历史（不许合并提交）。**bypass 列表为空——对仓库管理员同样生效**
-（经典分支保护若勾掉「不限制管理员」，管理员就绕过全部规则，等于没保护）。
-
-**二、推送点检查闸门（推送前）**：推 `main` 之前先过 `prepush_check.sh`——
-ruff、mypy、单元测试，与 CI 同版本同参数。本机与云机都已装齐（云机实测 3 秒，
-本机约 15 秒）。三项**按可用性分级**：测试必过；ruff/mypy 有就跑、没装就明示
-跳过——新机器上漏装工具不该把自动推送卡死。
-
-云机一次性准备（版本必须与 CI 一致，见 `.github/workflows/test.yml`）：
-
-```bash
-python3 -m pip install --user --break-system-packages "ruff==0.15.11" "mypy==2.4.1"
-```
-
-（Ubuntu 的 PEP 668 会拒绝普通 `--user` 安装；`--break-system-packages` 配 `--user`
-只写 `~/.local`，不碰系统包。）
-
-为什么 CI 门槛不放在 GitHub 的 required status checks：`main` 上 **100/204 条提交
-由云机身份 `geointel@local` 创建**，云机是一等开发机。required checks 与
-「必须走 PR」会当场掐断它的自动推送；给云机加 bypass 又等于对同一个 admin 身份
-失效（云机用的就是仓库 owner 的凭据）。两条路都不通，所以门槛落在**推送点**。
-
-- **云机**：`publish.sh` 推 `main` 前调 `./prepush_check.sh`；失败则不推、`rc=1`
-  记进 health。生成物在前面的步骤已同步，所以**站点照常更新，只挡代码推送**。
-- **本机**：`git config core.hooksPath hooks` 启用 `hooks/pre-push`，
-  **只在推 `main` 时**触发；推 `artifacts` 或标签不拦（可再生生成物，
-  卡它等于让站点停更）。
-- **紧急跳过**：`PREPUSH_SKIP=1 git push`（会打印「此推送未经测试验证」留痕）。
-- **生成物不进 `main`**：`docs/`、`out/` 由 `publish.sh` 同步到 `artifacts` 分支，
-  GitHub Pages 从 `artifacts:/docs` 发布。`artifacts` 不做非快进保护（云机对它
-  用 rebase 后快进推送）。
+A question's `pillar` field selects which framework card is used; a manual single question without a pillar falls back to the old prompt, so previous behaviour is unchanged.
 
 <br>
 
 <details>
-<summary><b>组件</b></summary>
+<summary><b>Components</b></summary>
 <br>
 
 | | |
 |---|---|
-| `taxonomy.py` | 主线（8）与透镜口径：由 category/region/信源推导 pillar 与 lenses，不迁移老数据 |
-| `frameworks/pillars.json` · `frameworks.py` | 每条主线的框架卡片（理论/变量/传导/领先指标/历史可比/误区），按 pillar 注入 prompt |
-| `collect.py` | 并发抓取、容错解析、URL 去重；429/5xx 退避重试；结束时汇总失败源 |
-| `store.py` | SQLite + FTS5；中文问题经 `LEXICON` 映射为英文检索词；补位材料标 `matched=False` |
-| `market_collect.py` | 市场硬数据（FRED · ECB · Frankfurter，免 key）：政策利率、美债、汇率、油气、信用利差、VIX、盈亏平衡通胀、TIPS 实际利率、期限溢价（背景）、失业率（背景） |
-| `forecast.py` | 子预测自动结算（Brier 台账 `forecasts.jsonl`）与校准反馈回流 |
-| `analysis_score.py` | 分析分：评推导质量（框架诊断/市场分歧/传导链依据/驱动变量/概率推导/较上期变化） |
-| `ledger_view.py` · `pillars_view.py` | 判断账本页面层：首页账本条、备忘录推导卡与子预测表、战绩页子预测台账与校准；主线页按内容归类 |
-| `macro_collect.py` | World Bank 年度宏观指标采集；失败保留上次有效值并标记旧值 |
-| `macro_weekly_report.py` | E#/D# 证据约束的 10+3 周报生成、引用校验与归档 |
-| `digest.py` | 每日简报 |
-| `decide.py` | 决策备忘录（框架推导结构），落盘即评结构分与分析分 |
-| `watch.py` | 触发条件：关键词组、排除词、LLM 复核、推送去重 |
-| `score.py` · `review.py` | 结构分、情景 Brier 与校准 |
-| `render/` | 离线可读的静态站（common / digest / decisions / track_record / macro 子模块），单文件 CSS，无外链；导航 6 项，其余页面在页脚 |
-| `llm.py` | 网关客户端：预算翻倍重试，失败换模型；本机网关挂了可回退备用 OpenAI 兼容端点 |
+| `taxonomy.py` | Pillars (8) and lens definitions: derives pillar and lenses from category/region/source without migrating old data |
+| `frameworks/pillars.json` · `frameworks.py` | Framework card per pillar (theory / variables / transmission / leading indicators / historical analogues / pitfalls), injected into the prompt by pillar |
+| `collect.py` | Concurrent fetching, fault-tolerant parsing, URL dedup; backoff on 429/5xx; failed sources summarised at the end |
+| `store.py` | SQLite + FTS5; Chinese questions mapped to English search terms via `LEXICON`; fallback items marked `matched=False` |
+| `market_collect.py` | Hard market data (FRED · ECB · Frankfurter, no key): policy rates, US Treasuries, FX, oil & gas, credit spreads, VIX, breakeven inflation, TIPS real yield, term premium (background), unemployment (background) |
+| `forecast.py` | Automatic settlement of sub-forecasts (Brier ledger `forecasts.jsonl`) and calibration feedback into prompts |
+| `signals.py` | Structured signal extraction (independent second LLM call), cross-day ledger merge, stale closing, and the watch-rule scorecard |
+| `question_pool.py` | Replenishes the question pool by promoting eligible ledger signals under pillar quotas; falls back to raw titles when none qualify |
+| `analysis_score.py` | Analysis score: grades reasoning quality (framework diagnosis / market disagreement / transmission evidence / drivers / probability derivation / change from previous memo) |
+| `ledger_view.py` · `pillars_view.py` | Judgement-ledger page layer: home-page ledger strip, memo reasoning cards and sub-forecast table, track-record ledger and calibration; pillars page grouping |
+| `macro_collect.py` | World Bank annual macro indicators; on failure keeps the last valid value and marks it stale |
+| `macro_weekly_report.py` | E#/D# evidence-constrained 10+3 weekly report generation, citation validation and archiving |
+| `digest.py` | Daily digest |
+| `decide.py` | Decision memos (fixed framework structure); structure and analysis scores computed on save |
+| `watch.py` | Trigger conditions: keyword groups, exclude terms, LLM re-check, alert de-duplication |
+| `score.py` · `review.py` | Structure score, scenario Brier and calibration |
+| `en_site.py` | English edition: four pages from the same live data (`/en/index.html`, `/en/macro.html`, `/en/track-record.html`, `/en/methodology.html`) plus English weekly and quarterly archives |
+| `render/` | Offline-readable static site (common / digest / decisions / track_record / macro modules), single-file CSS, no external links; 6-item navigation, remaining pages in the footer |
+| `llm.py` | Gateway client: retries with doubled budget, switches model on failure; falls back to a backup OpenAI-compatible endpoint if the local gateway is down |
 
 </details>
 
 <details>
-<summary><b>触发条件写法</b></summary>
+<summary><b>Trigger conditions</b></summary>
 <br>
 
 ```json
@@ -197,61 +222,139 @@ python3 -m pip install --user --break-system-packages "ruff==0.15.11" "mypy==2.4
 }
 ```
 
-组内任一，组间全部。`exclude_keywords` 命中即排除。ASCII 词按词边界匹配、兼容复数；中日韩词按子串。
-旧式 `keywords` 仍兼容。`value` 型触发器绑定 `series` 时按市场数据自动判定，否则列入「需人工读数」。
+Any term in a group satisfies that group; all groups must match. Any `exclude_keywords` hit excludes the item. ASCII terms match on word boundaries with plural forms; CJK terms match as substrings. The legacy `keywords` form is still supported. A `value`-type trigger bound to a `series` is evaluated automatically from market data; otherwise it is listed as "needs manual reading".
 
-子预测（`forecasts`）与触发条件同理：只能用硬数据表里的日频序列，结算日为生成日 + 期限（7/30/90 天三档）。
+Sub-forecasts (`forecasts`) work the same way: they may only use daily series from the hard-data table, with a settlement date of generation date + horizon (7 / 30 / 90 days).
 
 </details>
 
 <details>
-<summary><b>配置与运行</b></summary>
+<summary><b>Configuration &amp; operation</b></summary>
 <br>
 
-| 环境变量 | 作用 |
+| Environment variable | Effect |
 |---|---|
-| `GEOINTEL_WATCH_LLM_VERIFY=1` | 开启告警 LLM 语义复核（同 `--llm-verify`），默认关闭 |
-| `GEOINTEL_ALERT_WEBHOOK` | 飞书机器人；只推新激活的触发器，失败下轮重试 |
-| `GEOINTEL_LLM_BASE_URL` | 备用 OpenAI 兼容端点（如 `https://api.deepseek.com`）；主网关失败时自动回退 |
-| `GEOINTEL_LLM_API_KEY` | 备用端点的 key；不设则不带 Authorization |
-| `GEOINTEL_LLM_MODEL` | 备用端点的模型名（如 `deepseek-flash`）；与上两项都设才启用回退，三者都不设行为与旧版一致 |
-| `GEOINTEL_ARTIFACTS_DIR` | 生成物 artifacts 克隆目录；默认仓库同级 `geointel-artifacts`，不存在时首次发布自动 clone |
-| `GEOINTEL_DB` | 情报库路径；默认仓库内 `data/intel.db` |
+| `GEOINTEL_WATCH_LLM_VERIFY=1` | Enable LLM semantic re-check for alerts (same as `--llm-verify`); off by default |
+| `GEOINTEL_ALERT_WEBHOOK` | Feishu bot; pushes newly activated triggers only, retries next round on failure |
+| `GEOINTEL_LLM_BASE_URL` | Backup OpenAI-compatible endpoint (e.g. `https://api.deepseek.com`); used automatically when the main gateway fails |
+| `GEOINTEL_LLM_API_KEY` | Key for the backup endpoint; no Authorization header if unset |
+| `GEOINTEL_LLM_MODEL` | Model name for the backup endpoint (e.g. `deepseek-flash`); fallback activates only when all three are set — leaving them unset keeps old behaviour |
+| `GEOINTEL_ARTIFACTS_DIR` | Generated-artifacts clone directory; defaults to sibling `geointel-artifacts`, cloned on first publish if missing |
+| `GEOINTEL_DB` | Intelligence database path; defaults to `data/intel.db` in the repo |
 
-推荐的备用端点示例（DeepSeek，厂商无关实现，换别家只需改这三个值）：
+Example backup endpoint (DeepSeek; the implementation is vendor-neutral — switch providers by changing these three values):
 
 ```bash
 export GEOINTEL_LLM_BASE_URL="https://api.deepseek.com"
 export GEOINTEL_LLM_MODEL="deepseek-flash"
-export GEOINTEL_LLM_API_KEY="<your-deepseek-api-key>"   # 去 DeepSeek 平台申请，不要把真实 key 写进任何文件或提交记录
+export GEOINTEL_LLM_API_KEY="<your-deepseek-api-key>"   # get one from DeepSeek; never write a real key into any file or commit
 ```
 
-| timer | 周期 | |
+| timer | schedule | |
 |---|---|---|
-| `geointel-collect` | 每 2 小时 | 采集 · 评估 · 发布 |
-| `geointel-digest` | 01:30 UTC | 每日简报 |
-| `geointel-watch` | 00:45 UTC | 评估兜底 |
-| `geointel-decide` | 01:00 UTC | 轮转生成一份备忘录（10 题约 10 天一轮） |
-| `geointel-market` | 00:10 UTC | 更新市场硬数据并结算到期子预测 |
-| `geointel-macro-daily` | 00:15 UTC | 更新 10+3 年度指标、渲染并发布宏观页 |
-| `geointel-macro-weekly` | 每周日 03:00 UTC | 生成带证据链的区域宏观报告并更新归档 |
+| `geointel-collect` | every 2 hours | collect · evaluate · publish |
+| `geointel-digest` | 01:30 UTC | daily digest (+ signal scoring and stale closing) |
+| `geointel-watch` | 00:45 UTC | trigger evaluation fallback |
+| `geointel-decide` | 01:00 UTC | rotate one memo per day (through `questions.json`; 15 questions today) |
+| `geointel-market` | 00:10 UTC | refresh market data and settle due sub-forecasts |
+| `geointel-macro-daily` | 00:15 UTC | refresh 10+3 annual indicators, render and publish the macro page |
+| `geointel-macro-weekly` | Sundays 03:00 UTC | generate the sourced regional macro report and update the archive |
 
-运行于云机，systemd user timer 驱动；空闲挂起后由 `Persistent=true` 补跑。上述 timer 需要运行 `install-geointel.sh` 后才会安装启用；仓库中的配置不代表远端已经部署。
+Runs on the cloud machine, driven by systemd user timers; after suspend, `Persistent=true` catches up. The timers above are installed only after running `install-geointel.sh`; the configs in the repo do not mean they are deployed remotely.
 
-生成物（`docs/`、`out/`、`scores.jsonl`、`forecasts.jsonl`、`questions.json.state.json`）不进 `main`（已在 `.gitignore` 中排除，本地保留）：`publish.sh` 把它们同步到同级目录的 `geointel-artifacts` 克隆并推到 `artifacts` 分支，GitHub Pages 从 `artifacts:/docs` 发布。artifacts 目录可用环境变量 `GEOINTEL_ARTIFACTS_DIR` 覆盖，不存在时首次发布会自动 clone。
+Generated artifacts (`docs/`, `out/`, `scores.jsonl`, `forecasts.jsonl`, `questions.json.state.json`) do not enter `main` (excluded in `.gitignore`, kept locally): `publish.sh` syncs them to the sibling `geointel-artifacts` clone and pushes the `artifacts` branch; GitHub Pages serves from `artifacts:/docs`. The artifacts directory can be overridden with `GEOINTEL_ARTIFACTS_DIR` and is cloned automatically on first publish if missing.
 
 </details>
 
 <details>
-<summary><b>版式</b></summary>
+<summary><b>Publishing &amp; branches</b></summary>
 <br>
 
-站点是给人读的报告，不是仪表盘：运维数字不上页面；出处压成灰色小字；概率渲染为数字加一条发丝线，50% 就是半条。单栏报告版式，衬线标题，导航 6 项，深色与打印样式齐备。
+`main` has two layers of protection.
+
+**1. The `protect-main` ruleset (GitHub side)**: no branch deletion, no force-push, linear history required (no merge commits). **The bypass list is empty — it applies to repository admins too** (with classic branch protection, unticking "include administrators" lets admins bypass every rule, which is no protection at all).
+
+**2. A push-time check gate (before push)**: pushing `main` first runs `prepush_check.sh` — ruff, mypy and unit tests, with the same versions and arguments as CI. Installed on both the local and cloud machines. The three checks are **tiered by availability**: tests must pass; ruff/mypy run if installed and are explicitly reported as skipped if not — a missing tool on a new machine should not stall automatic pushes.
+
+One-time cloud setup (versions must match CI, see `.github/workflows/test.yml`):
+
+```bash
+python3 -m pip install --user --break-system-packages "ruff==0.15.11" "mypy==2.4.1"
+```
+
+(Ubuntu's PEP 668 rejects a plain `--user` install; `--break-system-packages` with `--user` writes only to `~/.local` and leaves system packages alone.)
+
+Why CI gates are not GitHub required status checks: **103 of 353 commits on `main` are authored by the cloud machine identity `geointel@local`** — the cloud machine is a first-class developer machine. Required checks plus "PRs required" would cut off its automatic pushes immediately, and adding the cloud machine to the bypass list would fail for the same admin identity (it uses the repository owner's credentials). Neither path works, so the gate sits **at push time**.
+
+- **Cloud machine**: `publish.sh` calls `./prepush_check.sh` before pushing `main`; on failure it does not push and records `rc=1` in health. Generated artifacts were already synced in earlier steps, so **the site still updates; only the code push is blocked**.
+- **Local machine**: `git config core.hooksPath hooks` enables `hooks/pre-push`, which **only triggers when pushing `main`**; pushing `artifacts` or tags is not blocked (regenerable output — blocking it would stop the site from updating).
+- **Emergency skip**: `PREPUSH_SKIP=1 git push` (prints a trace that the push was not test-verified).
+- **Generated files do not enter `main`**: `docs/` and `out/` are synced by `publish.sh` to the `artifacts` branch; GitHub Pages serves from `artifacts:/docs`. `artifacts` has no non-fast-forward protection (the cloud machine rebases and fast-forwards it).
+
+</details>
+
+<details>
+<summary><b>Design</b></summary>
+<br>
+
+The site is a report for people to read, not a dashboard: operational numbers stay off the page; sources are compressed into small grey text; probabilities render as a number with a hairline, so 50% is half a line. Single-column report layout, serif headings, 6-item navigation, dark mode and print styles included.
 
 </details>
 
 <br>
 
-<p align="center"><b>判断留痕，到期对账。</b><br><sub>先框架，后判断。</sub></p>
+<p align="center"><b>Judgement on record, settled on schedule.</b><br><sub>Read the world first, then write the judgement.</sub></p>
 
-<p align="center"><sub>横幅中的概率与分数为示意。真实记录见 <a href="https://greatbeing.github.io/geointel/track-record.html">预测战绩</a>。</sub></p>
+<p align="center"><sub>Probabilities and scores in the banner are illustrative. The real record is on the <a href="https://greatbeing.github.io/geointel/track-record.html">Track record</a> page.</sub></p>
+
+---
+
+## 中文速览
+
+**geointel 是可验证的宏观预测校准智能系统**：事前写下判断，到期由机器结算，再把分数回流进下一次判断。英文站 `/en/index.html`，中文站见首页。
+
+**闭环六环**
+
+1. **每日简报（感知）**：每天采集 24 小时开源材料，精选至多 70 条，写成五节简报（今日要点 / 区域动态 / 技术与产业 / 金融与政策 / 值得跟踪的信号）+ 顶部核心利率与汇率仪表条。
+2. **信号台账（记忆）**：简报落盘后独立第二次调用抽出结构化信号，写入 `out/signals/ledger.json`，跨期累计 `first_seen / last_seen / days_seen / status`；续报、关闭、21 天休眠只进台账与 `signals.html`，不改简报正文。
+3. **候选题晋升（承诺）**：题池见底时从台账晋升 90 天决策题——按 8 主线配额（单主线活跃题 ≤3、种子保证每主线 ≥1），门槛为 `days_seen ≥ 2` 或带链接证据 ≥2 条，每题带 lineage（`signal_id / first_seen / evidence`），每轮至多 3 题。
+4. **决策备忘录（预测）**：每天轮转一题（`questions.json` 共 15 题 = 10 手写种子 + 5 LLM 补题），固定结构给出情景概率、触发条件、证伪条件与复盘日，并附 3–5 条绑定市场序列的 7/30/90 天子预测。
+5. **机器结算**：`forecast.py --settle` 按事先写死的序列、算子、阈值与日期结算子预测并计 Brier；信号 `watch_rule` 同样按市场序列自动判定 hit / miss / unresolved。
+6. **校准**：校准页展示复盘 Brier、最高概率情景命中率与信号记分卡；已结算子预测的校准偏差（样本 ≥5）写回下一份备忘录的提示词。
+
+**「可验证」五条硬标准**
+
+- **事前登记不可篡改**：已登记结果默认拒绝静默覆盖，改判须 `--force` 并把旧值追加进 `outcome_history`；复核日前的提前登记标 `early`，不计入正式统计。
+- **无前视**：只用发布前可得的证据；事件结算窗口以报告日为下界，发布前已发生的事件不算命中。
+- **机器结算**：序列、算子、阈值、日期事先写死；没有数据记「无法结算」，不猜不补值。
+- **公开可查**：战绩、校准、信号台账三页由代码写入的同一份台账渲染，每个判断可点回原文。
+- **可量化的校准指标**：情景与子预测计 Brier（另有 Brier Skill Score），信号记分卡报命中率。
+
+**五条原则**
+
+- 只说材料里有的：每个结论附原文链接与抓取时间，材料不够就写「材料不足」。
+- 先框架，后判断：先做框架诊断，再看市场已定价什么、分歧在哪，最后才下判断。
+- 给概率，不给形容词：写情景概率、触发条件、证伪条件与复盘日。
+- 到期认账：子预测由系统自动结算，对错都留在战绩页上。
+- 宁缺毋滥的告警：主体、动作、对象须在同一篇材料里同时成立，出错时降级而不沉默。
+
+**8 条主线**：货币政策、利率与曲线、美元与外汇、增长与通胀、商品与能源、信用与金融条件、财政与主权、贸易与地缘。
+
+**10+3 区域透镜（14 个经济体）**：东盟十国 + 中国、日本、韩国（13 个成员），另单列中国香港经济体；口径见 `lenses/asean3.json`。
+
+**快速开始**
+
+```bash
+./run-collect.sh
+./run-digest.sh
+./run-decide.sh "问题" --horizon 90 --slug x
+python3 -m render
+python3 forecast.py --settle
+GEOINTEL_LLM_OFFLINE=1 python3 -m unittest discover -s tests
+```
+
+仅依赖 Python 标准库与 SQLite FTS5；LLM 走本机 magpie 网关 `127.0.0.1:3425`。
+
+**发布**：`main` 由 GitHub ruleset（线性历史、禁强推、管理员同样生效）与推送前 `prepush_check.sh`（ruff / mypy / 单测）双重保护；生成物经 `publish.sh` 同步到 `artifacts` 分支，由 GitHub Pages 发布。
+
+> 判断留痕，到期对账。先框架，后判断。
