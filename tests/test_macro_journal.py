@@ -135,6 +135,31 @@ class BuildAndSettleTest(unittest.TestCase):
         self.assertEqual(got["J1"]["status"], "resolved")
         self.assertFalse(got["J1"]["occurred"])
 
+    def test_monthly_and_weekly_series_settle_with_freq_lookback(self):
+        """月频/周频序列按 freq 放宽回看：月频（M）62 天、周频（W）21 天。"""
+        table = ("## 本期论点\n\n| 编号 | 判断 | 概率 | 期限 | 证伪阈值 | 结算命题 | 证据 |\n"
+                 "|---|---|---|---|---|---|---|\n"
+                 "| J1 | 核心通胀不低 | 60% | 1个月 | CPI | CPILFESL >= 330 @2026-12-25 | [E1] |\n"
+                 "| J2 | 期限溢价高 | 50% | 1个月 | TP10 | TP10 >= 1.5 @2026-12-25 | [E1] |\n")
+        with open(os.path.join(self.weekly, "2026-12-20.md"), "w", encoding="utf-8") as f:
+            f.write(table)
+        hist = {"CPILFESL": [("2026-11-01", 335.0)], "TP10": [("2026-12-11", 1.8)]}
+        mj.sync(self.weekly, self.journal, today=date(2026, 12, 25),
+                history_fn=lambda s: hist.get(s, []))
+        rows = {x["id"]: x for x in mj.load_journal(self.journal)}
+        self.assertEqual(rows["J1"]["status"], "resolved")
+        self.assertTrue(rows["J1"]["occurred"])
+        self.assertEqual(rows["J2"]["status"], "resolved")
+        self.assertTrue(rows["J2"]["occurred"])
+
+    def test_daily_series_still_unresolvable_after_7_days(self):
+        hist = {"DTWEXBGS": [("2027-01-01", 127.0)]}
+        mj.sync(self.weekly, self.journal, today=date(2027, 2, 1),
+                history_fn=lambda s: hist.get(s, []))
+        rows = {x["id"]: x for x in mj.load_journal(self.journal)}
+        # DTWEXBGS 日频：观测 2027-01-01 距 due=2027-01-19 已 18 天 > 7 天，判 unresolvable
+        self.assertEqual(rows["J1"]["status"], "unresolvable")
+
     def test_unresolvable_when_no_observation(self):
         r = mj.sync(self.weekly, self.journal, today=date(2027, 4, 1),
                     history_fn=lambda s: [])

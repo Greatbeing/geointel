@@ -126,7 +126,7 @@ def _materials_hint(m):
     return hints
 
 
-def confirm(stem, choice, scores_path=None, decisions_dir=None):
+def confirm(stem, choice, scores_path=None, decisions_dir=None, force=False):
     if scores_path is None:
         scores_path = SCORES_PATH
     if decisions_dir is None:
@@ -159,7 +159,7 @@ def confirm(stem, choice, scores_path=None, decisions_dir=None):
     if m is None:
         return False, f"找不到 memo 正文（out/decisions/{stem}.md），无法登记"
     try:
-        outcome = score.record_outcome(m, occurred, path=scores_path)
+        outcome = score.record_outcome(m, occurred, path=scores_path, force=force)
     except ValueError as e:
         log.warn("settle.record_failed", stem=stem, error=str(e)[:200])
         return False, str(e)
@@ -230,12 +230,14 @@ def main(argv=None):
     ap.add_argument("--interactive", "-i", action="store_true",
                     help="逐份交互确认（默认行为，无参时也只列出到期）")
     ap.add_argument("--list", action="store_true", help="只列出到期待复核")
+    ap.add_argument("--force", action="store_true",
+                    help="已登记 outcome 时强制改判（旧值追加到 outcome_history）")
     args = ap.parse_args(argv)
 
     if args.confirm:
         if not args.choice:
             ap.error("--confirm 需要同时给 --choice")
-        ok, res = confirm(args.confirm, args.choice)
+        ok, res = confirm(args.confirm, args.choice, force=args.force)
         if not ok:
             print(f"失败：{res}", file=sys.stderr)
             return 1

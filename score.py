@@ -514,9 +514,11 @@ def backfill_missing_memos(scores_path=SCORES_PATH, decisions_dir=DECISIONS_DIR)
     return added
 
 
-def record_outcome(m, occurred, path=SCORES_PATH):
+def record_outcome(m, occurred, path=SCORES_PATH, force=False):
     """复核日登记实际走向。occurred 为情景名，或 "none"（实际走向不在情景里）。
-    返回 outcome 记录；情景名不存在时抛 ValueError。"""
+    返回 outcome 记录；情景名不存在时抛 ValueError。
+    已登记过 outcome 时默认拒绝覆盖（防止反复改判刷分），
+    确需改判须显式 force=True，旧 outcome 追加到该行的 outcome_history。"""
     scenarios = m["data"].get("scenarios") or []
     names = [s.get("name") for s in scenarios]
     probs = [float(s.get("prob", 0)) / 100.0 for s in scenarios]
@@ -530,6 +532,12 @@ def record_outcome(m, occurred, path=SCORES_PATH):
         coverage_failure = False
     brier, calib = brier_score(probs, idx)
     rows = _read_scores(path)
+    existing = next((r for r in rows if r.get("memo") == m["stem"]), None)
+    prev_outcome = (existing or {}).get("outcome")
+    if prev_outcome and not force:
+        raise ValueError(
+            f"memo {m['stem']!r} 已登记 outcome（{prev_outcome.get('occurred')}），"
+            "拒绝静默覆盖；确需改判请显式加 --force（旧值会留在 outcome_history）")
     now = datetime.now().isoformat(timespec="seconds")
     outcome = {
         "occurred": occurred,
@@ -541,6 +549,8 @@ def record_outcome(m, occurred, path=SCORES_PATH):
     }
     for i, row in enumerate(rows):
         if row.get("memo") == m["stem"]:
+            if force and prev_outcome:
+                row["outcome_history"] = list(row.get("outcome_history") or []) + [prev_outcome]
             row["outcome"] = outcome
             rows[i] = row
             break
@@ -574,6 +584,8 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true", help="给 out/decisions 下所有 memo 评结构分")
     ap.add_argument("--outcome", help="复核日用：memo 文件，登记实际走向")
     ap.add_argument("--occurred", help='实际发生的情景名，或 "none"（实际走向不在情景里）')
+    ap.add_argument("--force", action="store_true",
+                    help="已登记 outcome 时强制改判（旧值追加到 outcome_history）")
     ap.add_argument("--backfill-missing", action="store_true",
                     help="给有页面但没进台账的备忘录补评并入账")
     args = ap.parse_args(argv)
@@ -607,13 +619,14 @@ def main(argv=None):
         if not args.occurred:
             ap.error("--outcome 需要同时给 --occurred")
         try:
-            outcome = record_outcome(m, args.occurred)
+            outcome = record_outcome(m, args.occurred, path=SCORES_PATH, force=args.force)
         except ValueError as e:
             print(f"错误：{e}")
             return 1
         print(f"memo: {m['stem']}")
         print(f"实际走向：{args.occurred}")
-        print(f"Brier：{outcome['brier']}（越低越好，范围 0-2）")
+        print(f"Brier：{outcome['brier']}（越低越好；标准多分类口径，"
+              f"n 个情景时上限 2/n，n=2 即 0-1，均匀猜测基准 (1-1/n)/n）")
         print(f"校准分：{outcome['calibration']}/100")
         print(f"最高概率情景命中：{'是' if outcome['top_hit'] else '否'}")
         if outcome["coverage_failure"]:

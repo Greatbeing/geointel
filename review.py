@@ -178,7 +178,7 @@ def calibration_buckets(rows, decisions_dir=DECISIONS, edges=(0, 20, 40, 60, 80,
     return out
 
 
-def review_memo(memo_path, occurred, scores_path=SCORES_PATH, today=None):
+def review_memo(memo_path, occurred, scores_path=SCORES_PATH, today=None, force=False):
     """登记一 memo 的实际走向。occurred 为情景名，或 "none"。
     未到复核日也允许登记，但 outcome 标记 early=True，校准页按演练对待，
     不计入正式对账统计（提前登记的结果分要慎用）。"""
@@ -189,7 +189,7 @@ def review_memo(memo_path, occurred, scores_path=SCORES_PATH, today=None):
     early = bool(rd and rd > today)
     if early:
         print(f"提醒：未到复核日（review_date {rd}），提前登记，结果分仅供参考。")
-    outcome = scoring.record_outcome(m, occurred, scores_path)
+    outcome = scoring.record_outcome(m, occurred, scores_path, force=force)
     if early:
         outcome["early"] = True
         rows = scoring._read_scores(scores_path)
@@ -433,6 +433,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="geointel 自动复盘与概率校准")
     ap.add_argument("--memo", help="要登记实际走向的 memo 文件（.md）")
     ap.add_argument("--occurred", help="实际发生的情景名，或 none（实际走向不在情景里）")
+    ap.add_argument("--force", action="store_true",
+                    help="已登记 outcome 时强制改判（旧值追加到 outcome_history）")
     ap.add_argument("--due", action="store_true", help="只列到期未复盘")
     ap.add_argument("--build-page", action="store_true",
                     help="生成 docs/calibration.html")
@@ -449,7 +451,7 @@ def main(argv=None):
         if not args.occurred:
             print("登记实际走向需要 --occurred \"情景名\"（或 none）。", file=sys.stderr)
             return 2
-        m, outcome = review_memo(args.memo, args.occurred, args.scores, today)
+        m, outcome = review_memo(args.memo, args.occurred, args.scores, today, force=args.force)
         print(f"memo: {m['stem']}")
         print(f"实际走向：{outcome['occurred']}")
         print(f"Brier：{outcome['brier']}，校准度：{outcome['calibration']}/100，"

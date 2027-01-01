@@ -196,16 +196,21 @@ class TestConfirm(_SettleCase):
         assert "找不到 memo 正文" in msg
 
     def test_confirm_idempotent(self):
-        """重复确认同一条，outcome 被覆盖但不新增行。"""
+        """重复确认同一条默认拒绝覆盖；force=True 才改判并留旧值。"""
         p = self._setup()
         with patch("settle._load_memo_for", return_value=_mock_memo("2026-11-01-test-memo")):
             settle.confirm("2026-11-01-test-memo", "1", scores_path=str(p))
-            ok, res = settle.confirm("2026-11-01-test-memo", "2", scores_path=str(p))
-        assert ok
-        # 行数不变（只有 1 行）
+            ok, msg = settle.confirm("2026-11-01-test-memo", "2", scores_path=str(p))
+            self.assertFalse(ok)
+            self.assertIn("已登记", msg)
+            ok2, res = settle.confirm("2026-11-01-test-memo", "2",
+                                      scores_path=str(p), force=True)
+        self.assertTrue(ok2)
+        # 行数不变（只有 1 行），旧 outcome 进 outcome_history
         rows = score._read_scores(str(p))
-        assert len(rows) == 1
-        assert rows[0]["outcome"]["occurred"] == "情景乙"
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["outcome"]["occurred"], "情景乙")
+        self.assertEqual(rows[0]["outcome_history"][0]["occurred"], "情景甲")
 
     def test_confirm_persisted_to_jsonl(self):
         """confirm 后从磁盘重读，outcome 应存在。"""

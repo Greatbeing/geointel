@@ -216,6 +216,39 @@ class ScoreCliTest(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("错误", buf.getvalue())
 
+    def test_record_outcome_rejects_overwrite_until_forced(self):
+        m = _memo()
+        m["stem"] = "2026-11-21-x"
+        m["memo_date"] = "2026-11-21"
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "scores.jsonl")
+            score.record_outcome(m, "A", path=path)
+            with self.assertRaises(ValueError) as cm:
+                score.record_outcome(m, "B", path=path)
+            self.assertIn("--force", str(cm.exception))
+            rows = score._read_scores(path)
+            self.assertEqual(rows[0]["outcome"]["occurred"], "A")
+            out = score.record_outcome(m, "B", path=path, force=True)
+            self.assertEqual(out["occurred"], "B")
+            rows = score._read_scores(path)
+            self.assertEqual(rows[0]["outcome_history"][0]["occurred"], "A")
+
+    def test_main_outcome_prints_brier_scale_not_0_to_2(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "2026-11-21-x.md")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("---\nquestion: q\n---\n\n```json\n%s\n```\n\n# t\n"
+                        % json.dumps(_data(), ensure_ascii=False))
+            scores = os.path.join(d, "scores.jsonl")
+            buf = io.StringIO()
+            with mock.patch.object(score, "SCORES_PATH", scores), \
+                    contextlib.redirect_stdout(buf):
+                rc = score.main(["--outcome", path, "--occurred", "A"])
+        self.assertEqual(rc, 0)
+        out = buf.getvalue()
+        self.assertNotIn("范围 0-2", out)
+        self.assertIn("2/n", out)
+
 
 if __name__ == "__main__":
     unittest.main()

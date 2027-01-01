@@ -274,12 +274,17 @@ class TestScoreRecording(unittest.TestCase):
             self.assertAlmostEqual(outcome["brier"], 0.155, places=3)
             self.assertTrue(outcome["top_hit"])
             self.assertFalse(outcome["coverage_failure"])
-            outcome_none = score.record_outcome(m, "none", path=scores_path)
+            # 已登记 outcome 默认拒绝静默覆盖
+            with self.assertRaises(ValueError):
+                score.record_outcome(m, "none", path=scores_path)
+            outcome_none = score.record_outcome(m, "none", path=scores_path, force=True)
             self.assertTrue(outcome_none["coverage_failure"])
             with open(scores_path, encoding="utf-8") as f:
                 rows = [json.loads(line) for line in f if line.strip()]
             self.assertEqual(len(rows), 1)
             self.assertIsNotNone(rows[0]["structural"])
+            self.assertEqual(rows[0]["outcome"]["occurred"], "none")
+            self.assertEqual(rows[0]["outcome_history"][0]["occurred"], "加速收紧")
 
     def test_record_outcome_unknown_scenario(self):
         with tempfile.TemporaryDirectory() as d:

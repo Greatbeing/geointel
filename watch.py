@@ -472,11 +472,14 @@ def eval_value_trigger(t):
             return "manual", f"同比增速算不出来：{e}"
         if yoy is None:
             return "no-data", f"{series} 不足 13 个月，算不出同比"
-        op, thr = t.get("op", ">="), float(t.get("threshold"))
+        op = (t.get("op") or ">=").strip()
         try:
-            ok = {">=": yoy >= thr, "<=": yoy <= thr, ">": yoy > thr, "<": yoy < thr}[op]
-        except KeyError:
+            thr = float(t.get("threshold"))
+        except (TypeError, ValueError):
+            return "manual", "阈值不是数值，需人工读数"
+        if op not in (">=", "<=", ">", "<"):
             return "manual", f"未知比较符 {op!r}，需人工读数"
+        ok = {">=": yoy >= thr, "<=": yoy <= thr, ">": yoy > thr, "<": yoy < thr}[op]
         return (("fired" if ok else "not-fired"),
                 f"同比 {yoy:.2f}%（{series} {op} {thr:g}%）")
     try:

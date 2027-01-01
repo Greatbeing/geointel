@@ -123,6 +123,14 @@ class EvalYoyTest(unittest.TestCase):
             st, _ = watch.eval_value_trigger(self._t())
         self.assertEqual(st, "no-data")
 
+    def test_non_numeric_threshold_falls_back_to_manual(self):
+        t = self._t()
+        t["threshold"] = "高"
+        with unittest.mock.patch.object(watch, "monthly_yoy", return_value=3.8):
+            st, detail = watch.eval_value_trigger(t)
+        self.assertEqual(st, "manual")
+        self.assertIn("阈值不是数值", detail)
+
 
 class BucketTest(unittest.TestCase):
     def test_buckets(self):

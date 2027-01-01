@@ -23,6 +23,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WEEKLY_DIR = os.path.join(HERE, "out", "macro-weekly")
 JOURNAL_PATH = os.path.join(HERE, "out", "macro", "journal.json")
 STALE_DAYS = 7
+# 月频/周频序列的观测间隔与发布滞后：回看窗口按 freq 放宽，否则到期必判 unresolvable
+STALE_DAYS_BY_FREQ = {"M": 62, "W": 21}
 CONF_MAP = {"高": 75.0, "中": 55.0, "低": 35.0}
 
 sys.path.insert(0, HERE)
@@ -244,6 +246,16 @@ def _cmp(op, value, lo, hi):
             ">": value > lo, "<": value < lo}.get(op, False)
 
 
+def _stale_days(series):
+    """按序列频率取回看窗口；日频/未知序列用默认 STALE_DAYS。"""
+    try:
+        import market_collect
+        freq = (market_collect.SERIES.get(series) or {}).get("freq")
+    except Exception:  # noqa: BLE001 — 行情元数据缺失不影响结算
+        freq = None
+    return STALE_DAYS_BY_FREQ.get(freq, STALE_DAYS)
+
+
 def _settle_one(e, hist, today):
     """到期就结算；返回更新 dict 或 None（未到期）。"""
     try:
@@ -271,9 +283,10 @@ def _settle_one(e, hist, today):
                            if occurred is not None else None),
                     evidence=res.get("evidence"), reason=res.get("reason"),
                     settled_at=date.today().isoformat())
-    obs = _forecast.observation(hist, due)
+    stale_days = _stale_days(e.get("series") or "")
+    obs = _forecast.observation(hist, due, stale_days=stale_days)
     if obs is None:
-        if (today - due).days <= STALE_DAYS:
+        if (today - due).days <= stale_days:
             return None
         return dict(e, status="unresolvable", occurred=None, observed=None,
                     observed_date=None, brier=None,
