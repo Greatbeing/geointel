@@ -33,7 +33,7 @@ Most intelligence tools stop at what happened. geointel closes the loop: it read
 
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/loop-dark.png"><img src=".github/assets/loop-light.png" alt="Collect → Digest → Research → Decide → Settle"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/loop-dark.png"><img src=".github/assets/loop-light.png" alt="Gather → Estimate → Outcome → Intelligence → Normalize → Track → Error → Ledger"></picture>
 
 <br>
 

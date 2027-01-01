@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://greatbeing.github.io/geointel/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png"><img src=".github/assets/banner-light.png" alt="geointel — 可验证的宏观预测校准智能系统" width="100%"></picture></a>
+  <a href="https://greatbeing.github.io/geointel/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-zh-dark.png"><img src=".github/assets/banner-zh-light.png" alt="geointel — 可验证的宏观预测校准智能系统" width="100%"></picture></a>
 </p>
 
 <p align="center">
@@ -41,7 +41,7 @@
 
 <br>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/loop-dark.png"><img src=".github/assets/loop-light.png" alt="采集 → 简报 → 研究 → 判断 → 对账"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/loop-zh-dark.png"><img src=".github/assets/loop-zh-light.png" alt="采集 → 估计 → 结果 → 智能 → 校准 → 追踪 → 误差 → 账本"></picture>
 
 <br>
 
