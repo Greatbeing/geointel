@@ -52,6 +52,18 @@ class OfflineDefaultTest(unittest.TestCase):
                 llm._post("http://127.0.0.1:3425/v1/chat/completions", {}, {}, 5)
         self.assertIn("LLM offline", str(ctx.exception))
 
+    def test_offline_chat_does_not_sleep_between_models(self):
+        # 回归：离线时 5 个模型各瞬间失败，原先仍在模型间 sleep(0.25*(i+1))，
+        # 合计 2.5s/次——test_macro_events 两个未注入 chat 的 resolve() 因此各慢 2.5s。
+        with mock.patch.dict(os.environ, {"GEOINTEL_LLM_OFFLINE": "1"}), \
+                mock.patch.object(llm, "_sleep",
+                                  side_effect=AssertionError("离线模式不应 sleep")), \
+                mock.patch.object(llm, "_record_fail"), \
+                mock.patch.object(llm, "_record_usage"):
+            with self.assertRaises(RuntimeError) as ctx:
+                llm.chat("ping", max_tokens=8)
+        self.assertIn("models exhausted", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

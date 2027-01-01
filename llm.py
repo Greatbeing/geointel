@@ -297,7 +297,9 @@ def _chat_local(model, messages, max_tokens, timeout, budget_seconds=None):
                 budget = min(budget * 2, MAX_TOKENS_CAP)
                 continue
             break
-        if index < len(models) - 1 and RETRY_JITTER > 0:
+        # 离线模式下每个模型都是瞬间抛同一个 offline 错，再睡退避只是白等
+        # （测试里未注入 chat 的 resolve() 会因此每次多花 2.5s）。
+        if index < len(models) - 1 and RETRY_JITTER > 0 and not _offline():
             _sleep(RETRY_JITTER * (index + 1))
     raise RuntimeError("local gateway models exhausted; " + " | ".join(errors[-6:]))
 
