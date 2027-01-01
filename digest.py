@@ -19,7 +19,9 @@ import llm
 import log
 import market_collect
 import render
+import signals
 import store
+import taxonomy
 import urlnorm
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -55,11 +57,77 @@ TEMPLATE = """下面是过去 {hours} 小时抓取到的 {n} 条材料（编号�
 
 材料：
 {material}
+
+正文写完后，另起一个 json 代码块（```json 围栏）输出结构化信号，不要写进正文里：
+```json
+{{"signals":[{{"title":"…","pillar":"…","phenomenon":"…","why":"…","watch":"…","evidence":[1,7],"watch_rule":{{"series":"DGS10","op":">=","value":5.0,"date":"YYYY-MM-DD"}}}}]}}
+```
+- 与「值得跟踪的信号」3 条一一对应：现象写进 phenomenon，为什么值得跟踪写进 why，下一步看什么可观测指标写进 watch。
+- title 用一句话概括这条信号；pillar 只能取：{pillars}。
+- evidence 是材料编号数组（至少 1 个），只放真正支撑这条信号的材料。
+- watch_rule 选填：只有能对应到下列日频行情序列之一才填，否则省略或写 null；series 只能取：{forecastable}；op 取 >= 或 <=；date 为 YYYY-MM-DD。
 """
 
 
 _TRACKING_PARAMS = urlnorm.TRACKING  # 兼容旧引用；判定逻辑在 urlnorm 里
 _WORD_RE = re.compile(r"[a-z0-9]+")
+_FENCE_RE = re.compile(r"```([a-zA-Z]*)\s*(.*?)```", re.S)
+
+
+def _json_span(text):
+    """第一个括号平衡的 {...}/[...] 的 [start, end)；找不到返回 None。"""
+    start = None
+    depth = 0
+    in_str = esc = False
+    for i, ch in enumerate(text):
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            if depth == 0:
+                start = i
+            depth += 1
+        elif ch in "}]" and depth > 0:
+            depth -= 1
+            if depth == 0 and start is not None:
+                return start, i + 1
+    return None
+
+
+def split_signals(body):
+    """从模型回复里拆出 signals JSON 块，返回 (去掉 JSON 块后的正文, 解析结果或 None)。
+
+    解析用 llm.extract_json_block；含 "signals" 键的 JSON 块（优先围栏块，
+    兜底裸 JSON）从正文里抠掉，md 只留人话；```json 围栏即使解析失败也不留在
+    正文里，此时解析结果返回 None，由调用方降级。
+    """
+    text = body or ""
+    data, kept, pos = None, [], 0
+    for m in _FENCE_RE.finditer(text):
+        parsed = llm.extract_json_block(m.group(2))
+        has_signals = isinstance(parsed, dict) and "signals" in parsed
+        if not (has_signals or m.group(1).lower() == "json"):
+            continue
+        kept.append(text[pos:m.start()])
+        pos = m.end()
+        if has_signals and data is None:
+            data = parsed
+    text = "".join(kept) + text[pos:]
+    if data is None:
+        parsed = llm.extract_json_block(text)
+        if isinstance(parsed, dict) and "signals" in parsed:
+            span = _json_span(text)
+            if span and llm.extract_json_block(text[span[0]:span[1]]) == parsed:
+                text = text[:span[0]] + text[span[1]:]
+            data = parsed
+    return text.strip(), data
 
 
 def _canon_url(url):
@@ -229,8 +297,24 @@ def main():
     print(f"digest: {len(raw)} raw -> {len(items)} selected "
           f"(db total {stats['total']}, last24h {stats['last_24h']})", flush=True)
 
-    prompt = TEMPLATE.format(hours=args.hours, n=len(items), material=material(items))
+    prompt = TEMPLATE.format(
+        hours=args.hours, n=len(items), material=material(items),
+        pillars="、".join(k for k in taxonomy.PILLARS if k != "offtopic"),
+        forecastable="、".join(market_collect.FORECASTABLE))
     body = llm.chat(prompt, system=SYSTEM, timeout=420, max_tokens=16000)
+
+    # 结构化 signals（同一次 LLM 调用里追加的 json 块）。解析/校验失败只降级为
+    # signals=[] 并留 warn，md 照常落盘——信号层失败不能阻断简报。
+    body_md, raw_signals = split_signals(body)
+    sig_list = []
+    if raw_signals is None:
+        log.warn("digest.signals_missing")
+    else:
+        try:
+            sig_list = signals.normalize_signals(raw_signals, items)
+        except Exception as _exc:  # noqa: BLE001 — 信号层失败不能阻断简报
+            log.warn("digest.signals_failed", error=str(_exc)[:160])
+            sig_list = []
 
     # Week 2：简报顶部贴核心利率/汇率仪表条。数据超过 3 天没更新就先补抓一轮
     # （best-effort，抓不到也不阻断简报；仪表条按自己的 3 天窗口决定显示或写“暂无更新”）。
@@ -256,7 +340,7 @@ def main():
         if failed:
             header += f"sources_failed: {', '.join(failed)}\n"
     header += "---\n\n"
-    body_text = body.strip()
+    body_text = body_md
     if health:
         ok, total, failed = health
         line = f"\n\n---\n源状态：{ok}/{total} 正常"
@@ -272,8 +356,17 @@ def main():
         "items": [{"title": it["title"], "source": it["source"], "link": it["link"],
                    "published": it["published"], "category": it.get("category")}
                   for it in items],
+        "signals": sig_list,
     }
     jsonio.dump_json(os.path.join(args.out_dir, f"{day}.json"), meta, indent=1)
+    # 跨期信号台账：out/signals/ledger.json（与 out/digest 同级；读不到当空账）。
+    try:
+        ledger_path = os.path.join(os.path.dirname(os.path.abspath(args.out_dir)),
+                                   "signals", "ledger.json")
+        ledger = signals.merge_day(signals.load_ledger(ledger_path), day, sig_list)
+        signals.save_ledger(ledger_path, ledger)
+    except Exception as _exc:  # noqa: BLE001 — 台账失败不能阻断简报
+        log.warn("digest.signals_ledger_failed", error=str(_exc)[:160])
     print(f"written: {path}", flush=True)
     render.build()
     return 0
