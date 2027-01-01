@@ -38,6 +38,9 @@ def _fake_python(ruff="0.15.11", mypy="2.4.1"):
     p = os.path.join(d, "python.sh")
     with open(p, "w", newline="\n", encoding="utf-8") as fh:
         fh.write(FAKE_PY.replace("{ruff}", ruff).replace("{mypy}", mypy))
+    # Linux 上 open(..., "w") 建出的文件是 0644，GEOINTEL_PYTHON 会被直接 exec，
+    # 缺执行位会让探测报「未安装」（Windows/Git Bash 不查执行位，故本地不复现）
+    os.chmod(p, 0o755)
     # eval 会吃掉反斜杠，给 bash 的路径必须用正斜杠
     return p.replace("\\", "/")
 
