@@ -111,6 +111,31 @@ class TestRecordStructural(unittest.TestCase):
         self.assertEqual(rows[0]["structural"]["score"], 95)
         self.assertEqual(rows[0]["outcome"], outcome)
 
+    def test_record_structural_preserves_outcome_history_on_update(self):
+        """score.py --all 重评重建行时不能丢掉 outcome_history。"""
+        memo = make_memo(stem="2026-11-21-keep-history")
+        history = [{"occurred": "加速收紧", "brier": 0.245,
+                    "scored_at": "2027-02-19T00:00:00"}]
+        outcome = {"occurred": "维持", "brier": 0.1217,
+                   "scored_at": "2027-03-01T00:00:00"}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "scores.jsonl")
+            score._write_scores([{
+                "memo": memo["stem"],
+                "slug": "keep-history",
+                "memo_date": memo["memo_date"],
+                "structural": {"score": 70, "deductions": []},
+                "outcome": outcome,
+                "outcome_history": history,
+                "scored_at": "2026-11-21T10:00:00",
+            }], path)
+            score.record_structural(memo, 95, [], path=path)
+            rows = read_rows(path)
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["outcome"], outcome)
+        self.assertEqual(rows[0]["outcome_history"], history)
+
 
 class TestBackfillScenarios(unittest.TestCase):
     def test_backfill_scenarios_fills_missing_rows(self):

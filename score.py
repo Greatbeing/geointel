@@ -444,6 +444,8 @@ def record_structural(m, score, deductions, path=SCORES_PATH):
     for i, row in enumerate(rows):
         if row.get("memo") == m["stem"]:
             entry["outcome"] = row.get("outcome")
+            if "outcome_history" in row:
+                entry["outcome_history"] = row["outcome_history"]
             rows[i] = entry
             break
     else:
