@@ -1,0 +1,660 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; img-src &#x27;self&#x27; data:; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; font-src &#x27;self&#x27;; script-src &#x27;self&#x27;; connect-src &#x27;self&#x27;"><link rel="alternate" type="application/atom+xml" title="geointel · 更新" href="/geointel/feed.xml"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2730%27 cy=%2734%27 r=%2722%27 fill=%27none%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Cpath d=%27M8 34H52%27 stroke=%27%231d1d1b%27 stroke-width=%275%27/%3E%3Crect x=%2740%27 y=%276%27 width=%2714%27 height=%2714%27 fill=%27%239b2c1f%27/%3E%3C/svg%3E"><title>未来 90 天美国高收益债利差（USHY）是否走阔到 4pp 以上：利率高位下的再融资压力会否引发违约周期 · geointel</title><meta name="description" content="未来 90 天美国高收益债利差（USHY）是否走阔到 4pp 以上：利率高位下的再融资压力会否引发违约周期——决策备忘录"><meta property="og:title" content="未来 90 天美国高收益债利差（USHY）是否走阔到 4pp 以上：利率高位下的再融资压力会否引发违约周期 · geointel"><meta property="og:description" content="未来 90 天美国高收益债利差（USHY）是否走阔到 4pp 以上：利率高位下的再融资压力会否引发违约周期——决策备忘录"><meta property="og:type" content="website"><style>main h2{margin:1.6em 0 .55em;padding-bottom:.35em;border-bottom:1px solid var(--line,#e5e5e5)}main h3{margin:1.1em 0 .35em}main p{line-height:1.55;margin:.4em 0}main li{line-height:1.5;margin:.2em 0}ul.items{list-style:none;padding:0;margin:.4em 0}ul.items>li{padding:.15em .75em;border-left:2px solid var(--line,#e2e2e2);margin:.3em 0}.src{display:inline-block;font-size:.85em;opacity:.65;margin-left:.2em}.signal{border:1px solid var(--line,#ddd);border-left:3px solid var(--accent,#b5651d);border-radius:6px;padding:.5em .9em;margin:.7em 0}.sig-row{margin:.3em 0}.sig-label{font-size:.82em;font-weight:600;opacity:.7;margin-bottom:.05em}.sig-val p{margin:0}.sig-val ul{margin:.2em 0 0 1.2em;padding:0}.sig-val li{margin:.15em 0}
+:root{
+  --paper:#f6f3ec; --paper-2:#efebe1; --ink:#1d1d1b; --ink-2:#4f4b44;
+  --ink-3:#86806f; --rule:#e2dccf; --rule-2:#c9c2b4; --accent:#9b2c1f;
+  --c1:#2f6b5e; --c2:#a8761a; --c3:#2e4f73; --c4:#7a3c5e; --c5:#6e7a3a; --c6:#b3a88f;
+  --e1:#2f6b5e; --e2:#a8761a; --e3:#2e4f73; --e4:#8a3c6e; --e5:#6e7a3a;
+  --e6:#9b2c1f; --e7:#c26a2a; --e8:#1f7f8a; --e9:#5a4a9a; --e10:#b03a4a;
+  --e11:#5b6b7a; --e12:#3b3f8f; --e13:#3f7a3a; --e14:#7a5c3e;
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",STSong,SimSun,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#151513; --paper-2:#1d1d1a; --ink:#e8e4dc; --ink-2:#b3ada2;
+    --ink-3:#7e786e; --rule:#2e2b26; --rule-2:#433f38; --accent:#d0705a;
+    --c1:#6fb09c; --c2:#d2a24a; --c3:#86a8d4; --c4:#c187ae; --c5:#a9b56f; --c6:#8a8172;
+    --e1:#6fb09c; --e2:#d2a24a; --e3:#86a8d4; --e4:#c187ae; --e5:#a9b56f;
+    --e6:#e0806a; --e7:#e0945c; --e8:#62b4c0; --e9:#9b8fd0; --e10:#dd8090;
+    --e11:#93a4b3; --e12:#8f95d6; --e13:#8dbb78; --e14:#b39a7e;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:400 17px/1.9 var(--sans); letter-spacing:.012em;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+::selection{background:var(--accent); color:var(--paper)}
+
+.top{
+  position:sticky; top:0; z-index:5;
+  max-width:1120px; margin:0 auto; padding:20px 24px 14px;
+  display:flex; align-items:center; justify-content:space-between; gap:18px;
+  background:var(--paper); border-bottom:1px solid var(--rule);
+}
+.top .brand{
+  display:flex; line-height:0; color:var(--ink); text-decoration:none;
+}
+.top .brand svg{display:block; height:30px; width:auto}
+.top nav{display:flex; gap:13px; flex-wrap:wrap}
+.top nav a{
+  font-size:13.5px; color:var(--ink-3); text-decoration:none;
+  transition:color .16s ease;
+}
+.top nav a:hover{color:var(--ink)}
+.top nav a[aria-current]{color:var(--ink)}
+
+.wrap{max-width:1120px; margin:0 auto; padding:0 24px 100px}
+
+.kicker{font-size:12.5px; color:var(--ink-3); letter-spacing:.1em; margin:46px 0 12px}
+h1.dateline{
+  font-family:var(--serif); font-weight:400; font-feature-settings:"palt" 1;
+  font-size:clamp(27px,4.4vw,36px); line-height:1.34; letter-spacing:.02em;
+  margin:0 0 10px; color:var(--ink);
+}
+h1.dateline.q{font-size:clamp(24px,3.6vw,31px); line-height:1.5}
+.under{font-size:13px; color:var(--ink-3); margin:0 0 8px}
+.under span+span::before{content:" · "; color:var(--rule-2)}
+.tagline{
+  font-family:var(--serif); font-size:14.5px; letter-spacing:.22em;
+  color:var(--ink-2); margin:16px 0 0; text-indent:0;
+}.tagline-sub{font-size:.86em;letter-spacing:.16em;opacity:.72;margin-top:.35em}
+.masthead{border-bottom:1.5px solid var(--ink); padding-bottom:26px; margin-bottom:4px}
+
+.body{padding-top:30px}
+.body h2{
+  font-size:18.5px; line-height:1.55; font-weight:600; letter-spacing:.02em;
+  margin:46px 0 12px; padding-top:20px; color:var(--ink);
+  border-top:1px solid var(--rule);
+}
+.body h2:first-child{margin-top:0; padding-top:0; border-top:0}
+.body h3{
+  font-size:15.5px; font-weight:600; letter-spacing:.03em; color:var(--ink-2);
+  margin:26px 0 6px;
+}
+.body p{margin:0 0 .6em; text-indent:2em; text-align:justify; text-justify:inter-ideograph}
+.body p.lede{text-indent:0; font-size:16.5px; color:var(--ink-2); margin-bottom:1.1em}
+.body ul,.body ol{margin:0 0 1.1em; padding-left:1.5em}
+.body li{margin:0 0 .4em; text-align:left}
+.body .src{font-size:.84em; color:var(--ink-3); letter-spacing:0}
+.body li::marker{color:var(--ink-3); font-family:var(--mono); font-size:12.5px}
+.body ul li::marker{content:"— "}
+.body strong{font-weight:600; color:var(--ink)}
+.body em{font-style:normal; border-bottom:1px dashed var(--rule-2)}
+.body hr{border:0; height:1px; background:var(--rule); margin:40px 0}
+.body a{
+  color:inherit; text-decoration:none; border-bottom:1px solid var(--rule-2);
+  transition:color .16s ease,border-color .16s ease; word-break:break-word;
+}
+.body a:hover{color:var(--accent); border-color:var(--accent)}
+.body blockquote{
+  margin:24px 0; padding:2px 0 2px 18px; border-left:2px solid var(--accent);
+  color:var(--ink-2);
+}
+.body blockquote p{text-indent:0}
+.body blockquote p:last-child{margin-bottom:0}
+.body pre{
+  margin:22px 0; padding:16px 18px; overflow:auto;
+  background:var(--paper-2); border:1px solid var(--rule);
+  font-family:var(--mono); font-size:13px; line-height:1.7;
+}
+.body code{font-family:var(--mono); font-size:.88em; background:var(--paper-2); padding:1px 4px}
+.body pre code{background:none; padding:0}
+
+/* 表格 */
+.body table{
+  width:100%; border-collapse:collapse; margin:24px 0;
+  font-size:14px; line-height:1.72; font-variant-numeric:tabular-nums;
+}
+.body th{
+  text-align:left; font-weight:600; font-size:12px; color:var(--ink-3);
+  padding:0 14px 8px 0; border-bottom:1px solid var(--ink); white-space:nowrap;
+}
+.body td{padding:11px 14px 11px 0; border-bottom:1px solid var(--rule); vertical-align:top}
+.body td:last-child,.body th:last-child{padding-right:0}
+
+/* 概率列：数字 + 一条发丝量度线 */
+.body td.pct-cell{font-family:var(--mono); font-size:14.5px; white-space:nowrap; min-width:66px}
+.body td.pct-cell .pct-bar{display:block; height:2px; margin-top:8px; background:var(--rule); position:relative}
+.body td.pct-cell .pct-bar::after{
+  content:""; position:absolute; left:0; top:0; bottom:0;
+  width:calc(var(--p) * 1%); background:var(--accent); opacity:.65;
+}
+
+/* 首段当导语：不缩进、略大、颜色更实 */
+.body h2:first-child + p{
+  text-indent:0; font-size:18px; line-height:1.85; color:var(--ink);
+  margin-bottom:1.15em;
+}
+
+/* 索引列表 */
+.index-list{list-style:none; margin:0; padding:0}
+.index-list li{
+  display:grid; grid-template-columns:96px minmax(0,1fr); gap:0 22px;
+  padding:16px 0; border-bottom:1px solid var(--rule); margin:0;
+}
+.index-list .when{
+  font-family:var(--mono); font-size:11.5px; color:var(--ink-3);
+  padding-top:5px; font-variant-numeric:tabular-nums; letter-spacing:.04em;
+}
+.index-list .what{font-size:16.5px; line-height:1.6; margin:0; text-indent:0}
+.index-list .what a{border-bottom-color:transparent}
+.index-list .what a:hover{border-bottom-color:var(--accent)}
+.index-list .note{
+  margin:5px 0 0; font-size:13px; line-height:1.6; color:var(--ink-3); text-indent:0;
+}
+.index-list .note b{font-weight:400; color:var(--ink-2)}
+
+.plain-list{list-style:none; margin:0; padding:0}
+.plain-list li{padding:13px 0; border-bottom:1px solid var(--rule); margin:0; font-size:16px}
+.plain-list a{color:var(--ink-2)}
+.plain-list a:hover{color:var(--accent); border-color:var(--accent)}
+
+.section-head{
+  font-size:13px; color:var(--ink-3); letter-spacing:.08em;
+  margin:56px 0 4px; padding-bottom:10px; border-bottom:1px solid var(--rule-2);
+}
+
+/* 告警 */
+.alert-item{font-size:13px; color:var(--ink-3); margin:0 0 6px; text-indent:0}
+.alert-item a{color:var(--ink-2)}
+
+/* 首页战绩卡：显著但不喧宾夺主——边框 + 底色 + 可点整块 */
+.track-card{
+  margin:26px 0 34px; border:1px solid var(--rule-2); background:var(--paper-2);
+}
+.track-card a{
+  display:block; padding:20px 22px; text-decoration:none; color:var(--ink);
+}
+.track-card a p{margin:0; text-indent:0; font-variant-numeric:tabular-nums}
+.track-card:hover{border-color:var(--accent)}
+.track-card:hover a p.kicker{color:var(--accent)}
+
+/* 备忘录材料出处清单：比索引更紧凑，编号用等宽小字 */
+.mat-list li{display:block; padding:7px 0; border-bottom:1px solid var(--rule);
+ margin:0; font-size:13.5px; line-height:1.6; text-indent:0}
+.mat-list .mat-n{font-family:var(--mono); font-size:12px; color:var(--ink-3);
+ margin-right:6px; font-variant-numeric:tabular-nums}
+.mat-list a{color:var(--ink-2); border-bottom-color:transparent}
+.mat-list a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+/* 材料出处默认折叠：正文读完再展开查出处，不把材料清单顶到第 9 节前面截断正文 */
+details.mat-details{margin:56px 0 0; border-top:1px solid var(--rule-2)}
+details.mat-details>summary{font-family:var(--mono); font-size:11.5px; letter-spacing:.24em;
+ color:var(--ink-3); text-transform:uppercase; padding:14px 0; cursor:pointer}
+details.mat-details[open]>summary{border-bottom:1px solid var(--ink)}
+.memo-nav{display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:56px 0 0;
+ padding-top:18px; border-top:1px solid var(--rule-2); font-size:13.5px; line-height:1.6}
+.memo-nav a{display:block; color:var(--ink-2)}
+.memo-nav .prev{text-align:left}.memo-nav .next{text-align:right}
+.memo-nav .label{display:block; font-size:11.5px; letter-spacing:.18em; color:var(--ink-3); margin-bottom:4px}
+@media (max-width:600px){.memo-nav{grid-template-columns:1fr}.memo-nav .next{text-align:left}}
+
+.colophon{
+  margin-top:80px; padding-top:18px; border-top:1px solid var(--rule);
+  font-size:12.5px; color:var(--ink-3); display:flex; flex-wrap:wrap; gap:4px 16px;
+}
+.colophon span+span::before{content:"· "; color:var(--rule-2)}
+.colophon .slogan{
+  font-family:var(--serif); font-size:13.5px; letter-spacing:.16em; color:var(--ink-2);
+}
+
+@media (max-width:600px){
+  body{font-size:16.5px; line-height:1.88}
+  .top{padding:20px 20px 14px; flex-direction:column; align-items:flex-start; gap:10px}
+  .top nav{gap:18px}
+  .wrap{padding:0 20px 72px}
+  .kicker{margin-top:34px}
+  .body p{text-align:left}
+  .body table{font-size:13px}
+  .body th{white-space:normal}
+  .body td,.body th{padding-right:10px}
+  .index-list li{grid-template-columns:minmax(0,1fr); gap:3px}
+  .index-list .when{padding-top:0}
+}
+
+@media (max-width:420px){
+  .body table{font-size:12.5px}
+  .body td,.body th{padding-right:8px}
+  .body td.pct-cell{min-width:52px; font-size:13px}
+}
+
+@media print{
+  :root{--paper:#fff; --ink:#000; --ink-2:#333; --ink-3:#666; --rule:#ccc; --rule-2:#999; --accent:#000}
+  .top nav{display:none}
+  .top{border-bottom:none; padding:0}
+  .wrap{max-width:none; padding:0}
+  .body h2{break-after:avoid}
+  .body li,.body p{orphans:2; widows:2}
+  a{text-decoration:none}
+}
+/* ---- 编辑式打磨 ---- */
+.top{max-width:1120px; padding:22px 24px 16px; border-bottom:0;
+  border-bottom:1px solid var(--rule); background:var(--paper);
+  backdrop-filter:saturate(1.2) blur(8px)}
+.top nav a{font-size:13px; letter-spacing:.06em; position:relative; padding:2px 0}
+.top nav a[aria-current]::after{content:""; position:absolute; left:0; right:0; bottom:-17px;
+  height:2px; background:var(--accent)}
+.wrap{max-width:1120px}
+.kicker{font-family:var(--mono); font-size:11.5px; letter-spacing:.24em; text-transform:uppercase; margin-top:56px}
+h1.dateline{font-size:clamp(32px,5.4vw,48px); font-weight:600; letter-spacing:.01em; margin-bottom:14px}
+.masthead{border-bottom:0; padding-bottom:30px; position:relative}
+.masthead::after{content:""; position:absolute; left:0; right:0; bottom:0; height:5px;
+  border-top:1.5px solid var(--ink); border-bottom:.5px solid var(--ink)}
+.tagline{color:var(--ink-2); letter-spacing:.06em; font-weight:400; font-size:17px}
+.body h2{font-family:var(--serif); font-size:23px; font-weight:600; letter-spacing:.04em;
+  margin:64px 0 18px; padding-top:0; border-top:0; display:flex; align-items:center; gap:14px}
+.body h2::after{content:""; flex:1; height:1px; background:var(--rule-2)}
+.body h3{font-family:var(--mono); font-size:11.5px; font-weight:400; letter-spacing:.24em;
+  text-transform:uppercase; color:var(--accent); margin:30px 0 8px}
+.body ol{counter-reset:item; list-style:none; padding-left:0}
+.body ol>li{counter-increment:item; position:relative; padding:12px 0 12px 44px;
+  margin:0; border-bottom:1px solid var(--rule); line-height:1.8}
+.body ol>li:last-child{border-bottom:0}
+.body ol>li::before{content:counter(item,decimal-leading-zero); position:absolute; left:0; top:15px;
+  font-family:var(--mono); font-size:12px; color:var(--accent); letter-spacing:.05em}
+.body .src{font-size:12px; color:var(--ink-3); margin-left:4px}
+.track-card{border:0; background:transparent;
+  border-bottom:1px solid var(--rule-2); margin:8px 0 10px}
+.track-card a{padding:22px 0}
+.track-card a p:not(.kicker){font-family:var(--serif); font-size:20px}
+.track-card a p.kicker{margin:0 0 8px}
+.track-card a p:last-child{font-size:14px; color:var(--ink-3); font-family:var(--sans); margin-top:6px}
+.section-head{font-family:var(--mono); text-transform:uppercase; font-size:11.5px;
+  letter-spacing:.24em; color:var(--ink-3); margin-top:80px; border-bottom:1.5px solid var(--ink)}
+.plain-list{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:0 24px}
+.plain-list li{font-size:14.5px; padding:11px 0; font-variant-numeric:tabular-nums}
+.index-list .what{font-family:var(--serif); font-size:18px; line-height:1.55}
+/* 英文标题走拉丁衬线：CJK 衬线字体（Source Han/Noto Serif SC）会把撇号 ’ 和词间
+   空格渲染成全角，英文标题看上去字距被拉散。 */
+.index-list .what[lang="en"]{font-family:Georgia,"Times New Roman","Songti SC",serif; letter-spacing:.005em; text-align:left}
+.index-list .note[lang="en"]{font-family:var(--sans); letter-spacing:0}
+.index-list li{padding:20px 0}
+.colophon{border-top:1.5px solid var(--ink); margin-top:96px}
+@media (max-width:600px){
+  .top nav a[aria-current]::after{bottom:-4px}
+  .body ol>li{padding-left:34px}
+  .body h2{font-size:20px; margin-top:48px}
+}
+.top nav a,.top nav a:visited{color:var(--ink-3)}
+.top nav a[aria-current],.top nav a:hover{color:var(--ink)}
+.tagline{font-family:var(--sans)!important; font-weight:400!important}
+.body ol.index-list>li{padding:20px 0; counter-increment:none}
+.body ol.index-list>li::before{content:none}
+@media (max-width:600px){.top nav{flex-wrap:nowrap; overflow-x:auto; gap:16px; width:100%; scrollbar-width:none}.top nav a{white-space:nowrap}}.body .index-list{padding-left:0!important; margin-left:0!important}
+.body .index-list>li{padding-left:0!important}
+/* 顶栏 9 项（含 EN）在 760px 容器里单行放不下会折成两行：桌面收紧间距，
+   中等窗口（≤768px）改为不换行、横向滚动，与移动端同一兜底。 */
+@media (max-width:768px){
+  .top nav{flex-wrap:nowrap; overflow-x:auto; gap:12px; scrollbar-width:none}
+  .top nav a{white-space:nowrap}
+  .top .brand svg{height:26px}
+}
+@media print{.masthead::after,.body h2::after{display:none}}
+
+/* 宏观研究台：判断卡 + 概率条，纯 CSS，不依赖 JS */
+.judge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin:18px 0 8px}
+.judge-card{border:1px solid var(--rule-2);padding:16px 18px;margin:0}
+.judge-card h3{font-family:var(--serif);font-size:16px;line-height:1.5;margin:0 0 6px}
+.judge-card h3 a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.judge-card h3 a:hover{border-bottom-color:var(--accent)}
+.judge-card .when{font-size:12px;color:var(--ink-3);margin:0 0 10px}
+.judge-card .card-lead{font-size:13px;color:var(--ink-2);margin:8px 0 0;line-height:1.5}
+.sc-row{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:8px;align-items:center;
+ margin:5px 0;font-size:12px;color:var(--ink-2)}
+.sc-bar{display:block;height:5px;background:var(--paper-2);border-radius:3px;overflow:hidden}
+.sc-bar i{display:block;height:100%;background:var(--accent);opacity:.8}
+.sc-p{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.ev-sum{font-size:13px;color:var(--ink-3);line-height:1.55;margin:4px 0 0;text-indent:0}
+/* 口径：三条并排读，不再是挤在一起的一整段 */
+ul.caliber{list-style:none;margin:6px 0 0;padding:0}
+ul.caliber li{position:relative;padding:9px 0 9px 0;border-bottom:1px solid var(--rule);
+ margin:0;font-size:13.5px;line-height:1.75;text-indent:0}
+ul.caliber li:last-child{border-bottom:0}
+ul.caliber b{display:inline-block;min-width:3.2em;margin-right:.6em;color:var(--ink);
+ font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+/* 报告正文条目行距放宽，避免密集段落糊成一片 */
+.body ul li{margin:0 0 .55em; line-height:1.75}
+.macro-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.macro-table-wrap table{width:100%;min-width:900px;margin:0;font-size:13px;border-collapse:collapse}
+.macro-table-wrap th{white-space:normal;min-width:90px;text-align:left;padding:10px 12px;
+ border-bottom:2px solid var(--rule-2);font-weight:600;vertical-align:bottom}
+.macro-table-wrap th small{display:block;margin-top:3px;color:var(--ink-3);font-weight:400;font-size:11px}
+.macro-table-wrap td{font-variant-numeric:tabular-nums;padding:9px 12px;border-bottom:1px solid var(--rule)}
+.macro-table-wrap td small{display:block;color:var(--ink-3);font-size:10.5px}
+.macro-table-wrap tbody tr:hover{background:rgba(29,29,27,.04)}
+.macro-num td{white-space:nowrap;text-align:right}
+.macro-num td:last-child{text-align:center}
+.macro-num tbody tr:nth-child(odd){background:rgba(29,29,27,.02)}
+/* 表头对齐方式与数据一致，避免表头与列内容错位 */
+.macro-num th{text-align:right}
+.macro-num th:first-child{text-align:left}
+.macro-num th:last-child{text-align:center}
+.macro-coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 18px;list-style:none;padding:0;margin:12px 0}
+.macro-coverage li{padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.macro-coverage small{display:block;color:var(--ink-3);font-size:12px}
+.macro-report-brief{border-left:2px solid var(--accent);padding:2px 0 2px 16px;margin:14px 0}
+.macro-report-brief h2{margin:0 0 8px!important;font-size:17px!important}
+.macro-report-links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink-3)}
+.macro-table-wrap tr.risk-high th,.macro-table-wrap tr.risk-high td{color:var(--accent)}
+.macro-table-wrap tr.risk-high td:first-child{font-weight:600}
+.macro-source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0 18px}
+.macro-source-card{min-width:0;border:1px solid var(--rule);border-radius:10px;padding:14px;background:var(--paper)}
+.macro-source-card h3{font-family:var(--serif);font-size:15px;line-height:1.45;margin:0 0 7px}
+.macro-source-card h3 a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+.macro-source-card h3 small{font-family:var(--mono);font-size:10px;color:var(--ink-3);font-weight:400;overflow-wrap:anywhere}
+.macro-source-def{font-size:12.5px;line-height:1.6;color:var(--ink-2);margin:0 0 11px}
+.macro-source-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:0}
+.macro-source-meta>div{min-width:0}
+.macro-source-meta .wide{grid-column:1/-1}
+.macro-source-meta dt{font-size:10.5px;color:var(--ink-3);margin:0 0 2px}
+.macro-source-meta dd{font-size:12px;color:var(--ink);margin:0;overflow-wrap:anywhere}
+.macro-source-badge{display:inline-block;border:1px solid var(--rule);border-radius:20px;padding:2px 7px;font-size:10.5px;color:var(--ink-2)}
+.macro-source-badge.warn{border-color:var(--accent);color:var(--accent)}
+.macro-source-status{font-size:11.5px;line-height:1.5;color:var(--ink-2);margin:10px 0 0}
+.macro-source-status strong{color:var(--accent)}
+.macro-source-links{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;margin:10px 0 0}
+.macro-source-links a{color:var(--ink-2)}
+.macro-source-missing{font-size:11px;color:var(--ink-3);margin:6px 0 0}
+.macro-refresh-note{border-left:2px solid var(--accent);padding:2px 0 2px 12px;margin:12px 0;color:var(--ink-2);font-size:12px;line-height:1.6}
+/* ==== 区域宏观研究页 v3（2026-12-22 信息架构重排 + 图表） ==== */
+/* 设计取向：克制的权威感。层级靠字号/留白/发丝线建立，不用阴影、渐变、色块。
+   首屏一图定调，长文移出本页。 */
+
+details.dec-archive{margin:26px 0 0;border-top:1px solid var(--rule);padding-top:14px}
+details.dec-archive summary{cursor:pointer;font-family:var(--mono);font-size:12px;
+ color:var(--ink-2);letter-spacing:.03em;padding:4px 0}
+details.dec-archive summary:hover{color:var(--accent)}
+details.dec-archive .index-list{margin-top:10px}
+.am-lede{border-top:2px solid var(--ink);padding:22px 0 20px;margin:26px 0 6px}
+.am-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;
+ text-transform:uppercase;color:var(--accent);margin:0 0 14px;text-indent:0}
+.body .am-thesis{font-family:var(--serif);font-size:clamp(30px,4.2vw,44px);
+ font-weight:600;line-height:1.32;letter-spacing:.002em;margin:0 0 14px;
+ border:0;padding:0;display:block;max-width:20em;text-wrap:balance}
+.am-deck{font-family:var(--serif);font-size:clamp(15px,1.55vw,17px);line-height:1.72;
+ color:var(--ink-2);margin:0 0 22px;text-indent:0;max-width:none;letter-spacing:.004em;
+ text-wrap:balance}
+.am-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:0;border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2);margin:0 0 16px}
+.am-kpi{padding:14px 18px 14px 0;border-right:1px solid var(--rule);min-width:0}
+.am-kpi:last-child{border-right:0}
+.am-kpi b{display:block;font-family:var(--mono);font-size:26px;font-weight:400;
+ letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.am-kpi span{display:block;font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.am-kpi small{display:block;font-size:11px;color:var(--ink-3);margin-top:2px;
+ font-family:var(--mono);letter-spacing:.02em}
+.am-meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin:0;
+ text-indent:0;letter-spacing:.02em}
+.am-meta a{color:var(--ink-2);border-bottom-color:var(--rule-2)}
+
+/* 小节头：一条线 + 左右两端标签 */
+.am-sec-h{display:flex;justify-content:space-between;align-items:baseline;
+ border-bottom:1.5px solid var(--ink);padding-bottom:7px;margin:52px 0 4px;
+ font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.am-sec-h>span:first-child{color:var(--ink)}
+.am-sec-r{color:var(--ink-3);letter-spacing:.08em;text-transform:none;font-size:11px}
+
+/* 图 */
+.fig{margin:30px 0 10px;padding:0}
+.fig-cap{margin:0 0 12px;text-indent:0;display:block}
+.fig-n{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;
+ text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.fig-t{display:block;font-family:var(--serif);font-size:18px;line-height:1.5;
+ color:var(--ink);font-weight:600}
+.fig-s{display:block;font-size:12.5px;color:var(--ink-3);margin-top:3px;
+ font-family:var(--mono);letter-spacing:.01em}
+.fig-src,.fig-note{font-size:11.5px;color:var(--ink-3);margin:6px 0 0;text-indent:0;
+ line-height:1.6;font-family:var(--sans)}
+.fig-note{margin-top:2px}
+.fig-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;padding:0;list-style:none;font-size:11.5px;color:var(--ink-2)}
+.fig-legend li{display:inline-flex;align-items:center;gap:5px;margin:0}
+.fig-legend i{display:inline-block;width:9px;height:9px;border-radius:2px}
+svg.chart{display:block;width:100%;height:auto;overflow:visible}
+.ch-bar{fill:var(--ink);opacity:.72}
+.ch-bar.hl{fill:var(--accent);opacity:.9}
+.ch-label{font-family:var(--sans);font-size:11.5px;fill:var(--ink)}
+.ch-sub{font-family:var(--mono);font-size:9.5px;fill:var(--ink-3)}
+.ch-val{font-family:var(--mono);font-size:11px;fill:var(--ink-2);
+ font-variant-numeric:tabular-nums}
+.ch-tick{font-family:var(--mono);font-size:9.5px;fill:var(--ink-3)}
+.ch-axis{font-family:var(--sans);font-size:11px;fill:var(--ink-3)}
+
+/* 深读卡：靠线分隔，不用卡片阴影 */
+.am-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+ gap:0 32px;margin:14px 0 4px}
+.am-card{display:block;padding:16px 0 18px;border-bottom:1px solid var(--rule);
+ text-decoration:none;border-left:0;color:var(--ink)}
+.am-card:hover{color:var(--ink)}
+.am-card-k{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;
+ text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.am-card-t{display:block;font-family:var(--serif);font-size:19px;line-height:1.45;
+ font-weight:600;margin-bottom:6px}
+.am-card:hover .am-card-t{color:var(--accent)}
+.am-card-d{display:block;font-size:13.5px;line-height:1.7;color:var(--ink-2)}
+.am-card-go{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+ color:var(--ink-3);margin-top:10px}
+.am-card:hover .am-card-go{color:var(--accent)}
+
+.am-fx table{margin-top:12px}
+.am-notes{margin-top:8px}
+.am-notes ul.caliber{margin-top:12px}
+
+@media (max-width:640px){
+  .body .am-thesis{font-size:23px;line-height:1.55}
+  .am-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .am-kpi{padding:12px 8px 12px 0}
+  .am-kpi b{font-size:19px}
+  .am-kpi small{font-size:10.5px}
+  .fig-t{font-size:16px}
+}
+
+/* ==== 10+3 宏观页 v2（2026-12-19 去重重构）：判断卡 / 传导链 / 关键读数 / 合并汇率表 ==== */
+.mh-hero{border-top:2px solid var(--ink);padding:16px 0 2px;margin:22px 0 4px}
+.mh-hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.body .mh-hero-top h2{margin:0!important;padding:0!important;border:0!important;font-size:26px!important;display:inline-flex}
+.mh-range{font-family:var(--mono);font-size:12px;color:var(--ink-3);white-space:nowrap}
+.mh-judge{list-style:none;margin:10px 0 0;padding:0}
+.mh-judge li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:16px;align-items:start;padding:14px 0;border-bottom:1px solid var(--rule);margin:0}
+.mh-judge li:last-child{border-bottom:0}
+.mh-b{display:block;margin-top:5px;padding:2px 0;border:1px solid var(--rule-2);font-size:11px;font-weight:600;letter-spacing:.08em;text-align:center;color:var(--ink-2);line-height:1.5;font-family:var(--sans)}
+.mh-b.mh-infer{border-color:var(--accent);color:var(--accent)}
+.mh-judge p{margin:0;text-indent:0;font-family:var(--serif);font-size:17.5px;line-height:1.82}
+.mh-cite{font-family:var(--mono);font-size:11px;color:var(--ink-3);white-space:nowrap}
+.mh-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;margin:18px 0 4px;border-top:1px solid var(--rule-2);border-bottom:1px solid var(--rule-2)}
+.mh-kpi{padding:12px 16px 12px 0;border-right:1px solid var(--rule);min-width:0}
+.mh-kpi:last-child{border-right:0}
+.mh-kpi b{display:block;font-family:var(--mono);font-size:24px;font-weight:400;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.3}
+.mh-kpi b small{font-size:13px;color:var(--ink-3)}
+.mh-kpi span{display:block;font-size:12px;color:var(--ink-3);line-height:1.5}
+.mh-chains{margin:6px 0 0}
+.mh-chain{border:1px solid var(--rule-2);padding:14px 16px;margin:12px 0}
+.mh-chain-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.mh-step{padding:0 14px 0 0;margin-right:14px;border-right:1px solid var(--rule);min-width:0}
+.mh-step:last-child{border-right:0;margin-right:0;padding-right:0}
+.mh-k{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--accent);margin-bottom:4px}
+.mh-v{display:block;font-size:13px;line-height:1.65;color:var(--ink)}
+.mh-chain-note{margin:10px 0 0!important;padding-top:8px;border-top:1px dotted var(--rule);font-size:12px!important;line-height:1.65;color:var(--ink-3)!important;text-indent:0!important}
+.mh-fx-sum{margin:10px 0 0;text-indent:0;font-size:13px;color:var(--ink-2)}
+.mh-fx-pointer{margin:22px 0 0!important;text-indent:0!important;font-size:13px;color:var(--ink-3)}
+.mh-details{margin:8px 0 0;border-top:1px solid var(--rule)}
+.mh-details>summary{cursor:pointer;font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--ink-2);padding:12px 0}
+.mh-details[open]>summary{color:var(--ink);border-bottom:1px solid var(--rule-2)}
+.macro-table-wrap table.mh-fx td:last-child,.macro-table-wrap table.mh-fx th:last-child{text-align:left;white-space:nowrap}
+.mh-journal .mh-jlede code{font-family:var(--mono);font-size:12px}
+.ql-report{margin:34px 0 10px}
+.ql-band{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule-2);padding:7px 0;margin:0 0 22px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
+.ql-band-r{color:var(--accent)}
+.ql-cover{border-bottom:1px solid var(--rule-2);padding-bottom:22px;margin-bottom:6px}
+.ql-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;text-indent:0}
+.body .ql-title{font-family:var(--serif);font-size:40px;line-height:1.18;letter-spacing:-.01em;margin:0 0 10px;border:0;padding:0;display:block}
+.ql-sub{font-family:var(--serif);font-size:16px;color:var(--ink-2);margin:0 0 20px;text-indent:0;line-height:1.6}
+.ql-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin:0 0 22px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ql-meta-row{padding:9px 14px 9px 0;border-right:1px solid var(--rule);min-width:0}
+.ql-meta-row:last-child{border-right:0}
+.ql-meta dt{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 3px}
+.ql-meta dd{margin:0;font-size:13px;line-height:1.55;color:var(--ink)}
+.ql-toc{margin:0}
+.ql-toc-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px;text-indent:0}
+.ql-toc ol{list-style:none;margin:0;padding:0;columns:2;column-gap:36px;counter-reset:none}
+.ql-toc li{break-inside:avoid;margin:0 0 6px;padding:0 0 0 26px;border:0;font-size:13.5px;
+line-height:1.6;counter-increment:none;position:relative}
+/* 目录用自己的连续编号，不能继承 .body ol>li 的 counter（否则全部显示 01） */
+.ql-toc li::before{content:counter(ql-toc-num,decimal-leading-zero);counter-increment:ql-toc-num;
+position:absolute;left:0;top:2px;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);letter-spacing:.06em}
+.ql-toc ol{counter-reset:ql-toc-num}
+.ql-toc-l3{padding-left:40px!important}
+.ql-toc-l3::before{content:none!important;counter-increment:none}
+.ql-toc a{color:var(--ink);border-bottom:0}
+.ql-toc a:hover{color:var(--accent)}
+.ql-toc-l3{padding-left:16px!important;font-size:12.5px!important}
+.ql-toc-l3 a{color:var(--ink-2)}
+.ql-report .body h2,.ql-report h2{scroll-margin-top:18px}
+.ql-report h2{margin-top:42px}
+.ql-report h3{scroll-margin-top:18px}
+.ql-report p{font-size:16.5px;line-height:1.92}
+.ql-report table{font-size:13px}
+.ql-report .ql-foot{margin-top:26px;padding-top:12px;border-top:1px solid var(--rule)}
+@media(max-width:760px){.body .ql-title{font-size:29px}.ql-toc ol{columns:1}.ql-meta{grid-template-columns:1fr}.ql-meta-row{border-right:0;border-bottom:1px solid var(--rule)}}
+.mh-journal{margin:26px 0 4px}
+.mh-jlede{text-indent:0;font-size:14px;line-height:1.75;color:var(--ink-2);margin:8px 0 4px}
+.mh-jsum{font-family:var(--mono);font-size:12px;color:var(--ink-2);margin:4px 0 0;text-indent:0}
+.mh-jsum b{font-weight:600;color:var(--ink)}
+.body table.mh-jou{font-size:12.5px;min-width:840px}
+.body .mh-jou td,.body .mh-jou th{padding-right:12px}
+.mh-jou td.mj-id{font-family:var(--mono);font-size:11px;white-space:nowrap;color:var(--ink-3)}
+.mh-jou td.mj-claim{font-family:var(--serif);font-size:14px;min-width:200px}
+.mh-jou td.mj-spec{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.mh-jou td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mh-jwarn{margin:8px 0 0;padding:8px 10px;border-left:2px solid var(--accent);font-size:12.5px;line-height:1.7;color:var(--ink-2);text-indent:0;background:rgba(0,0,0,.02)}
+.mj-tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:0 6px;border:1px solid var(--rule-2);color:var(--ink-2)}
+.mj-tag.mj-hit{border-color:#2f6b3a;color:#2f6b3a}
+.mj-tag.mj-miss{border-color:var(--accent);color:var(--accent)}
+.mj-tag.mj-wait{border-style:dashed;color:var(--ink-3)}
+.mh-thesis-line{margin:10px 0 2px;text-indent:0;font-family:var(--serif);font-size:20px;line-height:1.72;color:var(--ink)}
+.mh-score-wrap,.mh-scenario-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px 0 6px}
+.body .mh-score-wrap table{min-width:740px;margin:10px 0 2px;font-size:13px}
+.body .mh-score-wrap td,.body .mh-score-wrap th{padding-right:12px}
+.body .mh-score-wrap th:nth-child(3),.body .mh-score-wrap td:nth-child(3),.body .mh-score-wrap th:nth-child(4),.body .mh-score-wrap td:nth-child(4){white-space:nowrap}
+.body .mh-score-wrap td:nth-child(1){font-family:var(--mono);white-space:nowrap;color:var(--accent)}
+.body .mh-scenario-wrap td:nth-child(1){font-weight:600;white-space:nowrap}
+.body .mh-scenario-wrap table{min-width:640px;margin:10px 0 2px;font-size:13px}
+.mh-judge li{row-gap:6px}
+@media(max-width:760px){.mh-chain-grid{grid-template-columns:1fr;gap:10px}.mh-step{border-right:0;border-bottom:1px solid var(--rule);padding:0 0 8px;margin:0}.mh-step:last-child{border-bottom:0}}
+
+/* ==== 2026-12-27 版面修正 ==== */
+/* .body p 的 text-indent:2em / text-align:justify（特异性 0-1-1）会盖掉组件
+   自己写的 text-indent:0（单类 0-1-0）。结果首屏 kicker / 副标题 / 元信息、
+   图注 Source/Note、台账导语都被缩进 2em；副标题还两端对齐 → 字距被拉开。
+   这里用更高的特异性统一关掉（只列非正文组件段落，正文 p 仍是首行缩进）。 */
+.body p.am-kicker,.body p.am-deck,.body p.am-meta,.body p.mh-jlede,
+.body p.mh-jsum,.body p.mh-fx-sum,.body p.note,.body p.fig-src,.body p.fig-note,
+.body p.en-call,.body p.en-sub,.body p.en-src{
+  text-indent:0; text-align:left}
+/* 窄屏图表：SVG 是 viewBox 等比缩放，缩到 335px 宽时 11.5px 的字只剩 ~5.6px。
+   给图一个横向滚动容器，最小宽度 560px，字回到可读大小。 */
+.fig-plot{overflow-x:visible}
+@media (max-width:640px){
+  .fig-plot{overflow-x:auto; -webkit-overflow-scrolling:touch}
+  .fig-plot svg.chart{min-width:560px}
+}
+
+/* ==== English edition (en_site.py) ==== */
+/* English typography: the Chinese editorial default (first-line indent 2em + justify)
+   reads badly in English and made some paragraphs indented while components were not.
+   English paragraphs are flush left, left-aligned. Every block (text, lists, boxes,
+   figures, tables, cover) uses the same content-column width: no narrower 48em text
+   column that left prose out of line with the figures and tables beside it. */
+html[lang="en"] .body p{text-indent:0; text-align:left}
+html[lang="en"] .body > p{margin:0 0 .95em}
+html[lang="en"] .body p.lede{font-size:18px; line-height:1.7}
+html[lang="en"] .body ul li::marker{content:"•  "; font-size:11px}
+html[lang="en"] .body h2, html[lang="en"] .body h3{letter-spacing:.01em}
+html[lang="en"] .fig-legend{font-size:10.5px; gap:5px 11px}
+html[lang="en"] .fig-legend li{gap:4px}
+html[lang="en"] .fig-legend i{width:8px; height:8px}
+.en-call{font-family:var(--serif);font-size:27px;line-height:1.4;font-weight:600;
+  letter-spacing:.002em;margin:8px 0 8px;max-width:none}
+/* 英文标题比中文长：按长度分档字号，保证桌面端像中文站一样一行放下。 */
+.en-call.lg{font-size:34px}
+.en-call.md{font-size:30px}
+.en-call.sm{font-size:25px}
+.en-call.xs{font-size:21px}
+.en-call.xxs{font-size:18px}
+.en-sub{font-size:15px;line-height:1.8;color:var(--ink-2);margin:0 0 18px;max-width:none}
+.en-src{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);margin:20px 0 4px;text-indent:0}
+.body table.en-table{font-size:13px}
+.en-table td.en-num{font-family:var(--mono);font-size:12px;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.en-table td.en-id{font-family:var(--mono);font-size:11px;white-space:nowrap;color:var(--ink-3)}
+.en-table td.en-spec{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.en-table td.en-due,.en-table td.en-status{white-space:nowrap}
+/* English report tables (weekly / quarterly markdown → HTML): wrapped in a scroll
+   container, column classes added by en_site._wrap_en_tables so short columns never
+   break mid-token ("1 month" / "@2027-01-28" / "[M13][M3]"). */
+.en-md-wrap{max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; margin:22px 0}
+.body .en-md-wrap table.en-md-table{min-width:940px; font-size:12.5px; margin:0; line-height:1.6}
+.body table.en-md-table th{padding:0 12px 8px 0}
+.body table.en-md-table td{padding:9px 12px 9px 0}
+.body table.en-md-table td:last-child,.body table.en-md-table th:last-child{padding-right:0}
+.body table.en-md-table td.en-nw{white-space:nowrap}
+/* English quarterly cover / highlights card */
+.en-qcard{border-top:2px solid var(--ink); border-bottom:1px solid var(--rule-2);
+  padding:18px 0 6px; margin:34px 0 8px}
+.en-qcard .ql-band{margin-bottom:16px}
+.en-qcard-h{font-family:var(--serif); font-size:26px; line-height:1.3; font-weight:600;
+  margin:0 0 6px}
+.en-qcard .en-sub{margin-bottom:14px}
+.en-qcard ul{margin:10px 0 12px}
+@media (max-width:640px){.en-call,.en-call.lg,.en-call.md,.en-call.sm,.en-call.xs,.en-call.xxs{font-size:23px;line-height:1.45}
+  .en-qcard-h{font-size:21px}}
+
+/* ==== 判断账本层（ledger_view） ==== */
+.lv-strip{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:0;align-items:stretch;
+ margin:30px 0 8px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule-2);
+ text-decoration:none!important;color:var(--ink)!important}
+.lv-strip>div{padding:14px 18px;border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:2px}
+.lv-strip-h{writing-mode:vertical-rl;font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;
+ color:var(--accent);padding:14px 10px 14px 0}
+.lv-strip .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--ink-3)}
+.lv-strip .v{font-family:var(--serif);font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}
+.lv-strip .s{font-size:12.5px;color:var(--ink-3);line-height:1.5}
+.lv-strip:hover .v{color:var(--accent)}
+.lv-wrap{overflow-x:auto;margin:14px 0}
+.body table.lv-table{margin:0;font-size:13.5px}
+.lv-table td{vertical-align:middle}
+.lv-table th.num,.lv-table td.num{text-align:right;font-family:var(--mono);font-size:13px;white-space:nowrap}
+.lv-table td small{display:block;font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+.lv-q{font-family:var(--serif);font-size:15px}
+.lv-prob{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px}
+.lv-prob b{font-weight:400;min-width:3.2em;text-align:right}
+.lv-prob i{display:inline-block;width:72px;height:3px;background:var(--rule)}
+.lv-prob u{display:block;height:100%;background:var(--accent);text-decoration:none}
+.lean-yes{color:#2f6b3a}.lean-no{color:var(--ink-3)}
+@media (prefers-color-scheme: dark){.lean-yes{color:#7fbf8a}}
+.lv-tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+ padding:1px 8px;border:1px solid var(--rule-2);color:var(--ink-2)}
+.lv-tag.hit{border-color:#2f6b3a;color:#2f6b3a}.lv-tag.miss{border-color:var(--accent);color:var(--accent)}
+.lv-tag.wait{border-style:dashed}
+.lv-legend,.lv-empty{font-size:12.5px!important;color:var(--ink-3)!important;text-indent:0!important}
+.lv-thesis{margin:6px 0 40px;padding:22px 24px;background:var(--paper-2);border-left:3px solid var(--accent)}
+.lv-th-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;color:var(--accent);margin:0 0 10px!important;text-indent:0!important}
+.lv-thesis dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px 18px}
+.lv-thesis dl>div{display:contents}
+.lv-thesis dt{font-size:12.5px;color:var(--ink-3);padding-top:3px}
+.lv-thesis dd{margin:0;font-family:var(--serif);font-size:16px;line-height:1.7}
+.lv-thesis .edge dd{color:var(--accent);font-weight:600}
+.body ol.lv-chain{display:flex;flex-wrap:wrap;gap:6px 0;margin:18px 0 6px;padding:0}
+.body ol.lv-chain>li{padding:6px 14px 6px 0;border:0;font-size:13.5px;line-height:1.5}
+.body ol.lv-chain>li::before{position:static;margin-right:6px}
+.body ol.lv-chain>li+li{padding-left:18px;background:linear-gradient(var(--rule-2),var(--rule-2)) left center/12px 1px no-repeat}
+.lv-drivers{margin-top:14px!important}
+.foot-links a{color:var(--ink-3);border-bottom:0}
+@media (max-width:700px){.lv-strip{grid-template-columns:1fr}.lv-strip-h{writing-mode:horizontal-tb;padding:10px 0 0}
+ .lv-strip>div{border-left:0;border-top:1px solid var(--rule);padding:12px 0}
+ .lv-thesis dl{grid-template-columns:1fr}.lv-thesis{padding:18px}}
+@media print{.lv-strip{display:none}.lv-thesis{background:none}}
+</style></head><body><div class="top"><a class="brand" href="/geointel/index.html"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-250.00 -162.00 998.00 236.00" role="img" aria-label="geointel"><g fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"><circle cx="-150" cy="-50" r="70"/><path d="M -220 -50 H -80"/></g><rect x="-112" y="-122" width="26" height="26" style="fill:var(--accent,#9b2c1f)"/><g fill="none" stroke="currentColor" stroke-width="16.0" stroke-linecap="round" stroke-linejoin="round"><path d="M 100.00 -50.00 A 50.00 50.00 0 0 1 0.00 -50.00 A 50.00 50.00 0 0 1 100.00 -50.00 M 100.00 -50.00 V 30 A 32.00 32.00 0 0 1 68.00 62.00"/><path d="M 126.00 -50.00 H 226.00 A 50.00 50.00 0 1 0 211.36 -14.64"/><path d="M 352.00 -50.00 A 50.00 50.00 0 0 1 252.00 -50.00 A 50.00 50.00 0 0 1 352.00 -50.00"/><path d="M 388.00 0.00 V -100"/><path d="M 418.00 0.00 V -50.00 A 50.00 50.00 0 0 1 518.00 -50.00 V 0"/><path d="M 556.00 0.00 V -145 M 542.00 -100.00 H 574.00"/><path d="M 614.00 -50.00 H 714.00 A 50.00 50.00 0 1 0 699.36 -14.64"/><path d="M 740.00 0.00 V -152.00"/></g><g fill="currentColor" stroke="none"><rect x="379.00" y="-142.00" width="18.0" height="18.0"/></g></svg></a><nav><a href="/geointel/index.html">简报</a><a href="/geointel/macro.html">区域宏观研究</a><a href="/geointel/pillars.html">主线</a><a href="/geointel/decisions.html" aria-current="page">决策备忘录</a><a href="/geointel/track-record.html">战绩</a><a href="/geointel/search.html">检索</a><a class="lang-switch" href="/geointel/en/">EN</a></nav></div><div class="wrap"><header class="masthead"><p class="kicker">决策备忘录</p><h1 class="dateline q">未来 90 天美国高收益债利差（USHY）是否走阔到 4pp 以上：利率高位下的再融资压力会否引发违约周期</h1><p class="under"><span>置信度 中</span><span>结构分 100/100</span><span>分析分 91/100</span><span>复盘 2027-03-31</span><span>视界 90 天</span></p></header><div class="body"><section class="lv-thesis"><p class="lv-th-h">推导</p><dl><div class=""><dt>框架诊断</dt><dd>USHY 3.56pp（2026-12-30）距4pp约44bp，VIX 16.8、DGS10 5.06%、DFF 4.14%、失业率4.0%：紧而不危，局部信用压力未成周期。</dd></div><div class=""><dt>市场已定价</dt><dd>DFF 4.14%、DGS2 4.83%、DGS10 5.06%、DFII10 2.90%（2026-12-30）显示高利率更久已定价；USHY 3.56pp、VIX 16.8（2026-12-30）显示信用市场未定价违约周期。</dd></div><div class=""><dt>我们的判断</dt><dd>未来90天USHY触及4pp概率约42%，但形成违约周期概率低；基准是高位震荡，破4更可能是短时、局部、由再融资压力驱动的走阔。</dd></div><div class="edge"><dt>与市场的分歧</dt><dd>与市场大致一致于不违约周期；边际分歧是市场可能低估再融资墙导致的短时破4，依据[20][75]；但[77][85]与VIX 16.8限制系统性情景。</dd></div></dl><ol class="lv-chain"><li>Fed 12月加息并暗示2027继续加息[7][54] → 再融资成本上升[20]</li><li>私人信贷再融资墙[20] + 最高风险垃圾债压力[75] → USHY测试4pp</li><li>VIX 16.8低位（硬数据2026-12-30） → 系统性抛售未触发，违约周期概率低</li></ol><table class="lv-table lv-drivers"><thead><tr><th>驱动变量</th><th>取值区间</th><th>对应情景</th></tr></thead><tbody><tr><td>USHY<small>USHY</small></td><td>&lt;4.0pp / 4.0–4.5pp / &gt;4.5pp</td><td>A / B / C</td></tr><tr><td>VIX<small>VIX</small></td><td>&lt;20 / 20–25 / &gt;25</td><td>A / B / C</td></tr><tr><td>DGS10<small>DGS10</small></td><td>4.8–5.2% / 5.2–5.5% / &gt;5.5%</td><td>A / B / C</td></tr><tr><td>信用事件报道条数<small></small></td><td>0–2 / 0–2 / ≥3</td><td>A / B / C</td></tr></tbody></table></section><h2>子预测（自动结算）</h2><div class="lv-wrap"><table class="lv-table"><thead><tr><th>命题</th><th>概率</th><th class="num">当前</th><th class="num">距阈值</th><th class="num">结算日</th><th>状态</th></tr></thead><tbody><tr><td class="lv-q">美国高收益债利差 ≥ 3.75pp<small><a href="/geointel/decisions/2027-01-01-credit-financial-conditions-90d.html">2027-01-01</a></small></td><td><span class="lv-prob"><b>30%</b><i><u style="width:30%"></u></i></span></td><td class="num"><span class="lean-no">3.56pp</span><small>12-30</small></td><td class="num">-0.19</td><td class="num">2027-01-07</td><td><span class="lv-tag wait">6 天后</span></td></tr><tr><td class="lv-q">VIX 波动率 ≥ 20.0<small><a href="/geointel/decisions/2027-01-01-credit-financial-conditions-90d.html">2027-01-01</a></small></td><td><span class="lv-prob"><b>25%</b><i><u style="width:25%"></u></i></span></td><td class="num"><span class="lean-no">16.8</span><small>12-30</small></td><td class="num">-3.18</td><td class="num">2027-01-14</td><td><span class="lv-tag wait">13 天后</span></td></tr><tr><td class="lv-q">美国高收益债利差 ≥ 4.00pp<small><a href="/geointel/decisions/2027-01-01-credit-financial-conditions-90d.html">2027-01-01</a></small></td><td><span class="lv-prob"><b>18%</b><i><u style="width:18%"></u></i></span></td><td class="num"><span class="lean-no">3.56pp</span><small>12-30</small></td><td class="num">-0.44</td><td class="num">2027-01-30</td><td><span class="lv-tag wait">29 天后</span></td></tr><tr><td class="lv-q">美国高收益债利差 ≥ 4.00pp<small><a href="/geointel/decisions/2027-01-01-credit-financial-conditions-90d.html">2027-01-01</a></small></td><td><span class="lv-prob"><b>42%</b><i><u style="width:42%"></u></i></span></td><td class="num"><span class="lean-no">3.56pp</span><small>12-30</small></td><td class="num">-0.44</td><td class="num">2027-03-31</td><td><span class="lv-tag wait">89 天后</span></td></tr><tr><td class="lv-q">美债 10 年收益率 ≥ 5.30%<small><a href="/geointel/decisions/2027-01-01-credit-financial-conditions-90d.html">2027-01-01</a></small></td><td><span class="lv-prob"><b>30%</b><i><u style="width:30%"></u></i></span></td><td class="num"><span class="lean-no">5.06%</span><small>12-30</small></td><td class="num">-0.24</td><td class="num">2027-03-31</td><td><span class="lv-tag wait">89 天后</span></td></tr></tbody></table></div><p class="note lv-legend">当前读数绿色表示「若今天结算即成真」，灰色表示不成真；结算取结算日当天或之前最近一条观测，由系统自动完成，不经人手。</p><h2 id="1-问题与边界">1. 问题与边界</h2><p>这个决策真正要选的是：在<strong>未来 90 天（2026-12-31 至 2027-03-31）</strong>内，本机构是否应提前调整省级主权外贷/转贷项目的<strong>定价基准、货币转换窗口、提款与承诺费节奏、<a class="kb-link" href="/geointel/kb/t-pricing-hedge.html">对冲</a>比例、预算风险准备</strong>，以应对 USHY 可能短时破 4pp 的风险。</p><p>不包含：预测美联储下一次加息、预测具体发行人违约、判断美国是否进入全面衰退、判断新兴市场主权违约、替代央行或财政部做宏观政策决定。</p><p><strong>最晚决策点：2027-02-15</strong>。过了这一天再决定，若 USHY 已破 4pp，一季度提款窗口与对冲询价窗口重叠，新增提款只能被动接受更差定价；承诺费与预算风险准备也来不及按程序调整。</p><p><strong>较上期变化</strong>：上期 A/B/C 与本期的 A/B/C 一一对应。</p><ul><li><strong>A（高位震荡·未破4pp）55%→58%，上调3个百分点</strong>：硬数据 USHY 3.56pp、<a class="kb-link" href="/geointel/kb/t-pricing-vix.html">VIX</a> 16.8（2026-12-30）显示信用市场尚未进入压力状态；[77] 称美伊紧张缓和支持2027全球信用展望，[85] 称美国融资市场年末压力仅温和。</li><li><strong>B（破4pp·未成违约周期）33%→31%，下调2个百分点</strong>：[75] 仍显示最高风险垃圾债压力上升，[20] 提示约1070亿美元中端私人信贷贷款2027年到期，[91] 提示银行融资压力；但硬数据未见利差加速，且历史校准提示事件概率偏乐观，故小幅下调。</li><li><strong>C（信用事件驱动·急扩至4.5pp以上）12%→11%，下调1个百分点</strong>：缺违约率与银行放贷标准硬数据，VIX 16.8、USHY 3.56 不支持急扩；[77] 的缓和信号削弱尾部，但 [85] 的债务上限风险仍保留尾部。</li></ul><h2 id="2-已知事实">2. 已知事实</h2><h3 id="硬数据快照">硬数据快照</h3><table><thead><tr><th>指标</th><th>最新值</th><th>日期</th><th>来源</th></tr></thead><tbody><tr><td>美<a class="kb-link" href="/geointel/kb/t-macro-federal-funds-rate.html">联邦基金利率</a></td><td>4.14%</td><td>2026-12-30</td><td>FRED</td></tr><tr><td>美债2年收益率</td><td>4.83%</td><td>2026-12-30</td><td>FRED</td></tr><tr><td>美债10年收益率</td><td>5.06%</td><td>2026-12-30</td><td>FRED</td></tr><tr><td>美债2–10年利差</td><td>+0.23pp</td><td>2026-12-30</td><td>FRED-derived</td></tr><tr><td>10年实际<a class="kb-link" href="/geointel/kb/t-macro-interest-rate.html">利率</a><span class="src">（TIPS）</span></td><td>2.90%</td><td>2026-12-30</td><td>FRED</td></tr><tr><td>10年盈亏平衡通胀</td><td>2.20%</td><td>2026-12-31</td><td>FRED</td></tr><tr><td>美元广义指数</td><td>125.4</td><td>2026-12-24</td><td>FRED</td></tr><tr><td>美国高收益债利差</td><td>3.56pp</td><td>2026-12-30</td><td>FRED</td></tr><tr><td>VIX 波动率</td><td>16.8</td><td>2026-12-30</td><td>FRED</td></tr><tr><td>布伦特原油</td><td>88.1</td><td>2026-12-29</td><td>FRED</td></tr><tr><td>美国<a class="kb-link" href="/geointel/kb/t-macro-unemployment.html">失业</a>率</td><td>4.0%</td><td>2026-11-01</td><td>FRED</td></tr></tbody></table><h3 id="事实清单">事实清单</h3><ol><li>美联储12月加息25个基点，并暗示2027年可能还有多次加息 ——（<a class="kb-link" href="/geointel/kb/南华早报.html">SCMP</a>，2026-12-09）[7]；同题见 FT [54]。</li><li>美国11月年化通胀升至3.7%，股市因AI超支与更高利率担忧下跌 ——（The Guardian，2026-12-10）[3]。</li><li>风险最高的美国垃圾债显示压力上升，并引发更广泛信用担忧 ——（Reuters，2026-12-16）[75]。</li><li>约1070亿美元中端市场私人信贷贷款将在2027年到期，接近2026年总量的四倍 ——（CNBC，2026-12-11）[20]。</li><li>DoubleLine 的 Gundlach 警告出现“典型信用恶化迹象”，此前美联储指向更高2027利率路径 ——（CNBC，2026-12-09）[120]。</li><li>美国融资市场年末压力温和，但债务上限风险临近 ——（Reuters，2026-12-18）[85]。</li><li>Fitch 称美伊紧张缓和支持2027年全球信用展望 ——（BusinessToday Malaysia，2026-12-16）[77]。</li><li>欧洲央行第三次加息至2.75%，理由是伊朗战争引发的能源通胀 ——（DW，2026-12-17）[13]。</li></ol><h2 id="2a-框架诊断">2A. 框架诊断</h2><ul><li><strong>信贷周期</strong>：USHY 3.56pp（2026-12-30）仍低于4pp，说明市场尚未定价违约周期；但 [75] 的最高风险垃圾债压力、[20] 的私人信贷再融资墙、[120] 的信用恶化警告说明周期后段压力已局部存在。违约率与银行放贷标准：<strong>材料不足</strong>，无法判断银行是否已系统性收紧。</li><li><strong>金融条件指数</strong>：DFF 4.14%、DGS10 5.06%、DFII10 2.90%、DTWEXBGS 125.4（2026-12-24）、VIX 16.8、USHY 3.56（2026-12-30）共同指向“利率与美元紧、波动率与利差未紧”。这是<strong>紧而不危</strong>，不是2008或2020年式的<a class="kb-link" href="/geointel/kb/t-markets-liquidity.html">流动性</a>危机状态。</li><li><strong>金融加速器</strong>：10年实际利率2.90%（2026-12-30）与强美元125.4（2026-12-24）压现金流与抵押品估值；但 VIX 16.8 低，资产价格尚未触发“下跌→抵押品缩水→信贷收缩”的加速器。若 VIX 升破22且 USHY 升破4pp，才进入加速器观察区。</li><li><strong>关键变量</strong>：USHY 为硬数据核心；VIX 为风险偏好核心；DGS10 与 DTWEXBGS 为融资成本与全球美元流动性核心；违约率、银行放贷标准<strong>材料不足</strong>，需补数据。</li><li><strong>传导机制</strong>：利率上行+利差扩大 → 再融资成本上升 → 高<a class="kb-link" href="/geointel/kb/t-pricing-leverage.html">杠杆</a>主体违约；VIX跳升 → 风险资产抛售 → 新兴市场资本外流。当前第一条链有局部证据[20][75]，第二条链缺 VIX 确认（16.8）。</li><li><strong>领先指标</strong>：高收益利差变化速度缺连续硬数据，只有水平值；VIX 可用；银行贷款调查<strong>材料不足</strong>。常见误区是只看利差水平（3.56pp）不看速度，本材料不足以计算速度，需在复盘时补。</li><li><strong>历史可比</strong>：2008、2020年3月、2023年硅谷银行事件均可作定性对照，但本批材料未提供当时 USHY 具体走阔幅度与持续时间，故不列精确数字。</li></ul><h2 id="2b-市场定价与我们分歧">2B. 市场定价与我们分歧</h2><p><strong>市场已定价什么</strong>：DFF 4.14%、DGS2 4.83%、DGS10 5.06%、DFII10 2.90%（2026-12-30）显示“高利率更久”已被定价；2–10年利差+0.23pp（2026-12-30）显示曲线仍正但平坦；USHY 3.56pp、VIX 16.8（2026-12-30）显示信用市场只定价局部压力，未定价违约周期。</p><p><strong>分歧</strong>：本备忘录与市场大致一致于“未来90天不形成违约周期”。边际分歧在于：市场可能低估再融资墙带来的<strong>短时破4pp</strong>概率，依据是[20]的2027私人信贷到期墙、[75]的最高风险垃圾债压力、[91]的银行融资压力；但[77]的美伊紧张缓和、[85]的年末融资压力温和，以及 VIX 16.8、USHY 3.56 的硬数据，限制系统性情景。</p><p><strong>传导链</strong>：</p><ol><li><a class="kb-link" href="/geointel/kb/美联储-fed.html">Fed</a> 12月加息并暗示2027继续加息[7][54]，叠加 DGS10 5.06%、DFII10 2.90%（2026-12-30） → 再融资成本维持高位。</li><li>私人信贷2027到期墙[20] + 最高风险垃圾债压力[75] → 低评级主体再融资难度上升。</li><li>USHY 从3.56pp向4.0pp测试；若 VIX 仍16.8低位，则更可能是短时走阔而非违约周期。</li><li>若 VIX 升破22并伴随信用事件簇（t3），才进入“抛售→资本外流→再融资失败”的C情景。</li></ol><h2 id="3-关键不确定性">3. 关键不确定性</h2><ol><li><strong>USHY 水平与速度</strong>：当前3.56pp（2026-12-30），90天内若&lt;4.0pp对应A；4.0–4.5pp对应B；&gt;4.5pp对应C（情景阈值，非市场读数）。依据是硬数据与[75][20]。它重要，因为44bp的走阔即可触发本机构对冲与提款动作。缺连续速度数据，<strong>材料不足</strong>。</li><li><strong>VIX</strong>：当前16.8（2026-12-30）。若维持&lt;20（估计概率约七成）对应A；20–25对应B；&gt;25对应C（情景阈值）。依据是硬数据与[85]的年末压力温和。VIX是金融加速器是否启动的开关。</li><li><strong>DGS10 与美元</strong>：DGS10 5.06%（2026-12-30）、DTWEXBGS 125.4（2026-12-24）。若DGS10维持4.8–5.2%（估计概率约六成）且美元不破127（估计阈值），对应A；若DGS10&gt;5.3%且美元继续走强，对应B/C。强美元抬升新兴市场与美元借款人的再融资压力[106]。</li><li><strong>违约率与银行放贷标准</strong>：<strong>材料不足</strong>。只能以[75][120]的定性警告和 t3 的报道条数替代。若30天内出现≥3条高收益/私人信贷违约或重组报道，对应C；0–2条对应A/B。</li><li><strong>私人信贷再融资墙</strong>：约1070亿美元2027年到期[20]。若早期再融资失败案例集中出现，B/C概率上调；若发行顺利、[77]的缓和延续，A概率上调。</li></ol><h2 id="4-情景">4. 情景</h2><h3 id="情景-a-高位震荡-ushy未破4pp-58">情景 A：高位震荡·USHY未破4pp（58%）</h3><p><strong>驱动机制</strong>：高利率维持，但未触发金融加速器；信用压力停留在最低评级局部，VIX低位使风险资产抛售不扩散。</p><p><strong>概率推导</strong>：VIX维持&lt;20的概率约七成（估计），在无 count 型信用事件时 USHY 90天内不破4的<a class="kb-link" href="/geointel/kb/t-probability-conditional-probability.html">条件概率</a>约八成（估计）→ 0.7×0.8≈56%，考虑[77]缓和与失业率4.0%，取58%。</p><p><strong>关键观察点</strong>：USHY 不触及4.0pp（当前3.56pp，2026-12-30）；VIX 维持&lt;20（当前16.8，2026-12-30）；DGS10 不破5.30%（当前5.06%，2026-12-30）；[77]的缓和信号延续、[85]的融资压力保持温和。</p><h3 id="情景-b-利差走阔破4pp-未成违约周期-31">情景 B：利差走阔破4pp·未成违约周期（31%）</h3><p><strong>驱动机制</strong>：利率高位+再融资成本上升 → 最低评级主体利差扩大 → USHY短时破4pp，但VIX未持续&gt;25，信用事件未成簇。</p><p><strong>概率推导</strong>：VIX进入20–25或USHY短时破4但无事件簇的概率约三成（估计）；扣除C的11%后取31%。依据[75][20][91]的局部压力，但硬数据未显示加速。</p><p><strong>关键观察点</strong>：USHY 触及4.0pp（当前3.56pp，2026-12-30）；VIX 触及22（当前16.8）；[75]的最高风险垃圾债压力扩散、[20]的私人信贷到期墙出现个别再融资失败；但 t3 信用事件条数仍&lt;3。</p><h3 id="情景-c-信用事件驱动-利差急扩至4-5pp以上-11">情景 C：信用事件驱动·利差急扩至4.5pp以上（11%）</h3><p><strong>驱动机制</strong>：VIX跳升 → 风险资产抛售 → 新兴市场资本外流 + 再融资失败 → 利差急扩；金融加速器启动。</p><p><strong>概率推导</strong>：VIX&gt;25且信用事件簇≥3的概率约一成（估计），取11%。硬数据 VIX 16.8、USHY 3.56 不支持，但[85]债务上限风险、[20]再融资墙、[75]最低评级压力保留尾部。</p><p><strong>关键观察点</strong>：USHY &gt;4.5pp；VIX &gt;25；t3 信用事件报道≥3条；[85]的债务上限风险显性化；[75][20][91]的压力从局部扩散到多发行人。</p><h2 id="5-选项评估">5. 选项评估</h2><ol><li><strong>维持现有对冲比例与提款节奏，预置条件触发（推荐）</strong></li></ol><ul><li>预期收益：避免为低概率C情景提前支付过多对冲成本，同时保留触发后行动的期权。</li><li>最坏情况：USHY 跳空破4pp，触发前已发生的提款按更差定价执行。</li><li>可逆性：高；触发后可立即上调对冲比例。</li><li>执行成本：（估计）0.5–1.5万美元/年（按每1000万美元等值外贷示意，含监测、询价与少量期权费差）。</li></ul><ol><li><strong>提前提高对冲比例</strong></li></ol><ul><li>预期收益：降低C情景下的再融资与<a class="kb-link" href="/geointel/kb/t-markets-exchange-rate.html">汇率</a>错配损失。</li><li>最坏情况：若USHY回落、美元走弱，过度对冲产生负carry。</li><li>可逆性：中；平仓有<a class="kb-link" href="/geointel/kb/t-markets-bid-ask.html">买卖价差</a>。</li><li>执行成本：（估计）1–3万美元/年（按每1000万美元等值外贷示意）。</li></ul><ol><li><strong>提前提款并锁定长期定价</strong></li></ol><ul><li>预期收益：在利差扩大前锁定资金，降低再融资不确定性。</li><li>最坏情况：承诺费、负carry与文件成本上升；若利率回落则锁在高位。</li><li>可逆性：低。</li><li>执行成本：（估计）3–10万美元/年（按每1000万美元等值外贷示意，含承诺费与负carry）。</li></ul><ol><li><strong>不做决定，等待市场信号</strong></li></ol><ul><li>预期收益：零即时成本，保留灵活性。</li><li>最坏情况：若USHY快速破4pp，对冲与定价窗口恶化，被动接受更差条件。</li><li>可逆性：初期高，但期权价值随时间衰减。</li><li>执行成本：接近零；机会成本（估计）0.5–2万美元/年（按每1000万美元等值外贷示意）。</li></ul><h2 id="6-建议与触发条件">6. 建议与触发条件</h2><p><strong>推荐选项1</strong>：维持基准敞口与提款节奏，但预置以下触发条件。触发后只做执行层动作：调整定价基准锁定、货币转换窗口、提款与承诺费节奏、对冲比例、预算风险准备。</p><table><thead><tr><th>编号</th><th>类型</th><th>触发条件</th><th>阈值</th><th>动作</th></tr></thead><tbody><tr><td>t1</td><td>value</td><td>USHY ≥ 4.00pp<span class="src">（series USHY，window 1）</span></td><td>4.0</td><td>视为情景B预警：新增提款对冲比例上调一档，锁定未来1–2个提款窗口定价基准，提高预算风险准备。</td></tr><tr><td>t2</td><td>value</td><td>VIX ≥ 22<span class="src">（series VIX，window 1）</span></td><td>22</td><td>暂停新增无对冲提款，检查美元流动性与货币转换窗口，优先锁定已批准提款定价。</td></tr><tr><td>t3</td><td>count</td><td>高收益/私人信贷违约、重组或再融资失败报道≥3条</td><td>3</td><td>视为情景C预警：暂停新增无对冲提款，提升对冲比例，动用预算风险准备，重排提款与承诺费节奏。</td></tr><tr><td>t4</td><td>value</td><td>DGS10 ≥ 5.30%<span class="src">（series DGS10，window 1）</span></td><td>5.3</td><td>重估提款节奏，优先锁定长端定价；推迟非必要新增提款，上调预算风险准备。</td></tr></tbody></table><h2 id="7-反面证据与证伪条件">7. 反面证据与证伪条件</h2><ul><li>若 USHY 在30天内从3.56pp升至4.5pp以上，且 VIX&gt;25，同时 t3 信用事件条数≥3，则本备忘录“未成违约周期”的核心判断被推翻，应转入情景C执行。</li><li>若 USHY 回落至3.3pp以下且 VIX&lt;15，则A情景概率应上调，B/C下调；依据将是硬数据与[77]缓和延续。</li><li>若 DGS10 快速降至4.5%以下且美元指数明显回落，则再融资压力缓解，B/C概率下调。</li><li>若 [85] 的债务上限风险显性化并引发融资市场压力，即使 USHY 尚未破4pp，也应提前执行t2部分动作。</li></ul><h2 id="8-复盘日期">8. 复盘日期</h2><p><strong>复盘日期：2027-03-31</strong>（生成日2026-12-31 + 90天）。</p><p>届时需回答两个问题：</p><ol><li>未来90天内 USHY 是否曾触及4.00pp？最高/最低水平与 VIX 是否曾&gt;22？</li><li>t3 信用事件报道是否≥3条？DGS10 是否曾&gt;5.30%？据此判断A/B/C哪个情景兑现，并校准概率。</li></ol><h2 id="9-历史周期代价对照">9. 历史周期代价对照</h2><ul><li><strong>2022年激进加息周期</strong>：美国利率快速上行，高收益利差走阔，代价主要由浮息债、低评级与高杠杆主体承担。本批材料未提供当时 USHY 具体走阔bp与持续时间，故不列精确数字。启示：利率高位本身不必然触发违约周期，需再融资窗口与利差变化速度共振。</li><li><strong>2023年硅谷银行事件</strong>：银行负债端冲击引发信用担忧，代价集中在区域银行与依赖存款融资的机构。本批材料未提供当时 USHY 具体走阔幅度，故不列精确数字。启示：VIX与融资市场压力是领先变量，单看利差水平会滞后。</li></ul><p>对当前决策的启示：应把“USHY破4pp”当作触发执行动作的信号，而不是提前押注违约周期；同时保留 t3 的信用事件计数作为C情景确认。</p><p class="note">—— 正文完 ——</p><details class="mat-details"><summary>材料出处（120 条）</summary><ul class="index-list mat-list"><li><span class="mat-n">[1]</span> <a href="https://news.google.com/rss/articles/CBMixAFBVV95cUxNc1JNb0w5Njl4cHlhc3VGMmlpMjc0cFpfLXpRTkh2alZUZlFDZlNFaF96VnNZZHNnaHg0cDNYREVzNHVBYUN3cHRxLXM4N090MWxqVFdjTWlBc3RPdG9OYU1zNnRqc1JsbWZNN2hPZlRJakpla3pHMXpRQjNfdzAyVTdfRUFFNTE1ZHh4X2VRYV9UbW4xa1BhQ0ZnMzVaWFFKV1BtTzZPNzRaTUFueHBMZTB3MmpTdTk3amRpXzFPakdPTTZk?oc=5" rel="nofollow">European Central Bank raises interest rates as Israeli-US war on Iran fuels inflation - Middle East Eye</a> <span class="src">（谷歌新闻·中东，2026-12-17）</span></li><li><span class="mat-n">[2]</span> <a href="https://www.marketwatch.com/story/did-new-york-fed-president-john-williams-just-tip-the-central-banks-hand-goldman-sachs-thinks-so-865311a8?mod=mw_rss_topstories" rel="nofollow">Did New York Fed President John Williams just tip the central bank’s hand? Goldman Sachs thinks so.</a> <span class="src">（MarketWatch，2026-12-16）</span></li><li><span class="mat-n">[3]</span> <a href="https://www.theguardian.com/business/2026/dec/10/us-inflation-remains-stubbornly-high-as-consumer-prices-rise" rel="nofollow">US stocks tumble amid fears over AI overspending and higher interest rates</a> <span class="src">（卫报·国际，2026-12-10）</span></li><li><span class="mat-n">[4]</span> <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE5LWEFUdTNpdWNIenBycXVzLTVkeTNYSmpaQ1BpRWxXTF9GT1o4X2VZM3FUMVFuUlBtcUJhdXlma2JfaDJwWlhIRkFGNzlUaGduVWo5MGc0d2dxdmFURHE1N0xsUXBMNHZXVVB3Njk3LVR0M3hfbmc?oc=5" rel="nofollow">Federal Reserve Raises Rates Another 25 Basis Points; China&#x27;s Central Bank Doesn&#x27;t Follow, Pivots to Interest Rate Corridor Reform - BigGo Finance</a> <span class="src">（谷歌新闻·中国人民银行，2026-12-10）</span></li><li><span class="mat-n">[5]</span> <a href="https://news.google.com/rss/articles/CBMixAFBVV95cUxPQjg5Z3dGWW5rVFhRRFB2SUtWU2dSb2tiNllWNms0bTZHbGVlYjQzXy1YWm5UUE0tT3A5UDJiNkEtMDlOclJZYUtxQUtWdzNpWHZaRWpWRmM1TUVFbm1hSjNSOVB5YmQ5ak0zVElBQXFzcGpKYlBfMWdXc0o4bzVFVldVWW1BRjNyRFpwdHRIYlEzTW9ZY2VSSjd0elV5b200STU1bzN6UURGaDJJTEdVaDdMMWdrc3pIbnJFcWhndEtuTGpQ?oc=5" rel="nofollow">Libya faces import-financing squeeze after US suspends central bank transfers - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-18）</span></li><li><span class="mat-n">[6]</span> <a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxNbUVUNklFc2xrb1didFRkZVJHU1dTVjlzdElHU3RkQnVZblhYV2JCX1NhT2txeEhBUmJTRjhBamlDbEJ6U1NVSDkydUl0YWZkUS1mRXE4azE3bXRWMzJvY1BVbHNMY3hMbWhOSjB1S2hnR0UxVE9LSlQxUEt0Vk1Ua1p1VE5VWVhJczJoZ250bk9PZFZjYkw3eXgxV2NyMWNmU0cwNlNXX1NkcFdBQzBv?oc=5" rel="nofollow" title="US dollar hits record high as markets watch global central bank rates - IDNFinancials">美元触及创纪录高位，市场关注全球央行利率 - IDNFinancials</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-07）</span></li><li><span class="mat-n">[7]</span> <a href="https://www.scmp.com/news/world/united-states-canada/article/3377490/us-federal-reserve-raises-rates-quarter-percentage-point-sees-multiple-hikes-2027" rel="nofollow" title="US Federal Reserve raises rates by quarter percentage point, sees multiple hikes in 2027">美国联邦储备委员会加息 25 个基点，预计 2027 年将多次加息</a> <span class="src">（南华早报，2026-12-09）</span></li><li><span class="mat-n">[8]</span> <a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxPc3BtaVFGS19JTzF4VmdzbXJtcXNnRTBpdHFtdFJqRkM3WWlqbWdzTmJGS3g0QVY1UjBpRlc3eVNOMDlBOFJiYW9wSFBqbjllMVFfb0hBZEw3SUNZSm1Vb3U0eVpIbDZETGRZTFotRm1TNWZfOWtEVTdCQ1ZxSXNUbVFKaUxPLXpaTFEtQTlKempSSXlRVU1TVmlBNm1wU204VVByaUJFckV5bjZ4RnJJ?oc=5" rel="nofollow" title="Russian Central Bank raises official exchange rates for dollar, euro, yuan - Fana News -">俄罗斯央行上调美元、欧元、人民币官方汇率 - Fana News -</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-06）</span></li><li><span class="mat-n">[9]</span> <a href="https://news.google.com/rss/articles/CBMiowFBVV95cUxOSy1BeDZxd0NuUzExNW5TZlliOXYtUUplQUhRLWFZUnJMYlI4UDkteW01UW15YjZkOS0xM043ckd3UVg5Q1VEZ2p6bFRnc2oxVlV5eUEtdGhXWWQ4bEJVaWpjRWFEZ3NNSzk1M3Z1ZDYtdmNsbVZJbTh0TjUxcDltVFRIekpReFl0VjVQMTBwbXJYQUR0MjRZajJrMVA4VDhIci1F?oc=5" rel="nofollow">Russian Central Bank raises official exchange rates for dollar, euro, yuan - وكالة الانباء الاردنية</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-06）</span></li><li><span class="mat-n">[10]</span> <a href="https://news.google.com/rss/articles/CBMixgFBVV95cUxOa2swVTlheE9YM3NzamlobVN0TVkzZTBwSEhRaEZUcU5OTHU3ajNweDdvVlViclZFV0F0MFpuWk1WYnhNMmttMVhkRXNpVU1HRF9xRkF5N1gtVEZlVk0zLUIyTXBZQnNzVTF2SUJ6Rm1kLW1jUFlhYngtVWZMQVdiM24zczJJZ1BjZGkxUVFQcm1iRGotX3Jsa21RdEpDUm13cHZtcDc5SlpPZXlGVjlsWUY0c2dMMnRmMU04Ums5Z0VjV0F0a3c?oc=5" rel="nofollow">BOJ to raise rates to 2.0% next year then pause, ex-central bank policymaker says - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-21）</span></li><li><span class="mat-n">[11]</span> <a href="https://news.google.com/rss/articles/CBMiUEFVX3lxTE1qUk1BVHJLWTViV2sxY2FhdFZWS0FaQzdCWnlFZTRPYkJmQW53Y1h0aTVRTnYwQVk5bU4yUVp1OGo0VDF2ek5OWmlSRWtmNld6?oc=5" rel="nofollow">Japan&#x27;s business mood hits 35-year high, cementing case for higher central bank rates - The Edge Malaysia</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-14）</span></li><li><span class="mat-n">[12]</span> <a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxOWE1kTk1pc1poOW1EQUs1Mzh4MHFqSFhUZnA4VHRCOG5kLW9Ud3pnT2FLNjhpSGE2Sko5bkh2YnhOUHBGTzJfT1VvNDhOV3ZfUktuelJtQy1KMjF4QXlvaXBpcHZscUtfY0dYMFgzVGRZbTdHVWI3NWJmWmRKMUVWUGVVR1ppMkxvdzhPYjdHU2ptS0VkdUppNXhFNmFhRTZyc2tzTjBnd3pJX1Jud2pUeHkzVmFXZw?oc=5" rel="nofollow">European Central Bank Set to Raise Interest Rates for Third Time in 2026 » Iraqi News Agency - وكالة الانباء العراقية (واع)</a> <span class="src">（谷歌新闻·欧元区经济，2026-12-13）</span></li><li><span class="mat-n">[13]</span> <a href="https://www.dw.com/en/ecb-raises-interest-rates-again-amid-iran-war-energy-inflation/a-80254905?maca=en-rss-en-world-4025-rdf" rel="nofollow">ECB raises interest rates again amid Iran war energy inflation</a> <span class="src">（德国之声，2026-12-17）</span></li><li><span class="mat-n">[14]</span> <a href="https://www.theguardian.com/business/2026/dec/09/trump-aide-emailed-fed-officials-interest-rates-natalie-harp" rel="nofollow">Trump aide ‘emailed Fed officials urging them to cut interest rates’</a> <span class="src">（卫报·国际，2026-12-09）</span></li><li><span class="mat-n">[15]</span> <a href="https://www.cnbc.com/2026/12/18/fed-dot-plot-interest-rate-projections-2027.html" rel="nofollow">The Fed is rethinking how it signals interest rates. What could replace the ‘dot plot’?</a> <span class="src">（CNBC，2026-12-18）</span></li><li><span class="mat-n">[16]</span> <a href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxOYlA3VEFvTkd6TGU3Qk5QTlRfaFBiaHZ5cEw4al9NNUtDQ1FXT0dGNnE0eEdhQ2xKQklMRUNNZ1pxWFZBMm42dk1jSmhINTFHQlBhcjdvc25WZ0hWeEQzaXZlVXh4SnBwOFJEelFsWUlQTm5GQmRVTVpZTjRBV2RNSUZZcFVzTDU4ZHFKSWZlMzZseUFnWEJmdjlXMElmQmJIZHVaTTJRUjZEZw?oc=5" rel="nofollow">Global interest rates, US dollar to steer commodity prices in 2027 - Anadolu Ajansı</a> <span class="src">（谷歌新闻·大宗商品，2026-12-17）</span></li><li><span class="mat-n">[17]</span> <a href="https://www.bis.org/speeches/20261210-credit-and-equity-where-its-due-evolving-financing-landscape-irish-businesses" rel="nofollow">Credit (and equity) where it’s due? The evolving financing landscape for Irish businesses</a> <span class="src">（BIS 央行官员讲话，2026-12-10）</span></li><li><span class="mat-n">[18]</span> <a href="https://www.bbc.co.uk/news/articles/cxlylp5lg25vo?at_medium=RSS&amp;at_campaign=rss" rel="nofollow">Federal Reserve hikes US interest rate and signals further rises likely in 2027</a> <span class="src">（BBC 国际，2026-12-09）</span></li><li><span class="mat-n">[19]</span> <a href="https://www.aljazeera.com/economy/2026/12/28/trump-says-us-federal-reserve-more-dangerous-enemy-than-china-or-russia?traffic_source=rss" rel="nofollow">Trump says US Federal Reserve more ‘dangerous’ enemy than China or Russia</a> <span class="src">（半岛电视台，2026-12-28）</span></li><li><span class="mat-n">[20]</span> <a href="https://www.cnbc.com/2026/12/11/private-credit-refinancing-2027.html" rel="nofollow">Default risk: Private credit&#x27;s $107 billion refinancing test looms as interest rates climb</a> <span class="src">（CNBC，2026-12-11）</span></li><li><span class="mat-n">[21]</span> <a href="https://news.google.com/rss/articles/CBMirgFBVV95cUxPbzBjXzNIZW9QSDhKMFc4aFRQSlYwRm5rdXE5dVJYQ09WN19aVWd3dm0zYVpqQlFvd3ZWUHpMdEc5UnRCYnJiMnlwcm4zWFZVRjZFcFFJM0dVYjh6WFpUUXNqY2dqeWJVZmFTMWFZSFA1WmhWWFRnQTlTRFZuMDhxV2dPQmtzRmVwald4a2p2S1JVOVZEMnc0bVFjVXVpSHI5VWJjeEpGenQzVmUya0E?oc=5" rel="nofollow">UAE markets subdued as US interest rate expectations weigh - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-25）</span></li><li><span class="mat-n">[22]</span> <a href="https://news.google.com/rss/articles/CBMi2gFBVV95cUxPWDMxLUt3U1gxRl8wbVhqRWdSa0N3LWhqbkJtODFNd3Z4alR5WkZOd1FMbG9EdVQ2ajVQbzJNV25GTzZmMFNrZEhiR1Fld0FrSU1CX3pLM2ctaU9tV01uNno5LVBpd1M2VkhRM1RjNG1rQi1teHBaNjJaUkQyNlhQSThieHZoLUQzeXlCYXB4OWxJQ3BaTHVsTE0xbTVvczNMdXR3TjZrRlZqYkhUdGp2VDA4bHlJNEVETm5OWnBCbTE4LWU0dmp3MlZTdXFMYjFNSjctMUlsa2FfQdIB3wFBVV95cUxPeTJJLTVGWl9XUU5KUllXWHFSa0hhdmtSOFExTVgybDRuMExaNktCekFpWndETWo5eml2Wkc3SWNHVk4yZkp3OVluZmstVFZsajhKWm9BY1B6R1p5SnRPWFhZTG53NzNzcjlKa0pvaF9YR2dHdGxoblI3U2EyMUNqcjcxQjh2UGh4dGxnVkV4THhNNFRqRlhrWV9lSjJkVFRua250MjU3Xzd4TzM2SS1XZGlLTllLM19fVlZUVFpaaEJ4U01PcDdyVFY3WjM4dG5HZlQwWUg5Ul9oX3BPQS1v?oc=5" rel="nofollow">Gold, silver slide sharply on fears of further US interest rate hikes - Business Standard</a> <span class="src">（谷歌新闻·大宗商品，2026-12-11）</span></li><li><span class="mat-n">[23]</span> <a href="https://news.google.com/rss/articles/CBMiywFBVV95cUxOMHNFaXh0S0JlOFJXZkVGbnIxeDd4T2pJMmpocnhjLW9hcU5ELVBrWWtLMV93WlY5TjFITmxHSTh1THdCT0c4anFNUGsxMVBNOFkzaHh3MTdjWGdLcm1hcS11N3Jmb2U3QlBROUQtc2ZkaGtLMGVlWDBwdUsydF92ZTNGbldMeHFhYVdGVjVsSmxxcTNUTUFrSkUxQnRqUGplN3B2Y0xEN1VqaUw1c1ZxNUVhNUZkMDFvU2dwTGpubkkwSE9KaVhSMU5JNA?oc=5" rel="nofollow">Wall St Week Ahead Fed interest rate outlook set to test US stocks&#x27; fragile rebound - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-06）</span></li><li><span class="mat-n">[24]</span> <a href="https://www.straitstimes.com/world/united-states/the-united-states-history-of-intervening-in-latin-america" rel="nofollow">The United States’ history of intervening in Latin America</a> <span class="src">（海峡时报·国际，2026-12-28）</span></li><li><span class="mat-n">[25]</span> <a href="https://www.straitstimes.com/world/us-designates-maniac-murder-cult-a-terrorist-organization" rel="nofollow">US designates nihilist group Maniac Murder Cult a foreign terrorist organization</a> <span class="src">（海峡时报·国际，2026-12-18）</span></li><li><span class="mat-n">[26]</span> <a href="https://www.straitstimes.com/world/canadas-carney-says-he-wont-make-bad-deal-with-us" rel="nofollow">Canada’s Carney says he won’t make ‘bad deal’ with US</a> <span class="src">（海峡时报·国际，2026-12-15）</span></li><li><span class="mat-n">[27]</span> <a href="https://www.straitstimes.com/world/south-africa-condemns-us-military-strikes-against-cuba-foreign-ministry-says" rel="nofollow">South Africa condemns US military strikes against Cuba, foreign ministry says</a> <span class="src">（海峡时报·国际，2026-12-28）</span></li><li><span class="mat-n">[28]</span> <a href="https://news.google.com/rss/articles/CBMiygFBVV95cUxOZ2JrcW10XzlKQ2gzaDBBZHF1TVdjdDczMGFudElwRzRGQWsyZjJ6cW1wS1daOHdONUw1TUt3Qm1zUXM2MGROT0hnVGRTMXZ3TmFqemMwVjMtRjZLX3dZaHNyVTB4QXM4S3lEWFFpcnllUUNNaUc5SGNYamxqVHYyTmxhZXRYbVZxMWFwSk9Ga1FnS2QtZ0FQdXFkczY5bEhIUUtHVzFBVDVRWUF2WW55djFraHFDeVdfYndzcGdOdDZOMXFrY2ctelpR0gHcAUFVX3lxTE92Y042eXVfSzkyZW82N0lCcjVqcEt0Q3RwMXZHX3gtOU1Dd29xX09Hak5iYmVxQVBDTlNtN3BISm1VNnZqbTBXbU9sR1JxblNHcFpWVFowR2JEbGNsNE5rUkNyMXUtUHBKcjQxU0JGX2JzckhlelNlNFZSSE9sNXhabmxmRHdCTmxZVmVPelpYMzdJMG9aRWdCRDlhMm5uVTJELUEtdmttSERMblUtRW4xdF9IYVBvN1ZGSUhWUDZTdEg3X1E4VFNNTDUwUzU3QURqUXBzSWRXSEZ4TEE?oc=5" rel="nofollow">US-Iran war: What UAE residents need to know today (Dec. 30, 2026) as tanker attacks spread - Gulf News</a> <span class="src">（谷歌新闻·中东，2026-12-30）</span></li><li><span class="mat-n">[29]</span> <a href="https://allafrica.com/stories/202612280188.html" rel="nofollow">Somalia: Trump Says He Is Preparing Order to Ban Money Transfers From Us to Somalia</a> <span class="src">（全非网，2026-12-28）</span></li><li><span class="mat-n">[30]</span> <a href="https://www.straitstimes.com/world/us-intelligence-has-not-found-that-cuba-is-developing-missiles-cited-by-trump-sources-say" rel="nofollow">US intelligence has not found that Cuba is developing missiles cited by Trump, sources say</a> <span class="src">（海峡时报·国际，2026-12-31）</span></li><li><span class="mat-n">[31]</span> <a href="https://www.straitstimes.com/world/middle-east/iran-is-using-billions-in-gold-to-elude-trumps-stranglehold" rel="nofollow">Iran is using billions in gold to elude Trump’s ‘stranglehold’</a> <span class="src">（海峡时报·国际，2026-12-20）</span></li><li><span class="mat-n">[32]</span> <a href="https://news.google.com/rss/articles/CBMilwFBVV95cUxOZnRIbXVDWmM3V3dLWDgtV2dlWkVQbl9qVktBYXc4bzhGSUdzbWdkUXB2Z3g4SW1VY1RzbFhxd0ZCbFFEVUZHTzktTF9sUHk1WUxtV1N4T1o5cmx2dU0zeWZ5Uy03M3hXSUJ3MlpWbU1lQTJ5MUVPNG5rbXg2QnVoTkhoSzVJT1AwQ211c0VHZG55VlVSb3E4?oc=5" rel="nofollow">What Australia’s gold sale tells us about central bank demand - ING Think</a> <span class="src">（谷歌新闻·大宗商品，2026-12-16）</span></li><li><span class="mat-n">[33]</span> <a href="https://www.straitstimes.com/world/former-bahamian-police-chief-to-be-arraigned-in-us-court-on-money-laundering-and-drug-charges" rel="nofollow">Former Bahamian police chief to be arraigned in US court on money laundering and drug charges, ambassador says</a> <span class="src">（海峡时报·国际，2026-12-13）</span></li><li><span class="mat-n">[34]</span> <a href="https://news.google.com/rss/articles/CBMiowFBVV95cUxPVEtIVkhCUlg2MFBzOEx6d29uVjhwclEzbDZIWWYwLVhNU0ExZWJ6SDJRMkwta2RMSi10T1dWWWQ1VFU4QkpYMFhfMTRHWDl5MWxnbmNNbWxuNnI0NmhIWVJKeHVhcmNza2ZVaW9oYWRQV1BzcU9HUEV1Q0ltSTNHR2lHUzdVRWZYUUM5SDEtak1WcTN2bEhhSGI1azhpb2pzb3BN?oc=5" rel="nofollow">Adjusted Interest Rate S&amp;P 500 Total Return (SOFR) - CME Group</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-19）</span></li><li><span class="mat-n">[35]</span> <a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxQVDdKeDYzSkJsMUxGZTNIU3JSeXNDLW1hTWpxX1Z4Ry11U1lkVDdDLWdRWDNFSXVLTXJwLU55YjVFOHhKVC03MGhIakVrUVRFOXlHY2NobnE5RkRSMlduOHFScGQ2a1lnQlBlWEM5S3RTMWRlblFMTHY4aWRSLWtRNUxRVEtjV2l3UlppMEN0Z18wN2c3VWphWUFnVnhnaUha?oc=5" rel="nofollow">Adjusted Interest Rate S&amp;P 500 Total Return (SOFR) Futures Quotes - CME Group</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-14）</span></li><li><span class="mat-n">[36]</span> <a href="https://news.google.com/rss/articles/CBMipwFBVV95cUxNMEFTQ1d4NmpZWloxLUlZZXhhTkZOa3VBVHJIMXA4bU9RN0dvTzVRa2dQbGFZR2U5QmFuT0RuQ1RsT3RYbXAzcXFrMFE1SC15eURnQ2VHSDM2Rkx4T0YxM2VGbUFyRTZnd05zaHpyXzFHcXVRcHBnMnM0NXRXY240RUxXVGozZHdDNE1Ta1d3Sks0a012NHVEMllKc001eE1xVktBYkxvSQ?oc=5" rel="nofollow">Adjusted Interest Rate S&amp;P 500 Total Return (SOFR) Futures Settlements - CME Group</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-16）</span></li><li><span class="mat-n">[37]</span> <a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxQOTRMUUZ0alE1b3R5SklWQU5vTEJtOXhrenZtd3lPMFJXWEdJWEMzdWJFb09XSXU5MzR2ZFRSTDZ2cmRkNDcwLWZ3UGVEbWw4cHRTSTBLWnJrV2JVTG9mSlVPQTNaOWpQV09HejVhZzhWdGNnaHpicHhlSUZQbGF2dmdKNkFBcDZPaDMwcU41RWtqQlREamlENWV3OWZUNm5FYnpRdnVoempPVlllYWZV?oc=5" rel="nofollow">Central Bank activates US$1.8 billion of China swap to pay January debt - Buenos Aires Herald</a> <span class="src">（谷歌新闻·中国人民银行，2026-12-21）</span></li><li><span class="mat-n">[38]</span> <a href="https://www.straitstimes.com/world/united-states/family-of-chinese-immigrant-killed-on-new-york-subway-has-arrived-in-us-trump-says" rel="nofollow">Family of Chinese immigrant killed on New York subway has arrived in US, Trump says</a> <span class="src">（海峡时报·国际，2026-12-12）</span></li><li><span class="mat-n">[39]</span> <a href="https://www.straitstimes.com/world/us-lawmakers-experts-question-trumps-claim-of-deadly-threat-from-cuba" rel="nofollow">US lawmakers, experts question Trump&#x27;s claim of &quot;deadly threat&quot; from Cuba</a> <span class="src">（海峡时报·国际，2026-12-28）</span></li><li><span class="mat-n">[40]</span> <a href="https://allafrica.com/stories/202612160171.html" rel="nofollow">Kenya: Ruto, Trump Discuss Kenya-U.S. Relations During G20 Summit in Florida</a> <span class="src">（全非网，2026-12-16）</span></li><li><span class="mat-n">[41]</span> <a href="https://www.straitstimes.com/world/us-expects-new-supreme-justice-tribunal-in-venezuela-in-coming-months-rubio-says" rel="nofollow">US expects new supreme justice tribunal in Venezuela in coming months, Rubio says</a> <span class="src">（海峡时报·国际，2026-12-09）</span></li><li><span class="mat-n">[42]</span> <a href="https://news.google.com/rss/articles/CBMi0wFBVV95cUxOQlZpNjByMHVHazJsNll6Wm1aZm1MbUM3dkJTNmFQekt6LUxlTlBxaDVTR2FCb1poWnVCSk9Wcl9pbThSSk51N1dyaktqcHdlSXNaMG5oT1UxMl9lSFBzdlpLWnVIUFV3T0tURkVibDZ4ZUQxTF90ZUlYbVQxNTN6NkthTFB4d2NadzNFeC1QbVJKejhtcGZldHdzaExrREJaRkFuYXRqdDdKR3JxSU9yeUhrQVFhdngySmttdHZFbG5jNWRQaURRMHJfODYxZkJGNm04?oc=5" rel="nofollow">Gold and Oil Markets Brace for a Central Bank-Heavy Week as US Dollar Strength Takes Centre Stage - Kalkine</a> <span class="src">（谷歌新闻·大宗商品，2026-12-14）</span></li><li><span class="mat-n">[43]</span> <a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxPM3ZLdk55bGRtR1FmLS1IRDlYbEhkSmVEOEROQTNyYUdKRkFUMzhrMFlJZWJ0WWIzOXo4cVRmbG43OFRfTnlyM2RCcm51N3lVbmhfUVZ3VF9ReGVoUVZNTmk5WnRfMTJEYzk5YXh5NW52UExFZ1E4OGFqYlE4QV9qaFJNQzlDc3M3MWVjNHc0eWwzNnBLQURSQ2tMRUtMdFYtLTZRTmxWMHhYdmx4Z2xj?oc=5" rel="nofollow">Senator Aurangzeb arrives in Washington, set to meet US Treasury, IMF - Investify</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-02）</span></li><li><span class="mat-n">[44]</span> <a href="https://news.google.com/rss/articles/CBMioAFBVV95cUxQWk9aUFNiUXFaNzZmWjlhb3FNMzNqWjE1UlNqMG51RHFRSGh4cTJuR3ZxODRRYlBqaVlNSU5mRjd4NlFNSEFjWVd5bE1tZ0tneU0yMGdwc1pEc1NaOUZIVnlqa3lVN3U2d2FWZE5rZEE0cVA4SmFWMGpzS1gyOEpHMUZyaUREWU9IcE1NNDRXTEQxa2hZQmVhbHoybmtUcnZ2?oc=5" rel="nofollow">US tariffs: Colombia reaches deal with Washington, coffee already exempt - Comunicaffe International</a> <span class="src">（谷歌新闻·贸易，2026-12-20）</span></li><li><span class="mat-n">[45]</span> <a href="https://www.straitstimes.com/world/trump-faces-mounting-questions-over-cuba-strikes-as-us-weighs-next-steps" rel="nofollow">Trump faces mounting questions over Cuba strikes as US weighs next steps</a> <span class="src">（海峡时报·国际，2026-12-29）</span></li><li><span class="mat-n">[46]</span> <a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxOX25raE1VYTdnN3Z6STZWcHQzUG51QU1uZUVGQnJkbVVVbjlqTVdweFBTdllvenlrSVQ2V2NlU2hZOEJKUGR3bHdLeXpxdmFVVS1KZFFuZFMzQXNKMF9XV3ZRTE1kUGlwd1FpdEpIOUwxeTdMX1F5Z3B0cWY4S3BseGNxTTM1UUU3cVEtOEJ5bl9uV083SzlGY3kxdw?oc=5" rel="nofollow">Is climate change causing invasive species to spread? - ThinkLandscape</a> <span class="src">（gn-climate，2026-12-07）</span></li><li><span class="mat-n">[47]</span> <a href="https://www.scmp.com/news/us/diplomacy/article/3379738/chinas-military-build-raises-crisis-risk-us-and-allies-pentagon-warns" rel="nofollow">China’s military build-up raises crisis risk with US and allies, Pentagon warns</a> <span class="src">（南华早报，2026-12-30）</span></li><li><span class="mat-n">[48]</span> <a href="https://www.marketwatch.com/story/did-the-fed-just-go-too-far-in-hiking-rates-cracks-in-ai-debt-and-riskier-credit-say-so-e97fa3da?mod=mw_rss_topstories" rel="nofollow">Did the Fed just go too far in hiking rates? Cracks in AI debt and riskier credit say so.</a> <span class="src">（MarketWatch，2026-12-10）</span></li><li><span class="mat-n">[49]</span> <a href="https://www.straitstimes.com/world/us-senate-poised-to-pass-spending-bill-to-avert-government-shutdown" rel="nofollow">US Senate poised to pass spending bill to avert government shutdown</a> <span class="src">（海峡时报·国际，2026-12-11）</span></li><li><span class="mat-n">[50]</span> <a href="https://allafrica.com/stories/202612020211.html" rel="nofollow">Nigeria: Nigeria Faces $24.7 Million Family Planning Funding Gap Amid Declining Donor Support</a> <span class="src">（全非网，2026-12-02）</span></li><li><span class="mat-n">[51]</span> <a href="https://www.aljazeera.com/news/2026/12/19/is-israel-funding-five-palestinian-armed-groups-accused-of-gaza-war-crimes?traffic_source=rss" rel="nofollow">Is Israel funding five Palestinian armed groups accused of Gaza war crimes?</a> <span class="src">（半岛电视台，2026-12-19）</span></li><li><span class="mat-n">[52]</span> <a href="https://techcrunch.com/2026/12/09/karta-raises-50m-series-b-to-help-rich-foreigners-use-american-credit-cards" rel="nofollow">Karta raises $50M Series B to help rich foreigners use American credit cards</a> <span class="src">（techcrunch，2026-12-09）</span></li><li><span class="mat-n">[53]</span> <a href="https://www.cnbc.com/2026/12/10/affirm-fdic-bank-approval.html" rel="nofollow">Affirm wins FDIC approval to establish its own bank as Fed raises interest rates</a> <span class="src">（CNBC，2026-12-10）</span></li><li><span class="mat-n">[54]</span> <a href="https://www.ft.com/content/15c39cff-b87a-4f08-8e9f-67baf2901f96?syn-25a6b1a6=1" rel="nofollow" title="Fed defies Trump with interest rate rise and ‘hawkish’ projections">Fed 无视特朗普加息并发布“鹰派”预测</a> <span class="src">（金融时报，2026-12-09）</span></li><li><span class="mat-n">[55]</span> <a href="https://www.scmp.com/economy/global-economy/article/3378477/why-bessent-warned-fed-against-over-tightening-and-what-it-means-china" rel="nofollow">Why Bessent warned the Fed against over-tightening – and what it means for China</a> <span class="src">（南华早报，2026-12-17）</span></li><li><span class="mat-n">[56]</span> <a href="https://allafrica.com/stories/202612030029.html" rel="nofollow">East Africa: Washington&#x27;s Indian Ocean Misread</a> <span class="src">（全非网，2026-12-03）</span></li><li><span class="mat-n">[57]</span> <a href="https://www.straitstimes.com/world/united-states/trump-hails-extremely-good-cuba-talks-as-world-warns-against-more-strikes" rel="nofollow">Trump hails ‘extremely good’ Cuba talks as world warns against more strikes</a> <span class="src">（海峡时报·国际，2026-12-30）</span></li><li><span class="mat-n">[58]</span> <a href="https://www.ft.com/content/aa6cae06-63a0-41bf-80c7-0b677ab731a3?syn-25a6b1a6=1" rel="nofollow">US stocks set to fall as forecasts show more rate rises to come</a> <span class="src">（金融时报，2026-12-10）</span></li><li><span class="mat-n">[59]</span> <a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxQVDU2SERydXFtTnBQa2p4QkFzeUg1WUxCOG52b19LanA4MXEyM0FNQWV0VmUzVDMtd0loZ3hhZjBVXzlSeVA0c0g0ZnJFd2Q5bVVFR2wyWVR1cWhBcGtJSW5Bb0V0Yk1OSDVKMS1zUTBaZGl1Wl9GaGMzNEdTMlhxQ0dCM0FLeXhVVU04aHBB?oc=5" rel="nofollow">European Central Bank Raises Rates To 2.75% - Kurdistan24</a> <span class="src">（谷歌新闻·欧元区经济，2026-12-18）</span></li><li><span class="mat-n">[60]</span> <a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxOMGxWUmlzY1NoVExjZk10Y2lZdWFEdmhubVlVMnBZczBZSG1WSjM2VVFKYldLbXI1OS1jMndNRC14NTNkdTZHX2JibnZvdl8xWUs1eFgyajFQeVNYWHNpUDFhQ1MzTkgwUmViSU1wbm90ZmJzbXhJV0YzdFJOaGdEcXk4TEl0X2hLbjFtZGN6LWQ2dw?oc=5" rel="nofollow">China&#x27;s central bank leaves rates unchanged - Breakingthenews.net</a> <span class="src">（谷歌新闻·中国宏观，2026-12-21）</span></li><li><span class="mat-n">[61]</span> <a href="https://news.google.com/rss/articles/CBMirwFBVV95cUxPNUl2UWYtQVdHVG9DWGxWMC1HVl94OG0wenpiVWNjT1JzX3c3Wi1ROXhKWHFITmZIcWwxbFRIVjhldG93OENNeWdfWUpWaVZOeWIwLWhBZWVlekZQVE10T1JEV3lmdWN2VjNpTGxEWnd4cF9fNTZabFpLUkNHUDkxSVptcEZhY1NQQUZYOWo5QXdSeXRoTWg1VlJqRTAxR2dIZnZNRU52a0d3RGhRLTlv?oc=5" rel="nofollow">Indonesia central bank hikes rates again to defend rupiah - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-16）</span></li><li><span class="mat-n">[62]</span> <a href="https://news.google.com/rss/articles/CBMiWEFVX3lxTE8tVXVZRWFLTGhheWMzbUdDbk92SmlNTTlQNzdjaEpiNmlPdEs2eW96MEhBMFVVQkU5MkdET3hXUmctbWJxeVA0Uk5Kd1ZoU2MtT3hjVnQ3Qlc?oc=5" rel="nofollow">China&#x27;s central bank to strengthen financing support for AI companies - chinadailyhk</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-03）</span></li><li><span class="mat-n">[63]</span> <a href="https://news.google.com/rss/articles/CBMiswFBVV95cUxNZFdabW56eFJDZnFmWjNVb3JfZmh1TXdaMXZKaG1sNXhhdGpsbXVkMUxJaDZEWEd2VXBJZm1DaS1xVHlkWndHQjFFc2tiUmhKOXZKZ21wZ3dESGpmbE1GRkVDQ19mOVd6MUU3TEZkSkVwcENaamxHVGVXeTJvS1RhNGpCd2x4bDNfSHJwN3JXZzZDRHk3Rk1iUXBETl94WDc5czB0S012bFFnZDhtNDBVR2JYaw?oc=5" rel="nofollow">China Central Bank Chief Touts Sound Financing for Nation’s AI - Bloomberg</a> <span class="src">（谷歌新闻·中国人民银行，2026-12-03）</span></li><li><span class="mat-n">[64]</span> <a href="https://news.google.com/rss/articles/CBMipgFBVV95cUxOTzFGc0VBc1VkRkx5MzFOOUQzS05kbWExUUIwUktsX3oyRFJ5cnhDVFU2NVBjaTgtajNXT3NMZDNYUzQyN2tCZUU3MHlCTjJKZ0FjQ2psZlBKSlNYbmpYQXZDX21xOXk1TDVIZV9ORDdEakE5cEN2SnAwdXppeTBxc1VYUjlFZWZNdXNzcTZxendzZW1OT0trMzRrUHpRUjVlY1ZPRTJn?oc=5" rel="nofollow">European Central Bank Raises Rates Again, Bringing Benchmark to 2.75% - Modaes</a> <span class="src">（谷歌新闻·欧元区经济，2026-12-17）</span></li><li><span class="mat-n">[65]</span> <a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxOMzNUbTJmMUtaVzJZdHlUS2tZUDQzUnByLVVJUm1lWUt1UnJMTWRWODgxTDJMc0syeEZJMmJHeTF1dnNCZTN0UG0tVF9CQloyakV6UE55elV3VDJEQlhJU3NxUXJzY1F0LVBxSnNudndSbXQyaVZPX0RiQUR5bEJTWG5GN2hKOExIenNPODZn?oc=5" rel="nofollow">European Central Bank Raises Rates for Third Time This Year - The New York Times</a> <span class="src">（谷歌新闻·欧元区经济，2026-12-17）</span></li><li><span class="mat-n">[66]</span> <a href="https://news.google.com/rss/articles/CBMi3AFBVV95cUxQYm5kMERXYzJiVTRWM016SG5icm1tcUxhV3FQbnNLVDA1T2pPT3JlOTJzVEJOZ3duWDJvbHlIcUhrMk5pRjd3YUcwdHpVaVVTSXc2NU9HWEFGaVdYY3ZTZm9pbTliWW52Z1Y5cHkwWEpOdERVRlZtY2xTRXczUnQwNUxMOWc3c1RoUHJCNTdBVVdUancyS3FlM19zYUNERDFCNW1FZWRITDBrbEtoYmZOeVAweHZka0l4aW1Ka3FJMTkzYk0weGp3Rl9XR2N3aE5tdy01dE5Obld1UVV30gHiAUFVX3lxTE1LUG56YVFETUxELUlfMWdqMWc0Vy1WdjJBZTNZcnFhUWNUSnY4OU1ueWlzYXBJY2Y2SV9JLTV5QVM0Vk1yQjJtQzFzbmtxR1JzLVVZQmh0TkJNZjNUUWlQVVdGRjBQSGhFaTh1bU92MWt3MHg4MUJ0OXVjdk84Y01kdFhLMGV3YXFIMGhXd3ZUMWdINktJako1SUxpZGxQN3hUUGhlNVFEUzM5WWFwdG1NY29NTUU4c1VHUlU3cmdlcXZiTWR2cFg1RmwtUkVoX3AzSEplOXRocHhjRWxfTEpVRkE?oc=5" rel="nofollow">European Central Bank Raises Key Rates Under &#x27;Cloud Of Uncertainty,&#x27; President Lagarde Explains - Livemint</a> <span class="src">（谷歌新闻·欧元区经济，2026-12-17）</span></li><li><span class="mat-n">[67]</span> <a href="https://news.google.com/rss/articles/CBMiuwFBVV95cUxOUnBJelQxT0k2clBHZ2J6NnJLa0JaU2VZd281QXhoWmZvXzFPcFR3YnFWNFkzemthT0FjOWVtNnJrSjM2Q2ZoYld0bFRpc2VyaVIxeFhMNGU2VFRYR09DLW1iZVBSS0tHWHdEY3JxTHV1ZWFJbmNPQnRndlhwUjBUTnpvQ3lBZTNVSE1xc2pZTC1UdGxRMmIyQUpncFBpbnkxM3FDSVk2UTkxemV5MVNaUTVydXhiOGFYLVZZ?oc=5" rel="nofollow">Mexico central bank holds rate at 6.25%, suggests rates will remain steady - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-17）</span></li><li><span class="mat-n">[68]</span> <a href="https://news.google.com/rss/articles/CBMiigJBVV95cUxPTGprUlVYWk5SNWI0QW5tdDFYTGJCaC1ySmw1R2U5U0hvWGttR1VCQmZHS1BrSDFOaV9Td1FhOXFmZ1BTYlNSQjZsenZPaERiZkhCdW5wcjdQaXN5M2tLYnRzS0VMbVRkbWlPTk5iRUpyTU1JWFd4bVRPMHdKYzhpQXExa0ZSWVB5OG5OVm05WmJtX0FnaDNnSkluRmJxaWlObUN6UUJERjlrY2JyU0tqT0ZaTUpLMWR5dHdoU0JhS0txOXRYeTNIS3JGOVI0MGh3VUNmSW5hUnJSdVRWcERlV01Ja2F1eko4eEtsTW5pU0IyWXRVM2NxUTJUQlRNNGktREhnWEp1SUxlUQ?oc=5" rel="nofollow">European Central Bank: Rates up 25 bps as persistent energy costs lift inflation projections - TradingView</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-17）</span></li><li><span class="mat-n">[69]</span> <a href="https://news.google.com/rss/articles/CBMivgFBVV95cUxQOGl2LWc2UlhXRVNtVzFEbE1wajM3ZFV6RHhiaUJrb050QUt5d1hqc25peFFzTUxQdU95MGpCTEdrRV9XcWpGMFRmTGpiU19hR2lLdnJFbjBsemVoOGFXM0U0QWxtaU44bFlfeGhHTFlVSGpvQTBCcVlmN0tZekJJZVVJZ0ZsWU5SNzJTcmJzUG8yNVdvOTFrY2xRaHVEUzRNT0VZU01hTkdTUXhlcXlHeVZpQWk0bjRfZnp2TkRB?oc=5" rel="nofollow">European Central Bank raises rates again amid crippling inflation from Iran war - New York Post</a> <span class="src">（谷歌新闻·欧元区经济，2026-12-17）</span></li><li><span class="mat-n">[70]</span> <a href="https://asia.nikkei.com/economy/central-banks/india-central-bank-raises-rates-by-half-a-percentage-point-as-inflation-bites" rel="nofollow">India central bank raises rates by half a percentage point as inflation bites</a> <span class="src">（日经亚洲，2026-12-04）</span></li><li><span class="mat-n">[71]</span> <a href="https://www.cnbc.com/2026/12/10/switzerland-snb-interest-rates-zero-fed-trump.html" rel="nofollow">Trump wants the world’s lowest interest rates. Here’s how Switzerland is staying at zero</a> <span class="src">（CNBC，2026-12-10）</span></li><li><span class="mat-n">[72]</span> <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTFBTcks1SWNVbTlIc051Y1FoTjNWMExYUElEMXowLW5iYTVGZGcyN2NpTE1WX1B2WXJkckdPTldRelRBMGMzVXVQVHFiUDI1NHJmWVZzZWdna282STBRbEdBY3BMWlp6bDg5RXpHd2RkOVFVdHFnRGc?oc=5" rel="nofollow">China&#x27;s Central Economic Work Conference Sets 2027 Fiscal Tone as &quot;More Proactive and Effective&quot;; Central Bank May Cut Rates and RRR Across the Board - finance.biggo.com</a> <span class="src">（谷歌新闻·中国人民银行，2026-12-10）</span></li><li><span class="mat-n">[73]</span> <a href="https://www.cnbc.com/2026/12/07/fed-december-interest-rate-hike-borrowers.html" rel="nofollow">The Fed is likely to raise interest rates on Dec. 9 — here&#x27;s what that means for borrowers</a> <span class="src">（CNBC，2026-12-07）</span></li><li><span class="mat-n">[74]</span> <a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxNRnp6NllVZEdYMWhnRjl0S0ljMXE0ZS1pd1d4US05ZVBPSFBHVXJycE5DZm1IMVNmYVF4Nk9qRGxvcUZDY2s1cGdFS2VFLWtzb1JrQkpjUVZPUnppUlhncFBTYWFtY01LZS15SDRLLTN3cTJTc1Bic25WT2h2Vkoyd004TEZBNzBx?oc=5" rel="nofollow">IMF Approves US$33 Million Credit For Niger - Pan African Visions</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-04）</span></li><li><span class="mat-n">[75]</span> <a href="https://news.google.com/rss/articles/CBMiyAFBVV95cUxNcFlCMlhMclJPM0RBOVdMVGg3MjZOV056OVVGTUx3OWhTZU5qdUFaY3dHWXMxZ0lmUjMxZ013QV9SaXpHWk9tQWdicmdaeVVJNm9pUVFDaEtoVDNOMkQ1Mzk1UGUtVWZ3OHVvWkhCcGRwYTVCVk81dEZZVEtxOWkzQnNJd1R5clBNWmdCOUFhTERGbmdySW9RbWFwTElHZl9ScWNvWWxCQjdXWGRkRm5YUnZKdkR5Y0FGSGQ1V1RLMTUwU0JxRUJaUA?oc=5" rel="nofollow">Riskiest US junk bonds signal mounting distress, fuel broader credit fears - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-16）</span></li><li><span class="mat-n">[76]</span> <a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxORnF0WFdUU3dfUWtYem0xUjREUkRmS1Z4WW10M0hsZjJEOGp0WXQxUHNlc1paTGVVTlI2N0tSV0NBUXJWZkc1dWJvcFdXeEFjeWhEN29WUm84aTJNYkRja1VtV2pobi1zcGdFcC1uUTZmR1U4SXJTQTF2b3NIc2RJdFZnYURtOUdFVHl4SmZOTlBVeWctaUE?oc=5" rel="nofollow">Nepal Secures About US$105 Million Via IMF Rapid Credit Facility - Securities.io</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-10）</span></li><li><span class="mat-n">[77]</span> <a href="https://news.google.com/rss/articles/CBMixgJBVV95cUxOdXd1WWVMMmV1UlRTdFhHN05fYlpKX2lYNzFsU2Y4YlNWQjBVVU94emJPRHpseTJVcExfVlpacFBsd3JobXY3Q2NJWklxek1fcG1ucVVqcF9ncHFyMG1WeklmRjdyUHg3czhvREJVa1pBZHBjUno5TmFaWElfYk1yOVNVZDl5MkQ2ZFBmcHk1d2xaN2ZBWmNOOFAydk5menRmbl95VW9mTjBTMVJnb2UxWFR5OUZTeDgzTmcyZVo1aGF2UE9TN1B0QmdYQmt6VlNZT1FGMkVOaWhHSEhtalNyV3NoaVBlXzY3MlRON294N0pXVzdMLTAtXzlNWVppVlZObTZvY3N1RUw1VUV6ZThZQThlWGd5UVc3M2w0bm95bE13U1hzWjR4ZTNBbnlYUFd3Nkw4Y1VoZUNWZ2lZbUd0S3dTVGJvZw?oc=5" rel="nofollow">Fitch: Easing US-Iran Tensions Support Global Credit Outlook In 2027 - BusinessToday Malaysia</a> <span class="src">（谷歌新闻·能源市场，2026-12-16）</span></li><li><span class="mat-n">[78]</span> <a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTE9jSy0xeF9nSi1Cb1BIOVNDY3haRDFxUW42bWx6bjlFVUIxSTVFSGxzcFJMalNMcnlRTDBiYnRScWFuUDlFS2ZvM2d1c29CRmVVSjFCdlJFRQ?oc=5" rel="nofollow">K-semiconductor firms face triple burden as US tax credit expires, export controls tighten - 헤럴드경제</a> <span class="src">（谷歌新闻·半导体，2026-12-22）</span></li><li><span class="mat-n">[79]</span> <a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxQc2VZSlJrS0VfNzhlaXROUE1rZVhGbzVBN0xoY3h1bWpfVDVnaFVXVm42T1RSbVdIZlF4em1pTXNuSzVEbGdfODJndUxVb2hoTkVjdFV4bzl5UXI5NXp5VnZ4SVEtV0lhSWhPbEk3b21PaEVHWTRWb2NLWUM1WTFPT055WmNGb1Q0b0lSek5RRVNjZw?oc=5" rel="nofollow">IMF board backs Senegal&#x27;s US$2bn programme - International Financing Review</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-22）</span></li><li><span class="mat-n">[80]</span> <a href="https://news.google.com/rss/articles/CBMilAFBVV95cUxPSnlOQTlaVGp2bU5oWEctWmI3UndWc3VKTzNnQzhoX3N4OW5PeDlpVmpzTVhfUk03Z1EydGEzWFlGakFWNXZRRHAyTFZpcHRyVG1JQmZMdDVLMUtOb1ctM010QUVMTVVaUXQxRW9tbnZheVBFZmtua3dBa1lzMXZyLXFXVll5cUltNVRETVYxakFYR3V00gGaAUFVX3lxTE5TQU1ZUkpNVWlaZ05zTTNkSHhuVlhlSjhqaDdZb1FPVVhtTTBHT21Uak12THlRS3I5b3dCQlNHU2hHRFQyNDU1ZThuSURkUzFERllKd3NCM3dIWDZpU1Y5Qk1zREdtdXJwVzgwQkJpU0R1dGRGVUlrb01TN1VwbzZwYVZHbE40em8zR3JCb0gxdnpHVWVhb1pnZGc?oc=5" rel="nofollow">Argentina gets US swap renewal, IMF funding boost - Buenos Aires Times</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-16）</span></li><li><span class="mat-n">[81]</span> <a href="https://news.google.com/rss/articles/CBMiwwFBVV95cUxQT2hXMDBMeGd3Slp3aXdVblZNMHF3ZGdvYW5jMWlfUllxdkpSX1V0SkE5b3ZSQW00X3NLRnNmT0ljeHdjcW84VmV5cjZUQnFsOTJVSU1qQld3NC00NlNCSGtTeUlKWkpWbDQ5dS1tSUV1OXV1Z3VXRVRQMlZBdEZmS0lTQ1p2WWZLbzFCQnZCbWNqZzhKa2lEek9rbE9oN3NUOXhlWThTbGdLQ3VkRjVlV2JkcW1ZajJJc084MWw2d2pVQ2M?oc=5" rel="nofollow">IMF Executive Board Approves US$2 Billion Extended Credit Facility Arrangement for Senegal - International Monetary Fund | IMF</a> <span class="src">（世行与 IMF 官方发布，2026-12-22）</span></li><li><span class="mat-n">[82]</span> <a href="https://news.google.com/rss/articles/CBMiuwFBVV95cUxPVF9JZlQwQmpxcjRfMTktQm8zSUNtMmZ1dVc0SjNad09sNmFfeDJCX00tZE9YOVg4alR5anJudkFzV1pZano2d2JPOW4yREx5VWVIVUc2QnFMZDJUNU9lNWNHUXJNYWlvNTM2SXJiVkprMXdJNzNqajdxTUFUNHhRUzBrZUw0NHZHa01nUkpHUTc2Vld1Z251S0hvN0pfSjF1SldVWHFZaTJBMkZUeXc1eE1iR2lQNFp5M1lZ0gHAAUFVX3lxTE00Z1BHakZ5dGR5a1dYS0xMd3k5MmxhY2s0UXdvaTE4eTVEemZ3WGEzZVBWb3V1djVtUXlndDNCckVIQlQ0Tlg5cm04bkhCQkk0OFpYal8xbXZqNWdGdnpRN3VVWG1INmNjblRkX1VYWG4ycU9IcDRubnIxYkZ0bFdtcXI0OXBpejM1WEM2bUM1c1JjazJEWGlUVUs0Rk1Eb0JYcmJKVWVndjc4aDhQbFVmNXRHZG1pdjBCbXZFSW41aw?oc=5" rel="nofollow">Climate change linked to rising obesity rates in US - ET HealthWorld</a> <span class="src">（gn-climate，2026-12-06）</span></li><li><span class="mat-n">[83]</span> <a href="https://news.google.com/rss/articles/CBMijgFBVV95cUxPZF91ODBzUEZUV3dlM2Z1QXFqNDM4S1JxYVFldDZ4eUptaFhlcHJ0eER6NWlzbHRiUlRpZnlFdEFuQ3lpWWszTndBTEhnai1GTDg5bEdlX1ZOejNzcW1yTzJaWHY4REV6SjFBZ0VTRFUyakpUakN0aDhfTVJ1VmpCN1FXSDZBbTR3cVN6NEZR?oc=5" rel="nofollow">Pakistan Secures About US$1 Billion In New IMF EFF Funding - Securities.io</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-12）</span></li><li><span class="mat-n">[84]</span> <a href="https://news.google.com/rss/articles/CBMipwFBVV95cUxQcm1LNEJabTBVSkFzTWFiTXdCUkdpMGVEaW1NQkxTMWRZUm5INXJUU0ZiSUN1NHdqTGljZnlXbUg4c2V5b3J1UF9DT1owcTNuQnlaLVpzd3E0ZmtyekhUejNqN1BfS0tTUzUtbmRMZXltNTZiZlZ3TXlRczB6UWNnSWVTcnllMHJXQXl0NTUyTm8xUXE0Rkt5ZGJRZTFleVN0c3FiSXVOY9IBtwFBVV95cUxNaUFoOXV5SVEyTmdfcW5DLUdCR1BBUnZhMXEwd2hfU1dpNFNwQkVDVWFDMldpRUJFQkpldGptRW1VWC1STmlSdmJPMThTU2pXeTRKMndqOWdUSG9yLVkyRm5kdHcyc2czaXBCRUZUeW1iSjVRR1cxdWpZc0tZODNNVHFqX2RVOVlIamR0bk9oaG9xbzNwQUpZUUVpdm9jaGtzV0tmSVIzTU82S0x2Yjh4WTlTMDVjWDg?oc=5" rel="nofollow">China holds benchmark lending rates steady for 19th straight month - US Muslims</a> <span class="src">（谷歌新闻·中国人民银行，2026-12-21）</span></li><li><span class="mat-n">[85]</span> <a href="https://news.google.com/rss/articles/CBMixAFBVV95cUxNYXR3RzdZX0ZVeUZJaVU5RlNSbS1nZUFDUmkwMXlfbDVVcjNkMkZqd01CZldpa2RCeWdyVEJ2ZFhpS1VoUlkzMndtNTBZbnBwZDB3aHAwc1czTVp3YXlTb0ZTbF9FUnVCbjIzWmFJWEp6N3htUjRFckp2N1d2MGNQSU9kdnFXeS16UTdBQUEzU1FjMk5SNWExU1Bmd0hhX3VlUnlVaWJLUGpYSVpvZVRmdXFzQmtUNldERjZVdXktRU5vSEtN?oc=5" rel="nofollow">US funding markets face modest year-end stress, but debt ceiling risks loom - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-18）</span></li><li><span class="mat-n">[86]</span> <a href="https://news.google.com/rss/articles/CBMiqgFBVV95cUxNTWtHR1I1bEpxaFdsR3lLVjRTdVpKZWl4TzJYald1REpHYnFValBXTERSdXNoeUJHaHpSOHFQTGpnVlhMdDZJWHBsMHJvLWU4TUd4SG04UFppQW5YSkt3U0JZdDMwMmw2SEFLSjA2NUlXOTVPNXBmOG5IVzB3V1Y0ekRvay14VThnZ3VUSFhNOVBXRDJsa0FtWlNsSW1USkc0S0VqZW43NU1RZw?oc=5" rel="nofollow">US housing market to stay depressed as mortgage rates stick above 7% - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-11）</span></li><li><span class="mat-n">[87]</span> <a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxPRkhCWm9INEIxVDJuN2hWVWlIWW81N0ZfOTd2S0hZbkZHd3VTS3VqQW9pSGxOMGMyamtyUzhjc1M3dERxazJ4ZGV3UmdNbEpPdTQxUXVQT0hEVWQtOHVfaVhYdE5iYXFaa3lheEFId0F4bzJsaWlBSjBaQTRxRFlpSlI5MUMxb0p4U2FIVm5hN3dSeEoxQmVxU2FCc0FNeEVQN3REdzJRNW9PLUVEQ2RVeFZ6OGNPdw?oc=5" rel="nofollow">Week Ahead-​​​​​​​China rates, US inflation test thin holiday markets - The Standard (HK)</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-20）</span></li><li><span class="mat-n">[88]</span> <a href="https://news.google.com/rss/articles/CBMi4AFBVV95cUxPTjNaczI0MjlWbWxqNERvS2x1UndfRTJEYUFFZjJreDdyN2ZmMUJxX0xMV0l1THlxSjV2eTdVeE5NMlIzZXAxSXd6SlU2LTJNOVRCNXgzQkR4MVZON0duU240dldMZHJVSEZNRnYzT3dvUUZjcUtaSFpyMmo0VFIyd3VGTmpmajNjMi1WejBPZ21aZDludUhjWjUzckFlLUZXeXJ6bjZtRXdYWm85ckVhV2wxbWRxMWRlQlRET2I5ZWIxZGRWaVZPWFFRNWdOb2t3Wl9UYXdUQ3hCbWhyOWpDZA?oc=5" rel="nofollow">Yuan steady after China holds lending rates, investors await US inflation data - TradingView</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-21）</span></li><li><span class="mat-n">[89]</span> <a href="https://news.google.com/rss/articles/CBMimAFBVV95cUxNM2lhRWhvLUJwb1V0bmNBeS1VbTdIZmJ5VV9aRFpISlZFLXEtVEtOTU1jamY5b05EbExxaDM4NXRvOUFVeVlUbmtIWS0wXzJuWmh3LTNlbzVocjNhTFRpVWtia0p2V3dpZ0hfc1o1VUN2ZlFFa1BmcGtVZ2hnWlQzMUpSczRJZld2c3FRLXRieXo5cFJjTF9VMQ?oc=5" rel="nofollow">Papua New Guinea Secures About US$81M In Final IMF EFF/ECF Funding - Securities.io</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-09）</span></li><li><span class="mat-n">[90]</span> <a href="https://news.google.com/rss/articles/CBMilwFBVV95cUxQaGtubmt2Z3Y3UUhHWnhqTW41YmtURFhOZTR4dmlueTk1QzRWUldoWmYtelJPSmxvWm9KMmgtdVZwMm1Id3pubkFjNVAydVctdXVjYnBmc09Od19ldVRYbU00TFYzQ1RzV196VGR2aTRjLUFuSXBNWFVyV1lydll4OExQUmhNVUdPQkp5UVZJaDd3Y0NLMDZR?oc=5" rel="nofollow">Egypt Secures US$2.3 Billion in IMF Funding as Last Reviews Close - Securities.io</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-12）</span></li><li><span class="mat-n">[91]</span> <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBVdXpmX3p4U2d5M29tQTRyS1E4LVMwc3lpM2NrVVNQcEZkdVdkckx6Tk5WZXFldE1NbEEydmhaT095MGIxSFhhTkEwTU4wMFZuQnhHODRIZjhCNlpRU2RqNGQ3M2VCM1E?oc=5" rel="nofollow">SOFR rises above 4.2% as pressure builds in US bank funding - International Business Times</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-29）</span></li><li><span class="mat-n">[92]</span> <a href="https://news.google.com/rss/articles/CBMixwFBVV95cUxPY0U2a2FJeGdFVHRiaTBfaEUzYUE1Q1hKb1I3T01nRGhKeHU4VV9xUkIwamwwWDM1UDZWaVJSZ3ZyYUpYRTE4ckRxX1ZkUmEwRlUxZENlUlgyNWFCdGlCT1JkNWdCMDRwUlk0bnJ0cEx2QnJnb3J1YXpwZ2lLeW13cVZ0NV96QkZmWUVEcU1qYzVMc0FMMzFuN3hVWWZOMGNjMjYtLTRxRGxKWHNULVl2YzJkcUhrVjBUalNpLXBEdlhLNU1jcTU0?oc=5" rel="nofollow">No path forward on Iran war funding restrictions, US senate majority leader says - Middle East Eye</a> <span class="src">（谷歌新闻·中东，2026-12-16）</span></li><li><span class="mat-n">[93]</span> <a href="https://www.cnbc.com/2026/12/04/rbi-india-rates-economy-inflation.html" rel="nofollow">India’s central bank hikes rates by a sharper-than-expected 50 basis points as inflation risks rise</a> <span class="src">（CNBC，2026-12-04）</span></li><li><span class="mat-n">[94]</span> <a href="https://www.cnbc.com/2026/12/08/trump-natalie-harp-fed-interest-rates.html" rel="nofollow" title="Trump aide Natalie Harp emailed Fed board members to demand interest-rate cuts">特朗普助手Natalie Harp致邮美联储理事要求降息</a> <span class="src">（CNBC，2026-12-09）</span></li><li><span class="mat-n">[95]</span> <a href="https://www.cnbc.com/2026/12/07/fed-rate-hike-december-2026-outlook.html" rel="nofollow">The Fed&#x27;s looming interest rate increase is the easy part. What comes next will be harder</a> <span class="src">（CNBC，2026-12-07）</span></li><li><span class="mat-n">[96]</span> <a href="https://www.cnbc.com/2026/12/09/weekly-mortgage-demand-stalls-ahead-of-fed-interest-rate-decision.html" rel="nofollow">Weekly mortgage demand stalls ahead of Fed interest rate decision</a> <span class="src">（CNBC，2026-12-09）</span></li><li><span class="mat-n">[97]</span> <a href="https://www.aljazeera.com/news/2026/12/10/eu-delays-budget-talks-to-january-as-spain-unable-to-negotiate?traffic_source=rss" rel="nofollow">EU delays budget and Ukraine funding talks as Spain unable to negotiate</a> <span class="src">（半岛电视台，2026-12-10）</span></li><li><span class="mat-n">[98]</span> <a href="https://www.straitstimes.com/world/world-bank-aims-to-match-record-100-billion-funding-round-for-poorest-nations" rel="nofollow">World Bank aims to match record $100 billion funding round for poorest nations</a> <span class="src">（海峡时报·国际，2026-12-05）</span></li><li><span class="mat-n">[99]</span> <a href="https://allafrica.com/stories/202612220221.html" rel="nofollow">Ethiopia: IMF Reaches Financing Agreements With Ethiopia, Including New Climate Facility</a> <span class="src">（全非网，2026-12-22）</span></li><li><span class="mat-n">[100]</span> <a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxOQTVpZHIxR18yWFh0NXdXQ0Z4MzFuZ2hmbmZ2a2xaVTg3cEY3cXNXQWJjalNjSTNja3VfVC1yV3VSQXEzV0dDVE1FVm1pc3lFVmhucUJvQmtuR3JfbmtSS2lBblNsWmltaEs4M0stUG5qb0NTNmw3dV9wMDl3aG5oZE1rZGNtNFJrVEE?oc=5" rel="nofollow">IMF urges Pakistan to prepare for interest rate hikes - IntelliNews</a> <span class="src">（谷歌新闻·IMF 与主权债务，2026-12-14）</span></li><li><span class="mat-n">[101]</span> <a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxOaHVRSWNPTW1YS3NwNWNNcmxxM3FKbVZDQ2FKRlNLbkc1Umplb1FEaU5CQ1E2bGo4b1VTT0k0T1ZLLURMRmNLRnlrbHNDSlhvMVZWOXY1dEROdXpzV3k1ZVVGdGJlTjJib2NLLWRaOWNGd2NiZlY2ZHZ0SFgyQ1JPNm80RUJTblZ3YzhXU2hiYXZ4TjN4WFk3NFlR?oc=5" rel="nofollow">ECB delivers third interest rate increase of 2026 - Knews, Kathimerini</a> <span class="src">（谷歌新闻·欧元区经济，2026-12-17）</span></li><li><span class="mat-n">[102]</span> <a href="https://news.google.com/rss/articles/CBMifEFVX3lxTE5wR3hCY1FGQndya3YtUk9PeWtySC04QkZzSmZaM0Exczg1M2xodEl6eWt1NE1lMGNCZ3FWVnJCQkFhLVJWOFBpQm5RSC0zSjJkd01LNGtZaXZuUkF0SkJBQ1VzUFpkZUtiMWkxbkFqUzg5YlV0b3JoRXhCZG8?oc=5" rel="nofollow">Gold prices fall amid global interest rate hikes - Traders Union</a> <span class="src">（谷歌新闻·大宗商品，2026-12-18）</span></li><li><span class="mat-n">[103]</span> <a href="https://news.google.com/rss/articles/CBMitwFBVV95cUxQWDhuNTcwSnhPaEVGVWxUbjRUVlRPa3dZLWFrUDU1MDIyTGdLTXlSWDRGNHhxem9DUnlOSy0wZmpYeUVDemxnSlpOSUZEMEpSY0xWWFBZNEp1M3JEYjJQRHZabTVkdkYyaDVPVTZ0eTdvY25CVHZTeHppRGhCbW5rc3NrdG9QUEl5WVVaOWdZWDN6SHY3elhWZEhyLVo0OVg2eWNIS2kwb1pSQ2JfeHE1ZVFqVWtscDQ?oc=5" rel="nofollow">Hong Kong Monetary Authority raises interest rate, major banks follow - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-10）</span></li><li><span class="mat-n">[104]</span> <a href="https://news.google.com/rss/articles/CBMiogFBVV95cUxOeENrb3RmM2FxaFI2UlVEdVZtS1psQVhocVZPaGJVUFR2aGtIWHRiMVFRR2wyZWlGMkVTcHRMVjY1dzJ3SFc4Njh5clZEUXVQRzBpTE1TYklOdTdVYzRsWEQwY2VxLUxfQ2VpZEFFQlcxcWstZVZFVVVwQ2dyeWhZMGxBM1hIR1RhTGR0YXZ6QXN1VFk4NGpETFp4S29jRVJhcWc?oc=5" rel="nofollow">Fixed income outlook: Geopolitics looms over interest rate predictions - Portfolio Adviser</a> <span class="src">（谷歌新闻·地缘政治，2026-12-16）</span></li><li><span class="mat-n">[105]</span> <a href="https://news.google.com/rss/articles/CBMimgFBVV95cUxNdm9lc3ZmUi0yRjFSVURrQWVpdW9PY2xEaE1YVTdUWXJONGFTeE1VSU1fMlFYdkxPYU50ZG95OE1mU2ZlUjQzR19yS3VCWXpWNWJ6OU1Cd0VnZjBVVFFqSHhDQnJXbUZnMHNLUG8tLTJTenBjMWpPS016R1ZVYzRmaGg3WXV4eEd2S09saXpoZG1zejVjVWdLcGZ30gGsAUFVX3lxTE5ISkxhZGViVUN3RnpCb21obzVCbTNFMmpQT1E3REYzRXc5VUo5eUNLOGtUTEdidFVkRHRidVNvS29jLWxMbnJoQU9QNTY4Tlo5WlBpbFdlTURxU3FTUWVKSmVjN0lYTGY1T1B6ZHRXdFVVdXMxTVFSNXEwdXNaMUM1cEFXY21qMEJTVm0xcTRKZTNuSzh0clZidFN4eGl6Yk5LWW5sUGFVenVQUVM?oc=5" rel="nofollow">ECB set for third interest rate hike in 2026 - Gulf News</a> <span class="src">（谷歌新闻·欧元区经济，2026-12-17）</span></li><li><span class="mat-n">[106]</span> <a href="https://www.ft.com/content/b86fb1a2-f147-4a71-8da1-8376b93f8bc5?syn-25a6b1a6=1" rel="nofollow">Surging dollar hits lucrative carry trades</a> <span class="src">（金融时报，2026-12-09）</span></li><li><span class="mat-n">[107]</span> <a href="https://news.google.com/rss/articles/CBMifEFVX3lxTFBYbDFfV2ZiR1VjZnl0TVRRWGV6TWdNTEFZeThjdnR0UGliVjJhV1ZzRDUtM3lURThfaVVhWFhYdlRDcl9nTGpOQlFuM3ZRSXRZVFFaSDJRWmd1a3VqaThxMkdHSGNDenkzaXF6UDNzbUhMaTZKWjBYT3dxTW0?oc=5" rel="nofollow">Deposit rate spread widens - eKathimerini.com</a> <span class="src">（谷歌新闻·欧元区经济，2026-12-23）</span></li><li><span class="mat-n">[108]</span> <a href="https://news.google.com/rss/articles/CBMiwwFBVV95cUxQWjBadW8weG95cWhiUU84d3FYZGlCaXhtell4TklnREpyVzZZWjNMZ2xld3NWZElUM3VISWRtQm4xbEZhd0tFQmw3RnVjV3BTSWlmd0NaMkFRSXlNRFM1Xzg4RlBVSEFfTGE4R2xDYzd5Q2RHbTdqYWNnQm5fYVdYd2xZaGFiQUo3MU8zb3NHN2tTOUQtbGVRRzhFSHRwMGNGYUpXVF8tSVZOTVdNbFprNmdqN2lNQ3czVjZ3OHlLbF8yN0U?oc=5" rel="nofollow">Canadian dollar edges lower ahead of Bank of Canada interest rate decision this week - Reuters</a> <span class="src">（谷歌新闻·路透宏观，2026-12-07）</span></li><li><span class="mat-n">[109]</span> <a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxOc1ZGWTBIa0x2bU1QSHJ6WmhkZS1wWTI1QkxQXzhYSV9HbTZCZTBQTHQ0c1laNm5senpUMEowVWZfSWppY20xVHlKUkt1MVR5QUhnUTQ2ZEZhQmlJOE04NkJoUWVQX3NBVUlNeC1qSmcxS3kya1pwTndtNE45a2d5SElFRWh5MElDRjJHT3JkX3hQVEpoVEE?oc=5" rel="nofollow">Persistent inflation puts the ECB at risk of a third interest rate hike. - Vietnam.vn</a> <span class="src">（谷歌新闻·欧元区经济，2026-12-13）</span></li><li><span class="mat-n">[110]</span> <a href="https://www.ft.com/content/2e8575f9-e0d9-42cc-bc8f-2992eb0c1d9f?syn-25a6b1a6=1" rel="nofollow" title="Bank of Korea chief defends rising rates in face of AI boom">Bank of Korea 行长为在 AI 繁荣背景下加息辩护</a> <span class="src">（金融时报，2026-12-08）</span></li><li><span class="mat-n">[111]</span> <a href="https://www.aljazeera.com/video/newsfeed/2026/12/29/trump-blames-cuba-for-funding-black-lives-matter-protests?traffic_source=rss" rel="nofollow">Trump blames Cuba for funding Black Lives Matter protests</a> <span class="src">（半岛电视台，2026-12-29）</span></li><li><span class="mat-n">[112]</span> <a href="https://www.theguardian.com/society/2026/dec/04/gps-in-rich-parts-of-england-get-15-times-more-money-to-boost-child-vaccination-than-poorest-areas-study-finds" rel="nofollow">GPs in rich parts of England get 15 times more money to boost child vaccination than poorest areas, study finds</a> <span class="src">（卫报·国际，2026-12-04）</span></li><li><span class="mat-n">[113]</span> <a href="https://news.google.com/rss/articles/CBMiuAFBVV95cUxNRExWX3lHc1lRMVBJUWlaRnF5dXhfeUpGcmpjckFzLXRUQU1DWl9VdWRpa29talg2M09vbkJqMGIzYm1ad1FXMFhpRDlJc3ZoNTZ3OWw1Z1d2SDlJQjJIekt3ckc3c3VFSkxfTVVWX2tRdV8yZmVubFc1Qk5LR0hBVXNwcDIxN1FmNWRHeG95X3VWZ1F4MjVwd19CZXA0N01sRXlxcEk0ZlBrUXVkazJoUVIyWnVSMkZa?oc=5" rel="nofollow">China’s November Financing Growth Slows on Credit Risk Concerns - Caixin Global</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-15）</span></li><li><span class="mat-n">[114]</span> <a href="https://news.google.com/rss/articles/CBMitAFBVV95cUxONW1odmFndEhzeW1NVXNLcE9CV2RhQVM0UHpGMTZXV2oxMzJyNTg1Z1NWSzNTWEl4SlgtVDJENGFkZUZfNzZwdHNpSE9mTGthMlFRb0RoUzJjd0pDLWQ1T3FJaFpLSEF4ZUVPQlUtQ2xMUnZ1YmVETjJTYVR1VjFpQWV5cmt5c0FqOXFfQ0hqaE1LNnJjcjJzR3VZMk1iUWxKcndjcTFxejk1UlUxalBuaGYwdmQ?oc=5" rel="nofollow">AIIB expands 2027 bond funding program, reflecting growing financing activities - Azərtac</a> <span class="src">（谷歌新闻·亚投行与新开发银行，2026-12-18）</span></li><li><span class="mat-n">[115]</span> <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE1ERDdLNGRDQVNTQVFDNm9nZGxjMk5jZmkyQzEzREtybklUb205SmZEV0JtTVZwekxKTXZ6a3h6ekp0czNnc3dLMG1yZ2VCM3ZXWWc0?oc=5" rel="nofollow">Wandou Intelligence Secures 100-Million-Yuan Scale Financing, Completing Two Rounds of Funding Within Half a Year - 36Kr</a> <span class="src">（谷歌新闻·全球利率与汇率，2026-12-24）</span></li><li><span class="mat-n">[116]</span> <a href="https://www.cnbc.com/2026/12/09/fed-december-rate-decision-loans-savings.html" rel="nofollow" title="Fed raises rates: What it means for your credit cards, mortgages, car loans and savings">美联储加息：这对你的信用卡、抵押贷款、汽车贷款和储蓄意味着什么</a> <span class="src">（CNBC，2026-12-09）</span></li><li><span class="mat-n">[117]</span> <a href="https://www.adb.org/news/adb-approves-500-million-partial-credit-enhancement-financing-india-nabfid" rel="nofollow">ADB Approves $500 Million Partial Credit Enhancement Financing for India’s NaBFID</a> <span class="src">（亚行新闻，2026-12-10）</span></li><li><span class="mat-n">[118]</span> <a href="https://www.cnbc.com/2026/12/09/kevin-warsh-isnt-riding-to-wall-streets-rescue-or-doing-trump-any-favors.html" rel="nofollow">Peterson: Kevin Warsh isn&#x27;t riding to Wall Street&#x27;s rescue — or doing Trump any favors</a> <span class="src">（CNBC，2026-12-09）</span></li><li><span class="mat-n">[119]</span> <a href="https://www.straitstimes.com/world/united-states/trump-demands-rate-cut-in-reported-e-mail-appeal-to-fed-governors" rel="nofollow">Trump demands rate cut in reported e-mail appeal to Fed governors</a> <span class="src">（海峡时报·国际，2026-12-09）</span></li><li><span class="mat-n">[120]</span> <a href="https://www.cnbc.com/2026/12/09/gundlach-credit-deterioration-fed-rate-hike.html" rel="nofollow" title="DoubleLine’s Gundlach warns of ‘classic signs of credit deterioration’ as Fed points to more rate hikes ahead">DoubleLine 的 Gundlach 警告出现信用恶化的经典迹象，因美联储指向未来更多加息</a> <span class="src">（CNBC，2026-12-09）</span></li></ul></details><nav class="memo-nav" aria-label="同题历次版本"><div class="prev"><span class="label">上一版</span><a href="/geointel/decisions/2026-12-15-credit-financial-conditions-90d.html">2026-12-15</a></div><div></div></nav></div><footer class="colophon"><span class="slogan">判断留痕，到期对账。</span><span>只基于抓取材料</span><span class="foot-links"><a href="/geointel/methodology.html">方法论</a> · <a href="/geointel/alerts.html">触发告警</a> · <a href="/geointel/calibration.html">概率校准</a> · <a href="/geointel/kb.html">知识库</a></span><span>1 月 1 日 01:01 UTC 更新</span></footer></div></body></html>
