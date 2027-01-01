@@ -40,6 +40,8 @@ REPLENISH_SYSTEM = (
 PROMOTE_MIN_DAYS = 5
 # 单条主线活跃题上限：达到后不再从该主线晋升（种子题本身超限也不删）
 PILLAR_CAP = 3
+# 与 P1-B 收紧后的 signals._RULE_OPS 一致：watch_rule.op 只允许 >= / <=（> < == 一律拒绝）
+_PROMOTE_OPS = (">=", "<=")
 
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,40}$")
 
@@ -176,6 +178,7 @@ def _promotion_prompt(chosen, qs):
     active = "、".join("%s=%d" % (p, counts.get(p, 0))
                       for p in taxonomy.PILLARS if p != "offtopic")
     forecastable = "、".join(market_collect.FORECASTABLE)
+    ops = "|".join('"%s"' % op for op in _PROMOTE_OPS)
     return (
         "以下是从「每日简报信号台账」里按主线配额选出的 %d 条信号"
         "（先补活跃题最少的主线，单主线活跃题上限 %d；当前活跃题数：%s）。\n"
@@ -185,7 +188,7 @@ def _promotion_prompt(chosen, qs):
         "请提出 %d 个新的 90 天决策问题。要求：\n"
         "1) 每题只问一个明确的决策判断，带具体阈值/对象/时间窗，可证伪；\n"
         "2) 每题必须给出可查的市场判据 watch_rule："
-        "{\"series\":\"...\",\"op\":\">=\"|\"<=\"|\">\"|\"<\"|\"==\","
+        "{\"series\":\"...\",\"op\":%s,"
         "\"value\":数字,\"date\":\"YYYY-MM-DD\"}，"
         "series 只能从白名单里选：%s；date 必须在今天之后、horizon 天之内；\n"
         "3) pillar 沿用对应信号的 pillar；\n"
@@ -196,7 +199,7 @@ def _promotion_prompt(chosen, qs):
         "\"signal_id\":\"xxxx\",\"watch_rule\":{\"series\":\"DGS10\","
         "\"op\":\">=\",\"value\":5.0,\"date\":\"YYYY-MM-DD\"}}]}"
         % (len(chosen), PILLAR_CAP, active, sig_lines, _existing_lines(qs) or "-（无）",
-           len(chosen), forecastable)
+           len(chosen), ops, forecastable)
     )
 
 
@@ -264,6 +267,8 @@ def _validate_batch(items, have_slugs, have_qs, chosen_by_id=None, today=None):
         rule = signals._rule(it.get("watch_rule"))
         if rule is None:
             return False, "watch_rule 不合规：series 必须属于 FORECASTABLE 白名单且 op/value/date 合法"
+        if rule["op"] not in _PROMOTE_OPS:
+            return False, "watch_rule.op 只能取 %s：%s" % ("/".join(_PROMOTE_OPS), rule["op"])
         try:
             rd = datetime.strptime(rule["date"], "%Y-%m-%d").date()
             horizon = int(it.get("horizon") or 90)

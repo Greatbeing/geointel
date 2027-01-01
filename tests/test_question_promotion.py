@@ -286,12 +286,36 @@ class OneSignalOneQuestionTest(_Base):
             (dict(item, watch_rule=_rule(series="NOT_A_SERIES")), "watch_rule"),
             (dict(item, watch_rule=_rule(date=(TODAY + timedelta(days=200)).isoformat())), "date"),
             (dict(item, watch_rule=_rule(date=(TODAY - timedelta(days=1)).isoformat())), "date"),
+            (dict(item, watch_rule=_rule(op=">")), "watch_rule"),
+            (dict(item, watch_rule=_rule(op="<")), "watch_rule"),
+            (dict(item, watch_rule=_rule(op="==")), "watch_rule"),
         ]
         for bad, needle in cases:
             ok, reason = question_pool._validate_batch(
                 [bad], set(), set(), chosen_by_id=chosen, today=TODAY)
             self.assertFalse(ok, needle)
             self.assertIn(needle, reason)
+        # 仅 >= 与 <= 允许（与 P1-B 收紧后的 signals._RULE_OPS 一致）
+        for op in (">=", "<="):
+            ok, reason = question_pool._validate_batch(
+                [dict(item, watch_rule=_rule(op=op))], set(), set(),
+                chosen_by_id=chosen, today=TODAY)
+            self.assertTrue(ok, reason)
+
+    def test_promotion_prompt_lists_only_ge_le_ops(self):
+        self._write_questions([_q("rates-1", "rates")])
+        self._write_ledger([_sig(_sid(1), "rates", days=9)])
+        prompts = []
+        added = question_pool.replenish(
+            self.qpath, n=1, out_dir=self.out_dir,
+            chat=_fake_chat_from_prompt(prompts))
+        self.assertEqual(len(added), 1)
+        prompt = prompts[0]
+        self.assertEqual(question_pool._PROMOTE_OPS, (">=", "<="))
+        self.assertIn('"op":">="|"<="', prompt)
+        self.assertNotIn('|">"', prompt)
+        self.assertNotIn('|"<"', prompt)
+        self.assertNotIn('"=="', prompt)
 
 
 class SlugDedupTest(unittest.TestCase):
