@@ -84,7 +84,12 @@ def _parse_day(value):
 
 
 def _rule(rule):
-    """校验 watch_rule；series 不在白名单或形状不对 → None（只丢该 rule）。"""
+    """校验 watch_rule；series 不在白名单或形状不对 → None（只丢该 rule）。
+
+    date 用与 score_signals 相同的 `_parse_day`（date.fromisoformat）校验并
+    规范化成 YYYY-MM-DD，避免 strptime 接受 '2027-1-31' 这类非补零日期、
+    下游 _parse_day 却解析失败导致永不判。
+    """
     if not isinstance(rule, dict):
         return None
     series = _text(rule.get("series"))
@@ -97,11 +102,11 @@ def _rule(rule):
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    try:
-        datetime.strptime(date_s, "%Y-%m-%d")
-    except ValueError:
+    parsed = _parse_day(date_s)
+    if parsed is None:
         return None
-    return {"series": series, "op": op, "value": value, "date": date_s}
+    return {"series": series, "op": op, "value": value,
+            "date": parsed.isoformat()}
 
 
 def _evidence(raw_ev, items):
@@ -462,7 +467,8 @@ def score_signals(ledger, day, history_fn=None):
     """对台账里带 watch_rule 且到期的信号自动判定，返回新台账（不改入参）。
 
     判定口径（明确写死）：
-    - 无 watch_rule（None/缺省）→ **不打分**，不加 score 字段（记分卡另计 no_rule）。
+    - 无 watch_rule（None/缺省）→ **不打分**，不加 score 字段（记分卡另计
+      no_rule）；若该行残留旧 score（手改台账去掉 rule）则一并清掉。
     - watch_rule 形状合法（series ∈ market_collect.FORECASTABLE、op ∈ {>=,<=}、
       value 为数值、date 为 YYYY-MM-DD）→ **到期日 = watch_rule.date**（不是
       last_seen+30d；rule.date 未过则不打分，等它到期）。到期后取
@@ -498,7 +504,8 @@ def score_signals(ledger, day, history_fn=None):
             continue
         raw_rule = row.get("watch_rule")
         if raw_rule is None:
-            continue  # 无 rule：不打分
+            row.pop("score", None)  # 无 rule：不打分；手改台账去掉 rule 时清掉旧 score
+            continue
         rule = _rule(raw_rule)
         current_rule = rule if rule is not None else raw_rule
         existing = row.get("score") if isinstance(row.get("score"), dict) else None
@@ -507,11 +514,14 @@ def score_signals(ledger, day, history_fn=None):
             existing = None
         rule_date = _parse_day(raw_rule.get("date")) if isinstance(raw_rule, dict) else None
         if rule is not None:
-            due_day = rule_date
+            due_day = _parse_day(rule["date"])  # _rule 已规范化，必可解析
         else:
             last = _parse_day(row.get("last_seen"))
             due_day = rule_date or (
                 last + timedelta(days=SCORE_FALLBACK_DAYS) if last is not None else None)
+            if due_day is None:
+                # 既无可用 rule.date 也无 last_seen：立即记 unresolved，避免永久 pending
+                due_day = today
         if due_day is None or today < due_day:
             continue
         if rule is None:

@@ -135,6 +135,46 @@ class ScoreSignalsTest(unittest.TestCase):
         early = signals.score_signals(ledger, "2026-12-30", history_fn=_hist({}))
         self.assertNotIn("score", {r["id"]: r for r in early["signals"]}["nodate"])
 
+    def test_non_padded_rule_date_rejected_and_never_stuck_pending(self):
+        # _rule 用 _parse_day 校验并规范化：'2027-1-31' 不是合法 ISO 日期 → 丢 rule
+        self.assertIsNone(signals._rule({"series": "DGS10", "op": ">=", "value": 5.0,
+                                         "date": "2027-1-31"}))
+        good = signals._rule({"series": "DGS10", "op": ">=", "value": 5.0,
+                              "date": "2027-01-31"})
+        self.assertEqual(good["date"], "2027-01-31")
+        # validate 也丢掉非补零日期的 rule，信号本身保留
+        kept = signals.validate([{
+            "title": "t", "pillar": "rates", "watch": "w",
+            "evidence": [{"link": "https://e.com/a"}],
+            "watch_rule": {"series": "DGS10", "op": ">=", "value": 5.0,
+                           "date": "2027-1-31"}}])
+        self.assertEqual(len(kept), 1)
+        self.assertIsNone(kept[0]["watch_rule"])
+        # 手写/旧台账里残留非补零日期：按残行兜底到期记 unresolved(invalid_rule)，
+        # 不会 due_day=None 永久 pending
+        ledger = _ledger(
+            _row("n1", "非补零日期", {"series": "DGS10", "op": ">=", "value": 5.0,
+                                     "date": "2027-1-31"}, last_seen="2026-12-01"),
+            _row("n2", "非补零且无 last_seen", {"series": "DGS10", "op": ">=",
+                                              "value": 5.0, "date": "2027-1-31"},
+                 last_seen=""),
+        )
+        out = signals.score_signals(ledger, "2027-02-05", history_fn=_hist({}))
+        rows = {r["id"]: r for r in out["signals"]}
+        for rid in ("n1", "n2"):
+            self.assertEqual(rows[rid]["score"]["verdict"], "unresolved")
+            self.assertEqual(rows[rid]["score"]["reason"], "invalid_rule")
+
+    def test_stale_score_cleared_when_rule_removed(self):
+        ledger = _ledger(_row("a", "A", _rule("DGS10", ">=", 5.0, "2027-01-31")))
+        scored = signals.score_signals(
+            ledger, "2027-02-05", history_fn=_hist({"DGS10": [("2027-01-30", 5.5)]}))
+        self.assertEqual(scored["signals"][0]["score"]["verdict"], "hit")
+        scored["signals"][0]["watch_rule"] = None
+        out = signals.score_signals(scored, "2027-02-05",
+                                    history_fn=_hist({"DGS10": [("2027-01-30", 5.5)]}))
+        self.assertNotIn("score", out["signals"][0])
+
     def test_history_exception_skips_without_writing_unresolved(self):
         ledger = _ledger(_row("a", rule=_rule(date_s="2027-01-31")))
         def boom(_s):
@@ -318,12 +358,18 @@ class CalibrationPageTest(unittest.TestCase):
         self.assertIn("已判定 <strong>0</strong> 条", page)
         self.assertIn("还没有到期的可判定信号", page)
 
-    def test_run_digest_hooks_score_after_digest(self):
+    def test_run_digest_scores_before_digest_render(self):
+        # digest.py 末尾会 render.build()：--score 必须在 digest 之前，当轮渲染才带记分卡
         with open(os.path.join(ROOT, "run-digest.sh"), encoding="utf-8") as f:
             sh = f.read()
         self.assertIn("signals.py --score", sh)
-        self.assertLess(sh.index("digest.py"), sh.index("signals.py --score"))
+        self.assertLess(sh.index("signals.py --score"), sh.index("digest.py"))
+        self.assertLess(sh.index("signals.py --score"), sh.index("publish.sh"))
         self.assertIn("set +e", sh)
+        with open(os.path.join(ROOT, "digest.py"), encoding="utf-8") as f:
+            digest_src = f.read()
+        self.assertLess(digest_src.index("signals.save_ledger"),
+                        digest_src.index("render.build()"))
 
 
 if __name__ == "__main__":
